@@ -223,8 +223,8 @@ export function dialogue(id,...lines){
  return {id,speaker:titles[id],lines}
 }
 export const opening=dialogue('miller',
- 'Your sister Pip sent me a note.',
- '“He promised to bring my three-tier wedding cake. Please make sure he remembers the cake.”',
+ 'Pip’s getting married on the island today. You’re bringing the cake, aren’t you?',
+ 'Three tiers, she said. Twice.',
  'I’d have sent the baker her flour by now, but my mill’s broken.')
 
 export function weddingLines(s){
