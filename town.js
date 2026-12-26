@@ -5,7 +5,7 @@ import {tileItem} from './town-engine.js'
 import {exits,names,sites} from './town-map.js'
 import {draw,active,identify,hit,anchor} from './town-view.js'
 import {drawWord} from './town-art.js'
-import {opening,weddingLines,joke} from './town-lines.js'
+import {opening,weddingLines,discoveryRecap,joke} from './town-lines.js'
 import {person} from './town-people.js'
 import {speak,hush} from './npc-voice.js'
 import {gestures} from './town-gestures.js'
@@ -261,7 +261,9 @@ $('#confirm').onclose=()=>{
  session=new TownSession(undefined,renderEvent);s=session.state;party=0;ending=null;navigate();say(opening)
 }
 function celebration(){
- const lines=weddingLines(s)
+ const {summary,action}=discoveryRecap(book.read())
+ const lines=[...weddingLines(s),summary]
+ $('#explore').textContent=action
  $('#vows').replaceChildren(...lines.map(text=>{const el=document.createElement('p');el.textContent=text;return el}))
  $('#wedding').showModal()
 }

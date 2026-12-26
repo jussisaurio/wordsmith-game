@@ -234,3 +234,9 @@ export function weddingLines(s){
  else if(s.made.includes('BAR FLY'))lines.push('A very small gentleman at the bar raises his glass.')
  return lines
 }
+
+export function discoveryRecap({words,total,remaining}){
+ return remaining
+  ?{summary:`You’ve found ${words.length} of ${total} words.`,action:'Keep exploring to find them all'}
+  :{summary:`You found all ${total} words!`,action:'Keep exploring'}
+}

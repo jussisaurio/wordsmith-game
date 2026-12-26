@@ -33,6 +33,7 @@ h2{font:bold 28px Georgia;color:var(--gold);margin:8px 0}
 dialog{background:#152633;color:var(--cream);border:2px solid #a17248;border-radius:12px;max-width:min(96vw,590px);padding:24px;text-align:center;box-shadow:0 15px 70px #0007}
 dialog::backdrop{background:#040919ad}
 dialog p{font:18px/1.35 Georgia;text-wrap:balance}
+#vows p:last-child{color:var(--mint);font:600 16px system-ui;margin:22px 0 10px}
 #journal{width:min(94vw,560px);max-height:92dvh;padding:clamp(14px,4vw,25px);overflow:auto;background:linear-gradient(155deg,#233a48,#10202d 75%)}
 #journal h2{margin:4px 0 18px;font-size:32px}
 .tally{display:flex;justify-content:space-between;align-items:baseline;color:var(--mint);font-size:14px}

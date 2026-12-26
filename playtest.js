@@ -18,7 +18,7 @@ function element(textContent=''){
   setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
   open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
 }
-for(const k of ['h1','nav','scene','pointer','guide','speech','size','rack','effects','choices','return','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','vows','conversation','speaker','line','next','skip']){
+for(const k of ['h1','nav','scene','pointer','guide','speech','size','rack','effects','choices','return','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','explore','vows','conversation','speaker','line','next','skip']){
  controls.set(['nav','h1'].includes(k)?k:'#'+k,element(k))
 }
 Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})

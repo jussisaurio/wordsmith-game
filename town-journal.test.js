@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {discoveryRecap} from './town-lines.js'
 import {journal} from './town-journal.js'
 import {results} from './town-results.js'
 import {townSupply} from './tools/word-fuzz.js'
@@ -45,4 +46,16 @@ test('unavailable browser storage leaves the journal usable',()=>{
  const j=journal({getItem(){throw Error()},setItem(){throw Error()}})
  j.record(results)
  assert.equal(j.read().remaining,0)
+})
+
+test('the wedding counts discoveries across runs and invites a search only while words remain',()=>{
+ const j=journal({getItem:()=>JSON.stringify([results[0]])})
+ j.record(results.slice(0,3))
+ assert.deepEqual(discoveryRecap(j.read()),{
+  summary:`You’ve found 3 of ${results.length} words.`,action:'Keep exploring to find them all'
+ })
+ j.record(results)
+ assert.deepEqual(discoveryRecap(j.read()),{
+  summary:`You found all ${results.length} words!`,action:'Keep exploring'
+ })
 })
