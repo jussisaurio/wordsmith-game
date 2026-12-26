@@ -157,7 +157,7 @@ const replies = {
     'HONEYCOMB CAKE': 'There seems to be rather a lot of air per guest.',
     'CAKE PAN': 'You’ve brought the packaging.',
     CUPCAKE: 'That’s my slice. Where’s everybody else’s?',
-    PANCAKE: 'I asked for a tall cake. Who sat on it?',
+    PANCAKE: 'Who sat on my wedding cake?',
     'HONEY CAKE': 'That’ll feed the bees. What about the guests?',
     'ROCK CAKE': 'I count six currants and forty guests.',
     TEACAKE: 'Save that for breakfast tomorrow.',
@@ -197,7 +197,7 @@ function lines(s, id,scene) {
     case 'baker':
       if (scene.served) return ['How did Pip like the cake?']
       if (scene.hauling) return ['Very grand. My first wedding cake went by mule.', 'The mule ate the roses.']
-      if (scene.here) return ['Three layers, just as Pip asked.', 'Nobody ever asks to lick the mixing bowl at a funeral.']
+      if (scene.here) return ['You baked that yourself. I’m almost out of a job.', 'Nobody ever asks to lick the mixing bowl at a funeral.']
       if (s.baked) return ['I’m still finding icing in my shoes.']
       if (s.baking) return ['Smells like a wedding.']
       return kitchenWelcome(s)
@@ -229,13 +229,13 @@ function lines(s, id,scene) {
       return ['My crew’s aboard. Beautiful day for a wedding.', 'I married at sea. We still wave at the spot.']
     case 'mate':
       if (scene.served) return ['I was saving that slice for later. Then it was later.']
-      return ['I was awake. I was just listening to the inside of my head.', 'I love weddings. They always save me the top layer.']
+      return ['I was awake. I was just listening to the inside of my head.', 'I love weddings. They always save me a slice.']
     case 'groom':
       if (scene.served) return ['We’re married! Even the gulls clapped.']
       return ['I practised my vows on a gull. It accepted.', 'If you see it coming, cough.']
     case 'pip':
       if (scene.served) return ['I saved you a seat next to me. And a very big slice.', 'He’s lovely, isn’t he? Terribly nervous around gulls.']
-      if (scene.here) return ['There’s my cake! Look how tall it is.']
+      if (scene.here) return ['There’s my cake! It’s beautiful.']
       return ['There you are! Where’s the wedding cake?', 'Forty guests. Forty forks. No wedding cake.']
     default: return ['Lovely day for it.']
   }
@@ -263,7 +263,7 @@ export function dialogue(id,...lines){
 }
 const promise=[
  'Your sister Pip is getting married on the island today.',
- 'You promised to bake her wedding cake yourself. She wants three layers.'
+ 'You promised to bake her wedding cake yourself.'
 ]
 export const premise=promise.join(' ')
 export const opening=dialogue('miller',...promise,

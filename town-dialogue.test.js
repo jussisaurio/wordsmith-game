@@ -58,7 +58,7 @@ test('item reactions do not skip greetings or ask for another wedding cake after
  travel(s,'island',at(7,4))
  assert.ok(s.world.apply([['FLOWER',pack],['ROCK CAKE',pack]]))
  assert.match(speak(s,'pip','FLOWER'),/ear/)
- assert.match(speak(s,'pip'),/three layers/)
+ assert.match(speak(s,'pip'),/bake it yourself/)
  assert.match(speak(s,'pip','ROCK CAKE'),/More cake/)
  assert.match(speak(s,'pip'),/saved you a seat/)
 })
