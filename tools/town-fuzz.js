@@ -1,0 +1,284 @@
+import {readFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import {parseArgs} from 'node:util'
+import {TownSession} from '../town-interactions.js'
+import {sources,sites,exits,floor,canPlace} from '../town-map.js'
+import {square,pack,towing} from '../town-world.js'
+import {pairChoices,pickupId,choices} from '../town-engine.js'
+import {routeFor} from './town-paths.js'
+
+const letters=words=>words.join('').replace(/[^A-Z]/g,'').split('').sort().join('')
+const stock=Object.values(sources).flatMap(Object.values)
+const original=letters(stock)
+const pick=(rng,arr)=>arr[Math.floor(rng()*arr.length)]
+function random(seed){
+ let x=seed>>>0
+ return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}
+}
+
+function fail(code,detail){
+ const error=new Error(detail)
+ error.code=code
+ throw error
+}
+
+// Independent win contract. Do not derive expected results from the same
+// predicates that authorize a handoff, crossing, or recipe in the game.
+export function checkTown(s){
+ if(!floor(s.room,s.pos))fail('position',s.room+' '+s.pos)
+ if(s.room==='island'&&(!s.awake||s.journey))fail('crossing','Crossed without a crew')
+ if(s.baked&&!s.milled)fail('bake','Baked without milling')
+ const cake=s.world.at(square('island',sites.island.table))
+ if(s.ending||cake?.word==='CAKE'){
+  if(!s.ending||s.ending!=='CAKE'||cake?.word!=='CAKE'||!s.baked||!s.awake)
+   fail('delivery','Invalid handoff of '+(s.ending||cake?.word))
+ }
+ const all=s.world.all()
+ const balance=[]
+ for(const item of all){
+  if(item.at!==pack&&s.world.at(item.at)!==item)fail('alias',item.word)
+  if(item.at.startsWith('inside:')&&!all.some(parent=>s.world.child(parent)===item))fail('orphan',item.word)
+  if(item.at===towing&&!s.world.child(item))fail('empty-tow',item.word)
+  if(item.at===pack&&item.word==='CAKE')fail('weight','Carried the full cake without a vehicle')
+  // Reverse only the irreversible physical transformations. Spelling
+  // transitions must conserve the letters even for unfamiliar compounds.
+  balance.push(item.word==='BATTER'?'BUTTERFLOUR':item.word)
+ }
+ const expected=s.baked?letters([...stock,'CAKE']):s.milled?letters([...stock,'FLOUR']):original
+ if(s.baked)balance.push('BUTTER')
+ if(letters(balance)!==expected)fail('conservation',all.map(i=>i.word+'@'+i.at).join(' '))
+}
+
+function address(s,key){
+ if(Number.isInteger(key))return key>=0&&key<150?key:undefined
+ const fixture=sites[s.room][key]
+ if(Number.isInteger(fixture))return fixture
+ const found=Object.entries(s.objects[s.room]).find(([,word])=>word===key)
+ return found?Number(found[0]):undefined
+}
+// Baseline scripts name inventory items. Freeze their actual identities at
+// execution so replay (including shrinking) never silently substitutes a twin.
+// Only bind inventory arguments. Numeric scene coordinates are not item IDs.
+const inventoryArgs={split:[1],return:[1],pair:[1,2],use:[1],collect:[2]}
+const reference=({id,word})=>({id,word})
+function bindInventory(s,input){
+ const action=input.slice()
+ for(const index of inventoryArgs[input[0]]??[]){
+  const ref=input[index]
+  const tagged=ref&&typeof ref==='object'
+  if(tagged&&!Number.isSafeInteger(ref.id))return
+  const item=s.world.carried(tagged?ref.id:ref)
+  if(!item||tagged&&item.word!==ref.word)return
+  action[index]=reference(item)
+ }
+ return action
+}
+function drive(g,[op,a,b,choice]){
+ const s=g.state,cell=n=>typeof n==='object'?undefined:address(s,n)
+ const x=cell(a),y=cell(b)
+ switch(op){
+  case 'go':if(!exits(s.room).some(e=>e.d===a))return false
+   g.exit(a);break
+  case 'tap':case 'detach':
+   if(x==null)return false
+   g.target(x,op==='detach'?'take':undefined);break
+  case 'split':case 'return':
+   if(op==='split')g.separate(a.id)
+   else{g.select(a.id);g.restore()}
+   break
+  case 'pair':
+   if(a.id===b.id)return false
+   g.combine(a.id,b.id);break
+  case 'use':
+   if(y==null)return false
+   g.target(y,null,a.id);break
+  case 'drag':
+   if(x==null||y==null||x===y||!g.source(x))return false
+   g.carry(x,y);break
+  case 'collect':
+   if(x==null||!g.source(x))return false
+   g.collectInto(x,b.id);break
+  case 'wait':
+   if(!Number.isFinite(a)||a<0||a>30)throw Error('Invalid wait')
+   for(let i=0;i<Math.round(a*10);i++)g.tick(.1)
+   return true
+  default:throw Error('Unknown action '+op)
+ }
+ for(let ticks=0;g.path&&ticks<160;ticks++)g.tick(.1)
+ if(g.path)fail('movement','Player never arrived')
+ if(g.pending){
+  if(choice&&!g.options.includes(choice)){g.cancel();return true}
+  g.resolve(choice||g.options[0])
+ }
+ return true
+}
+
+function randomAction(g,rng){
+ const s=g.state,inventory=g.inventory,words=inventory.map(reference),choose=arr=>pick(rng,arr)
+ const points=Object.keys(sites[s.room])
+ const loose=Object.keys(s.objects[s.room]).map(Number)
+ const tiles=[...new Set([...loose,...Object.values(sites[s.room])])].filter(n=>pickupId(s,n))
+ const free=[]
+ for(let n=0;n<150;n++)if(canPlace(s.room,n))free.push(n)
+ const target=()=>choose([...points,...loose,choose(free)])
+ const pool=[['go',choose(exits(s.room)).d],['tap',target()],['wait',choose([.1,1,7])]]
+ if(tiles.length){
+  const n=choose(tiles)
+  pool.push(['detach',n],['tap',n],['drag',n,target()])
+  if(words.length)pool.push(['collect',n,choose(words)])
+ }
+ if(words.length){
+  const a=choose(words),b=choose(words)
+  pool.push(['split',a],['return',a],['pair',a,b],['use',a,target()])
+  // Bias toward actions with affordances but keep invalid guesses above.
+  const possible=[]
+  for(const w of words){
+   const held=s.world.held(w.id)
+   if(held&&(s.world.child(held)||inventory.find(i=>i.id===held.id)?.parts))possible.push(['split',w])
+   for(const v of words)if(v.id!==w.id)for(const opt of pairChoices(s,w.id,v.id))possible.push(['pair',w,v,opt])
+   for(const k of points)for(const opt of choices(s,sites[s.room][k],w.id))if(opt!=='Give')possible.push(['use',w,k,opt])
+  }
+  if(possible.length)for(let i=0;i<5;i++)pool.push(choose(possible))
+ }
+ return choose(pool)
+}
+
+function runner(){
+ const trace=[],effects=new Set(),rooms=new Set(['mill']),progress=new Set()
+ let last
+ const g=new TownSession(undefined,event=>{
+  if(event.effect)effects.add(event.effect)
+  if(event.type==='result')last=event
+ })
+ const s=g.state
+ function step(input){
+  const action=bindInventory(s,input)
+  if(!action)return false
+  last=null
+  const {room,journey,ending,baking,drive:before}=s
+  const progressBefore=s.mill.progress
+  const contents=s.world.at(square('bakery',sites.bakery.oven))
+  const hotBatch=s.heat&&s.world.child(contents)?.word==='BATTER'
+  const ovenAction=room==='bakery'&&action.some(key=>key==='oven'||key===sites.bakery.oven)
+  const offer=action[0]==='use'?s.world.carried(action[1].id):null
+  const item=s.world.child(offer)||offer
+  trace.push(action)
+  if(!drive(g,action)){trace.pop();return false}
+  rooms.add(s.room)
+  checkTown(s)
+  if(s.mill.progress>progressBefore&&![before,s.drive].some(w=>w==='FLYWHEEL'||w==='WATERWHEEL'))
+   fail('unpowered','Mill ground grain without a working drive')
+  if(!baking&&s.baking&&!hotBatch&&!ovenAction)
+   fail('remote-bake','Baking started without a hot batch or oven action')
+  if(!journey&&s.journey){
+   if(room!=='inn')fail('remote-wake','Woke crew from '+room)
+   const source=s.world.at(square('inn',s.journey.source))
+   if(![source,s.world.child(source)].some(i=>i?.word.includes('HONEY')))
+    fail('wake-source','First mate woke without honey at the source')
+  }
+  if(!ending&&s.ending&&item&&item.word!=='CAKE')fail('gift-override','Offered '+item.word+' instead of a cake')
+  if(!ending&&s.ending&&room!=='island')fail('remote-win','Delivered from '+room)
+  if(ending&&s.ending!==ending)fail('ending','Lost completed delivery')
+  if(last?.result===false&&last.effect!=='reject')fail('feedback','Refusal without rejection feedback')
+  for(const k of ['milled','awake','baked','ending'])if(s[k])progress.add(k)
+  return true
+ }
+ return {g,step,trace,effects,rooms,progress}
+}
+
+function execute(program){
+ const r=runner()
+ try{program(r)}
+ catch(e){r.issue={code:e.code||'exception',detail:e.message}}
+ return r
+}
+export function replay(actions){
+ return execute(r=>{for(const a of actions)r.step(a)})
+}
+function shrink(trace,code){
+ let best=trace,tries=0
+ for(let size=Math.floor(best.length/2);size;size=Math.floor(size/2)){
+  for(let i=0;i+size<=best.length&&tries++<120;){
+   const candidate=replay([...best.slice(0,i),...best.slice(i+size)])
+   if(candidate.issue?.code===code)best=candidate.trace
+   else i+=size
+  }
+ }
+ return best
+}
+
+export function fuzzTown({seed=12345,runs=120,steps=24}={}){
+ const stats={seed,runs,steps,actions:0,rooms:[],effects:[],milestones:{},baselines:0,mutationWins:0,findings:[]}
+ const rooms=new Set(),effects=new Set(),failures=new Map()
+ for(let i=0;i<30+runs;i++){
+  const rng=random(Math.imul(seed+i,0x9e3779b1)),path=routeFor(i)
+  const base=i<30
+  const r=execute(r=>{
+   if(base){
+    for(const action of path)if(!r.step(action))fail('baseline','Unavailable action '+JSON.stringify(action))
+    if(!r.g.state.ending)fail('baseline','Known route did not finish')
+   }else{
+    // Random walks, mutated walkthroughs and deep suffixes. Every prefix
+    // starts from the actual spawn, never an edited checkpoint.
+    const cut=i%4===0?0:Math.floor(rng()*path.length)
+    for(const action of path.slice(0,cut))r.step(action)
+    const suffix=path.slice(cut)
+    if(i%4===1){
+     switch(Math.floor(rng()*4)){
+      case 0:suffix.shift();break
+      case 1:suffix.unshift(suffix[0]);break
+      case 2:if(suffix.length>1)suffix.unshift(suffix.splice(1,1)[0]);break
+      case 3:r.step(randomAction(r.g,rng));break
+     }
+     for(const action of suffix)r.step(action)
+    }else for(let n=0;n<steps;n++){
+     if(suffix.length&&i%4!==0&&rng()<.4){
+      if(rng()<.15)suffix.shift()
+      if(suffix.length)r.step(suffix.shift())
+     }else r.step(randomAction(r.g,rng))
+    }
+
+   }
+  })
+  if(base&&!r.issue)stats.baselines++
+  if(!base&&r.g.state.ending&&!r.issue)stats.mutationWins++
+  for(const name of r.rooms)rooms.add(name)
+  for(const name of r.effects)effects.add(name)
+  for(const k of r.progress)stats.milestones[k]=(stats.milestones[k]||0)+1
+  stats.actions+=r.trace.length
+  if(r.issue){
+   const key=r.issue.code
+   if(!failures.has(key))failures.set(key,{...r.issue,index:i,count:0,trace:r.trace})
+   const record=failures.get(key)
+   record.count++
+   if(r.trace.length<record.trace.length)Object.assign(record,{index:i,trace:r.trace,detail:r.issue.detail})
+  }
+ }
+ for(const issue of failures.values()){
+  if(issue.code!=='baseline'){
+   issue.trace=shrink(issue.trace,issue.code)
+   issue.detail=replay(issue.trace).issue.detail
+  }
+  stats.findings.push(issue)
+ }
+ stats.rooms=[...rooms].sort();stats.effects=[...effects].sort()
+ return stats
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ const {values}=parseArgs({options:{seed:{type:'string'},runs:{type:'string'},steps:{type:'string'},replay:{type:'string'},json:{type:'boolean'}}})
+ if(values.replay){
+  const r=replay(JSON.parse(readFileSync(values.replay,'utf8')))
+  console.log(JSON.stringify({issue:r.issue,room:r.g.state.room,actions:r.trace.length,progress:[...r.progress]}))
+  if(r.issue)process.exitCode=1
+ }else{
+  const args={}
+  for(const k of ['seed','runs','steps'])if(values[k]!=null){
+   const n=Number(values[k])
+   if(!Number.isSafeInteger(n)||n<(k==='seed'?0:1))throw Error('Invalid '+k)
+   args[k]=n
+  }
+  const result=fuzzTown(args)
+  console.log(JSON.stringify(result,null,values.json?0:2))
+  if(result.findings.length)process.exitCode=1
+ }
+}

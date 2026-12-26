@@ -1,0 +1,149 @@
+// Offline player adapter. Runs the game's actual controller and canvas, with
+// a small substitute for DOM controls. Only persist player commands, never state.
+import {createCanvas} from '@napi-rs/canvas'
+import {readFileSync,writeFileSync,existsSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+const args=process.argv.slice(2)
+const report=args.includes('--report')
+const [id='player',...actions]=args.filter(a=>a!=='--report')
+if(!/^[a-z0-9_-]+$/i.test(id))throw Error('Use a short alphanumeric session name')
+const prefix=join(tmpdir(),'wordsmith-'+id),log=prefix+'.json'
+if(report&&(!existsSync(log)||actions.length))throw Error('Use --report with an existing session and no new actions')
+const history=existsSync(log)?JSON.parse(readFileSync(log,'utf8')):[]
+const world=createCanvas(480,320),out=createCanvas(960,640)
+const controls=new Map()
+function element(textContent=''){
+ return {textContent,style:{},children:[],classList:{add(){}},animate(){},click(){this.onclick?.()},
+  setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
+  open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
+}
+for(const k of ['h1','nav','scene','pointer','guide','speech','size','rack','effects','choices','return','map','reset','atlas','chart','confirm','wedding','vows','atlas p','conversation','speaker','line','next','skip']){
+ controls.set(['nav','h1'].includes(k)?k:'#'+k,element(k))
+}
+Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})
+controls.set('#world',world)
+const $=q=>q==='dialog[open]'?[...controls.values()].find(e=>e.open):controls.get(q)
+globalThis.document={querySelector:$,createElement:t=>t==='canvas'?createCanvas(32,32):element()}
+globalThis.OffscreenCanvas=function(w,h){return createCanvas(w,h)}
+let frame,ms=0
+Object.assign(globalThis,{onkeydown:null,onkeyup:null,onblur:null,requestAnimationFrame:f=>frame=f})
+await import('./town.js')
+const buttons=()=>['return','map'].map(k=>$('#'+k)).filter(b=>!b.hidden).concat($('#choices').children)
+const words=()=>$('#rack').children
+const text=b=>b.word||b['aria-label']||b.children.find(a=>typeof a==='string')||b.textContent
+const status=b=>!b.word?text(b):(b['aria-pressed']?'*':'')+text(b)+(b.children.find(a=>a?.textContent)?.textContent?' ('+b.children.find(a=>a?.textContent).textContent+')':'')
+const nav=()=>$('nav').children
+function tick(seconds){
+ for(let i=0;i<Math.ceil(seconds*10);i++)frame(ms+=100)
+}
+tick(.1)
+function play(action){
+ const [verb,x,y]=action.toLowerCase().split(' ')
+ if(verb==='wait'){tick(Math.max(0,Math.min(10,+x)));return}
+ const modal=$('dialog[open]')
+ if(modal===$('#conversation')){
+  if(verb!=='next'&&verb!=='skip'&&verb!=='done')throw Error('Use next or skip')
+  $(verb==='done'?'#next':'#'+verb).click()
+  tick(.1)
+  return
+ }
+ if(modal){
+  if(verb!=='back')throw Error('Use back to close the dialog')
+  modal.close();return
+ }
+ if(verb==='icon'||verb==='right'&&!Number.isFinite(Number(x))){
+  const name=action.slice(verb.length).trim().toUpperCase()
+  const b=words().find(b=>text(b)===name)
+  if(!b)throw Error('Word unavailable: '+name)
+  if(verb==='icon')b.onclick({target:b.children[0]})
+  else b.oncontextmenu({preventDefault(){}})
+  tick(.1)
+ }else if(['click','right','hover'].includes(verb)){
+  if(!Number.isFinite(Number(x))||!Number.isFinite(Number(y)))throw Error('Expected pixel coordinates')
+  const e={clientX:Number(x)/2,clientY:Number(y)/2,preventDefault(){}}
+  world.onpointermove(e)
+  if(verb==='hover')return
+  const cursor=world.style.cursor
+  if(verb==='click')world.onclick(e)
+  else world.oncontextmenu(e)
+  tick(3.8)
+  return cursor
+ }else if(verb==='esc')onkeydown({key:'Escape'})
+ else{
+  const match=[...buttons(),...words(),...nav()].find(b=>text(b).replace(/[←↑↓→]/g,'').trim().toLowerCase()===action.toLowerCase())
+  if(!match||match.disabled)throw Error('Control unavailable: '+action)
+  const travel=nav().includes(match)
+  match.click();tick(travel?4:.1)
+ }
+}
+// Review the visible pack after each command, ignoring selection changes.
+// Capture fresh messages so a lingering refusal isn't counted on later clicks.
+function inventoryReport(){
+ const pack=()=>new Map(words().map(b=>[text(b),status(b).replace(/^\*/,'')]))
+ let speech=$('#speech').textContent,refused=false
+ Object.defineProperty($('#speech'),'textContent',{
+  get(){return speech},
+  set(v){speech=v;if(/pockets full/i.test(v))refused=true}
+ })
+ const result={actions:history.length,pickupsBeforeUse:0,firstUse:null,firstWorldUse:null,peakPack:0,fullRefusals:[],returns:[],placements:[],events:[]}
+ for(const [index,action] of history.entries()){
+  const step=index+1,before=pack()
+  const rightWord=/^right (?![0-9])/i.test(action)
+  const wordClick=before.has(action.toUpperCase())||/^(?:join$|put in$|icon )/i.test(action)
+  refused=false
+  const cursor=play(action)
+  const after=pack()
+  result.peakPack=Math.max(result.peakPack,after.size)
+  if(refused)result.fullRefusals.push(step)
+  const removed=[...before.keys()].filter(w=>!after.has(w))
+  const changed=[...after.keys()].filter(w=>after.get(w)!==before.get(w))
+  if(!removed.length&&!changed.length)continue
+  let kind
+  if(/^return to /i.test(action)){kind='return';result.returns.push(step)}
+  else if(/^click /i.test(action)&&removed.length===1&&cursor==='default'&&!changed.length){kind='place';result.placements.push(step)}
+  else if(rightWord||wordClick){
+   const edit=rightWord?removed.length===1:removed.length===2
+   kind=edit?'edit':'transfer'
+   result.firstUse??=step
+  }else if(!removed.length&&after.size>before.size){
+   kind='pickup'
+   if(!result.firstUse)result.pickupsBeforeUse+=after.size-before.size
+  }else{
+   kind='use'
+   result.firstUse??=step
+   result.firstWorldUse??=step
+  }
+  result.events.push({step,kind,action,pack:[...after.values()]})
+ }
+ return result
+}
+if(report)console.log(JSON.stringify(inventoryReport(),null,2))
+else run()
+
+function run(){
+ for(const a of history)play(a)
+ let rejected
+ for(const a of actions){
+  try{play(a);history.push(a)}catch(e){rejected=e.message;break}
+ }
+ writeFileSync(log,JSON.stringify(history))
+ const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(world,0,0,960,640)
+ const image=prefix+'.png';writeFileSync(image,out.toBuffer('image/png'))
+ console.log(image)
+ if(rejected)console.log(rejected)
+ console.log('Pack:',words().map(status).join(' | ')||'—')
+ if($('#conversation').open){
+  console.log($('#speaker').textContent+' — '+$('#line').textContent)
+  const next=$('#next').textContent==='Done'?'Done':'Next'
+  console.log('Controls: '+next+($('#skip').hidden?'':' | Skip'))
+  return
+ }
+ console.log($('h1').textContent,'|',nav().map(text).join('   '))
+ if(!$('#choices').children.length)console.log($('#speech').textContent)
+ console.log($('#guide').textContent)
+ console.log('Controls:',buttons().map(b=>status(b)+(b.disabled?' [disabled]':'')).join(' | '))
+ if($('#pointer').style.visibility==='visible')console.log('Hover:', $('#pointer').textContent)
+ if($('#atlas').open)console.log($('#chart').children.map(text))
+ if($('#wedding').open)console.log($('#vows').children.map(text))
+}

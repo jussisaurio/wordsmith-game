@@ -1,0 +1,115 @@
+// Logical tiles determine walking and reach. Artwork may extend above or
+// beside its base, so paint and pointer picking use the same anchored shapes.
+export const at=(x,y)=>x+15*y,xy=n=>[n%15,Math.floor(n/15)]
+export const center=n=>xy(n).map(v=>v*32+16)
+const spot=(x,y,options={})=>({n:at(x,y),...options})
+const actor=(x,y,offset)=>spot(x,y,{actor:true,offset,boxes:[[-20,-28,20,15]]})
+const surface=(x,y,options)=>spot(x,y,{surface:true,...options})
+// Tile rectangles include both corners. Pixel boxes are offsets from the
+// drawing anchor and exclude the right and bottom edges.
+function* cells([x,y,right=x,bottom=y]){
+ for(let j=y;j<=bottom;j++)for(let i=x;i<=right;i++)yield at(i,j)
+}
+const standard=[[1,2,13,8]]
+export const ferryBerths={
+ quay:{left:352,column:12,approach:11},island:{left:0,column:2,approach:3}
+}
+function deck({left,column}){
+ const dx=left+48-center(at(column,0))[0]
+ return {
+  skipper:actor(column,3,[dx,0]),
+  mate:actor(column,6,[dx,0]),
+  freight:spot(column,4,{offset:[dx+46,-4],boxes:[[-21,-42,21,16]],mobile:true}),
+  boat:spot(column,5,{offset:[dx+16,0],boxes:[[-64,-135,64,90]]})
+ }
+}
+const layouts={
+ inn:{
+  sites:{
+   bed:spot(10,2,{boxes:[[-28,-44,28,16]]}),keeper:actor(4,4)
+  },
+  walls:[[2,2]],
+  furniture:{shelf:surface(3,2),teaTable:surface(3,4,{raise:8})}
+ },
+ orchard:{
+  sites:{hive:spot(3,3,{footprint:[3,2,3,3]}),gardener:actor(9,4)}
+ },
+ square:{
+  sites:{spring:spot(7,5,{footprint:[6,4,8,5]}),mayor:actor(10,3)}
+ },
+ bakery:{
+  sites:{
+   oven:spot(11,2,{footprint:[10,2,12,2],boxes:[[-48,-80,48,16]]}),
+   baker:actor(6,3),dish:surface(3,3),counter:surface(4,3),output:spot(9,3,{raise:8})
+  },
+  furniture:{worktop:surface(5,3)}
+ },
+ mill:{
+  sites:{
+   axle:spot(5,2,{footprint:[3,2,8,2],boxes:[[-28,-45,29,18],[52,-71,104,0]]}),
+   chute:spot(9,2,{footprint:[9,2,10,2],boxes:[[-20,-45,22,18]]}),
+   miller:actor(8,4)
+  }
+ },
+ quay:{
+  ground:[[1,2,9,8],[10,4,10,5]],
+  sites:deck(ferryBerths.quay),
+  furniture:{celebration:surface(8,3,{raise:8,boxes:[[-22,-42,22,14]]}),woodshed:surface(4,3,{boxes:[[-21,-29,21,14]]})}
+ },
+ island:{
+  ground:[[4,2,13,8]],
+  sites:{...deck(ferryBerths.island),pip:actor(7,3),groom:actor(8,4),table:spot(7,6,{raise:8})},
+  walls:[[6,3],[8,3]]
+ }
+}
+
+function compile({ground=standard,sites,furniture={},walls=[]},room){
+ const walk=new Set(ground.flatMap(rect=>[...cells(rect)]))
+ const place=new Set(walk)
+ const deck=ferryBerths[room]
+ if(deck)for(let y=3;y<=6;y++)walk.add(at(deck.approach,y))
+ const footprint=new Map(),origins=new Map()
+ for(const n of walls.flatMap(rect=>[...cells(rect)])){walk.delete(n);place.delete(n)}
+ const entries=Object.entries(sites).map(([id,shape])=>({id,...shape})).concat(Object.values(furniture))
+ for(const shape of entries){
+  origins.set(shape.n,shape)
+  for(const n of shape.footprint?cells(shape.footprint):[shape.n]){
+   if(footprint.has(n))throw Error('Overlapping scenery at '+n)
+   footprint.set(n,shape.n)
+   walk.delete(n);place.delete(n)
+  }
+  if(shape.surface)place.add(shape.n)
+ }
+ return {walk,place,origins,footprint,entries}
+}
+const byRoom=fn=>Object.fromEntries(Object.entries(layouts).map(([room,spec])=>[room,fn(spec,room)]))
+const addresses=shapes=>Object.fromEntries(Object.entries(shapes||{}).map(([name,s])=>[name,s.n]))
+export const sites=byRoom(spec=>addresses(spec.sites))
+export const furniture=byRoom(spec=>addresses(spec.furniture))
+const geometry=byRoom(compile)
+export const floor=(room,n)=>geometry[room].walk.has(n)
+export const supportsPlacement=(room,n)=>geometry[room].place.has(n)
+export const shapeAt=(room,n)=>geometry[room].origins.get(n)
+export const siteAt=(room,n)=>shapeAt(room,n)?.id
+export function anchor(room,n){
+ const offset=shapeAt(room,n)?.offset
+ return offset?center(n).map((value,i)=>value+offset[i]):center(n)
+}
+function withinFloor(room,n,x,y){
+ if(!floor(room,n))return false
+ const [a,b]=center(n)
+ return Math.abs(x-a)<8&&Math.abs(y-b)<8
+}
+export function sceneryHit(room,x,y,isActive){
+ const raw=at(Math.floor(x/32),Math.floor(y/32))
+ const {entries,footprint}=geometry[room]
+ // A sailor's visible body owns its pixels in front of the ferry deck.
+ // Leave the central part of each walkable tile available for navigation.
+ if(withinFloor(room,raw,x,y))return raw
+ for(const {n,boxes,actor} of entries){
+  if(!boxes||actor&&!isActive(n))continue
+  const [a,b]=anchor(room,n)
+  if(boxes.some(([l,t,r,d])=>x>=a+l&&x<a+r&&y>=b+t&&y<b+d))return n
+ }
+ return footprint.get(raw)??raw
+}

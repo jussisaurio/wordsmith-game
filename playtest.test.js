@@ -1,0 +1,36 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+
+test('cold reader sees the scene and resumes through player inputs', t=>{
+ const dir=mkdtempSync(join(tmpdir(),'cold-read-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const run=(...actions)=>execFileSync(process.execPath,['playtest.js','reader',...actions],
+  {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
+ const start=run()
+ assert.match(start,/Pack: —/)
+ const png=readFileSync(start.split('\n')[0])
+ assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[960,640])
+ assert.match(start,/Miller — .+/)
+ assert.match(start,/Controls: Next \| Skip/)
+ const second=run('next')
+ assert.match(second,/Controls: Next \| Skip/)
+ assert.notEqual(start,second)
+ assert.match(run('back'),/Use next or skip/)
+ const playing=run('skip')
+ assert.doesNotMatch(playing,/Controls:.*(?:next|skip|take|split|join|place|pour)/i)
+ assert.match(run('click 216 329'),/Pack: WHEELBARROW/)
+ assert.match(run('right wheelbarrow'),/Pack: WHEEL \| BARROW/)
+ assert.match(run('wheel','barrow'),/Pack: WHEELBARROW/)
+ assert.match(run('right WHEELBARROW','wheel','click 350 155'),/Pack: BARROW/)
+ assert.match(run('barrow','click 287 350'),/Pack: —/)
+ assert.match(run('click 544 288'),/Miller — .+\nControls: Done/ )
+ assert.match(run('done'),/The Old Mill/)
+ const report=JSON.parse(run('--report'))
+ assert.deepEqual([report.pickupsBeforeUse,report.firstUse,report.firstWorldUse,report.peakPack],[1,4,9,2])
+ assert.deepEqual(report.placements,[11])
+ assert.deepEqual(report.events.map(e=>e.kind),['pickup','edit','edit','edit','use','place'])
+})

@@ -1,0 +1,179 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {gestures} from './town-gestures.js'
+
+// Run the actual pointer listeners with a deterministic clock. Keep native
+// clicks separate because browsers dispatch them after pointerup.
+function setup(t, pointerType='mouse'){
+ const listeners={}, calls=[]
+ function node(word){
+  return {
+   word,style:{},classList:{add(){},remove(){}},setPointerCapture(){},
+   closest(selector){return word&&selector.startsWith('#rack')?this:null}
+  }
+ }
+ const canvas=node(),button=node('TEACUP'),other=node('PAN'),pack=node()
+ pack.contains=target=>[pack,button,other].includes(target)
+ let hit=other,sceneId=9
+ const listen=(name,fn)=>{listeners[name]=fn}
+ const mocks={
+  window:{addEventListener:listen},innerWidth:1000,
+  document:{
+   addEventListener:listen,querySelector:()=>pack,createElement:()=>node(),
+   body:{append(){}},elementFromPoint:()=>hit
+  }
+ }
+ for(const [key,value] of Object.entries(mocks)){
+  const previous=Object.getOwnPropertyDescriptor(globalThis,key)
+  Object.defineProperty(globalThis,key,{configurable:true,value})
+  t.after(()=>previous?Object.defineProperty(globalThis,key,previous):delete globalThis[key])
+ }
+ t.mock.timers.enable({apis:['setTimeout']})
+ const record=type=>(...args)=>calls.push([type,...args])
+ const cancel=gestures({canvas,cell:()=>7,source:()=>button.word,sourceId:()=>sceneId,aim:record('aim'),
+  carry:record('carry'),collectInto:record('collectInto'),combine:record('combine'),separate:record('split'),preview(){},stopWalk(){}})
+ function fire(name,patch={}){
+  const event={
+   target:button,pointerId:1,isPrimary:true,pointerType,button:0,detail:1,clientX:0,clientY:0,
+   preventDefault(){this.prevented=true},stopPropagation(){this.stopped=true},...patch
+  }
+  listeners[name](event)
+  return event
+ }
+ return {fire,calls,cancel,canvas,pack,other,hover:node=>{hit=node},replace:()=>{sceneId++},tick:ms=>t.mock.timers.tick(ms)}
+}
+
+for(const device of ['mouse','touch']){
+ test(device+' dropping a world item on a word sends the exact inventory ID and cancels hold',t=>{
+  const {fire,calls,tick,canvas,other,hover}=setup(t,device)
+  other.key=17
+  hover({closest:selector=>other.closest(selector)})
+  fire('pointerdown',{target:canvas})
+  tick(150)
+  fire('pointermove',{target:canvas,clientX:25})
+  tick(900)
+  assert.deepEqual(calls,[])
+  fire('pointerup',{target:canvas,clientX:25})
+  assert.ok(fire('click',{target:canvas}).prevented)
+  assert.deepEqual(calls,[['collectInto',7,17]])
+ })
+ test(device+' dropping a world item on empty pack space only picks it up',t=>{
+  const {fire,calls,canvas,pack,hover}=setup(t,device)
+  fire('pointerdown',{target:canvas})
+  fire('pointermove',{target:canvas,clientX:25})
+  hover(pack)
+  fire('pointerup',{target:canvas,clientX:35})
+  assert.deepEqual(calls,[['aim',7,'take']])
+ })
+ test(device+' primary hold splits exactly once and consumes the follow-up click',t=>{
+  const {fire,calls,tick}=setup(t,device)
+  fire('pointerdown')
+  fire('pointermove',{clientX:3,clientY:2})
+  tick(250)
+  assert.deepEqual(calls,[])
+  tick(900)
+  fire('pointerup')
+  const click=fire('click')
+  assert.ok(click.prevented&&click.stopped)
+  assert.deepEqual(calls,[['split','TEACUP']])
+  fire('pointerdown')
+  tick(80)
+  fire('pointerup')
+  assert.ok(!fire('click').prevented)
+  tick(900)
+  assert.equal(calls.length,1)
+ })
+ test(device+' drag cancels the hold and joins once on drop',t=>{
+  const {fire,calls,tick}=setup(t,device)
+  fire('pointerdown')
+  tick(100)
+  fire('pointermove',{clientX:30})
+  tick(1200)
+  assert.deepEqual(calls,[])
+  fire('pointerup',{clientX:30})
+  assert.ok(fire('click').prevented)
+  assert.deepEqual(calls,[['combine','TEACUP','PAN']])
+ })
+}
+
+for(const device of ['mouse','touch'])test('holding a world item detaches without a second action on '+device,t=>{
+ const {fire,calls,tick,canvas}=setup(t,device)
+ const target={target:canvas}
+ fire('pointerdown',target)
+ tick(900)
+ fire('pointerup',target)
+ assert.ok(fire('click',target).prevented)
+ assert.deepEqual(calls,[['aim',7,'take']])
+})
+
+for(const reason of ['pointercancel','blur','escape']){
+ test(reason+' cancels pending hold',t=>{
+  const {fire,calls,tick,cancel}=setup(t)
+  fire('pointerdown')
+  tick(200)
+  if(reason==='escape')cancel()
+  else fire(reason)
+  tick(900)
+  fire('pointerup')
+  assert.deepEqual(calls,[])
+ })
+}
+
+test('keyboard activation is preserved when a hold emits no native pointer click',t=>{
+ const {fire,calls,tick}=setup(t,'touch')
+ fire('pointerdown')
+ tick(900)
+ fire('pointerup')
+ assert.ok(!fire('click',{detail:0}).prevented)
+ assert.deepEqual(calls,[['split','TEACUP']])
+})
+
+test('secondary mouse presses cannot start a second split timer',t=>{
+ const {fire,calls,tick}=setup(t)
+ fire('pointerdown',{button:2})
+ assert.ok(!fire('contextmenu',{button:2}).prevented)
+ tick(900)
+ fire('pointerup',{button:2})
+ assert.deepEqual(calls,[])
+})
+
+test('Escape during a drag suppresses the release click and leaves the next tap intact',t=>{
+ const {fire,calls,cancel}=setup(t)
+ fire('pointerdown')
+ fire('pointermove',{clientX:24})
+ cancel()
+ fire('pointerup',{clientX:24})
+ const click=fire('click')
+ assert.ok(click.stopped&&click.prevented)
+ assert.deepEqual(calls,[])
+ fire('pointerdown')
+ fire('pointerup')
+ assert.ok(!fire('click').prevented)
+})
+
+test('canceling a second touch preserves the primary hold',t=>{
+ const {fire,calls,tick}=setup(t,'touch')
+ fire('pointerdown')
+ tick(180)
+ const other={pointerId:2,isPrimary:false}
+ fire('pointerdown',other)
+ fire('pointercancel',other)
+ tick(900)
+ fire('pointerup')
+ assert.deepEqual(calls,[['split','TEACUP']])
+})
+
+for(const mode of ['hold','collect','carry','take']){
+ test('replacing a scene item with an identical word cancels '+mode,t=>{
+  const {fire,calls,canvas,pack,tick,replace,hover}=setup(t)
+  fire('pointerdown',{target:canvas})
+  if(mode==='carry')hover({destination:11,closest:()=>null})
+  if(mode==='take')hover(pack)
+  if(mode!=='hold')fire('pointermove',{target:canvas,clientX:32})
+  replace()
+  tick(600)
+  fire('pointerup',{target:canvas,clientX:32})
+  assert.ok(fire('click',{target:canvas}).prevented)
+  assert.deepEqual(calls,[])
+ })
+}

@@ -1,0 +1,279 @@
+import {celebration,woodshed,hearthShelf} from './town-furniture.js'
+import {valley} from './valley-ground.js'
+import {interior} from './town-inside.js'
+import {riverside,ferry,water} from './mill-ground.js'
+import {paint} from './room-art.js'
+import {drawWord} from './town-art.js'
+import {person} from './town-people.js'
+import {effect,confetti} from './town-fx.js'
+import {sites,siteAt,canPlace,floor,furniture} from './town-map.js'
+import {anchor,center,shapeAt,sceneryHit,ferryBerths} from './town-geometry.js'
+export {anchor,center}
+import {millArt} from './process-art.js'
+import {bakeryArt} from './bakery-art.js'
+import {active,matePose,pickupWord,tileItem,beeTarget,loaded,contents,measure} from './town-engine.js'
+
+const labels={axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
+function rect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h)}
+export {active}
+export function identify(s,n,mode){
+ const id=siteAt(s.room,n)
+ if(!active(s,n))return ''
+ const item=tileItem(s,n),word=item?.word
+ if(id==='bed'&&!s.awake)return 'Sleeping bear'
+ const part=pickupWord(s,n)
+ if(part&&part!==word)return (labels[id]||id)+' · '+part
+ if(loaded(s,item))return word+' holds '+measure(contents(s,item))
+ if(word)return word
+ if(id==='counter'||id==='dish')return ''
+ return labels[id]||id?.slice(0,1).toUpperCase()+id?.slice(1)
+}
+function cartLoad(s,w,item){
+ if(!s.world.catalog.has(w,'cart'))return null
+ const material=contents(s,item)?.material
+ return material&&!s.world.catalog.props(material).portable?material:null
+}
+function itemFrame(s,room,n,word){
+ const {id,raise=0}=shapeAt(room,n)||{}
+ const size=word==='CAKE'?56:id==='counter'||id==='oven'?32:id==='chute'?28:s.world.catalog.has(word,'cart')?40:['BED','WATER BED','BEDROCK','FLOWERBED'].includes(word)?44:32
+ const [x,y]=anchor(room,n)
+ return {x,y:y+12-size/2-raise,size}
+}
+export function hit(s,x,y){
+ const room=s.room
+ const raw=sceneryHit(room,x,y,n=>active(s,n))
+ if(active(s,raw))return raw
+ // Oversized movable sprites can project past their tile. Ignore the
+ // transparent margin but keep the entire height of stacked cargo clickable.
+ for(const [key,word] of Object.entries(s.objects[room]).reverse()){
+  const n=+key
+  if(shapeAt(room,n)?.boxes)continue
+  const frame=itemFrame(s,room,n,word)
+  const load=cartLoad(s,word,tileItem(s,n))
+  const top=frame.y-frame.size/2+(load?-frame.size*.425:3)
+  if(Math.abs(x-frame.x)<frame.size/2&&y>=top&&y<frame.y+frame.size/2)return n
+ }
+ return raw
+}
+export function draw(c,s,t,v){
+ const voyage=v.voyage
+ if(voyage&&t-voyage.time<2.1&&!v.reduceMotion){
+  v.carriedSprite=null
+  const p=(t-voyage.time)/2.1
+  const u=voyage.east?p:1-p
+  const progress=u*u*(3-2*u)
+  const offset=Math.round(800*progress)
+  water(c,t,offset)
+  for(const [room,x] of [['quay',-offset],['island',800-offset]]){
+   if(Math.abs(x)>=480)continue
+   c.save();c.translate(x,0);c.beginPath();c.rect(0,0,480,320);c.clip()
+   scene(c,s,t,{},room,true)
+   c.restore()
+  }
+  const start=ferryBerths.quay.left,end=800+ferryBerths.island.left
+  const x=Math.round(start+(end-start)*progress)-offset
+  ferry(c,t,x,offset)
+  crew(c,x,t,true)
+  const icon=iconPainter(c,s,t)
+  for(const n of Object.values(sites[s.room])){
+   if(!shapeAt(s.room,n)?.mobile)continue
+   const item=tileItem(s,n)
+   if(!item)continue
+   const frame=itemFrame(s,s.room,n,item.word)
+   icon(item.word,x+frame.x-ferryBerths[s.room].left,frame.y,frame.size,false,item)
+  }
+  const player=x+16+64*progress+32*Math.max(0,(progress-.86)/.14)
+  c.save();c.translate(player-18,151);c.scale(1.15,1.15)
+  paint(c,'hero',t,voyage.east?'right':'left',false);c.restore()
+  if(s.cargo){
+   c.save();c.translate(player+9,146);c.scale(1.2,1.2)
+   drawWord(c,s.cargo,t);c.translate(6,-6);c.scale(.7,.7);drawWord(c,s.world.child(s.towed).word,t);c.restore()
+  }
+  return
+ }
+ scene(c,s,t,v,s.room,false)
+}
+function drawActor(c,id,x,y,t,talking){
+ const flip=id==='mate'?-1:1
+ c.save();c.translate(x-flip*20,y-(flip<0?28:25));c.scale(flip*1.25,1.25)
+ person(c,id,t,talking);c.restore()
+}
+function crew(c,x,t,hauling){
+ for(const id of ['skipper','mate']){
+  const [a,b]=anchor('quay',sites.quay[id])
+  const shift=hauling&&id==='mate'?Math.round(4*Math.sin(t*16)):0
+  drawActor(c,id,x+a-ferryBerths.quay.left+shift,b,t,false)
+ }
+}
+function iconPainter(c,s,t){
+ function icon(w,x,y,size=32,fx=false,item=null){
+  c.save();c.translate(Math.round(x),Math.round(y))
+  if(fx){const {dx,dy}=effect(c,w,t,s.world.catalog);c.translate(dx,dy)}
+  const cargo=cartLoad(s,w,item)
+  c.translate(-size/2,-size/2);c.scale(size/32,size/32);drawWord(c,w,t,cargo?null:contents(s,item));c.restore()
+  if(cargo)icon(cargo,x,y-size/2,Math.round(size*.85))
+ }
+ return icon
+}
+function scene(c,s,t,v,room,background){
+ const items=s.objects[room],sp=sites[room]
+ if(['quay','mill'].includes(room))riverside(c,room,t,false,!background)
+ else if(['bakery','inn'].includes(room))interior(c,room,t,room==='bakery'&&s.heat)
+ else valley(c,room,t,!!items[sp.spring])
+ if(room==='island'){
+  c.save();c.beginPath();c.rect(0,0,127,320);c.clip();water(c,t);c.restore()
+  for(let i=0;i<320;i+=10)rect(c,125,i,5,9,'#744230')
+  if(!background)ferry(c,t,ferryBerths[room].left)
+ }
+ if(room==='mill')millArt(c,s,t)
+ const box=(x,y,w,h,color)=>rect(c,x,y,w,h,color)
+ const icon=iconPainter(c,s,t)
+ function glint(x,y,i){
+  const phase=(t*.68+i*.137)%1
+  const k=Math.round(Math.max(0,Math.sin(phase*Math.PI*2))*3)
+  box(x-1,y-1,3,3,'#2119349a');box(x-k,y,2*k+1,1,'#ffe593');box(x,y-k,1,2*k+1,'#fffada')
+ }
+ function stand(n){
+  const [x,y]=center(n)
+  box(x-15,y,30,11,'#3b1f32');box(x-12,y,24,7,'#905238')
+  box(x-18,y-6,36,9,'#522c34');box(x-16,y-5,32,5,'#e2944c')
+ }
+ if(room==='bakery'){
+  const [ox,oy]=center(sp.oven)
+  if(!s.heat){
+   const occupied=!!items[sp.oven]
+   const x=ox-(occupied?15:0)
+   if(occupied&&(s.fuel||s.ignition)){
+    box(x-8,oy-16,18,4,'#4e2c34')
+    box(x-8,oy-16,18,1,'#95604c')
+   }
+   if(s.fuel)icon(s.fuel,x,oy-(occupied?23:11),occupied?25:32)
+   if(s.ignition)icon(s.ignition,x,oy-(occupied?22:10),16)
+  }
+  stand(sp.output)
+  const [x,y]=center(sp.output)
+  box(x-18,y-8,36,6,'#fff2c7');box(x-18,y-3,36,2,'#db8767')
+ }
+ if(room==='quay'){
+  woodshed(box,...center(furniture[room].woodshed))
+  celebration(box,...center(furniture[room].celebration))
+ }
+ if(room==='inn'){
+  hearthShelf(box,...center(furniture[room].shelf))
+  stand(furniture[room].teaTable)
+  const [x,y]=center(sp.bed)
+  icon('BED',x,y-9,56,true)
+ }
+ if(room==='orchard'){const [x,y]=center(sp.hive);icon('HIVE',x,y-10,40)}
+ if(room==='island'){
+  const [x,y]=center(sp.table)
+  stand(sp.table);box(x-22,y-10,44,12,'#fff2c7');box(x-22,y-1,44,2,'#db8767')
+
+ }
+ for(const [id,n] of Object.entries(sp)){
+  if(!shapeAt(room,n)?.actor)continue
+  if(background?['mate','skipper'].includes(id):!active(s,n))continue
+  const [x,y]=anchor(room,n)
+  drawActor(c,id,x,y,t,v.talk===n)
+ }
+ for(const [i,w] of Object.entries(items)){
+  const n=+i,[x,y]=anchor(room,n),id=siteAt(room,n)
+  if(background&&shapeAt(room,n)?.mobile)continue
+  if(room==='bakery'&&s.baking>0&&s.baking<1&&n===s.bakeSource)continue
+  if(id==='hive')icon(w,x+9,y+6,21,false,tileItem(s,n,room))
+  else if(id==='axle'||id==='bed')continue
+  else if(id!=='spring'){
+   const frame=itemFrame(s,room,n,w)
+   const lift=v.lift===n&&!v.reduceMotion?Math.round(3*Math.min(1,(t-v.liftStart)*9)):0
+   if(lift)box(x-10,y+9,20,3,'#21193477')
+   icon(w,frame.x,frame.y-lift,frame.size,true,tileItem(s,n,room))
+  }
+  glint(x+11,y-18,n)
+ }
+ if(background)return
+ if(room==='bakery')bakeryArt(c,s,t,center)
+ if(room==='orchard'){
+  const dest=Number(beeTarget(s)??sp.hive),[x,y]=center(dest)
+  for(let i=0;i<8;i++){
+   const a=x+Math.sin(t*2.7+i*2.4)*(19+i),b=y-8+Math.cos(t*3+i*8)*14
+   box(a,b,5,3,'#2c1723');box(a+1,b,2,2,'#ffd43f');box(a,b-2,3,2,'#fff8c7')
+  }
+ }
+ const mate=matePose(s)
+ if(mate.phase!=='aboard'&&mate.room===room)drawMate(c,mate,t,v.reduceMotion,icon,box)
+ if(v.focus!=null&&v.hover!==v.focus){
+  const [a,b]=anchor(room,v.focus)
+  box(a-5,b-23,11,2,'#83fad6');box(a-3,b-21,7,2,'#83fad6');box(a-1,b-19,3,2,'#83fad6')
+ }
+ if(v.hover>=0&&(floor(room,v.hover)||canPlace(room,v.hover)||active(s,v.hover))){
+  const [x,y]=anchor(room,v.hover)
+  if(v.mode==='place'&&v.word&&(canPlace(room,v.hover)||shapeAt(room,v.hover)?.mobile)&&!items[v.hover]){
+   c.save();c.globalAlpha=.6;icon(v.word,x,y);c.restore()
+  }
+  for(const a of [-1,1])for(const b of [-1,1]){
+   const color=v.mode==='take'?'#86ffcc':'#ffe49e'
+   box(x+15*a,y+15*b,-6*a,-b,color);box(x+15*a,y+15*b,-a,-6*b,color)
+  }
+ }
+ // A short recoil at the contact point acknowledges a refused action.
+ if(v.rebuff&&t-v.rebuff.time<.32){
+  const [a,b]=anchor(room,v.rebuff.n),u=(t-v.rebuff.time)/.32
+  const x=a+Math.round(4*Math.sin(u*4*Math.PI)*(1-u))
+  for(const i of [-1,1])for(const j of [-1,1]){
+   box(x+14*i,b+14*j,-6*i,-2*j,'#ff9877')
+   box(x+14*i,b+14*j,-2*i,-6*j,'#ff9877')
+  }
+ }
+ const f=Math.min(1,(t-v.last)/.116)
+ const [x,y]=center(v.from).map((u,i)=>Math.round(u+(center(s.pos)[i]-u)*f))
+ v.carriedSprite=null
+ if(s.cargo){
+  const side=x>360||active(s,s.pos+1)?-1:1
+  const cx=x+side*28
+  v.carriedSprite={id:s.towed.id,x:cx,y}
+  icon(s.cargo,cx,y-(v.overSprite&&!v.reduceMotion?3:0),40,false,s.towed)
+ }
+ c.save();c.translate(x-19,y-23);c.scale(1.1875,1.1875);paint(c,'hero',t,v.face,f<1);c.restore()
+ if(s.ending&&room==='island')confetti(c,t)
+}
+
+function drawMate(c,{phase,from,to,source,u},t,still,icon,box){
+ const [x,y]=center(from)
+ if(phase==='run'){
+  const [a,b]=center(to)
+  const stride=still?0:Math.sin(Math.PI*u)
+  const dx=Math.round(x+(a-x)*u),dy=Math.round(y+(b-y)*u)
+  box(dx-13,dy+7,26,4,'#29172965')
+  c.save();c.translate(dx,dy-9-Math.round(4*stride))
+  if(a>x)c.scale(-1,1)
+  icon('AWAKE',0,0,40)
+  c.restore()
+  return
+ }
+ if(phase==='rise'){
+  const lift=still?0:Math.sin(Math.PI*u)
+  c.save();c.translate(x,y-20-5*lift);c.scale(-1,1);icon('AWAKE',0,0,44);c.restore()
+  box(x-22,y-45,3,9,'#fff5bd');box(x-22,y-34,3,3,'#fff5bd')
+  return
+ }
+ if(phase==='sleep'){
+  icon('BEAR',x,y-20,46)
+  c.fillStyle='#fff5bd';c.font='bold 11px Georgia';c.fillText('z',x-27,y-34-(t*8%14))
+  return
+ }
+ // A pair of scent trails curls from the actual lure toward his nose.
+ const [sx,sy]=center(source),sign=sx>x?1:-1
+ const sniff=still?0:Math.sin(Math.PI*u*2)**4
+ c.save();c.translate(x+sign*sniff*3,y-20-sniff*3)
+ if(sign>0)c.scale(-1,1)
+ icon('BEAR',0,0,46)
+ c.restore()
+ for(let i=0;i<2;i++)for(let k=0;k<8;k++){
+  const p=(still?.6:u*1.6)-i*.48-k*.045
+  if(p<0||p>1)continue
+  const curl=Math.sin(p*10+i)*4
+  const a=sx+(x+sign*19-sx)*p+curl
+  const b=sy-8+(y-sy-9)*p-16*Math.sin(p*Math.PI)
+  box(a,b,3,2,k<3?'#fff5bd':'#ffce67b0')
+ }
+}

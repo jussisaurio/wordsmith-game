@@ -1,0 +1,296 @@
+import {atlas} from './town-atlas.js'
+import {createFoley} from './town-foley.js'
+import {TownSession} from './town-interactions.js'
+import {premise} from './town-engine.js'
+import {exits,names,sites} from './town-map.js'
+import {draw,active,identify,hit,anchor} from './town-view.js'
+import {drawWord} from './town-art.js'
+import {opening,weddingLines} from './town-lines.js'
+import {person} from './town-people.js'
+import {speak,hush} from './npc-voice.js'
+import {gestures} from './town-gestures.js'
+const $=q=>document.querySelector(q),canvas=$('#world'),ctx=canvas.getContext('2d')
+ctx.imageSmoothingEnabled=false
+let session=new TownSession(undefined,renderEvent),s=session.state
+let t=0,held='',until=0,party=0,previous=0,room,ending
+let v={reduceMotion:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,mode:'',word:null,from:s.pos,face:'up',last:-1,hover:-1,talk:null,focus:null}
+const chat=$('#conversation')
+const foley=createFoley(),effects=$('#effects')
+let audible=true
+for(const type of ['pointerdown','keydown','click'])document.addEventListener?.(type,foley.unlock,true)
+effects.onclick=()=>{
+ audible=!audible
+ effects.setAttribute('aria-pressed',String(audible))
+ effects.title=(audible?'Mute':'Enable')+' sound effects and voices'
+ foley.mute(!audible)
+ if(audible)foley.play('select')
+ else hush()
+}
+let speech=null,page=0
+function showLine(){
+ const line=speech.lines[page]
+ $('#speaker').textContent=speech.speaker
+ $('#line').textContent=line
+ $('#line').setAttribute('data-quoted',String(/^“.*”$/s.test(line)))
+ $('#next').textContent=page+1===speech.lines.length?'Done':'Next ▸'
+ $('#skip').hidden=speech.lines.length===1
+ if(audible)speak(speech.id,line)
+}
+function endChat(){
+ hush();speech=null;v.talk=null;chat.close()
+}
+$('#next').onclick=()=>++page<speech.lines.length?showLine():endChat()
+$('#skip').onclick=endChat
+chat.oncancel=e=>{e.preventDefault();endChat()}
+chat.onclick=e=>{if(e.target.closest('.chat'))$('#next').click()}
+function say(text){
+ const conversation=text?.lines
+ $('#speech').textContent=conversation?'':text||''
+ until=!conversation&&text?t+6:0
+ if(conversation){
+  held='';session.stop()
+  speech=text;page=0;v.talk=sites[s.room][text.id]
+  if(!chat.open)chat.showModal()
+  showLine()
+ }
+}
+function renderEvent(event){
+ if(event.effect)foley.play(event.effect)
+ if(event.type==='process'&&session.pending)return
+ if(event.type==='step'){
+  v.voyage=null
+  v.from=event.from;v.last=t
+  v.face=({1:'right','-1':'left',15:'down','-15':'up'})[event.to-event.from]
+  return
+ }
+ if(room!==s.room){
+  const gate=exits(room).find(e=>e.to===s.room)
+  navigate()
+  if(gate?.fixture&&!v.reduceMotion)v.voyage={time:t,east:gate.d==='E'}
+ }
+ if(event.type==='result'){
+  if(event.result===false){
+   if(event.n!=null)v.rebuff={n:event.n,time:t}
+   else recoil()
+  }
+  say(event.result===true?'':event.result)
+ }
+ if(!ending&&s.ending){ending=s.ending;party=t+.8}
+ hud()
+}
+function hud(){
+ v.overSprite=null
+ const rack=$('#rack')
+ const focus=document.activeElement?.key
+ rack.replaceChildren()
+ const items=session.inventory
+ rack.className=items.length>6?'compact':''
+ $('#size').textContent=items.length+(items.length===1?' word':' words')
+ $('#size').hidden=!items.length
+ for(const {word,id,selected,load,parts} of items){
+  const b=document.createElement('button'),icon=document.createElement('canvas')
+  b.type='button';b.setAttribute('aria-pressed',selected)
+  icon.width=icon.height=32;drawWord(icon.getContext('2d'),word,0,load)
+  b.append(icon)
+  if(parts){
+   const text=document.createElement('strong')
+   for(const segment of [word.slice(0,parts[0].length),word.slice(parts[0].length)]){
+    const piece=document.createElement('i')
+    piece.textContent=segment;text.append(piece)
+   }
+   b.setAttribute('aria-label',word)
+   b.append(text)
+  }else b.append(word)
+  if(load?.amount){
+   const label=document.createElement('span')
+   label.textContent='holds '+load.material
+   b.setAttribute('aria-label',word+' holds '+load.material)
+   b.append(label)
+  }
+  b.word=word;b.key=id
+  b.onclick=()=>session.select(id)
+  b.oncontextmenu=e=>{e.preventDefault();session.separate(id)}
+  rack.append(b)
+  if(focus===id)b.focus()
+ }
+ const choices=$('#choices')
+ choices.replaceChildren()
+ for(const {key,word,load,label} of session.outcomes){
+  const b=document.createElement('button')
+  b.type='button'
+  if(word){
+   const icon=document.createElement('canvas')
+   icon.width=icon.height=32
+   drawWord(icon.getContext('2d'),word,0,load)
+   b.append(icon)
+   b.setAttribute('aria-label',label)
+   const name=document.createElement('strong')
+   name.textContent=word
+   if(load){
+    const detail=document.createElement('small')
+    detail.textContent='holds '+load.material
+    name.append(detail)
+   }
+   b.append(name)
+  }else b.textContent=key
+  b.onclick=()=>session.resolve(key)
+  choices.append(b)
+ }
+ v.word=session.selectedWord
+ const origin=session.origin
+ $('#return').hidden=!origin
+ if(origin)$('#return').textContent='Return to '+short[origin.room]
+ updatePointer()
+}
+const short={bakery:'Bakery',mill:'Mill',inn:'Inn',orchard:'Orchard',square:'Square',quay:'Quay',island:'Island'}
+function navigate(){
+ v.voyage=null
+ room=s.room
+ const nav=$('nav')
+ nav.replaceChildren()
+ $('h1').textContent=names[s.room]
+ canvas.setAttribute('aria-label',names[s.room])
+ for(const e of exits(s.room)){
+  const b=document.createElement('button')
+  b.className=e.d
+  if(e.fixture){b.destination=e.n;b.style.top='87%'}
+  const arrow={E:' →',W:'← ',N:'↑ ',S:' ↓'}[e.d]
+  b.textContent=['N','W'].includes(e.d)?arrow+short[e.to]:short[e.to]+arrow
+  b.onclick=()=>session.exit(e.d)
+  nav.append(b)
+ }
+ v.hover=-1;v.talk=null;v.rebuff=null;v.from=s.pos;v.last=-1;held=''
+ hud()
+}
+const guides={
+ explore:'Tap to walk, take or interact',
+ carrying:'Drag a word or select it and tap a target · Hold a compound to split it',
+ selected:'Tap a target to use or place · Tap the selected word to cancel',
+ split:'Tap a target to use or place · Hold the selected word to split it',
+ unpack:'Tap a target to use or place · Hold the selected word to empty it',
+ detach:'Tap to operate · Hold to detach',
+ choose:'Pick the result you want',
+ drag:'Release over another word or a spot in the world'
+}
+function updatePointer(){
+ const tip=$('#pointer')
+ const text=v.overSprite?.word||(v.hover<0?'':identify(s,v.hover,v.mode))
+ tip.style.visibility=text?'visible':'hidden'
+ const movable=!v.mode&&!session.selected&&v.hover>=0&&session.source(v.hover)
+ const mode=v.mode?'drag':movable&&session.detachable(v.hover)?'detach':session.controlMode
+ if(v.guide!==mode){v.guide=mode;$('#guide').textContent=guides[mode]}
+ const next=movable?v.hover:null
+ if(v.lift!==next){v.lift=next;v.liftStart=t}
+ canvas.style.cursor=v.mode?'grabbing':movable||v.overSprite?'grab':v.hover>=0&&active(s,v.hover)?'pointer':'default'
+ if(!text)return
+ const [x,y]=v.overSprite?[v.carriedSprite.x,v.carriedSprite.y-14]:anchor(s.room,v.hover)
+ tip.textContent=text
+ tip.style.left=Math.max(9,Math.min(91,x/4.8))+'%'
+ tip.style.top=Math.max(24,y-26)/3.2+'%'
+}
+function point(e){
+ const r=canvas.getBoundingClientRect()
+ return [480*(e.clientX-r.left)/r.width,320*(e.clientY-r.top)/r.height]
+}
+const cell=e=>hit(s,...point(e))
+// The carried sprite and its rack tile share one input target. Give the
+// underlying scene priority when aiming at a fixture or a loose object.
+function rackAt(e){
+ const sprite=v.carriedSprite
+ if(!sprite||v.mode||session.selected||active(s,cell(e)))return
+ const [x,y]=point(e)
+ if(Math.abs(x-sprite.x)>15||y<sprite.y-35||y>sprite.y+16)return
+ return [...$('#rack').children].find(b=>b.key===sprite.id)
+}
+function hover(e){
+ v.hover=cell(e);v.overSprite=rackAt(e);updatePointer()
+}
+canvas.onpointerdown=e=>{if(e.pointerType==='touch')hover(e)}
+canvas.onpointermove=hover
+canvas.onpointerleave=()=>{v.hover=-1;v.overSprite=null;updatePointer()}
+canvas.onclick=e=>{
+ const b=rackAt(e)
+ if(b)session.select(b.key)
+ else session.target(cell(e))
+}
+canvas.oncontextmenu=e=>{
+ e.preventDefault()
+ const b=rackAt(e)
+ if(b)session.separate(b.key)
+ else session.target(cell(e),'take')
+}
+$('#return').onclick=()=>session.restore()
+function recoil(){
+ $('#rack').animate([{transform:'translateX(3px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:110,iterations:2})
+}
+const cancelDrag=gestures({canvas,cell,rackAt,
+ aim:(...args)=>session.target(...args),carry:(a,b)=>session.carry(a,b),
+ collectInto:(n,key)=>session.collectInto(n,key),
+ combine:(a,b)=>session.combine(a,b),separate:key=>session.separate(key),
+ stopWalk:()=>session.pause(),source:n=>session.source(n),sourceId:n=>session.sourceId(n),
+ preview:(word,n)=>{v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
+})
+$('#map').onclick=()=>{
+ const chart=$('#chart')
+ chart.replaceChildren()
+ for(const {room,column,row} of atlas()){
+  const l=document.createElement('span')
+  l.style.gridColumn=column;l.style.gridRow=row
+  l.textContent=short[room]
+  if(room===s.room)l.classList.add('here')
+  for(const {d} of exits(room)){
+   if(d==='S')l.classList.add('below')
+   if(d==='E')l.classList.add('next')
+  }
+  chart.append(l)
+ }
+ $('#atlas p').textContent=premise
+ $('#atlas').showModal()
+}
+$('#reset').onclick=()=>{$('#confirm').returnValue='';$('#confirm').showModal()}
+$('#confirm').onclose=()=>{
+ if($('#confirm').returnValue!=='restart')return
+ session=new TownSession(undefined,renderEvent);s=session.state;party=0;ending=null;navigate();say(opening)
+}
+function celebration(){
+ const lines=weddingLines(s)
+ $('#vows').replaceChildren(...lines.map(text=>{const el=document.createElement('p');el.textContent=text;return el}))
+ $('#wedding').showModal()
+}
+const keys={a:'W',d:'E',w:'N',s:'S',arrowleft:'W',arrowright:'E',arrowup:'N',arrowdown:'S'}
+onkeydown=e=>{
+ if($('dialog[open]')||e.repeat&&v.voyage)return
+ const k=e.key.toLowerCase()
+ if(e.ctrlKey||e.metaKey||e.altKey)return
+ if(keys[k]){e.preventDefault();held=k;session.move(keys[k])}
+ if(e.repeat)return
+ if(k==='escape'){cancelDrag();session.cancel();hud()}
+ if(k==='x')session.separate()
+ if(k==='m')$('#map').click()
+ if(k==='e'){
+  const n=session.nearby()
+  if(n!==undefined)session.target(n,e.shiftKey?'take':undefined)
+ }
+}
+onkeyup=e=>{if(held===e.key.toLowerCase()){held='';session.move(null)}}
+onblur=()=>{held='';cancelDrag();session.pause()}
+function frame(ms){
+ const dt=previous?Math.min(.1,(ms-previous)/1000):0;previous=ms; t=ms/1000
+ if(v.voyage&&t-v.voyage.time>=2.1)v.voyage=null
+ if($('dialog[open]')==null){
+  session.tick(dt)
+  v.focus=session.focus
+  if(until&&t>until){v.talk=null;say('')}
+  if(party&&t>=party){party=0;celebration()}
+ }
+ if(speech)session.updateProcesses(dt)
+ if(speech&&$('#portrait')){
+  const face=$('#portrait').getContext('2d')
+  face.clearRect(0,0,32,32)
+  person(face,speech.id,t,true)
+ }
+ draw(ctx,s,t,v)
+ requestAnimationFrame(frame)
+}
+for(const type of ['pointerdown','keydown'])document.addEventListener?.(type,e=>{if(!e.repeat)v.voyage=null},true)
+navigate();say(opening);requestAnimationFrame(frame)

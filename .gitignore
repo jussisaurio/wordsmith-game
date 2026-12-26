@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.local-audit/
+.env
+.env.*
+.DS_Store
+*.log
+*.pem
+*.key
+__pycache__/
+combinations.html
+TOWN_COMBINATIONS.md

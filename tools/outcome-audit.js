@@ -1,0 +1,48 @@
+// Synthetic contract probe. Isolate proposals from travel and source scarcity.
+// Recreate the same snapshot for every alternative, never commit two choices
+// against the same starting items.
+import {pathToFileURL} from 'node:url'
+import {runWordFuzz} from './word-fuzz.js'
+import {start,worldOutcomes,interact,travel,pairOutcomes,pair} from '../town-engine.js'
+import {pack} from '../town-world.js'
+import {sites} from '../town-map.js'
+import {props} from '../town-catalog.js'
+
+export function auditOutcomes(words=runWordFuzz({dict:[]}).words){
+ const report={fixtures:0,inventory:0,failures:[]}
+ const portable=words.filter(w=>props(w).portable)
+ function probe(group,location,inputs,preview,commit){
+  const fresh=()=>{
+   const s=start()
+   if(location)travel(s,location.room,s.pos)
+   if(!s.world.apply(inputs.map(w=>[w,pack])))throw Error('Invalid audit setup '+inputs)
+   return s
+  }
+  const s=fresh()
+  const before=s.world.all()
+  const choices=preview(s)
+  if(before.length!==s.world.all().length||s.world.all().some((it,i)=>it!==before[i]))
+   report.failures.push({location,inputs,reason:'preview mutated ownership'})
+  for(const {key} of choices){
+   report[group]++
+   if(commit(fresh(),key)===false)report.failures.push({location,inputs,key,reason:'rejected after preview'})
+  }
+ }
+ for(const word of portable){
+  for(const [room,points] of Object.entries(sites)){
+   for(const [fixture,n] of Object.entries(points)){
+    probe('fixtures',{room,fixture},[word],s=>worldOutcomes(s,n,word),(s,key)=>interact(s,n,key,word))
+   }
+  }
+  for(const other of portable){
+   if(other===word)continue
+   probe('inventory',null,[word,other],s=>pairOutcomes(s,word,other),(s,key)=>pair(s,word,other,key))
+  }
+ }
+ return report
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ const {fixtures,inventory,failures}=auditOutcomes()
+ console.log('Checked',fixtures,'fixture actions and',inventory,'inventory actions.',failures.length,'failures.')
+ if(failures.length){console.error(failures.slice(0,20));process.exitCode=1}
+}

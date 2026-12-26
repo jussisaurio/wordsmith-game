@@ -1,0 +1,31 @@
+import {sites,at} from './town-map.js'
+
+// Scenario data. A fixture exposes only the operations and slots declared here.
+export const fixtures={
+ axle:{mount:'rotor',operate:true},
+ chute:{material:'FLOUR',outlet:'grain',support:'container'},
+ spring:{reservoir:'WATER'},
+ dish:{surface:true},
+ counter:{support:'container',surface:true},
+ oven:{support:'bakeware',ports:['fuel','ignition']},
+ baker:{recipient:true,deliveries:{BUTTER:'counter',FLOUR:'counter',BATTER:'counter'}},
+ output:{output:true},
+ bed:{lure:'fragrant',sniff:['food','dessert'],radius:3,wake:true},
+ hive:{lure:'bloom',radius:6,guard:true},
+ boat:{passage:true,speaker:'skipper',deck:['freight']},
+ freight:{surface:true,parking:true},
+ mate:{requiresCrew:true},
+ pip:{receive:'tiered'},
+ table:{surface:true,receive:'tiered',final:true}
+}
+export const mill={room:'mill',input:sites.mill.axle,outlet:sites.mill.chute,slot:'grain',product:'FLOUR'}
+export const mixtures=[{inputs:['FLOUR','BUTTER'],vessel:'bakeware',product:'BATTER'}]
+export const kitchen={
+ room:'bakery',work:sites.bakery.oven,output:sites.bakery.output,
+ stations:[sites.bakery.counter,sites.bakery.dish,sites.bakery.oven,at(5,3)],
+ grain:mill.product,supply:'BUTTER',input:'BATTER',cookware:'bakeware',product:'CAKE',seconds:2.5
+}
+export const production={mills:[mill],kitchens:[kitchen]}
+export const wedding={room:'island',recipient:'pip',table:sites.island.table,distance:2,line:'You came!'}
+export const commute={rooms:['inn','square','bakery','quay'],start:sites.inn.bed,end:sites.quay.mate,
+ sniff:1.55,rise:.65,stride:.105}

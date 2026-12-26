@@ -1,0 +1,22 @@
+{
+  "name": "wordsmith",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 serve.py",
+    "test": "node --test",
+    "audit": "node tools/outcome-audit.js",
+    "audit:interactions": "node tools/interaction-audit.js",
+    "fuzz:town": "node tools/town-fuzz.js",
+    "fuzz:words": "node tools/word-fuzz.js",
+    "fuzz": "npm run fuzz:words && npm run fuzz:town",
+    "audit:outcomes": "node tools/outcome-audit.js",
+    "audit:combinations": "node tools/combinations-report.js",
+    "build": "vite build && node -e \"require('node:fs').renameSync('dist/town.html','dist/index.html')\"",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "vite": "^8.4.6"
+  }
+}

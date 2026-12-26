@@ -1,0 +1,208 @@
+// Exhaust the small spelling state space rather than sampling random strings.
+// Each witness consumes particular tile occurrences. Geography, conversations
+// and carrying constraints belong to the separate player-action fuzzer.
+import {existsSync, readFileSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import {contains, join, splits} from '../engine.js'
+import {combination, splitParts} from '../town-engine.js'
+import {sources} from '../town-map.js'
+import {mill, mixtures, kitchen, fixtures} from '../town-rules.js'
+import {has} from '../town-catalog.js'
+import {engages} from '../mill-power.js'
+
+const defaultLists=['/usr/share/dict/web2','/usr/share/dict/web2a']
+const normalize=s=>s.trim().replace(/\s+/g,' ').toUpperCase()
+const spelling=/^[A-Z]+(?:[ -][A-Z]+)*$/
+
+function evidence(paths){
+ const entries=new Map()
+ for(const path of paths){
+  for(const line of readFileSync(path,'utf8').split('\n')){
+   const word=normalize(line)
+   if(spelling.test(word)&&!entries.has(word))entries.set(word,path)
+  }
+ }
+ return entries
+}
+
+// Enumerate non-spelling transformations separately. For instance, CAKE is
+// never added to an inventory that still contains the original BATTER.
+function processes({tiles,milled},visit){
+ const tool=tag=>tiles.find(word=>has(word,tag))
+ if(!milled){
+  const rotor=tiles.find(engages)
+  if(rotor)visit([], [mill.product], 'mill', [rotor])
+ }
+ for(const rule of mixtures){
+  const vessel=tool(rule.vessel)
+  if(vessel&&rule.inputs.every(word=>tiles.includes(word)))visit(rule.inputs,[rule.product],'mix',[vessel])
+ }
+ const gear=[kitchen.cookware,...fixtures.oven.ports].map(tool)
+ if(tiles.includes(kitchen.input)&&gear.every(Boolean))visit([kitchen.input],[kitchen.product],'bake',gear)
+}
+
+function search(start,town,limit){
+ const root={tiles:[...start].sort(),milled:false}
+ const key=node=>Number(node.milled)+'|'+node.tiles.join('|')
+ const seen=new Set([key(root)]),queue=[root]
+ const parts=new Map(),pairs=new Map(),words=new Set()
+ let capped=false
+ for(const node of queue){
+  const {tiles}=node
+  function visit(from,to,action,using){
+   const next=tiles.slice()
+   for(const word of from){
+    const i=next.indexOf(word)
+    if(i===-1)return
+    next.splice(i,1)
+   }
+   next.push(...to)
+   const state={tiles:next.sort(),milled:node.milled||action==='mill'}
+   const id=key(state)
+   if(seen.has(id))return
+   if(queue.length>=limit){capped=true;return}
+   seen.add(id)
+   queue.push({...state,parent:node,step:{action,from,to,...(using?{using}:{})}})
+  }
+  if(town)processes(node,visit)
+  for(const [i,left] of tiles.entries()){
+   if(i&&tiles[i-1]===left)continue
+   words.add(left)
+   if(!parts.has(left))parts.set(left,splitParts(left))
+   if(parts.get(left))visit([left],parts.get(left),'split')
+   for(const [j,right] of tiles.entries()){
+    if(i===j||j&&tiles[j-1]===right&&j-1!==i)continue
+    const id=left+'|'+right
+    if(!pairs.has(id))pairs.set(id,{left,right,result:combination(left,right),node})
+    const {result}=pairs.get(id)
+    if(result)visit([left,right],[result],'join')
+   }
+  }
+ }
+ return {states:seen.size,capped,words:[...words].sort(),pairs}
+}
+
+// Pair-level evidence for the design audit. Reuse the same town search as
+// runWordFuzz, without loading external spelling lists or serializing paths.
+export function townSupply(limit=30000){
+ return search(Object.values(sources).flatMap(Object.values),true,limit)
+}
+
+function witness(node){
+ const path=[]
+ for(;node.parent;node=node.parent)path.push(node.step)
+ return path.reverse()
+}
+
+function roundTrip(left,right,result){
+ const parts=splitParts(result)
+ if(!parts||![left+'|'+right,right+'|'+left].includes(parts.join('|'))){
+  return {left,right,result,actualSplit:parts??null,possibleSplits:splits(result)}
+ }
+}
+
+// Optional broad scan has no level-reachability claim. Split attested words at
+// each boundary rather than trying all pairs of ~50,000 game spellings.
+function generalGaps(entries){
+ const gaps=[]
+ const present=new Map()
+ function known(w){
+  if(!present.has(w))present.set(w,contains(w))
+  return present.get(w)
+ }
+ for(const [word,source] of entries){
+  if(known(word))continue
+  for(let i=1;i<word.length;i++){
+   const left=word.slice(0,i)
+   if(!known(left))continue
+   const right=word.slice(i+Number(word[i]===' '||word[i]==='-'))
+   if(known(right)&&!join(left,right))gaps.push({left,right,word,source})
+  }
+ }
+ return gaps
+}
+
+export function runWordFuzz({seeds,dict,limit=30000,general=false}={}){
+ const town=seeds===undefined
+ const start=town?Object.values(sources).flatMap(Object.values):seeds.map(normalize)
+ if(!start.length||start.some(w=>!spelling.test(w)))throw Error('Supply English seed words.')
+ if(!Number.isSafeInteger(limit)||limit<1)throw Error('The state limit must be a positive integer.')
+ const dictionaries=dict==null?defaultLists.filter(existsSync):[dict].flat()
+ const entries=evidence(dictionaries)
+ const {states,capped,words,pairs}=search(start,town,limit)
+ const gaps=[],roundTrips=[],checked=new Set()
+ let accepted=0
+ for(const {left,right,result,node} of pairs.values()){
+  if(result){
+   accepted++
+   const id=[left,right].sort().join('|')+'|'+result
+   if(!checked.has(id)){
+    checked.add(id)
+    const issue=roundTrip(left,right,result)
+    if(issue)roundTrips.push({...issue,path:witness(node)})
+   }
+  }
+  // Opposite order may be a different word. Spacing variants of an
+  // already playable spelling do not count as additional discoveries.
+  if(join(left,right))continue
+  for(const sep of ['',' ','-']){
+   const word=left+sep+right
+   if(entries.has(word)){
+    gaps.push({left,right,word,source:entries.get(word),path:witness(node),reverse:result})
+    break
+   }
+  }
+ }
+ const warnings=[]
+ if(!entries.size)warnings.push('No external vocabulary loaded. Use --dict PATH to check missing words.')
+ if(capped)warnings.push('State limit reached. Increase --limit for more coverage.')
+ const missingSeeds=[...new Set(start.filter(w=>!contains(w)))]
+ if(missingSeeds.length)warnings.push('Seed words outside game vocabulary: '+missingSeeds.join(', '))
+ return {scope:town?'town pool':'custom pool',start,dictionaries,entries:entries.size,states,capped,
+  words,orderedPairs:pairs.size,accepted,gaps,roundTrips,warnings,
+  ...(general?{generalGaps:generalGaps(entries)}:{})}
+}
+
+function cli(args){
+ const dict=[],seeds=[]
+ let limit
+ for(let i=0;i<args.length;i++){
+  const arg=args[i]
+  if(arg==='--dict'){
+   if(!args[i+1])throw Error('Expected --dict PATH')
+   dict.push(args[++i])
+  }else if(arg==='--limit')limit=Number(args[++i])
+  else if(arg==='--help'){
+   console.log('node tools/word-fuzz.js [--dict PATH] [--limit N] [--general] [--json] [WORD ...]')
+   return
+  }else if(!['--general','--json'].includes(arg)){
+   if(arg.startsWith('-'))throw Error('Unknown option '+arg)
+   seeds.push(arg)
+  }
+ }
+ const report=runWordFuzz({dict:dict.length?dict:undefined,seeds:seeds.length?seeds:undefined,limit,general:args.includes('--general')})
+ if(args.includes('--json'))return console.log(JSON.stringify(report,null,2))
+ const {scope,states,words,orderedPairs,accepted,gaps,roundTrips,warnings}=report
+ console.log(scope+' — '+states+' inventories, '+words.length+' words, '+orderedPairs+' ordered pairs, '+accepted+' accepted')
+ console.log('Spelling witnesses assume access to the source pool. Dictionary hits require review.')
+ for(const warning of warnings)console.warn(warning)
+ const reverse=gaps.filter(g=>g.reverse).length
+ console.log(report.entries+' external entries, '+(gaps.length-reverse)+' rejected candidates, '+reverse+' reverse-order collisions, '+roundTrips.length+' changed splits')
+ for(const g of gaps){
+  const trace=g.path.map(({from,to,action,using})=>{
+   const inputs=from.length?from.join('+'):action+' with '+using.join('+')
+   return inputs+'→'+to.join('+')
+  }).join(', ')
+  console.log('  '+g.left+' + '+g.right+' → '+g.word+(trace?'   ['+trace+']':'')+(g.reverse?'  reverse gives '+g.reverse:''))
+ }
+ for(const r of roundTrips)console.log('  '+r.left+' + '+r.right+' → '+r.result+' → '+(r.actualSplit?.join(' + ')??'unsplittable'))
+ if(report.generalGaps){
+  console.log(report.generalGaps.length+' lexicon-wide candidates, independent of supply. Use --json for all.')
+  // Show explicit boundaries before accidental divisions of single spellings.
+  const examples=report.generalGaps.filter(g=>[g.left+' '+g.right,g.left+'-'+g.right].includes(g.word))
+  for(const g of (examples.length?examples:report.generalGaps).slice(0,10))console.log('  '+g.left+' + '+g.right+' → '+g.word)
+ }
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ try{cli(process.argv.slice(2))}catch(e){console.error(e.message);process.exitCode=1}
+}

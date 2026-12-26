@@ -1,0 +1,91 @@
+// Object identity and ownership. An address is a tile, a fixture slot,
+// the pack, or the inside of a particular instance (never a spelling).
+export const pack='pack'
+export const towing='towing'
+export const square=(room,n)=>'tile:'+room+':'+n
+export const inside=item=>'inside:'+item.id
+export const slot=(room,n,name)=>square(room,n)+':'+name
+
+// Every address must round-trip without aliases. In particular inside:01
+// must not permit a second, invisible child for owner 1.
+function validLocation({at,word},draft,catalog){
+ if(at===pack)return catalog.props(word).portable
+ if(at===towing)return catalog.has(word,'cart')
+ if(!at.startsWith('inside:'))return /^tile:[\w-]+:(0|[1-9]\d*)(:[\w-]+)?$/.test(at)
+ const owner=draft.get(Number(at.slice(7)))
+ if(!owner||inside(owner)!==at||owner.at.startsWith('inside:'))return false
+ if(owner.at===pack&&!catalog.props(word).portable)return false
+ return catalog.fits(owner.word,word)
+}
+
+function indexLocations(draft,catalog){
+ const slots=new Map()
+ for(const item of draft.values()){
+  if(!validLocation(item,draft,catalog))return null
+  if(item.at===pack)continue
+  if(slots.has(item.at))return null
+  slots.set(item.at,item)
+ }
+ return slots
+}
+
+export class World {
+ #byId=new Map()
+ #next=1
+ #byAddress=new Map()
+ constructor(catalog,stock={}){
+  this.catalog=catalog
+  const initial=[]
+  for(const [room,items] of Object.entries(stock)){
+   for(const [n,word] of Object.entries(items))initial.push([word,square(room,n)])
+  }
+  if(!this.apply(initial))throw Error('Invalid starting layout')
+ }
+ all(){return [...this.#byId.values()]}
+ at(address){return this.#byAddress.get(address)}
+ child(item){return item&&this.at(inside(item))}
+ carried(key){
+  const tow=this.at(towing)
+  return tow&&(tow.id===key||tow.word===key)?tow:this.held(key)
+ }
+ held(key){
+  if(typeof key==='number'){
+   const item=this.#byId.get(key)
+   return item?.at===pack?item:undefined
+  }
+  return this.all().find(it=>it.at===pack&&it.word===key)
+ }
+ // Each edit is [existing instance or new spelling, destination or null].
+ // Validate the final layout before publishing, so a failed multi-object
+ // operation cannot lose an ingredient, leave a dangling load, or half-swap.
+ apply(edits){
+  const commit=this.prepare(edits)
+  return commit?commit():false
+ }
+ // Published indexes are immutable snapshots. A prepared transaction may
+ // only publish against the exact snapshot it validated.
+ prepare(edits){
+  const base=this.#byId
+  let next=this.#next
+  const draft=new Map(this.#byId),touched=new Set()
+  for(const [ref,at] of edits){
+   const create=typeof ref==='string'
+   if(!create&&(!ref||draft.get(ref.id)!==ref||touched.has(ref.id)))return false
+   if(create&&(!ref.trim()||!at))return false
+   const id=create?next++:ref.id,word=create?ref:ref.word
+   touched.add(id)
+   if(at===null)draft.delete(id)
+   else if(typeof at==='string'&&at.length)draft.set(id,Object.freeze({id,word,at}))
+   else return false
+  }
+  const slots=indexLocations(draft,this.catalog)
+  if(!slots)return false
+  return ()=>{
+   if(this.#byId!==base)return false
+   this.#byId=draft
+   this.#byAddress=slots
+   this.#next=next
+   return true
+  }
+ }
+}
