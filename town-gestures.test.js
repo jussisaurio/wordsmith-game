@@ -30,7 +30,7 @@ function setup(t, pointerType='mouse'){
  }
  t.mock.timers.enable({apis:['setTimeout']})
  const record=type=>(...args)=>calls.push([type,...args])
- const cancel=gestures({canvas,cell:()=>7,source:()=>button.word,sourceId:()=>sceneId,aim:record('aim'),
+ const cancel=gestures({canvas,cell:e=>e.clientX>=32?11:7,source:()=>button.word,sourceId:()=>sceneId,aim:record('aim'),
   carry:record('carry'),collectInto:record('collectInto'),combine:record('combine'),separate:record('split'),preview(){},stopWalk(){}})
  function fire(name,patch={}){
   const event={
@@ -167,7 +167,7 @@ for(const mode of ['hold','collect','carry','take']){
  test('replacing a scene item with an identical word cancels '+mode,t=>{
   const {fire,calls,canvas,pack,tick,replace,hover}=setup(t)
   fire('pointerdown',{target:canvas})
-  if(mode==='carry')hover({destination:11,closest:()=>null})
+  if(mode==='carry')hover(canvas)
   if(mode==='take')hover(pack)
   if(mode!=='hold')fire('pointermove',{target:canvas,clientX:32})
   replace()

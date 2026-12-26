@@ -1,3 +1,5 @@
+import {exits,names} from './town-map.js'
+import {center} from './town-geometry.js'
 // Offline player adapter. Runs the game's actual controller and canvas, with
 // a small substitute for DOM controls. Only persist player commands, never state.
 import {createCanvas} from '@napi-rs/canvas'
@@ -18,8 +20,8 @@ function element(textContent=''){
   setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
   open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
 }
-for(const k of ['h1','nav','scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','explore','vows','conversation','speaker','line','next','skip']){
- controls.set(['nav','h1'].includes(k)?k:'#'+k,element(k))
+for(const k of ['scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','explore','vows','conversation','speaker','line','next','skip']){
+ controls.set('#'+k,element(k))
 }
 Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})
 controls.set('#world',world)
@@ -33,7 +35,7 @@ const buttons=()=>['words','goal'].map(k=>$('#'+k)).filter(b=>!b.hidden).concat(
 const words=()=>$('#rack').children
 const text=b=>b.word||b['aria-label']||b.children.find(a=>typeof a==='string')||b.textContent
 const status=b=>!b.word?text(b):(b['aria-pressed']?'*':'')+text(b)+(b.children.find(a=>a?.textContent)?.textContent?' ('+b.children.find(a=>a?.textContent).textContent+')':'')
-const nav=()=>$('nav').children
+const passages=()=>exits(Object.keys(names).find(room=>names[room]===world['aria-label']))
 function tick(seconds){
  for(let i=0;i<Math.ceil(seconds*10);i++)frame(ms+=100)
 }
@@ -71,10 +73,14 @@ function play(action){
   return cursor
  }else if(verb==='esc')onkeydown({key:'Escape'})
  else{
-  const match=[...buttons(),...words(),...nav()].find(b=>text(b).replace(/[←↑↓→]/g,'').trim().toLowerCase()===action.toLowerCase())
+  const gate=passages().find(e=>e.d===action.toUpperCase()||e.to===action.toLowerCase())
+  if(gate){
+   const [x,y]=center(gate.n)
+   return play('click '+x*2+' '+y*2)
+  }
+  const match=[...buttons(),...words()].find(b=>text(b).toLowerCase()===action.toLowerCase())
   if(!match||match.disabled)throw Error('Control unavailable: '+action)
-  const travel=nav().includes(match)
-  match.click();tick(travel?4:.1)
+  match.click();tick(.1)
  }
 }
 // Review the visible pack after each command, ignoring selection changes.
@@ -138,7 +144,7 @@ function run(){
   console.log('Controls: '+next+($('#skip').hidden?'':' | Skip'))
   return
  }
- console.log($('h1').textContent,'|',nav().map(text).join('   '))
+ console.log(world['aria-label'],'|',passages().map(e=>e.d).join('   '))
  if(!$('#choices').children.length)console.log($('#speech').textContent)
  console.log($('#guide').textContent)
  console.log('Controls:',buttons().map(b=>status(b)+(b.disabled?' [disabled]':'')).join(' | '))

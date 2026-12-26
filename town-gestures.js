@@ -59,7 +59,7 @@ export function gestures({canvas,cell,rackAt,aim,carry,collectInto,combine,separ
   over?.classList.remove('over')
   over=dropTarget(hit,drag.b)
   over?.classList.add('over')
-  preview(drag.word,hit?.destination??(hit===canvas?cell(e):-1))
+  preview(drag.word,hit===canvas?cell(e):-1)
  })
  document.addEventListener('pointerup',e=>{
   if(!drag||drag.id!==e.pointerId)return
@@ -70,7 +70,7 @@ export function gestures({canvas,cell,rackAt,aim,carry,collectInto,combine,separ
   const hit=document.elementFromPoint(e.clientX,e.clientY)
   const other=dropTarget(hit,b)
   const to=other?.key??other?.word
-  const target=hit?.destination??(hit===canvas?cell(e):null)
+  const target=hit===canvas?cell(e):null
   if(!b){
    if(sourceId(n)!==sceneId||source(n)!==word)return
    if(to!=null)collectInto(n,to)

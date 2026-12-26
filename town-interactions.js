@@ -2,7 +2,7 @@
 // have the same behavior for the browser, replay and headless tests.
 import * as game from './town-engine.js'
 import {pack,towing} from './town-world.js'
-import {route,exits,walkable} from './town-map.js'
+import {route,exits,passageAt,walkable} from './town-map.js'
 
 const actions={Join:'join',Mix:'mix',take:'take',Pour:'unload',Transfer:'place',use:'crank'}
 export class TownSession {
@@ -110,6 +110,8 @@ export class TownSession {
  }
  target(n,verb,key=this.selected){
   const s=this.state
+  const path=passageAt(s.room,n)
+  if(path&&!verb&&key===this.selected&&!game.active(s,n))return this.exit(path.d)
   if(verb==='take')key=null
   verb=verb||game.defaultAction(s,n,key)
   const pickup=verb==='take'?this.sourceId(n):null
@@ -163,7 +165,10 @@ export class TownSession {
   const gate=exits(s.room).find(e=>e.d===this.direction&&e.approach===s.pos)
   if(gate){this.exit(gate.d);return}
   const dest=s.pos+({N:-15,S:15,E:1,W:-1})[this.direction]
-  if(walkable(s.world,s.room,dest))return dest
+  if(!walkable(s.world,s.room,dest))return
+  const path=passageAt(s.room,dest)
+  if(path?.d===this.direction){this.exit(path.d);return this.path?.steps.shift()}
+  return dest
  }
  updateProcesses(dt){
   const s=this.state

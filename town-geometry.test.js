@@ -98,3 +98,37 @@ test('foreground cargo and products take precedence over scenery behind them',()
  assert.ok(s.world.apply([[s.world.at(square('bakery',output)),null]]))
  assert.equal(hit(s,323,93),oven)
 })
+
+test('every open path crosses from the outer edge, threshold or last outward step',()=>{
+ const delta={N:-15,S:15,E:1,W:-1}
+ for(const room of Object.keys(sites))for(const gate of exits(room)){
+  if(gate.fixture)continue
+  const step=delta[gate.d]
+  const taps=[]
+  for(let n=gate.n;n!==gate.approach-step;n-=step)taps.push(n)
+  for(const tap of [...taps,null]){
+   const s=start(),g=new TownSession(s)
+   const startAt=gate.approach-step
+   travel(s,room,startAt)
+   assert.ok(floor(room,startAt))
+   if(tap===null){
+    g.move(gate.d)
+    g.tick(.13)
+    g.move(null)
+   }else g.target(hit(s,...center(tap)))
+   for(let i=0;i<20;i++)g.tick(.13)
+   assert.equal(s.room,gate.to,room+' '+gate.d+' via '+tap)
+   assert.equal(s.pos,gate.spawn)
+  }
+ }
+})
+
+test('walking near a passage does not trigger it, and walls stay closed',()=>{
+ const s=start(),g=new TownSession(s)
+ for(const n of [at(2,5),at(0,3),at(2,0)]){
+  g.target(hit(s,...center(n)))
+  for(let i=0;i<30;i++)g.tick(.13)
+  assert.equal(s.room,'mill')
+  assert.equal(s.pos,at(2,5))
+ }
+})

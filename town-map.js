@@ -26,6 +26,11 @@ export function exits(room){
   return {d,to,fixture,n:fixture?sites[room][fixture]:gates[d],approach:entry(room,d),spawn:entry(to,opposite[d])}
  })
 }
+// A path includes its last walkable tile and the opening beyond it.
+// The ferry has its own boarding, crew and cargo interactions.
+export function passageAt(room,n){
+ return exits(room).find(e=>!e.fixture&&distance(e.n,n)+distance(n,e.approach)===distance(e.n,e.approach))
+}
 export function obstructed(world,room,n){
  const item=world?.at(square(room,n))
  return !!item&&world.catalog.has(item.word,'obstacle')

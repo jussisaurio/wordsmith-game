@@ -2,7 +2,7 @@ import {journal} from './town-journal.js'
 import {createFoley} from './town-foley.js'
 import {TownSession} from './town-interactions.js'
 import {tileItem,premise} from './town-engine.js'
-import {exits,names,sites} from './town-map.js'
+import {exits,names,sites,passageAt} from './town-map.js'
 import {draw,active,identify,hit,anchor} from './town-view.js'
 import {drawWord} from './town-art.js'
 import {opening,weddingLines,discoveryRecap,joke} from './town-lines.js'
@@ -142,23 +142,10 @@ function hud(){
  v.word=session.selectedWord
  updatePointer()
 }
-const short={bakery:'Bakery',mill:'Mill',inn:'Inn',orchard:'Orchard',square:'Square',quay:'Quay',island:'Island'}
 function navigate(){
  v.voyage=null
  room=s.room
- const nav=$('nav')
- nav.replaceChildren()
- $('h1').textContent=names[s.room]
  canvas.setAttribute('aria-label',names[s.room])
- for(const e of exits(s.room)){
-  const b=document.createElement('button')
-  b.className=e.d
-  if(e.fixture){b.destination=e.n;b.style.top='87%'}
-  const arrow={E:' →',W:'← ',N:'↑ ',S:' ↓'}[e.d]
-  b.textContent=['N','W'].includes(e.d)?arrow+short[e.to]:short[e.to]+arrow
-  b.onclick=()=>session.exit(e.d)
-  nav.append(b)
- }
  v.hover=-1;v.talk=null;v.rebuff=null;v.from=s.pos;v.last=-1;held=''
  hud()
 }
@@ -181,7 +168,7 @@ function updatePointer(){
  if(v.guide!==mode){v.guide=mode;$('#guide').textContent=guides[mode]}
  const next=movable?v.hover:null
  if(v.lift!==next){v.lift=next;v.liftStart=t}
- canvas.style.cursor=v.mode?'grabbing':movable||v.overSprite?'grab':v.hover>=0&&active(s,v.hover)?'pointer':'default'
+ canvas.style.cursor=v.mode?'grabbing':movable||v.overSprite?'grab':v.hover>=0&&(active(s,v.hover)||passageAt(s.room,v.hover))?'pointer':'default'
  if(!text)return
  const [x,y]=v.overSprite?[v.carriedSprite.x,v.carriedSprite.y-14]:anchor(s.room,v.hover)
  tip.textContent=text
@@ -197,7 +184,7 @@ const cell=e=>hit(s,...point(e))
 // underlying scene priority when aiming at a fixture or a loose object.
 function rackAt(e){
  const sprite=v.carriedSprite
- if(!sprite||v.mode||session.selected||active(s,cell(e)))return
+ if(!sprite||v.mode||session.selected||active(s,cell(e))||passageAt(s.room,cell(e)))return
  const [x,y]=point(e)
  if(Math.abs(x-sprite.x)>15||y<sprite.y-35||y>sprite.y+16)return
  return [...$('#rack').children].find(b=>b.key===sprite.id)
