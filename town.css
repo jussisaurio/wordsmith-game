@@ -149,3 +149,19 @@ section:has(#choices:not(:empty)) #speech{display:none}
  .tools #effects,.tools #music{padding:5px}
  h1{left:34%}
 }
+
+/* Center a stable play area. Extra rows grow down the page, so a pickup
+   never moves the world under the next tap. Keep the rack free of nested
+   scrolling because every word is also a drag handle. */
+@media (orientation:portrait) and (max-width:680px){
+ body{min-height:100svh}
+ main{
+  --board-width:97vw;
+  width:var(--board-width);
+  height:min(100svh,calc(var(--board-width) * 2/3 + 360px));
+ }
+ .inventory{min-height:158px;align-content:flex-start}
+ #rack{width:100%;justify-content:flex-start}
+ #guide{min-height:2lh}
+ .W,.E{top:1.2%;transform:none}
+}
