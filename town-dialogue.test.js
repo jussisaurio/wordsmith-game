@@ -30,12 +30,12 @@ test('a visit without the cake, a return with it and free play have distinct con
  assert.match(speak(s,'skipper'),/made it to the island/)
  step('tap','table')
  assert.ok(s.ending)
- assert.match(speak(s,'pip'),/saved you a seat/)
+ assert.match(speak(s,'pip'),/broom/)
  assert.equal(speak(s,'groom'),'…')
- assert.match(speak(s,'skipper'),/Best man/)
+ assert.match(speak(s,'skipper'),/pear/)
  step('go','W')
  step('go','S')
- assert.match(speak(s,'baker'),/like the cake/)
+ assert.match(speak(s,'baker'),/broom/)
 })
 
 test('the skipper sees stowed cargo and Pip sees the same cake before delivery',()=>{
@@ -60,7 +60,7 @@ test('item reactions do not skip greetings or ask for another wedding cake after
  assert.match(speak(s,'pip','FLOWER'),/ear/)
  assert.match(speak(s,'pip'),/bake it yourself/)
  assert.match(speak(s,'pip','ROCK CAKE'),/More cake/)
- assert.match(speak(s,'pip'),/saved you a seat/)
+ assert.match(speak(s,'pip'),/broom/)
 })
 
 test('the wheel aside works whether loose or mounted',()=>{
@@ -198,4 +198,40 @@ test('the gardener sees the same bees and comb as the player, including blooms i
  assert.match(speak(s,'gardener'),/missing honeycomb/)
  interact(s,at(4,3),'take')
  assert.match(speak(s,'gardener'),/empty cells/)
+})
+
+test('the reception changes local stories without leaking into preparations',()=>{
+ const s=start()
+ s.awake=true
+ const cast=[
+  ['mill','miller','broom'],['bakery','baker','broom'],['island','pip','broom'],
+  ['inn','keeper','pear'],['orchard','gardener','pear'],['quay','skipper','pear']
+ ]
+ for(const [room,id] of cast){
+  travel(s,room,at(5,5))
+  assert.doesNotMatch(speak(s,id),/pear|broom/i)
+ }
+ s.ending='CAKE'
+ for(const [room,id,word] of cast){
+  travel(s,room,at(5,5))
+  const first=speak(s,id)
+  assert.ok(first.includes(word),id)
+  assert.notEqual(speak(s,id),first)
+  assert.equal(speak(s,id),first)
+ }
+})
+
+test('dialogue follows the speaker across rooms and word reactions leave the cursor alone',()=>{
+ const s=start()
+ s.awake=true
+ s.ending='CAKE'
+ travel(s,'island',at(5,5))
+ assert.ok(s.world.apply([['BED',pack]]))
+ assert.match(speak(s,'skipper'),/pear/)
+ assert.match(speak(s,'skipper','BED'),/berth/)
+ interact(s,sites.island.boat)
+ assert.equal(s.room,'quay')
+ const reply=interact(s,sites.quay.skipper)
+ assert.match(reply.lines[0],/bunk/)
+ assert.equal(reply.offer.direction,'E')
 })

@@ -1,7 +1,7 @@
 import {plan,result,options,describe,choose} from './town-interaction-plans.js'
 import {join,splits} from './engine.js'
 import {at,exits,names,sites,sources,floor,canPlace,distance} from './town-map.js'
-import {dialogue,reaction,failedOffer,talk,joke,isSpeaker} from './town-lines.js'
+import {dialogue,reaction,failedOffer,talk,resolveTalk,joke,isSpeaker} from './town-lines.js'
 import {World,pack,towing,inside,square,slot} from './town-world.js'
 import * as catalog from './town-catalog.js'
 import {fixtures,commute,wedding} from './town-rules.js'
@@ -22,7 +22,7 @@ export function start(definitions=catalog,layout=sources,scenario={}){
  }
  return processes({world:new World(definitions,layout),layout,sites:locations,bindings,
   deliveries:scenario.deliveries??[wedding],room:'mill',pos:at(7,6),
-  get made(){return this.world.createdWords},lastLine:{},awake:false,ending:null},scenario.production)
+  get made(){return this.world.createdWords},conversations:{},awake:false,ending:null},scenario.production)
 }
 export const tileItem=(s,n,room=s.room)=>s.world.at(square(room,n))
 export const tile=(s,n)=>tileItem(s,n)?.word
@@ -226,10 +226,9 @@ function dispense({s,n,f,held,addr}){
  if(f.outlet&&!millAt(s,n)?.milled&&supported(s,f,held)&&!s.world.child(held))return plan(s,'Transfer',[[held,addr]])
 }
 function converse(s,id,w){
- const key=square(s.room,s.sites[s.room][id])
- const reply=talk(s,id,w,s.lastLine[key])
+ const {reply,cursor}=resolveTalk(s,id,w)
  if(!w){
-  s.lastLine[key]=reply.lines[0]
+  if(cursor)s.conversations[id]=cursor
   const trip=exits(s.room).find(e=>e.fixture&&ruleAt(s,e.n).speaker===id)
   if(trip&&s.crewReady)return {...reply,offer:{label:'Sail to '+names[trip.to],direction:trip.d,decline:'Stay'}}
  }

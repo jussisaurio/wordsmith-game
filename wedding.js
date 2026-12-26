@@ -9,7 +9,7 @@ export const ceremony=[
  {duration:1.6,id:'pip',line:'I do.'},
  {duration:3.6,id:'officiant',line:'And do you promise to love him, in sickness and in…'},
  {duration:2.2,shot:'book',cue:'pause'},
- {duration:2.4,shot:'book',id:'officiant',line:'…and otherwise?'},
+ {duration:2.4,shot:'book',id:'officiant',line:'…wealth.'},
  {duration:1.6,id:'pip',line:'I do.'},
  {duration:2.4,shot:'cheer',cue:'applause'},
  {duration:2.5,shot:'group',id:'photographer',line:'A little closer together.'},
