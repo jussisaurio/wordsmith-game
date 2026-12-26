@@ -1,7 +1,7 @@
 import {plan,result,options,describe,choose} from './town-interaction-plans.js'
 import {join,splits} from './engine.js'
 import {at,exits,sites,sources,floor,canPlace,distance} from './town-map.js'
-import {dialogue,reaction,talk,joke,isSpeaker} from './town-lines.js'
+import {dialogue,reaction,failedOffer,talk,joke,isSpeaker} from './town-lines.js'
 import {World,pack,towing,inside,square,slot} from './town-world.js'
 import * as catalog from './town-catalog.js'
 import {fixtures,commute,wedding} from './town-rules.js'
@@ -111,14 +111,29 @@ export function unload(s){
  if(!cart||!load||!dest)return false
  return change(s,[[cart,pack],[load,dest]])
 }
-function delivery({s,n,f,held}){
+function alternativeOffer(ctx,order,gift){
+ const {s,n,f}=ctx
+ const related=order.alternatives?.some(tag=>s.world.catalog.has(gift.word,tag))
+ const containsGoal=splitParts(gift)?.some(word=>s.world.catalog.has(word,f.receive))
+ if(!related&&!containsGoal)return
+ const decline=()=>failedOffer(order.recipient,gift.word,'declined')
+ // Placing an item succeeds independently of the recipient accepting it.
+ return (n===order.table&&placement(ctx,decline))||plan(s,'Show',null,decline)
+}
+function delivery(ctx){
+ const {s,n,f,held}=ctx
  const order=s.deliveries.find(d=>d.room===s.room&&(d.table===n||s.sites[d.room][d.recipient]===n))
  if(!order||s.ending)return
  const {room,table,recipient,distance}=order
  const cart=held&&held.at!==towing?null:s.world.at(towing)
  const local=nearby(s,room,table,f.receive,distance+1)??nearby(s,room,s.sites[room][recipient],f.receive,distance+1)
  const gift=material(s,cart||held||tileItem(s,local,room))
- if(!gift||!s.world.catalog.has(gift.word,f.receive))return
+ if(!gift)return
+ if(!s.world.catalog.has(gift.word,f.receive))return alternativeOffer(ctx,order,gift)
+ const occupied=tileItem(s,table,room)
+ if(occupied&&occupied!==gift){
+  return plan(s,'Talk',null,()=>failedOffer(recipient,gift.word,'blocked',order.blocked))
+ }
  const moves=[[gift,square(room,table)]]
  if(cart)moves.push([cart,free(s)])
  return plan(s,'Give',moves,()=>{
@@ -197,7 +212,7 @@ function receive(s,n,held,verb){
  if(item)return transfer(s,held,item,verb)
  return plan(s,verb,[[material(s,held),dest]])
 }
-function recipient({s,f,held}){
+function recipient({s,f,held,id}){
  const name=f.deliveries[material(s,held).word]
  if(!name)return
  const n=s.sites[s.room][name]
@@ -210,6 +225,7 @@ function recipient({s,f,held}){
  }
  const surface=Object.values(s.sites[s.room]).find(k=>ruleAt(s,k).surface&&!tile(s,k))
  if(surface!=null)return receive(s,surface,held,'Give')
+ return plan(s,'Talk',null,()=>failedOffer(id,material(s,held).word,'blocked',f.blocked))
 }
 function dispense({s,n,f,held,addr}){
  const storage=f.outlet?slot(s.room,n,f.outlet):addr
@@ -317,7 +333,7 @@ function fixtureActions(ctx){
  if(f.outlet&&(!item||s.world.at(slot(s.room,n,f.outlet))))return options(dispense(ctx))
  const actions=rolePlans(ctx,offering)
  if(actions?.size)return actions
- if(isSpeaker(id))return options(plan(s,'Give',null,()=>converse(s,id,held.word)))
+ if(isSpeaker(id))return options(plan(s,'Show',null,()=>converse(s,id,held.word)))
  if(f.surface&&held.at!==towing)return
  // A dedicated fixture consumes the attempt even when its role rejects it.
  // Its contents cannot be edited behind the fixture's back.
@@ -329,7 +345,7 @@ function directActions({s,item,held,addr,id}){
  }
  return pairActions(s,held,item,addr,!id||heavy(s,item))
 }
-function placement({s,item,f,held,addr,id,n}){
+function placement({s,item,f,held,addr,id,n},after){
  if(f.support&&supported(s,f,held)){
   const edits=[[held,addr]]
   if(item)edits.push([item,pack])
@@ -337,7 +353,7 @@ function placement({s,item,f,held,addr,id,n}){
  }
  if(item||!(f.surface||!id&&canPlace(s.room,n)))return
  const order=s.deliveries.find(d=>d.room===s.room&&d.table===n)
- return plan(s,'Place',[[held,addr]],order?()=>reaction(order.recipient,held.word):null)
+ return plan(s,'Place',[[held,addr]],after??(order?()=>reaction(order.recipient,held.word):null))
 }
 function worldActions(ctx){
  const {s,n,item,held,f}=ctx

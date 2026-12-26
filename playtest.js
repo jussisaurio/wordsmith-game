@@ -20,7 +20,7 @@ function element(textContent=''){
   setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
   open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
 }
-for(const k of ['scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','explore','vows','conversation','speaker','line','next','skip']){
+for(const k of ['scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','explore','vows','conversation','speaker','line','outcome','next','skip']){
  controls.set('#'+k,element(k))
 }
 Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})
@@ -140,6 +140,7 @@ function run(){
  console.log('Pack:',words().map(status).join(' | ')||'—')
  if($('#conversation').open){
   console.log($('#speaker').textContent+' — '+$('#line').textContent)
+  if(!$('#outcome').hidden)console.log($('#outcome').textContent)
   const next=$('#next').textContent==='Done'?'Done':'Next'
   console.log('Controls: '+next+($('#skip').hidden?'':' | Skip'))
   return

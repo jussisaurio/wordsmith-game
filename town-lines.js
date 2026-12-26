@@ -65,7 +65,7 @@ const asides = {
   BUTTERFLY: 'I’d love to know what it thinks happened to the bread.',
   BUTTERCUP: 'I hold it under my chin. Apparently I like butter.',
   BUTTERFLOWER: 'A helpful bee has already brought toast.',
-  PANCAKE: 'A wedding cake viewed from directly above.',
+  PANCAKE: 'Breakfast, ironed flat.',
   FLYWHEEL: 'I’m getting dizzy on its behalf.',
   FIREWATER: 'I’ve just remembered a language I never learned.',
   FIREFLY: 'Someone’s up late reading a very small book.',
@@ -105,17 +105,17 @@ const replies = {
     'ROCK CAKE': 'My recipe! All the currants roll downhill.'
   },
   keeper: {
-    BEDPAN: 'Room three. Knock, then run.',
+    BEDPAN: 'Our most popular room service.',
     'WATER BED': 'I’m still paying off the last shipwreck upstairs.',
     BEDROCK: 'Deluxe. Comes with a blanket and a little chisel.',
     BED: 'There’s a charge for taking that past the stairs.',
     'BAR FLY': 'Evening, Len. The usual?',
     FIREWATER: 'That’s my best table varnish.',
-    TEACUP: 'If you find its saucer, tell it I’m sorry.'
+    TEACUP: 'The saucer left us for a better class of cup.'
   },
   mayor: {
     WATER: 'That belongs to the public. Are you the public?',
-    ROCK: 'We’ll unveil it on Thursday. Say a few words.',
+    ROCK: 'A fine statue of a smaller mountain.',
     ROW: 'Finally, an orderly queue.',
     'BAR FLY': 'Father?'
   },
@@ -136,33 +136,33 @@ const replies = {
     ROW: 'Those three can swim.',
     BED: 'We call that a berth and charge double.',
     'WATER BED': 'Had one of those once. Lost the ship.',
-    FIREWATER: 'Tell the innkeeper I’ll have my varnish back.',
+    FIREWATER: 'I know that smell. The innkeeper’s table varnish.',
     'BAR FLY': 'Len’s barred. He knows why.'
   },
   mate: {
-    COMB: 'Start at my ears. We’ll break for lunch around the shoulders.',
+    COMB: 'Last time I combed my fur, I found a teaspoon.',
     HONEY: 'I could smell that in my dream.',
     BED: 'Five minutes. You can time me by the tide.',
     'HONEY CAKE': 'I’ll just have the bit between the top and the bottom.'
   },
   groom: {
-    COMB: 'Oh, thank goodness. I’ve been parting it with a fork.',
+    COMB: 'I’ve been using a fork. It shows, doesn’t it?',
     'ROCK CAKE': 'Did the rest get eaten on the way?',
     FIREWATER: 'I’ve already said yes twice. I’d like to remember the third one.'
   },
   pip: {
     FLOWER: 'Behind your ear. Just like old times.',
     BUTTERCUP: 'You always did know my favourite.',
-    'CAKE BAR': 'Lovely. Now cut it into forty.',
+    'CAKE BAR': 'I’ve seen bigger crumbs.',
     'HONEYCOMB CAKE': 'There seems to be rather a lot of air per guest.',
     'CAKE PAN': 'You’ve brought the packaging.',
     CUPCAKE: 'That’s my slice. Where’s everybody else’s?',
     PANCAKE: 'Who sat on my wedding cake?',
     'HONEY CAKE': 'That’ll feed the bees. What about the guests?',
     'ROCK CAKE': 'I count six currants and forty guests.',
-    TEACAKE: 'Save that for breakfast tomorrow.',
-    BEDPAN: 'You remembered! We can return the other six.',
-    WHEELBARROW: 'You got us a carriage!'
+    TEACAKE: 'That’s breakfast. Where’s the wedding cake?',
+    BEDPAN: 'We got six of those. All from the same aunt.',
+    WHEELBARROW: 'Is that our wedding carriage?'
   }
 }
 
@@ -239,6 +239,12 @@ function lines(s, id,scene) {
       return ['There you are! Where’s the wedding cake?', 'Forty guests. Forty forks. No wedding cake.']
     default: return ['Lovely day for it.']
   }
+}
+// Outcome captions are never voiced. Reactions alone say nothing about ownership.
+export function failedOffer(id,word,reason,line){
+ const reply=line?dialogue(id,line):reaction(id,word)||dialogue(id,'That’s not quite what I had in mind.')
+ const text=reason==='declined'?reply.speaker+' won’t accept '+word+'.':word+' wasn’t delivered.'
+ return {...reply,outcome:{kind:reason,word,text}}
 }
 export function reaction(id,word){
  const line=replies[id]?.[word]

@@ -133,7 +133,7 @@ function randomAction(g,rng){
    const held=s.world.held(w.id)
    if(held&&(s.world.child(held)||inventory.find(i=>i.id===held.id)?.parts))possible.push(['split',w])
    for(const v of words)if(v.id!==w.id)for(const opt of pairChoices(s,w.id,v.id))possible.push(['pair',w,v,opt])
-   for(const k of points)for(const opt of choices(s,sites[s.room][k],w.id))if(opt!=='Give')possible.push(['use',w,k,opt])
+   for(const k of points)for(const opt of choices(s,sites[s.room][k],w.id))if(opt!=='Show'&&opt!=='Talk')possible.push(['use',w,k,opt])
   }
   if(possible.length)for(let i=0;i<5;i++)pool.push(choose(possible))
  }

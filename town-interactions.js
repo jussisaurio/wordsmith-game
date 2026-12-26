@@ -4,7 +4,7 @@ import * as game from './town-engine.js'
 import {pack,towing} from './town-world.js'
 import {route,exits,passageAt,walkable} from './town-map.js'
 
-const actions={Join:'join',Mix:'mix',take:'take',Pour:'unload',Transfer:'place',use:'crank'}
+const actions={Show:'select',Talk:'select',Join:'join',Mix:'mix',take:'take',Pour:'unload',Transfer:'place',use:'crank'}
 export class TownSession {
  constructor(state=game.start(),notify=()=>{}){
   this.state=state

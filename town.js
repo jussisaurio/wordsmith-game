@@ -51,6 +51,8 @@ function say(text){
  until=!conversation&&text?t+6:0
  if(conversation){
   held='';session.stop()
+  $('#outcome').textContent=text.outcome?.text??''
+  $('#outcome').hidden=!text.outcome
   speech=text;page=0;v.talk=sites[s.room][text.id]
   if(!chat.open)chat.showModal()
   showLine()

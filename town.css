@@ -70,6 +70,7 @@ dialog p{font:18px/1.35 Georgia;text-wrap:balance}
 #speaker{font:700 14px monospace;text-transform:uppercase;letter-spacing:1.6px;margin:0 0 6px;color:var(--gold)}
 #line{margin:0;line-height:1.35}
 #line[data-quoted=true]{font-style:italic;color:#ffdfa0;border-left:2px solid #deb372;padding-left:10px}
+#outcome{margin:12px 0 0;padding-top:10px;border-top:1px solid #ffce8152;color:var(--gold);font:600 14px/1.4 system-ui;text-align:center}
 #conversation footer{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:8px}
 #skip{border:0;background:transparent;color:#bbcad0}
 #next{color:#172b3b;background:var(--gold);min-width:83px}

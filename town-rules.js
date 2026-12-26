@@ -8,7 +8,7 @@ export const fixtures={
  dish:{surface:true},
  counter:{support:'container',surface:true},
  oven:{support:'bakeware',ports:['fuel','ignition']},
- baker:{recipient:true,deliveries:{BUTTER:'counter',FLOUR:'counter',BATTER:'counter'}},
+ baker:{recipient:true,blocked:"There’s no room left on my counter.",deliveries:{BUTTER:'counter',FLOUR:'counter',BATTER:'counter'}},
  output:{output:true},
  bed:{lure:'fragrant',sniff:['food','dessert'],radius:3,wake:true},
  hive:{lure:'bloom',radius:6,guard:true},
@@ -26,6 +26,6 @@ export const kitchen={
  grain:mill.product,supply:'BUTTER',input:'BATTER',cookware:'bakeware',product:'CAKE',seconds:2.5
 }
 export const production={mills:[mill],kitchens:[kitchen]}
-export const wedding={room:'island',recipient:'pip',table:sites.island.table,distance:2,line:'My cake! You really did bake it yourself!'}
+export const wedding={room:'island',recipient:'pip',alternatives:['dessert'],blocked:'There’s already something on the cake stand.',table:sites.island.table,distance:2,line:'My cake! You really did bake it yourself!'}
 export const commute={rooms:['inn','square','bakery','quay'],start:sites.inn.bed,end:sites.quay.mate,
  sniff:1.55,rise:.65,stride:.105}
