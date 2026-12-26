@@ -1,11 +1,9 @@
-import {sites} from './town-map.js'
 // The weighted idler takes up the slack in the lower belt run.
 const ink='#20192f',oak='#673336',copper='#ac5835',apricot='#e99246',
  gold='#ffd06a',cream='#fff0b0',white='#fffee2',iron='#49526a',steel='#8bafbb',silver='#daede1'
 
 export function millArt(c,s,t){
  const {angle,speed,progress,shaft,latched,tension}=s.mill
- const full=!!s.bin.amount
  const turning=Math.abs(speed)>.01
  const grinding=latched&&turning&&progress<1
  const r=(x,y,w,h,color)=>{
@@ -154,31 +152,28 @@ export function millArt(c,s,t){
  }
  r(235,16,2,14,'#fff6b965');r(239,16,1,8,'#fff6b947')
  box(229,10,39,6,gold,copper)
- // Grain is milled continuously into a single loose mound in the trough.
+ // Unfinished grain stays behind glass. The scene draws actual outlet inventory.
  box(275,50,16,9,apricot,iron)
  box(286,39,36,24,gold,copper)
  box(289,41,30,20,steel,'#382f42')
- r(291,43,2,16,'#edfaff48')
  box(298,61,13,7,gold,oak);r(301,66,7,2,ink)
  box(286,72,37,21,apricot,oak)
  r(288,74,33,12,'#382338')
- const backedUp=full&&s.objects.mill[sites.mill.chute]
- const mound=progress<1?progress:Number(full)
- if(mound){
-  for(let i=-16;i<=16;i++){
-   const h=Math.round((15-Math.abs(i)*.53+Math.cos(i*.5))*mound)
-   if(!h)continue
-   r(304+i,(backedUp?59:85)-h,1,h,cream)
-   r(304+i,(backedUp?59:85)-h,1,Math.min(h,3),white)
-  }
- }
  box(285,85,39,7,gold,copper)
  for(const x of [288,319])r(x,87,2,3,oak)
+ if(progress<1){
+  const level=Math.round(progress*15)
+  if(level){
+   r(291,59-level,26,level,'#d59b52')
+   r(291,59-level,26,1,gold)
+  }
+ }
+ r(292,43,2,16,'#edfaff48')
  if(grinding){
   for(let i=0;i<11;i++){
    const k=(i*.39+t*2.7)%1
    const x=304+Math.sin(i*18)*(2+k*5)
-   r(x,68+k*(16-13*progress),1,2,i%3?cream:white)
+   r(x,43+k*14,1,2,i%3?cream:white)
    r(295+i*2,43+(i*3+t*18)%16,1,1,white)
   }
  }

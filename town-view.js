@@ -11,7 +11,7 @@ import {anchor,center,shapeAt,sceneryHit,ferryBerths} from './town-geometry.js'
 export {anchor,center}
 import {millArt} from './process-art.js'
 import {bakeryArt} from './bakery-art.js'
-import {active,matePose,pickupWord,tileItem,beeTarget,loaded,contents,measure} from './town-engine.js'
+import {active,matePose,pickupWord,outletItem,tileItem,beeTarget,loaded,contents,measure} from './town-engine.js'
 
 const labels={axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
 function rect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -42,7 +42,7 @@ function itemFrame(s,room,n,word){
 export function hit(s,x,y){
  const room=s.room
  const raw=sceneryHit(room,x,y,n=>active(s,n))
- if(active(s,raw))return raw
+ // Movable sprites are painted over the scenery. Test them in reverse paint order.
  // Oversized movable sprites can project past their tile. Ignore the
  // transparent margin but keep the entire height of stacked cargo clickable.
  for(const [key,word] of Object.entries(s.objects[room]).reverse()){
@@ -170,6 +170,13 @@ function scene(c,s,t,v,room,background){
 
  }
  for(const [id,n] of Object.entries(sp)){
+  const product=outletItem(s,n,room)
+  if(product){
+   const [x,y]=anchor(room,n)
+   const top=items[n]?y-29:y-3
+   icon(product.word,x,top,28,true,product)
+   glint(x+11,top-11,n)
+  }
   if(!shapeAt(room,n)?.actor)continue
   if(background?['mate','skipper'].includes(id):!active(s,n))continue
   const [x,y]=anchor(room,n)

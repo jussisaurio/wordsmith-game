@@ -88,3 +88,13 @@ test('custom cart and cargo definitions govern the clickable silhouette',()=>{
  assert.equal(hit(s,x,y-37),at(5,6),'center of the parked load')
  assert.equal(hit(s,x+9,y-37),at(5,6),'top of the parked load')
 })
+
+test('foreground cargo and products take precedence over scenery behind them',()=>{
+ const {output,oven}=sites.bakery
+ const s=start(undefined,{bakery:{[output]:'CAKE'}})
+ travel(s,'bakery',at(7,6))
+ assert.equal(hit(s,323,93),output)
+ assert.equal(hit(s,...anchor('bakery',oven)),oven)
+ assert.ok(s.world.apply([[s.world.at(square('bakery',output)),null]]))
+ assert.equal(hit(s,323,93),oven)
+})

@@ -141,9 +141,13 @@ function delivery({s,n,f,held}){
   return dialogue(recipient,order.line)
  })
 }
+export function outletItem(s,n,room=s.room){
+ const outlet=binding(s,n,room)?.f.outlet
+ return outlet&&s.world.at(slot(room,n,outlet))
+}
 function sourceAt(s,n){
  const f=ruleAt(s,n)
- const supply=f.outlet&&s.world.at(slot(s.room,n,f.outlet))
+ const supply=outletItem(s,n)
  if(supply)return supply
  const ports=[...(f.ports||[])].reverse()
  return s.world.at(square(s.room,n))||ports.map(key=>s.world.at(slot(s.room,n,key))).find(Boolean)

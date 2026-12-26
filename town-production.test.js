@@ -85,3 +85,34 @@ test('an occupied outlet cannot swallow another machine’s product',()=>{
 test('two machines cannot claim the same fixture',()=>{
  assert.throws(()=>town({},{mills:[mill,{...mill,input:mill.input+1}]}),/Two production ports/)
 })
+
+test('the tray shows exactly the available pickup across a stopped and restarted batch',async t=>{
+ const {createCanvas}=await import('@napi-rs/canvas')
+ const {draw,anchor,hit}=await import('./town-view.js')
+ const {pickupWord,defaultAction}=await import('./town-engine.js')
+ const original=globalThis.OffscreenCanvas
+ globalThis.OffscreenCanvas=function(w,h){return createCanvas(w,h)}
+ t.after(()=>{if(original)globalThis.OffscreenCanvas=original;else delete globalThis.OffscreenCanvas})
+ const s=start(undefined,{mill:{[mill.input]:'WATERWHEEL'}})
+ const c=createCanvas(480,320).getContext('2d')
+ const [x,y]=anchor(s.room,mill.outlet)
+ const tray=()=>{
+  draw(c,s,1,{from:s.pos,last:0,face:'down'})
+  return c.getImageData(x-16,y-10,32,20).data
+ }
+ const empty=tray()
+ advance(s,4.8)
+ assert.ok(s.mill.progress>.95&&!s.milled)
+ assert.equal(interact(s,mill.input,'take'),'WATERWHEEL')
+ advance(s,10)
+ assert.equal(pickupWord(s,mill.outlet),undefined)
+ assert.deepEqual(tray(),empty)
+ assert.notEqual(interact(s,mill.input,'use','WATERWHEEL'),false)
+ advance(s,3)
+ assert.equal(interact(s,mill.input,'take'),'WATERWHEEL')
+ assert.notDeepEqual(tray(),empty)
+ const n=hit(s,x,y)
+ assert.equal(pickupWord(s,n),'FLOUR')
+ assert.equal(interact(s,n,defaultAction(s,n)),'FLOUR')
+ assert.deepEqual(tray(),empty)
+})
