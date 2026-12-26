@@ -34,3 +34,15 @@ test('the missing first mate stays silent even when offered a familiar word',()=
  const after=checkpoint('after')
  for(const word of ['COMB','BED',null])assert.equal(talk(after,'mate',word).silent,true)
 })
+test('the two substitutions agree across inspection, conversation and gifts',async()=>{
+ const {identify}=await import('./town-view.js')
+ const s=checkpoint('after')
+ for(const [role,word] of [['mate','PEAR'],['groom','BROOM']]){
+  assert.equal(identify(s,s.sites.island[role]),word)
+  for(const gift of [null,'COMB','FIREWATER']){
+   const reply=talk(s,role,gift)
+   assert.equal(reply.speaker,word)
+   assert.equal(reply.silent,true)
+  }
+ }
+})

@@ -10,10 +10,22 @@ import {drawPhoto} from './wedding-photo.js'
 export function drawWedding(c,film,t,reduce){
  const {shot,id,duration}=film.beat
  const p=Math.min(1,film.time/duration)
+ if(shot==='posing')return drawPhoto(c,1,false)
  if(shot==='photo'){
   drawPhoto(c,reduce?1:film.exposure)
   if(!reduce&&p<.1){c.fillStyle='rgba(255,251,227,'+(1-p*10)+')';c.fillRect(0,0,480,320)}
   return
+ }
+ if(shot==='close'||shot==='ears'){
+  c.save()
+  c.translate(240,160);c.scale(7,7);c.translate(-16,-16)
+  if(shot==='close'){
+   c.save();c.translate(-32,-187);ferry(c,t,0);c.restore()
+  }else{
+   c.save();c.translate(-288,-107);valley(c,'island',t,false);c.restore()
+  }
+  person(c,'mate',t,shot==='ears',shot==='close')
+  c.restore();return
  }
  if(shot==='deck'){
   c.save()
@@ -36,7 +48,7 @@ export function drawWedding(c,film,t,reduce){
   for(const x of [154,326])c.fillRect(x-13,130,26,1)
   c.restore();return
  }
- const changed=shot==='changed',book=shot==='book',group=shot==='group'||shot==='squeeze'
+ const changed=shot==='changed',book=shot==='book',group=shot==='group'
  const wide=shot==='ready'||shot==='cheer'||group
  const zoom=changed?3:book?2.75:wide?1.55:2
  c.save()
@@ -52,8 +64,8 @@ export function drawWedding(c,film,t,reduce){
   else if(kind==='officiant')officiant(c,t,talking,book)
   else if(kind==='photographer')photographer(c,t,talking)
   else {
-   person(c,kind,t,talking)
-   if(kind==='pip')bouquet(c,16,24,changed,t)
+   person(c,kind,t,talking,changed)
+   if(kind==='pip')bouquet(c,16,24)
   }
   c.restore()
  }

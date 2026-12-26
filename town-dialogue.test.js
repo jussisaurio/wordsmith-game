@@ -31,7 +31,7 @@ test('a visit without the cake, a return with it and free play have distinct con
  step('tap','table')
  assert.ok(s.ending)
  assert.match(speak(s,'pip'),/saved you a seat/)
- assert.match(speak(s,'groom'),/married/)
+ assert.equal(speak(s,'groom'),'…')
  assert.match(speak(s,'skipper'),/Best man/)
  step('tap','boat')
  step('go','S')

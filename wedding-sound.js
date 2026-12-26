@@ -110,20 +110,12 @@ const cues={
    note(t,850-t*4600,.095,.17)
    note(t+.018,1370,.052,.09)
   }
- }),
- rattle:()=>synth(1,(note,snap)=>{
-  for(const t of [0,.066,.094,.36,.405,.48]){
-   const f=1380+Math.random()*510
-   snap(t,.08,.048)
-   note(t,f,.35,.081,2.46)
-   note(t,f*.723,.49,.054,3.14)
-  }
  })
 }
 export function weddingSound(cue){
  if(cue==='end'||cue==='reset'){
   silence()
-  setScore(null,cue==='end'?2**(-1/12):1)
+  setScore(null)
   return
  }
  if(cue==='start'){

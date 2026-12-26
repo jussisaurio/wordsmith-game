@@ -1,3 +1,4 @@
+import {replacement} from './wedding-cast.js'
 import {engages} from './mill-power.js'
 import {kitchen,mill,wedding} from './town-rules.js'
 import {square} from './town-world.js'
@@ -221,7 +222,6 @@ function lines(s, id,scene) {
     case 'mate':
       return ['I was awake. I heard myself snoring.', 'I love weddings. They always save me a slice.']
     case 'groom':
-      if (scene.served) return ['We’re married! Even the gulls clapped.']
       return ['I practised my vows on a gull. It accepted.', 'If you see it coming, cough.']
     case 'pip':
       if (scene.served) return ['I saved you a seat next to me. And a very big slice.', 'He’s lovely, isn’t he? Terribly nervous around gulls.']
@@ -242,7 +242,8 @@ export function reaction(id,word){
 }
 export function talk(s,id,word,previous) {
   const scene=weddingScene(s)
-  if(scene.served&&id==='mate')return {...dialogue(id,'…'),silent:true}
+  const prop=replacement(id,scene.served)
+  if(prop)return {...dialogue(id,'…'),speaker:prop,silent:true}
   if(scene.served&&id===wedding.recipient&&word&&s.world.catalog.has(word,'dessert')){
     return dialogue(id,'More cake? I knew I could count on you.')
   }

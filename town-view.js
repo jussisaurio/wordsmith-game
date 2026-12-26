@@ -1,3 +1,4 @@
+import {replacement} from './wedding-cast.js'
 import {celebration,woodshed,hearthShelf} from './town-furniture.js'
 import {valley} from './valley-ground.js'
 import {interior} from './town-inside.js'
@@ -20,6 +21,8 @@ export function identify(s,n,mode){
  const id=siteAt(s.room,n)
  if(!active(s,n))return ''
  const item=tileItem(s,n),word=item?.word
+ const prop=replacement(id,s.ending)
+ if(prop)return prop
  if(id==='bed'&&!s.awake)return 'Sleeping bear'
  const part=pickupWord(s,n)
  if(part&&part!==word)return (labels[id]||id)+' · '+part

@@ -13,13 +13,12 @@ export const ceremony=[
  {duration:1.6,id:'pip',line:'I do.'},
  {duration:2.4,shot:'cheer',cue:'applause'},
  {duration:2.5,shot:'group',id:'photographer',line:'A little closer together.'},
- {duration:2.4,shot:'squeeze',id:'mate',line:'Can you see both my ears?'},
- {duration:1.7,shot:'squeeze',id:'photographer',line:'Hold still.'},
+ {duration:2.4,shot:'ears',id:'mate',line:'Can you see both my ears?'},
+ {duration:2.4,shot:'posing',id:'photographer',line:'Hold still.'},
  {duration:5,shot:'photo',cue:'flash'},
- {duration:2.7,shot:'changed',id:'pip',line:'Thank you for the cake.'},
- {duration:3,shot:'changed',id:'pip',line:'I knew I could count on you.',cue:'rattle'},
+ {duration:2.7,shot:'changed',id:'pip',line:'Oh, that’s a lovely one of him.'},
  {duration:3.2,shot:'deck',id:'skipper',line:'Come on, lad. Give us a hand with the ropes.'},
- {duration:2.3,shot:'deck'},
+ {duration:2.7,shot:'close'},
  {duration:3.3,shot:'chapter'}
 ]
 export class Wedding {

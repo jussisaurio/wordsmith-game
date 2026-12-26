@@ -2,7 +2,7 @@
 const ink='#201b31',plum='#493047',slate='#405069',blue='#899cb4',silver='#c4d6db',
  white='#fffbec',cream='#fff0bb',gold='#ffd063',wine='#902f42',red='#df453e',peach='#ff9480'
 
-export function drawPhoto(c,progress){
+export function drawPhoto(c,progress,changed=true){
  c.save()
  c.scale(2,2)
  const r=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
@@ -58,6 +58,31 @@ export function drawPhoto(c,progress){
  oval(92,88,41,60,slate);oval(92,88,39,59,silver)
  oval(93,92,34,53,blue)
  for(const x of [55,60,65])for(let y=70;y<121;y+=7)r(x,y+x%8,2,2,white)
+ if(changed){
+  // The groom's red tie stays at the same height on the broom handle.
+  for(let y=21;y<=110;y++){
+   const x=171-Math.round((y-21)*.18)
+   r(x-5,y,11,1,ink);r(x-3,y,7,1,'#89402e')
+   r(x-3,y,5,1,'#c07638');r(x-2,y,1,1,gold)
+  }
+  oval(171,21,5,4,ink);oval(171,21,3,2,'#d58b42')
+  for(let y=95;y<=141;y++){
+   const w=Math.min(32,10+Math.floor((y-95)*.55))
+   const x=158-Math.round((y-95)*.13)
+   r(x-w,y,w*2+1,1,ink);r(x-w+2,y,2*w-3,1,'#b06029')
+   for(let i=-6;i<=6;i++){
+    const u=x+Math.round(i*(w-3)/6.5)
+    r(u-1,y,2,1,i%3?gold:cream)
+    if(i>2)r(u,y,1,1,'#df8b36')
+   }
+  }
+  r(140,106,35,7,ink);r(141,107,33,4,wine);r(142,107,31,2,red)
+  for(const x of [142,169]){
+   oval(x,91,12,10,ink);oval(x,91,10,8,wine);oval(x-1,89,9,5,red)
+   r(x-6,85,7,2,peach)
+  }
+  oval(156,91,7,7,ink);oval(156,91,5,5,red);r(153,88,5,2,peach)
+ }else{
  oval(154,141,49,56,ink);oval(154,140,47,53,'#304361')
  oval(154,116,43,29,'#527291');oval(152,124,44,32,'#304361')
  poly(ink,[118,106],[135,86],[169,85],[186,103],[178,104],[183,109],[151,150],[126,109],[130,106])
@@ -73,6 +98,7 @@ export function drawPhoto(c,progress){
  oval(152,102,4,4,wine);r(150,99,5,4,red);r(150,99,3,1,peach)
  poly('#50c599',[183,109],[192,104],[187,111],[185,118])
  rose(182,108)
+ }
  oval(92,142,48,50,ink);oval(92,142,46,48,silver)
  oval(92,143,41,46,white);oval(92,101,15,10,'#f3965e')
  for(const x of [61,123]){
@@ -119,27 +145,15 @@ export function drawPhoto(c,progress){
   }
   c.restore()
  }
- portrait(154,57,false);portrait(92,65,true)
- // Each spoon has a cool, concave bowl and a polished rim.
- function spoon(x,y,lean){
-  const scale=1/Math.hypot(lean,1)
-  const shape=(k,...points)=>poly(k,...points.map(([u,v])=>[
-   Math.round(x+scale*(u+v*lean)),Math.round(y+scale*(v-u*lean))
-  ]))
-  const end=(142-y)/scale
-  shape(ink,[-2,5],[2,5],[2,end],[-2,end])
-  shape(blue,[-1,5],[1,5],[1,end],[-1,end])
-  shape(white,[-1,5],[0,5],[0,end],[-1,end])
-  shape(ink,[-3,-9],[3,-9],[6,-6],[7,-3],[7,2],[5,6],[1,10],[-1,10],[-5,6],[-7,2],[-7,-3],[-6,-6])
-  shape(silver,[-3,-8],[3,-8],[5,-6],[6,-3],[6,2],[4,6],[1,9],[-1,9],[-4,6],[-6,2],[-6,-3],[-5,-6])
-  shape(slate,[-2,-6],[2,-6],[4,-4],[4,2],[2,5],[-2,5],[-4,2],[-4,-3])
-  shape(blue,[-1,-4],[3,-4],[4,1],[2,5],[-2,5],[-3,1])
-  shape(silver,[-1,2],[4,-1],[4,2],[2,5],[-2,5])
-  shape(white,[-5,2],[-5,-5],[-3,-7],[2,-7],[-2,-6],[-4,-4])
+ if(!changed)portrait(154,57,false)
+ portrait(92,65,true)
+ oval(92,121,29,13,'#153c43')
+ for(let i=-3;i<=3;i++){
+  const x=92+8*i,y=109+Math.abs(i)*3
+  poly('#147059',[x-6,y-7],[x+5,y-3],[94,140],[90,140])
+  rose(x,y);rose(x+2,y+7)
  }
- spoon(58,103,.92);spoon(125,103,-.86)
- spoon(75,108,.5);spoon(108,105,-.48);spoon(92,115,0)
- glint(54,99,3);glint(119,103,2);glint(88,109,3)
+ for(const x of [75,86,97,108])rose(x,125)
  oval(92,139,15,7,wine);oval(85,136,6,4,red);oval(100,136,6,4,red)
  r(81,134,6,1,peach);r(97,134,6,1,peach);oval(92,138,4,4,wine);r(90,135,5,4,red)
  c.restore()

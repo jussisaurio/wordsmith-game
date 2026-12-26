@@ -18,39 +18,47 @@ function pen(c){
  return {r,dot,oval,puff}
 }
 
-export function sack(c){
- c.save()
- const {r,dot,puff,oval}=pen(c)
- r(2,27,29,3,'rgba(24,16,39,.32)')
- function potato(x,y){
-  puff(x,y,8,7,brass,leather)
-  oval(x+1,y+1,5,4,gold)
-  r(x+2,y+1,2,1,cream);dot(x+5,y+4,oak);dot(x+2,y+3,oak)
+export function pear(c){
+ const {r,dot,oval,puff}=pen(c)
+ const leaf='#4c822d',skin='#a7c533',light='#def054'
+ // A narrow neck, broad base and curved stalk under a tipped sailor cap.
+ r(16,3,3,6,leather);r(18,1,3,4,leather);r(19,1,2,1,tan)
+ puff(20,3,10,5,green);r(22,4,6,1,mint);r(21,6,4,1,leaf)
+ for(let y=7;y<=30;y++){
+  const w=[3,4,5,5,5,6,6,7,8,9,10,11,11,12,12,12,12,12,11,11,10,9,7,4][y-7]
+  r(16-w,y,w*2+1,1,ink)
+  if(y===30)break
+  r(17-w,y,w*2-1,1,leaf)
+  if(y<28)r(17-w,y,w*2-2,1,skin)
+  if(y<25)r(17-w,y,w+1,1,light)
  }
- // An open burlap sack. The hat is balanced precariously on the top potato.
- puff(5,15,22,15,oak);oval(6,16,19,12,brass)
- puff(7,9,18,8,leather)
- potato(12,5);potato(18,8);potato(6,9);potato(12,10)
- for(let i=0;i<3;i++){
-  const x=6+i*7,y=13+(i===1?2:0)
-  r(x,y,7,4,leather);r(x,y+1,7,2,tan);r(x+1,y+1,4,1,gold)
- }
- for(let i=0;i<5;i++){
-  r(7,18+2*i,18,2,i%2?blue:silver)
-  r(8,18+2*i,14,2,i%2?sea:snow)
- }
- puff(9,17,14,11,navy);r(10,18,12,1,sea)
- r(10,19,1,7,snow);r(21,19,1,7,snow);r(11,26,10,1,snow)
- r(15,19,2,6,gold);r(14,20,4,1,gold)
- for(const x of [13,18])r(x,22,1,2,gold)
- r(14,24,4,1,gold)
- r(15,3,7,2,ink);r(19,2,5,2,blue)
+ oval(8,18,4,5,cream);r(12,13,2,3,cream)
+ for(const [x,y] of [[20,18],[22,22],[14,23],[19,20],[23,19],[15,26]])dot(x,y,leaf)
+ c.save();c.translate(-1,4);c.rotate(-.16)
  puff(3,0,14,8,silver);oval(4,1,10,4,snow)
  r(4,5,13,3,ink);r(5,5,11,1,blue);r(5,6,9,1,navy)
  r(4,7,7,1,gold);r(3,8,9,1,ink)
  r(7,3,5,4,navy);r(9,3,1,3,gold);r(8,5,3,1,gold)
- potato(23,23)
  c.restore()
+ for(let i=0;i<4;i++){
+  const w=[10,9,8,6][i]
+  r(16-w,26+i,2*w+1,1,i%2?navy:snow)
+ }
+}
+
+export function broom(c){
+ const {r,puff}=pen(c)
+ puff(14,0,5,22,oak);r(15,2,1,16,tan)
+ for(let y=17;y<=30;y++){
+  const w=4+Math.floor((y-17)*.52)
+  r(16-w,y,w*2+1,1,ink)
+  if(y===30)break
+  r(17-w,y,w*2-1,1,brass)
+  for(let i=-3;i<=3;i++)r(16+Math.round(i*w/4),y,1,1,i<1?cream:gold)
+ }
+ r(10,19,13,3,wine);r(10,20,13,1,red)
+ for(const x of [9,17]){puff(x,10,7,6,red);r(x+1,11,3,1,peach)}
+ puff(14,11,5,4,wine)
 }
 
 function guest(c,t,talking,reading,book){
@@ -115,31 +123,16 @@ function guest(c,t,talking,reading,book){
 export function officiant(c,t=0,talking=false,lookDown=false){guest(c,t,talking,lookDown,true)}
 export function photographer(c,t=0,talking=false){guest(c,t,talking,false,false)}
 
-export function bouquet(c,x,y,spoons=false,t=0){
+export function bouquet(c,x,y){
  c.save()
  c.translate(Math.round(x),Math.round(y)+1)
  const {r,dot,puff,oval}=pen(c)
- if(spoons){
-  oval(-6,-5,13,6,white)
-  for(const dx of [-6,0,6]){
-   const top=-7+Math.abs(dx)/3
-   for(let i=0;i<5;i++){
-    const sx=Math.round(dx*(1-i/6))
-    r(sx-1,top+4+i,3,3,slate);r(sx,top+4+i,1,2,silver)
-   }
-   puff(dx-2,top,5,7,silver)
-   r(dx-1,top+1,2,3,white);r(dx,top+3,1,2,sea)
-   if((t*3+dx+10)%5<.4)r(dx-1,top+2,3,1,white)
-  }
-  r(-2,3,5,4,slate);r(-1,4,2,3,white)
- }else{
   oval(-10,-4,21,8,pine);oval(-9,-5,18,8,green)
   r(-2,3,5,4,pine);r(-1,4,2,3,mint)
   for(const [dx,dy] of [[-7,-3],[6,-4],[0,-5],[-3,0],[4,0]]){
    r(dx-3,dy-1,7,3,wine);r(dx-1,dy-3,3,7,wine)
    oval(dx-2,dy-2,5,5,red);r(dx-1,dy-2,2,2,peach);dot(dx,dy,gold)
   }
- }
  for(const dx of [-5,1]){oval(dx,2,5,4,wine);r(dx+1,2,2,2,red)}
  r(-1,3,3,2,gold)
  c.restore()
