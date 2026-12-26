@@ -35,7 +35,7 @@ export function gramophone(c,x,y,t=0,playing=false){
  box(-27,-24,56,7,gold,rust)
  oval(-5,-24,20,5,steel)
  oval(-5,-25,20,5,ink)
- const angle=playing?t*5:0
+ const angle=t*(playing?5:1.75)
  for(const sign of [-1,1]){
   for(let i=8;i<18;i++)r(-6+sign*i*Math.cos(angle),-25+sign*i*.23*Math.sin(angle),3,1,steel)
  }
@@ -71,63 +71,51 @@ export function gramophone(c,x,y,t=0,playing=false){
  c.restore()
 }
 
-export function gate(c,x,y,t=0,open=false){
- const {r,oval,box}=brush(c,x,y)
- if(open){
-  for(let i=0;i<8;i++){
-   const w=9+i*3,b=-32+i*4
-   r(-w,b,w*2,4,blue)
-   r(-w,b,w*2,2,ice)
-   r(-w+4,b,w*2-8,1,silver)
-  }
-  const glow=c.createRadialGradient(0,-34,1,0,-34,33)
-  glow.addColorStop(0,'#efffffef')
-  glow.addColorStop(1,'#86ffff00')
-  r(-33,-67,66,66,glow)
-  for(let i=0;i<12;i++)r(i*19%41-20,-24-(i*7+t*6)%36,2,2,white)
- }
- for(const sign of [1,-1]){
-  c.save()
-  c.scale(sign,1)
-  box(32,-73,10,73,ice,night)
-  r(34,-70,2,65,steel)
-  for(const b of [-76,-66,-10])box(30,b,14,7,silver,blue)
-  oval(37,-80,5,5,ink)
-  oval(37,-80,3,3,open?silver:gold)
-  r(36,-83,2,2,white)
-  if(open){c.translate(25,0);c.scale(.25,1)}
-  for(let a=1;a<34;a+=8){
-   const b=-79+Math.floor(a*a/70)
-   r(a,b,4,-b-4,ink)
-   r(a,b,1,-b-5,steel)
-   for(let j=0;j<4;j++)r(a+1-j,b-7+2*j,2+j*2,2,ink)
-   r(a+1,b-7,1,5,ice)
-   for(const k of [-22,b+16]){
-    oval(a+5,k,4,5,ink)
-    oval(a+5,k,2,3,blue)
-    r(a+4,k-4,3,1,ice)
+// The fence follows the platform edge. Its only break is one paving tile.
+export function railing(c,x,y,opening){
+ const {r}=brush(c,x,y)
+ if(!opening)c.scale(-1,1)
+ for(const d of [-1,1]){
+  const length=d>0?116:64
+  for(let i=opening?18:0;i<length;i++){
+   const j=i*d
+   r(-9,j,31,1,night)
+   r(-9,j,3,1,steel);r(-9,j,1,1,ice)
+   r(-5,j,5,1,blue)
+   if(i%12===0)r(-9,j,10,1,ink)
+   if(i%8===0){
+    r(1,j,11,3,blue);r(3,j,6,1,steel)
+    r(11,j-1,4,4,ink);r(11,j-1,2,2,silver)
    }
   }
-  for(let a=0;a<35;a++){
-   const b=-74+Math.floor(a*a/70)
-   r(a,b,1,6,ink)
-   r(a,b,1,1,silver)
-   r(a,b+2,1,1,blue)
+  const edge=opening?18:0
+  r(0,d>0?edge:-length,3,length-edge,ink)
+  r(1,d>0?edge:-length,1,length-edge,steel)
+ }
+ c.restore()
+}
+
+export function gate(c,x,y,t,open=false){
+ const {r,box,oval}=brush(c,x,y)
+ for(const d of [-1,1]){
+  // Two short leaves retract against the stone posts.
+  const lengthOpen=Math.round(17*(1-open))
+  for(let i=1;i<=lengthOpen;i++){
+   const j=(17-i)*d
+   r(-5,j,9,1,ink)
+   r(-4,j,1,1,steel);r(2,j,1,1,blue)
+   if(i%5===1){r(-7,j,13,2,ink);r(-6,j,11,1,steel)}
   }
-  for(const b of [-45,-15])box(-1,b,36,6,ice,night)
-  c.restore()
+  const py=d*20
+  box(-8,py-5,16,11,ice,blue)
+  box(-6,py-8,12,10,silver,blue)
+  r(-3,py-6,6,4,ice);r(-2,py-6,3,2,white)
  }
  if(!open){
-  oval(0,-52,11,12,ink)
-  oval(0,-52,9,10,gold)
-  oval(0,-52,6,7,ink)
-  box(-15,-49,31,24,cream,rust)
-  r(-13,-47,27,19,amber)
-  r(-12,-47,25,15,gold)
-  for(const a of [-11,10])for(const b of [-45,-33])r(a,b,2,2,cream)
-  oval(0,-41,4,4,ink)
-  r(-2,-39,5,6,ink)
-  r(-3,-34,7,3,ink)
+  oval(-2,-5,5,6,ink);oval(-2,-5,4,5,silver);oval(-2,-5,2,3,ink)
+  box(-9,-4,15,12,cream,'#b17a44')
+  r(-7,-3,11,8,'#e1ae64');r(-7,-3,11,1,cream)
+  r(-3,-1,3,3,ink);r(-2,2,1,3,ink)
  }
  c.restore()
 }

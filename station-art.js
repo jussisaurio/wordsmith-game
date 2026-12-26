@@ -7,8 +7,15 @@ export function fixtures(c,t,full,open,playing){
  const pos=id=>anchor('station',sites.station[id])
  const [x,y]=pos('photograph')
  c.fillStyle='#0c1429';c.fillRect(x-19,y,4,36);c.fillRect(x+15,y,4,36)
- picture(c,x,y,full)
- gramophone(c,...pos('gramophone'),t,playing)
+ c.save()
+ c.translate(x,y);c.scale(.83,.83)
+ picture(c,0,0,full)
+ c.fillStyle='#192e5466';c.fillRect(-28,-22,57,44)
+ c.restore()
+ c.save()
+ c.translate(...pos('gramophone'));c.scale(.73,.73)
+ gramophone(c,0,0,t,playing)
+ c.restore()
  gate(c,...pos('exitGate'),t,open)
 }
 
@@ -56,21 +63,13 @@ function drawing(c,word,t){
 
 export function recordArt(c,disc,t,reduce){
  if(!disc)return
- const pair=disc.tracks[disc.index]
- const hit=disc.side?disc.time-1.15:disc.time
+ const [x,y]=anchor('station',sites.station.gramophone)
+ const age=disc.time-(disc.side?1.15:0)
+ const lift=reduce?0:Math.min(1,age*5)
  c.save()
- c.translate(78,100)
- const bounce=reduce?0:Math.max(0,1-hit*3)
- c.translate(0,-Math.round(6*bounce))
- const box=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
- box(-46,-36,92,70,'#0c1022');box(-44,-34,88,66,'#efc485')
- box(-42,-32,84,62,'#192340');box(-5,33,10,4,'#efc485');box(-2,37,4,3,'#efc485')
- c.save();c.translate(-21,-31);c.scale(1.32,1.32);drawing(c,pair[disc.side],t);c.restore()
- c.textAlign='center';c.font='bold 15px monospace'
- c.fillStyle=disc.side?'#9dffe0':'#ffebc1';c.fillText(pair[disc.side],0,25)
- if(disc.side)for(let i=0;i<6;i++){
-  const x=i%2?34:-34,y=-23+(i%3)*16
-  box(x-2,y,5,1,'#ffebc1');box(x,y-2,1,5,'#ffebc1')
- }
+ c.translate(x-14,y-67-Math.round(6*lift))
+ c.globalAlpha=reduce?1:Math.min(1,age*12+.25,(2.45-disc.time)*5)
+ c.scale(.75,.75)
+ drawing(c,disc.pair[disc.side],t)
  c.restore()
 }

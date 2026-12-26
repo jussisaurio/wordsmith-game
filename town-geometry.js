@@ -74,7 +74,7 @@ const layouts={
    groom:actor(5,4),mate:actor(9,4),
    gramophone:spot(2,6,{footprint:[1,5,3,6],boxes:[[-34,-70,35,12]]}),
    photograph:spot(7,3,{offset:[0,-12],boxes:[[-31,-24,32,24]]}),
-   exitGate:spot(12,5,{footprint:[11,4,13,5],boxes:[[-44,-90,45,13]]})
+   exitGate:spot(14,5,{walkable:true,threshold:true,offset:[-6,0],boxes:[[-14,-21,22,22]]})
   }
  }
 }

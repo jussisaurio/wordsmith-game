@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkpoint} from './town-checkpoints.js'
 import {TownSession} from './town-interactions.js'
-import {gateOpen} from './wedding-cast.js'
+import {gateOpen,previewComplete} from './wedding-cast.js'
 import {sites} from './town-map.js'
 import {hit} from './town-view.js'
 import {pack} from './town-world.js'
@@ -21,33 +21,49 @@ function setup(){
  return {s,g,events,tap,play:word=>tap(80,178,word)}
 }
 
-test('the record plays once, can be replayed and never grants illustration words',()=>{
+test('silent on arrival, one gag per request, no demo words in inventory',()=>{
  const {s,g,play,events}=setup(),before=s.world.all()
- for(const [a,b] of demonstration)assert.equal(homophone(a),b)
- for(let i=0;i<200;i++)g.tick(.1)
- assert.equal(events.filter(e=>e.effect==='honk').length,3)
- assert.equal(s.record,null)
- play()
- assert.equal(s.record.tracks,demonstration)
+ for(let i=0;i<100;i++)g.tick(.1)
+ assert.equal(s.record,undefined)
+ assert.equal(events.filter(e=>e.effect==='honk').length,0)
+ for(const pair of [...demonstration,demonstration[0]]){
+  play()
+  assert.deepEqual(s.record.pair,pair)
+  assert.equal(homophone(pair[0]),pair[1])
+  for(let i=0;i<40;i++)g.tick(.1)
+  assert.equal(s.record,null)
+ }
+ assert.equal(events.filter(e=>e.effect==='honk').length,4)
  assert.deepEqual(s.world.all(),before)
 })
 
 test('the printed quay, playable key and latch share one consumable word',()=>{
- const {s,tap,play}=setup()
+ const {s,g,tap,play}=setup()
  tap(240,100)
  assert.ok(s.world.held('QUAY'))
- tap(399,137,'QUAY')
+ tap(456,176,'QUAY')
  assert.ok(!gateOpen(s))
+ g.move('E')
+ for(let i=0;i<6;i++)g.tick(.13)
+ g.move(null)
+ assert.notEqual(s.pos,sites.station.exitGate)
  play('QUAY')
  assert.ok(s.world.held('KEY'))
  assert.ok(!s.world.held('QUAY'))
  play('KEY')
  assert.ok(!s.world.held('KEY'))
  play('QUAY')
- tap(399,137,'KEY')
+ tap(456,176,'KEY')
  assert.ok(gateOpen(s))
  assert.ok(!s.world.held('KEY'))
  assert.equal(s.world.at('tile:station:'+sites.station.photograph),undefined)
+ assert.ok(!previewComplete(s))
+ tap(471,177)
+ assert.ok(previewComplete(s))
+ g.move('W');g.tick(.13);g.move(null)
+ assert.ok(!previewComplete(s))
+ g.move('E');g.tick(.13);g.move(null)
+ assert.ok(previewComplete(s))
  checkTown(s)
 })
 
@@ -69,7 +85,7 @@ test('all record frames leave the canvas transform intact',async()=>{
  const ctx=createCanvas(480,320).getContext('2d')
  for(const tracks of [...demonstration,['QUAY','KEY'],['FLOWER','FLOUR']]){
   for(const side of [0,1]){
-   recordArt(ctx,{tracks:[tracks],index:0,time:1.3,side},1,false)
+   recordArt(ctx,{pair:tracks,time:1.3,side},1,false)
    const {a,b,c,d,e,f}=ctx.getTransform()
    assert.deepEqual([a,b,c,d,e,f],[1,0,0,1,0,0])
   }

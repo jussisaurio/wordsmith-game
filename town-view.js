@@ -131,7 +131,9 @@ function scene(c,s,t,v,room,background){
  else if(room==='darkroom')darkroom(c,t,s.ending)
  else if(room==='station'){
   negative(c,t)
-  platformProps(c,t,items[sp.photograph]==='QUAY',gateOpen(s),!!s.record)
+  const swing=v.reduceMotion||v.unlocked==null?1:Math.min(1,Math.max(0,(t-v.unlocked-.08)/.53))
+  const opened=gateOpen(s)?swing:0
+  platformProps(c,t,items[sp.photograph]==='QUAY',opened,!!s.record)
  }
  else valley(c,room,t,!!items[sp.spring])
  if(room==='island'){
@@ -201,7 +203,7 @@ function scene(c,s,t,v,room,background){
   const n=+i,[x,y]=anchor(room,n),id=siteAt(room,n)
   if(background&&shapeAt(room,n)?.mobile)continue
   if(room==='bakery'&&s.baking>0&&s.baking<1&&n===s.bakeSource)continue
-  if(id==='photograph'&&w==='QUAY'){glint(x+24,y-18,n);continue}
+  if(id==='photograph'&&w==='QUAY')continue
   if(id==='hive')icon(w,x+9,y+6,21,false,tileItem(s,n,room))
   else if(id==='axle'||id==='bed')continue
   else if(id!=='spring'){

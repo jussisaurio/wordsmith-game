@@ -1,5 +1,5 @@
-import {square} from './town-world.js'
-import {at,sites,furniture,floor,supportsPlacement,ferryBerths} from './town-geometry.js'
+import {square,slot} from './town-world.js'
+import {at,sites,furniture,floor,shapeAt,supportsPlacement,ferryBerths} from './town-geometry.js'
 export {at,xy,sites,furniture,floor,siteAt} from './town-geometry.js'
 export const distance=(a,b)=>Math.abs(a%15-b%15)+Math.abs(Math.floor(a/15)-Math.floor(b/15))
 export const names={bakery:'Bun & Daughters',square:'Marigold Square',inn:'The Woodland Inn',mill:'The Old Mill',orchard:'Bumble Orchard',quay:'Herring Quay',island:'Bellflower Isle',darkroom:'Darkroom',station:'Silver Junction'}
@@ -43,7 +43,11 @@ export function exits(room){
 export function passageAt(room,n){
  return exits(room).find(e=>!e.fixture&&distance(e.n,n)+distance(n,e.approach)===distance(e.n,e.approach))
 }
+export function unlocked(world,room,n){
+ return !!world.at(slot(room,n,'lock'))
+}
 export function obstructed(world,room,n){
+ if(world&&shapeAt(room,n)?.threshold&&!unlocked(world,room,n))return true
  const item=world?.at(square(room,n))
  return !!item&&world.catalog.has(item.word,'obstacle')
 }

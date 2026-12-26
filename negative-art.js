@@ -1,3 +1,5 @@
+import {railing} from './gramophone-art.js'
+import {anchor,sites} from './town-geometry.js'
 // A silver print. Work in whole pixels, including the edges of the light.
 export function negative(c,t=0){
  const ink='#0b102b',night='#182147',blue='#304777',steel='#5077a0',
@@ -166,6 +168,9 @@ export function negative(c,t=0){
  }
  r(0,297,480,5,ink)
  r(0,297,480,1,ice)
+ const [edge,level]=anchor('station',sites.station.exitGate)
+ railing(c,edge,level,true)
+ railing(c,480-edge,level,false)
  for(const x of [15,465]){
   for(const y of [134,281]){
    post(x,y-62,62)

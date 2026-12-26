@@ -82,7 +82,7 @@ function say(text){
 }
 function renderEvent(event){
  if(event.effect)foley.play(event.effect)
- if(event.effect==='needle'&&s.record&&audible)announce(s.record.tracks[s.record.index][0],foley)
+ if(event.effect==='needle'&&s.record&&audible)announce(s.record.pair[0],foley)
  if(event.heard){
   if(audible)announce(event.heard,foley)
   book.hear(event.heard)
@@ -91,6 +91,7 @@ function renderEvent(event){
  if(event.type==='process'||event.type==='result')book.record(s.made)
  if(event.type==='process'&&session.pending)return
  if(event.type==='step'){
+  if(previewComplete(s))say(storyGoal(s))
   v.voyage=null
   v.from=event.from;v.last=t
   v.face=({1:'right','-1':'left',15:'down','-15':'up'})[event.to-event.from]
@@ -111,7 +112,8 @@ function renderEvent(event){
    if(event.n!=null)v.rebuff={n:event.n,time:t}
    else recoil()
   }
-  say(event.result?.record?'':event.result?.unlocked?storyGoal(s):event.result===true?'':event.result)
+  if(event.result?.unlocked)v.unlocked=t
+  say(event.result?.record||event.result?.unlocked||event.result===true?'':event.result)
  }
  hud()
 }
