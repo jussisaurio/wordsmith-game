@@ -49,6 +49,6 @@ for(const [x,subject] of [[176,'mate'],[304,'groom']]){
   assert.equal(click(176,144).lines.length,2)
   assert.ok(!previewComplete(s))
   assert.match(click(304,144).lines[1],/your place/)
-  assert.ok(previewComplete(s))
+  assert.ok(!previewComplete(s))
  })
 }

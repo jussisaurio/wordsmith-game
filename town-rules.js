@@ -6,6 +6,9 @@ export const prints={
  weddingPrint:{before:'gardener',after:'groom',to:'station',spawn:stationEntry}
 }
 export const fixtures={
+ gramophone:{phonograph:true},
+ photograph:{surface:true},
+ exitGate:{lock:'key'},
  axle:{mount:'rotor',operate:true},
  chute:{material:'FLOUR',outlet:'grain',support:'container'},
  spring:{reservoir:'WATER'},

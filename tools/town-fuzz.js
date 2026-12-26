@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
 import {TownSession} from '../town-interactions.js'
+import {homophone} from '../gramophone.js'
 import {sources,sites,exits,floor,canPlace} from '../town-map.js'
 import {square,pack,towing} from '../town-world.js'
 import {pairChoices,pickupId,choices} from '../town-engine.js'
@@ -45,7 +46,14 @@ export function checkTown(s){
   // transitions must conserve the letters even for unfamiliar compounds.
   balance.push(item.word==='BATTER'?'BUTTERFLOUR':item.word)
  }
- const expected=s.baked?letters([...stock,'CAKE']):s.milled?letters([...stock,'FLOUR']):original
+ const additions=s.baked?['CAKE']:s.milled?['FLOUR']:[]
+ for(const [input,count] of Object.entries(s.transcriptions??{})){
+  const output=homophone(input)
+  if(!output||!Number.isSafeInteger(count)||count<=0)fail('transcription',input)
+  balance.push(input.repeat(count))
+  additions.push(output.repeat(count))
+ }
+ const expected=additions.length?letters([...stock,...additions]):original
  if(s.baked)balance.push('BUTTER')
  if(letters(balance)!==expected)fail('conservation',all.map(i=>i.word+'@'+i.at).join(' '))
 }

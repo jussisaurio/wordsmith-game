@@ -1,10 +1,11 @@
 // Device-independent play session. Commands, walking, timing and selection
 // have the same behavior for the browser, replay and headless tests.
+import {advanceRecord,homophone} from './gramophone.js'
 import * as game from './town-engine.js'
 import {pack,towing} from './town-world.js'
 import {route,exits,passageAt,walkable} from './town-map.js'
 
-const actions={Show:'select',Talk:'select',Join:'join',Mix:'mix',take:'take',Pour:'unload',Transfer:'place',use:'crank'}
+const actions={Play:'needle',Unlock:'unlock',Show:'select',Talk:'select',Join:'join',Mix:'mix',take:'take',Pour:'unload',Transfer:'place',use:'crank'}
 export class TownSession {
  constructor(state=game.start(),notify=()=>{}){
   this.state=state
@@ -49,12 +50,15 @@ export class TownSession {
  finish(result,n,action){
   this.cancel()
   const effect=result===false?'reject':action
-  this.notify({type:'result',result,n,effect})
+  const heard=effect==='take'&&homophone(result)?result:undefined
+  this.notify({type:'result',result,n,effect,heard})
  }
  perform(n,choice,key,verb=choice){
   const s=this.state,{ending,room}=s
   const result=game.interact(s,n,choice,key)
   let effect=actions[verb]||'place'
+  if(result?.record)effect='needle'
+  if(result?.unlocked)effect='unlock'
   if(room!==s.room)effect='travel'
   if(!ending&&s.ending)effect='finish'
   if(result?.lines&&ending===s.ending)effect=null
@@ -180,6 +184,7 @@ export class TownSession {
   if(!awake&&s.awake)this.notify({type:'process',effect:'wake'})
  }
  tick(dt){
+  advanceRecord(this.state,dt,this.notify)
   this.updateProcesses(dt)
   if(this.pending)return
   const s=this.state

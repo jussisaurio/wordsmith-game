@@ -4,6 +4,33 @@ import {mix,foreground} from './town-mix.js'
 const rate=24000
 const tau=2*Math.PI
 const cues={
+ // K release followed by an EE vowel for browsers without local speech.
+ kee({layer,rub}){
+  rub(.12,.046,.2)
+  rub(.154,.069,.096)
+  layer(.18,.47,(t,u)=>{
+   const phase=tau*(161*t-36*t*t+.004*Math.sin(34*t))
+   const voice=.068*Math.sin(phase)+.077*Math.sin(2*phase)+.026*Math.sin(3*phase)
+   const bright=.047*Math.sin(16*phase)+.038*Math.sin(17*phase)+.022*Math.sin(21*phase)
+   return Math.min(1,38*t)*Math.sin(Math.PI*(.17+.83*u))*(voice+bright)*.77
+  })
+ },
+ needle({rub,tap}){
+  rub(0,.18,.18);tap(.08,650,.17,.1,-.7);rub(.17,.08,.08)
+ },
+ honk({tap,rub}){
+  rub(0,.12,.08)
+  for(const [j,hz] of [392,523,247].entries()){
+   const start=j*.093
+   for(const [partial,gain] of [[1,.12],[2,.067],[3,.042],[4,.028]])
+    tap(start,partial*hz,j===2?.44:.17,gain,j===2?-.44:.1)
+  }
+ },
+ unlock({tap,rub}){
+  rub(0,.09,.19);rub(.13,.25,.11)
+  tap(.04,168,.14,.12);tap(.14,95,.29,.2)
+  for(const [i,hz] of [523,659,784].entries())tap(.23+i*.085,hz,.38,.09)
+ },
  reject({tap,rub}){
   rub(0,.06,.10)
   tap(0,245,.095,.15,-.17)
@@ -73,7 +100,7 @@ function synth(context,score){
    return level*(high-low)*pressure*Math.sin(Math.PI*u)
   })
  }
- score({tap,rub})
+ score({tap,rub,layer})
  for(let i=0;i<end;i++)samples[i]*=mix.effects
  const buffer=context.createBuffer(1,end,rate)
  buffer.getChannelData(0).set(samples.subarray(0,end))

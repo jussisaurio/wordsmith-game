@@ -3,14 +3,15 @@ import {at,sites,furniture,floor,supportsPlacement,ferryBerths} from './town-geo
 export {at,xy,sites,furniture,floor,siteAt} from './town-geometry.js'
 export const distance=(a,b)=>Math.abs(a%15-b%15)+Math.abs(Math.floor(a/15)-Math.floor(b/15))
 export const names={bakery:'Bun & Daughters',square:'Marigold Square',inn:'The Woodland Inn',mill:'The Old Mill',orchard:'Bumble Orchard',quay:'Herring Quay',island:'Bellflower Isle',darkroom:'Darkroom',station:'Silver Junction'}
-export const sources={
+export const townSources={
  inn:{[furniture.inn.teaTable]:'TEACUP',[furniture.inn.shelf]:'PAN'},
  square:{[at(4,6)]:'FLOWERBED',[sites.square.spring]:'WATER'},
  orchard:{[at(6,5)]:'BUTTERFLY',[sites.orchard.hive]:'HONEYCOMB',[at(11,7)]:'ROCK'},
  mill:{[at(3,5)]:'WHEELBARROW'},
  bakery:{[sites.bakery.counter]:'BOWL'},
- quay:{[furniture.quay.woodshed]:'WOOD',[furniture.quay.celebration]:'FIRECRACKER'},island:{},darkroom:{},station:{}
+ quay:{[furniture.quay.woodshed]:'WOOD',[furniture.quay.celebration]:'FIRECRACKER'},island:{},darkroom:{}
 }
+export const sources={...townSources,station:{[sites.station.photograph]:'QUAY'}}
 export const gates={N:at(7,0),E:at(14,5),S:at(7,9),W:at(0,5)}
 export const links={
  inn:{N:'orchard',E:'square'},square:{W:'inn',N:'mill',E:'bakery'},bakery:{W:'square',N:'quay'},

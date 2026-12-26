@@ -1,3 +1,4 @@
+import {transcribe} from './gramophone.js'
 import {plan,result,options,describe,choose} from './town-interaction-plans.js'
 import {join,splits} from './engine.js'
 import {at,exits,names,sites,sources,floor,canPlace,distance} from './town-map.js'
@@ -321,8 +322,13 @@ function pairActions(s,a,b,where,allowJoin=true){
 function supply({s,n,f,held}){
  if(material(s,held).word===f.accept)return receive(s,n,held,'Supply')
 }
-const activation={door,exposure,passage,operate,receive:delivery}
-const offering={mount,accept:supply,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
+function unlock({s,held,f,n}){
+ const latch=slot(s.room,n,'lock')
+ if(s.world.at(latch)||!s.world.catalog.has(held.word,f.lock)||s.world.child(held))return
+ return plan(s,'Unlock',[[held,latch]],()=>({unlocked:true}))
+}
+const activation={phonograph:transcribe,door,exposure,passage,operate,receive:delivery}
+const offering={lock:unlock,phonograph:transcribe,mount,accept:supply,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
 function rolePlans(ctx,handlers){
  const roles=Object.keys(handlers).filter(role=>ctx.f[role])
  if(roles.length)return options(...roles.map(role=>handlers[role](ctx)))

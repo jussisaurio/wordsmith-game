@@ -1,4 +1,6 @@
 import {tent,darkroom} from './darkroom-art.js'
+import {fixtures as platformProps,recordArt} from './station-art.js'
+import {gateOpen} from './wedding-cast.js'
 import {negative} from './negative-art.js'
 import {replacement,substituted} from './wedding-cast.js'
 import {celebration,woodshed,hearthShelf} from './town-furniture.js'
@@ -16,7 +18,7 @@ import {millArt} from './process-art.js'
 import {bakeryArt} from './bakery-art.js'
 import {active,matePose,pickupWord,outletItem,tileItem,beeTarget,loaded,contents,measure} from './town-engine.js'
 
-const labels={sailorPrint:'Photograph',weddingPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
+const labels={gramophone:'Gramophone',photograph:'Frame',exitGate:'Gate',sailorPrint:'Photograph',weddingPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
 function rect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h)}
 export {active}
 export function identify(s,n,mode){
@@ -127,7 +129,10 @@ function scene(c,s,t,v,room,background){
  if(['quay','mill'].includes(room))riverside(c,room,t,false,!background)
  else if(['bakery','inn'].includes(room))interior(c,room,t,room==='bakery'&&s.heat)
  else if(room==='darkroom')darkroom(c,t,s.ending)
- else if(room==='station')negative(c,t)
+ else if(room==='station'){
+  negative(c,t)
+  platformProps(c,t,items[sp.photograph]==='QUAY',gateOpen(s),!!s.record)
+ }
  else valley(c,room,t,!!items[sp.spring])
  if(room==='island'){
   c.save();c.beginPath();c.rect(0,0,127,320);c.clip();water(c,t);c.restore()
@@ -196,6 +201,7 @@ function scene(c,s,t,v,room,background){
   const n=+i,[x,y]=anchor(room,n),id=siteAt(room,n)
   if(background&&shapeAt(room,n)?.mobile)continue
   if(room==='bakery'&&s.baking>0&&s.baking<1&&n===s.bakeSource)continue
+  if(id==='photograph'&&w==='QUAY'){glint(x+24,y-18,n);continue}
   if(id==='hive')icon(w,x+9,y+6,21,false,tileItem(s,n,room))
   else if(id==='axle'||id==='bed')continue
   else if(id!=='spring'){
@@ -251,6 +257,7 @@ function scene(c,s,t,v,room,background){
  }
  c.save();c.translate(x-19,y-23);c.scale(1.1875,1.1875);paint(c,'hero',t,v.face,f<1);c.restore()
  if(s.ending&&room==='island')confetti(c,t)
+ if(room==='station')recordArt(c,s.record,t,v.reduceMotion)
 }
 
 function drawMate(c,{phase,from,to,source,u},t,still,icon,box){

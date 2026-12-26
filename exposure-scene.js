@@ -1,6 +1,7 @@
 import {drawPhoto} from './wedding-photo.js'
 import {darkroom} from './darkroom-art.js'
 import {person} from './town-people.js'
+import {fixtures} from './station-art.js'
 import {negative} from './negative-art.js'
 import {paint} from './room-art.js'
 import {print} from './print-art.js'
@@ -73,6 +74,7 @@ function camera(c,x,y,p){
 
 function platform(c,t){
  negative(c,t)
+ fixtures(c,t,true,false,false)
  for(const [kind,x] of [['groom',176],['mate',304]]){
   c.save();c.translate(x+(kind==='mate'?20:-20),kind==='mate'?116:119)
   c.scale(kind==='mate'?-1.25:1.25,1.25);person(c,kind,t);c.restore()

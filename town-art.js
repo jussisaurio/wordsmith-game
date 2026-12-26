@@ -71,6 +71,7 @@ function drawLoad(c,[x,y,radius],load,t){
 
 // Draw into one transparent 32x32 cell. Resolve the whole spelling before
 // drawing so a fire-wheel blooms rather than behaving like a wheel on fire.
+import {token} from './gramophone-art.js'
 export function drawWord(c,word,t=0,load=null){
  const name=word.toUpperCase()
  const drawn=drawSprite(c,name,t,load)
@@ -83,6 +84,7 @@ export function drawWord(c,word,t=0,load=null){
  return drawn
 }
 function drawSprite(c,name,t,load){
+ if(token(c,name,t))return true
  if(botany(c,name,t)||snacks(c,name,t)||utensils(c,name,t))return true
  if(objects.has(name)){prop(c,name,t);return true}
  if(inn.has(name)){sprite(c,name,t);return true}

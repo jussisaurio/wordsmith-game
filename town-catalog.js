@@ -3,6 +3,7 @@ import {loadSize,vessel} from './vessels.js'
 // Facts belong to the whole word. Combining two spellings does not blindly
 // inherit the capabilities of their parts (e.g. FIREWOOD is fuel).
 const facts={
+ KEY:{tags:['key']},
  'BUTTER CRACKER':{tags:['food']},
  'WATER CRACKER':{tags:['food']},
  'HONEY CRACKER':{tags:['food', 'fragrant']},

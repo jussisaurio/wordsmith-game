@@ -1,3 +1,4 @@
+import {announce,stopAnnouncement} from './gramophone-voice.js'
 import {checkpoint} from './town-checkpoints.js'
 import {drawExposure} from './exposure-scene.js'
 import {substituted,storyGoal,previewComplete} from './wedding-cast.js'
@@ -33,6 +34,7 @@ effects.onclick=()=>{
  effects.setAttribute('aria-pressed',String(audible))
  effects.title=(audible?'Mute':'Enable')+' sound effects and voices'
  foley.mute(!audible)
+ if(!audible)stopAnnouncement()
  if(audible)foley.play('select')
  else hush()
 }
@@ -80,6 +82,12 @@ function say(text){
 }
 function renderEvent(event){
  if(event.effect)foley.play(event.effect)
+ if(event.effect==='needle'&&s.record&&audible)announce(s.record.tracks[s.record.index][0],foley)
+ if(event.heard){
+  if(audible)announce(event.heard,foley)
+  book.hear(event.heard)
+ }
+ if(event.type==='sound')return
  if(event.type==='process'||event.type==='result')book.record(s.made)
  if(event.type==='process'&&session.pending)return
  if(event.type==='step'){
@@ -103,7 +111,7 @@ function renderEvent(event){
    if(event.n!=null)v.rebuff={n:event.n,time:t}
    else recoil()
   }
-  say(event.result===true?'':event.result)
+  say(event.result?.record?'':event.result?.unlocked?storyGoal(s):event.result===true?'':event.result)
  }
  hud()
 }
@@ -170,10 +178,12 @@ function hud(){
 }
 function navigate(){
  v.voyage=null
+ stopAnnouncement()
  const wasDark=room==='darkroom'
  room=s.room
+ book.visit(room)
  if(room==='darkroom')weddingSound('darkroom')
- else if(wasDark&&room==='island')weddingSound('end')
+ else if(wasDark&&room!=='station')weddingSound('end')
  else if(room==='station'&&!wasDark)weddingSound('station')
  canvas.setAttribute('aria-label',names[s.room])
  v.hover=-1;v.talk=null;v.rebuff=null;v.from=s.pos;v.last=-1;held=''
