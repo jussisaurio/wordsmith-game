@@ -271,7 +271,7 @@ test('the first mate follows a scent, wakes once and reaches the ferry through t
  assert.equal(matePose(s).from,sites.quay.mate)
 })
 
-for(const method of ['walk','exit','tap']){
+for(const method of ['walk','tap']){
  test('boarding by '+method+' needs crew and keeps the loaded cart',()=>{
   const s=start(undefined,{quay:{}})
   const session=new TownSession(s)
@@ -281,8 +281,11 @@ for(const method of ['walk','exit','tap']){
   const cart=s.towed,cake=s.world.child(cart)
   function board(){
    if(method==='walk')session.move('E')
-   if(method==='exit')session.exit('E')
+
    if(method==='tap')session.target(sites.quay.boat)
+   for(let i=0;i<20;i++)session.tick(.13)
+   assert.equal(s.room,'quay')
+   session.exit('E')
    for(let i=0;i<20;i++)session.tick(.13)
    assert.equal(s.towed.id,cart.id)
    assert.equal(s.world.child(cart).id,cake.id)
@@ -391,12 +394,14 @@ for(const method of ['selected','drag']){
   assert.ok(!s.towed)
   const cargo=()=>s.world.at(square(s.room,sites[s.room].freight))
   assert.equal(cargo().id,cart.id)
-  visit(g,sites.quay.boat)
+  visit(g,sites.quay.skipper)
   assert.match(events.at(-1).lines[0],/can’t leave.*first mate/)
   assert.equal(s.room,'quay')
   assert.equal(s.world.child(cargo()).id,cake.id)
   s.awake=true
-  visit(g,sites.quay.boat)
+  visit(g,sites.quay.skipper)
+  g.exit(events.at(-1).offer.direction)
+  for(let i=0;i<60&&g.path;i++)g.tick(.13)
   assert.equal(s.room,'island')
   assert.equal(s.world.child(cargo()).id,cake.id)
   assert.ok(!s.world.at(square('quay',sites.quay.freight)))

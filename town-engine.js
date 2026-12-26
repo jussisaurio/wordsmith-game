@@ -1,6 +1,6 @@
 import {plan,result,options,describe,choose} from './town-interaction-plans.js'
 import {join,splits} from './engine.js'
-import {at,exits,sites,sources,floor,canPlace,distance} from './town-map.js'
+import {at,exits,names,sites,sources,floor,canPlace,distance} from './town-map.js'
 import {dialogue,reaction,failedOffer,talk,joke,isSpeaker} from './town-lines.js'
 import {World,pack,towing,inside,square,slot} from './town-world.js'
 import * as catalog from './town-catalog.js'
@@ -161,6 +161,7 @@ export function separate(s,key){
 export function defaultAction(s,n,w){
  const f=ruleAt(s,n)
  if(w)return !binding(s,n)?.id&&!tile(s,n)?'place':'use'
+ if(f.passage)return 'walk'
  if(f.operate)return 'use'
  // Mounted parts are detached deliberately. Loose cookware still lifts off.
  if(f.ports&&!tile(s,n))return 'use'
@@ -227,7 +228,11 @@ function dispense({s,n,f,held,addr}){
 function converse(s,id,w){
  const key=square(s.room,s.sites[s.room][id])
  const reply=talk(s,id,w,s.lastLine[key])
- if(!w)s.lastLine[key]=reply.lines[0]
+ if(!w){
+  s.lastLine[key]=reply.lines[0]
+  const trip=exits(s.room).find(e=>e.fixture&&ruleAt(s,e.n).speaker===id)
+  if(trip&&s.crewReady)return {...reply,offer:{label:'Sail to '+names[trip.to],direction:trip.d,decline:'Stay'}}
+ }
  return reply
 }
 function passage({s,f,n}){

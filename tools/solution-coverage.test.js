@@ -29,7 +29,7 @@ for(const [w,make] of Object.entries({
 test('bake in PAN, carry HONEY CAKE, wake the mate with it and deliver to Pip',()=>{
  const p=[...before('bed'),['split','HONEYCOMB'],['go','E'],['go','E'],['tap','counter'],['use','PAN','counter'],
  ...path.slice(path.findIndex(a=>a[2]==='counter'),path.findIndex(a=>a[2]==='output')).map(a=>a[1]==='BOWL'?['use','PAN','oven']:a),
- ['use','HONEY','output'],['go','W'],['go','W'],['use','HONEY CAKE','bed'],['wait',9],['tap','HONEY CAKE'],['go','E'],['go','E'],['go','N'],['tap','boat'],['use','HONEY CAKE','pip'],['split','HONEY CAKE'],['tap','pip']]
+ ['use','HONEY','output'],['go','W'],['go','W'],['use','HONEY CAKE','bed'],['wait',9],['tap','HONEY CAKE'],['go','E'],['go','E'],['go','N'],['go','E'],['use','HONEY CAKE','pip'],['split','HONEY CAKE'],['tap','pip']]
  const s=play(p)
  assert.equal(s.ending,'CAKE',JSON.stringify(s.world.all()))
 })
@@ -94,7 +94,7 @@ for(const spread of ['HONEY BUTTER','BUTTER CRACKER']){
   r.g.combine(s.world.held('WOOD').id,s.world.held('FIRE').id)
   r.g.resolve(r.g.outcomes.find(o=>o.word==='WOOD FIRE').key)
   step('use','WOOD FIRE','oven');step('wait',4)
-  step('use','WHEELBARROW','output');step('go','N');step('tap','boat');step('tap','table')
+  step('use','WHEELBARROW','output');step('go','N');step('go','E');step('tap','table')
   assert.equal(s.ending,'CAKE')
  })
 }

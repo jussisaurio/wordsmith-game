@@ -115,7 +115,7 @@ export class TownSession {
   if(verb==='take')key=null
   verb=verb||game.defaultAction(s,n,key)
   const pickup=verb==='take'?this.sourceId(n):null
-  if(!game.active(s,n)&&!key)return this.walk(n,0)
+  if(verb==='walk'||!game.active(s,n)&&!key)return this.walk(n,0)
   this.walk(n,1,()=>{
    if(verb==='take'&&pickup!==this.sourceId(n))return this.finish(false,n)
    const options=()=>key?game.worldOutcomes(s,n,key):[]
@@ -153,7 +153,7 @@ export class TownSession {
  }
  nearby(){
   const s=this.state
-  return [s.pos,s.pos-15,s.pos+1,s.pos+15,s.pos-1].find(n=>game.active(s,n))
+  return [s.pos,s.pos-15,s.pos+1,s.pos+15,s.pos-1].find(n=>game.active(s,n)&&game.defaultAction(s,n,this.selected)!=='walk')
  }
  move(direction){
   if(!direction){this.direction=null;return}
@@ -162,7 +162,7 @@ export class TownSession {
  step(){
   const s=this.state
   if(!this.direction)return this.path?.steps.shift()
-  const gate=exits(s.room).find(e=>e.d===this.direction&&e.approach===s.pos)
+  const gate=exits(s.room).find(e=>!e.fixture&&e.d===this.direction&&e.approach===s.pos)
   if(gate){this.exit(gate.d);return}
   const dest=s.pos+({N:-15,S:15,E:1,W:-1})[this.direction]
   if(!walkable(s.world,s.room,dest))return

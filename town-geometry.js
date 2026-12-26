@@ -20,7 +20,7 @@ function deck({left,column}){
   skipper:actor(column,3,[dx,0]),
   mate:actor(column,6,[dx,0]),
   freight:spot(column,4,{offset:[dx+46,-4],boxes:[[-21,-42,21,16]],mobile:true}),
-  boat:spot(column,5,{offset:[dx+16,0],boxes:[[-64,-135,64,90]]})
+  boat:spot(column,5,{walkable:true,offset:[dx+16,0],boxes:[[-64,-135,64,90]]})
  }
 }
 const layouts={
@@ -76,7 +76,9 @@ function compile({ground=standard,sites,furniture={},walls=[]},room){
   for(const n of shape.footprint?cells(shape.footprint):[shape.n]){
    if(footprint.has(n))throw Error('Overlapping scenery at '+n)
    footprint.set(n,shape.n)
-   walk.delete(n);place.delete(n)
+   if(shape.walkable)walk.add(n)
+   else walk.delete(n)
+   place.delete(n)
   }
   if(shape.surface)place.add(shape.n)
  }

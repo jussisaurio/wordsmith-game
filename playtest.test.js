@@ -43,3 +43,14 @@ test('cold reader sees the scene and resumes through player inputs', t=>{
  assert.deepEqual(report.placements,[12])
  assert.deepEqual(report.events.map(e=>e.kind),['pickup','edit','edit','edit','use','place'])
 })
+
+test('the skipper offers a crossing and declining leaves the player on deck',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'ferry-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const run=(...actions)=>execFileSync(process.execPath,['playtest.js','ferry',...actions],
+  {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
+ const skipper='click 96 216'
+ assert.match(run('--state=after','click 128 352',skipper),/Stay .* Sail to Herring Quay/)
+ assert.match(run('stay'),/Bellflower Isle/)
+ assert.match(run(skipper,'sail'),/Herring Quay/)
+})

@@ -40,7 +40,11 @@ function showLine(){
  $('#speaker').textContent=speech.speaker
  $('#line').textContent=line
  $('#line').setAttribute('data-quoted',String(/^“.*”$/s.test(line)))
- $('#next').textContent=page+1===speech.lines.length?'Done':'Next ▸'
+ const last=page+1===speech.lines.length
+ const offer=last&&speech.offer
+ $('#next').textContent=last?(offer?.decline??'Done'):'Next ▸'
+ $('#accept').hidden=!offer
+ $('#accept').textContent=offer?.label??''
  $('#skip').hidden=speech.lines.length===1
  if(audible&&!speech.silent)speak(speech.id,line)
 }
@@ -49,6 +53,12 @@ function endChat(){
 }
 $('#next').onclick=()=>++page<speech.lines.length?showLine():endChat()
 $('#skip').onclick=endChat
+$('#accept').onclick=()=>{
+ const offer=speech?.offer
+ if(!offer)return
+ endChat()
+ session.exit(offer.direction)
+}
 chat.oncancel=e=>{e.preventDefault();endChat()}
 chat.onclick=e=>{if(e.target.closest('.chat'))$('#next').click()}
 function say(text){

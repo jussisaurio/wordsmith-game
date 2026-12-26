@@ -75,7 +75,17 @@ test('the ferry crew can be addressed at both docks without starting a crossing'
    assert.equal(s.room,room)
    assert.equal(replies.at(-1)?.id,name)
   }
-  click(x+16,176)
+  for(const [a,b] of [[x+16,176],[x+27,220],[x+25,108]]){
+   click(a,b)
+   assert.equal(s.room,room)
+  }
+  assert.equal(s.pos,sites[room].boat)
+  click(x,108)
+  const {offer}=replies.at(-1)
+  assert.equal(offer.decline,'Stay')
+  assert.equal(s.room,room)
+  game.exit(offer.direction)
+  for(let i=0;i<60&&game.path;i++)game.tick(.13)
   assert.equal(s.room,to)
  }
 })

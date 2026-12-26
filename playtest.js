@@ -20,7 +20,7 @@ function element(textContent=''){
   setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
   open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
 }
-for(const k of ['scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','advance','cut','cast','vows','conversation','speaker','line','outcome','next','skip']){
+for(const k of ['scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','advance','cut','cast','vows','conversation','speaker','line','outcome','next','skip','accept']){
  controls.set('#'+k,element(k))
 }
 Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})
@@ -53,6 +53,9 @@ function play(action){
   $(verb==='skip'?'#cut':'#advance').click();tick(.1);return
  }
  if(modal===$('#conversation')){
+  if(!$('#accept').hidden&&['sail','stay'].includes(verb)){
+   $(verb==='sail'?'#accept':'#next').click();tick(2);return
+  }
   if(verb!=='next'&&verb!=='skip'&&verb!=='done')throw Error('Use next or skip')
   $(verb==='done'?'#next':'#'+verb).click()
   tick(.1)
@@ -154,7 +157,7 @@ function run(){
  if($('#conversation').open){
   console.log($('#speaker').textContent+' — '+$('#line').textContent)
   if(!$('#outcome').hidden)console.log($('#outcome').textContent)
-  const next=$('#next').textContent==='Done'?'Done':'Next'
+  const next=$('#next').textContent.replace(' ▸','')+($('#accept').hidden?'':' | '+$('#accept').textContent)
   console.log('Controls: '+next+($('#skip').hidden?'':' | Skip'))
   return
  }

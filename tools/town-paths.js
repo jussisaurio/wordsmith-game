@@ -37,7 +37,7 @@ export function routeFor(index,{collectExtras=true}={}){
  go('N');tap('WOOD');tap('FIRECRACKER');split('FIRECRACKER');go('S')
  for(const part of stream?['FIRE','WOOD']:['WOOD','FIRE'])use(part,'oven')
  add('wait',4);use(dessert||'WHEELBARROW','output')
- go('N');tap('boat')
+ go('N');go('E')
  if(dessert){
   const snack={PAN:'PANCAKE',CUP:'CUPCAKE',TEA:'TEACAKE',ROCK:'ROCK CAKE'}[dessert]
   use(snack,'pip');split(snack)
