@@ -79,18 +79,29 @@ test('a cake parked on the pier is visible but is not a passenger',()=>{
  assert.match(speak(s,'pip'),/Where’s the wedding cake/)
 })
 
-test('the baker lends the kitchen and only mentions missing ingredients, even if the oven is already hot',()=>{
- for(const ingredients of [[],['FLOUR'],['BUTTER'],['FLOUR','BUTTER']]){
+test('the baker describes the oven separately from missing ingredients',()=>{
+ for(const ingredients of [[],['FLOUR'],['BUTTER'],['FLOUR','BUTTER'],['BATTER']]){
   const s=start()
   travel(s,'bakery',at(6,4))
-  assert.ok(s.world.apply([...ingredients,'WOOD FIRE'].map(word=>[word,pack])))
-  interact(s,sites.bakery.oven,'use','WOOD FIRE')
-  assert.ok(s.heat)
-  const {lines}=interact(s,sites.bakery.baker)
-  assert.match(lines[0],/baking the cake yourself/)
-  assert.match(lines[1],/kitchen’s yours/)
-  for(const word of ['FLOUR','BUTTER']){
-   assert.equal(lines[1].includes(word.toLowerCase()),!ingredients.includes(word))
+  assert.ok(s.world.apply([...ingredients,'WOOD','FIRE'].map(word=>[word,pack])))
+  const {oven,baker}=sites.bakery
+  function check(status){
+   const {lines}=interact(s,baker)
+   const mixed=ingredients.includes('BATTER')
+   assert.match(lines[0],mixed?/batter/:/baking the cake yourself/)
+   assert.equal(lines[1],'Kitchen’s yours. '+status)
+   assert.equal(lines.length,mixed||ingredients.length===2?2:3)
+   for(const word of ['FLOUR','BUTTER']){
+    assert.equal((lines[2]||'').includes(word.toLowerCase()),!mixed&&!ingredients.includes(word))
+   }
   }
+  check('Haven’t lit the oven yet.')
+  interact(s,oven,'use','WOOD')
+  check('Haven’t lit the oven yet.')
+  interact(s,oven,'take')
+  interact(s,oven,'use','FIRE')
+  check('The oven’s still cold.')
+  interact(s,oven,'use','WOOD')
+  check('The oven’s hot.')
  }
 })

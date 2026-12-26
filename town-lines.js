@@ -167,13 +167,16 @@ const replies = {
 }
 
 function kitchenWelcome(s){
- if(carriedIngredient(s,kitchen.input))return ['Nice batter. My kitchen’s yours.']
+ const greeting=carriedIngredient(s,kitchen.input)
+  ?'Nice batter.'
+  :'Pip says you’re baking the cake yourself. Brave woman.'
+ const oven=s.heat?'The oven’s hot.':s.ignition?'The oven’s still cold.':'Haven’t lit the oven yet.'
  const flour=ready(s)||carriedIngredient(s,mill.product)
  const butter=supplied(s)||carriedIngredient(s,kitchen.supply)
  const missing=[!flour&&'flour',!butter&&'butter'].filter(Boolean)
- return dialogue('baker',
-  'Pip says you’re baking the cake yourself. Brave woman.',
-  missing.length?'My kitchen’s yours. I’m out of '+missing.join(' and ')+', though.':'My kitchen’s yours. Try to leave it standing.')
+ const lines=[greeting,'Kitchen’s yours. '+oven]
+ if(missing.length)lines.push('I’m out of '+missing.join(' and ')+', though.')
+ return dialogue('baker',...lines)
 }
 
 // A passenger can see a cake on the deck or in a parked cart. Baking it
