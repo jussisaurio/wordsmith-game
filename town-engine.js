@@ -5,7 +5,7 @@ import {dialogue,reaction,talk,joke,isSpeaker} from './town-lines.js'
 import {World,pack,towing,inside,square,slot} from './town-world.js'
 import * as catalog from './town-catalog.js'
 import {fixtures,commute,wedding} from './town-rules.js'
-import {processes,notice,material,transferPlan,millAt,kitchenAt,intoPack,unpack} from './town-process.js'
+import {installedParts,processes,notice,material,transferPlan,millAt,kitchenAt,intoPack,unpack} from './town-process.js'
 import {crank,advanceMill,fitsAxle} from './mill-power.js'
 export {matePose,advance,loaded,contents,measure,pour,unpack} from './town-process.js'
 export {desserts} from './town-catalog.js'
@@ -26,7 +26,15 @@ export function start(definitions=catalog,layout=sources,scenario={}){
 }
 export const tileItem=(s,n,room=s.room)=>s.world.at(square(room,n))
 export const tile=(s,n)=>tileItem(s,n)?.word
-export const combination=(a,b)=>join(a,b)||join(b,a)
+// Stable choices for either input order. Closed spellings lead the menu.
+export function possibleJoins(a,b){
+ return [...new Set([join(a,b),join(b,a)].filter(Boolean))].sort((x,y)=>x.length-y.length||x.localeCompare(y,'en'))
+}
+export const combination=(a,b)=>possibleJoins(a,b)[0]??null
+function composed(word,at,a,b){
+ const parts=join(a.word,b.word)===word?[a,b]:[b,a]
+ return [word,at,Object.freeze(parts.map(item=>Object.freeze({word:item.word,parts:item.parts})))]
+}
 export function travel(s,to,pos){s.room=to;s.pos=pos}
 const binding=(s,n,room=s.room)=>s.bindings.get(square(room,n))
 const ruleAt=(s,n)=>binding(s,n)?.f||{}
@@ -79,16 +87,16 @@ function discover(s,w){
 }
 function combineItems(s,a,b,to,word=combination(a?.word,b?.word)){
  if(!a||!b||s.world.child(a)||s.world.child(b))return false
- if(!word||!s.world.apply([[a,null],[b,null],[word,to]]))return false
+ if(!word||!s.world.apply([[a,null],[b,null],composed(word,to,a,b)]))return false
  return discover(s,word)
 }
 export function edit(s,[first,second]){
  const a=s.world.held(first)
  if(!a||s.world.child(a))return false
  if(second)return combineItems(s,a,s.world.held(second),pack)
- const parts=splitParts(a.word)
+ const parts=splitParts(a)
  if(!parts)return false
- const edits=parts.map(word=>[word,s.world.catalog.props(word).portable?pack:free(s)])
+ const edits=parts.map((word,i)=>[word,s.world.catalog.props(word).portable?pack:free(s),a.parts?.[i].parts])
  if(edits.some(([,dest])=>!dest))return false
  return change(s,[[a,null],...edits],parts.join('  +  '))
 }
@@ -155,7 +163,7 @@ export function active(s,n){
  if(f.requiresCrew&&!s.crewReady||f.output&&!tile(s,n))return false
  return !!(binding(s,n)?.id||tile(s,n))
 }
-export const splitParts=word=>splits(word)[0]
+export const splitParts=value=>value?.parts?.map(p=>p.word)??splits(value?.word??value)[0]
 export function separate(s,key){
  const item=s.world.carried(key)
  if(item?.at===towing)return unload(s)
@@ -186,7 +194,7 @@ function mount({s,addr,n,item,held}){
  if(!machine)return
  const rotor=item?combination(held.word,item.word):held.word
  if(!fitsAxle(rotor))return
- const edits=item?[[held,null],[item,null],[rotor,addr]]:[[held,addr]]
+ const edits=item?[[held,null],[item,null],composed(rotor,addr,held,item)]:[[held,addr]]
  return plan(s,'Mount',edits,()=>{
   syncRotor(s,n)
   return item?discover(s,rotor):''
@@ -296,10 +304,10 @@ function talkOrOperate(ctx){
 // only transfers into the stationary receiver.
 function joins(s,a,b,where){
  if(s.world.child(a)||s.world.child(b))return []
- const words=new Set([join(a.word,b.word),join(b.word,a.word)])
+ const words=possibleJoins(a.word,b.word)
  const dest=heavy(s,b)?pack:where
- return [...words].filter(Boolean).map(word=>plan(s,'Join',
-  [[a,null],[b,null],[word,dest]],()=>discover(s,word),result(word)))
+ return words.map(word=>plan(s,'Join',
+  [[a,null],[b,null],composed(word,dest,a,b)],()=>discover(s,word),result(word)))
 }
 function pairActions(s,a,b,where,allowJoin=true){
  if(a===b)return options()
@@ -317,8 +325,12 @@ function rolePlans(ctx,handlers){
 }
 function fixtureActions(ctx){
  const {s,n,f,held,item,id}=ctx
- const port=f.ports?.find(tag=>s.world.catalog.has(held.word,tag))
- if(port)return options(plan(s,'Install',[[held,slot(s.room,n,port)]]))
+ const roles=f.ports?.filter(tag=>s.world.catalog.has(held.word,tag))
+ if(roles?.length){
+  const parts=installedParts(s.world,s.room,n,f.ports)
+  if(parts.some(part=>roles.some(tag=>s.world.catalog.has(part.word,tag))))return options()
+  return options(plan(s,'Install',[[held,slot(s.room,n,roles[0])]]))
+ }
  if(f.outlet&&(!item||s.world.at(slot(s.room,n,f.outlet))))return options(dispense(ctx))
  const actions=rolePlans(ctx,offering)
  if(actions?.size)return actions

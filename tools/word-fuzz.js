@@ -4,7 +4,8 @@
 import {existsSync, readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {contains, join, splits} from '../engine.js'
-import {combination, splitParts} from '../town-engine.js'
+import {combination, splitParts, possibleJoins, start, pair, pairOutcomes, interact, worldOutcomes} from '../town-engine.js'
+import {pack,square} from '../town-world.js'
 import {sources} from '../town-map.js'
 import {mill, mixtures, kitchen, fixtures} from '../town-rules.js'
 import {has} from '../town-catalog.js'
@@ -73,19 +74,142 @@ function search(start,town,limit){
    for(const [j,right] of tiles.entries()){
     if(i===j||j&&tiles[j-1]===right&&j-1!==i)continue
     const id=left+'|'+right
-    if(!pairs.has(id))pairs.set(id,{left,right,result:combination(left,right),node})
-    const {result}=pairs.get(id)
-    if(result)visit([left,right],[result],'join')
+    if(!pairs.has(id))pairs.set(id,{left,right,result:combination(left,right),results:possibleJoins(left,right),node})
+    for(const result of pairs.get(id).results)visit([left,right],[result],'join')
    }
   }
  }
  return {states:seen.size,capped,words:[...words].sort(),pairs}
 }
 
+// Canonicalize reversible spelling edits to a bag of unsplittable words.
+// Distinct leaves let each spelling use a bit set of ingredients. A pair is
+// possible iff its two sets are disjoint in some production phase. A repeated
+// leaf or a spelling that changes the leaf bag needs the full inventory BFS.
+function leaves(word){
+ const parts=splitParts(word)
+ return parts?parts.flatMap(leaves):[word]
+}
+function transition(node,action,from,to,using){
+ const tiles=node.tiles.slice()
+ for(const word of from){
+  const i=tiles.indexOf(word)
+  if(i<0)throw Error('Missing witness input '+word)
+  tiles.splice(i,1)
+ }
+ return {tiles:tiles.concat(to).sort(),milled:node.milled||action==='mill',parent:node,
+  step:{action,from,to,...(using?{using}:{})}}
+}
+function unpack(node){
+ for(const w of node.tiles){
+  const parts=splitParts(w)
+  if(parts)return unpack(transition(node,'split',[w],parts))
+ }
+ return node
+}
+function assemble(node,words){
+ for(const word of words){
+  const parts=splitParts(word)
+  if(parts)node=transition(assemble(node,parts),'join',parts,[word])
+ }
+ return node
+}
+// Partition by the first remaining leaf. Different spellings on the same
+// subset count as distinct inventories, different assembly orders do not.
+function inventoryCount(terms,mask){
+ const byBit=new Map(),memo=new Map([[0n,1]])
+ for(const term of terms){
+  const low=term.mask&-term.mask
+  if(!byBit.has(low))byBit.set(low,[])
+  byBit.get(low).push(term.mask)
+ }
+ function count(rest){
+  if(memo.has(rest))return memo.get(rest)
+  let total=0
+  for(const m of byBit.get(rest&-rest)){
+   if((rest&m)===m)total+=count(rest^m)
+  }
+  if(!Number.isSafeInteger(total))throw Error('Inventory count exceeds safe integer range')
+  memo.set(rest,total)
+  return total
+ }
+ return count(mask)
+}
+// Find one feasible simultaneous set of reusable tools. Tools may serve
+// multiple ports. No two different tools can spend the same ingredient.
+function toolsFor(terms,predicates,used,chosen=[]){
+ if(!predicates.length)return chosen
+ const [need,...rest]=predicates
+ if(chosen.some(need))return toolsFor(terms,rest,used,chosen)
+ for(const {word,mask} of terms){
+  if(used&mask||!need(word))continue
+  const proof=toolsFor(terms,rest,used|mask,[...chosen,word])
+  if(proof)return proof
+ }
+}
+function compressed(start,limit){
+ const root=unpack({tiles:[...start].sort(),milled:false})
+ const phases=new Map(),pairs=new Map(),words=new Set()
+ const enqueue=node=>phases.set(Number(node.milled)+'|'+node.tiles.join('|'),node)
+ enqueue(root)
+ let states=0
+ for(const phase of phases.values()){
+  const bits=new Map(phase.tiles.map((w,i)=>[w,1n<<BigInt(i)]))
+  if(bits.size!==phase.tiles.length)return
+  const terms=phase.tiles.map(word=>({word,mask:bits.get(word)}))
+  const present=new Map(bits)
+  for(const a of terms){
+   words.add(a.word)
+   if(words.size>limit)return
+   for(const b of terms){
+    if(a.mask&b.mask)continue
+    for(const [left,right] of [[a.word,b.word],[b.word,a.word]]){
+     const key=left+'|'+right
+     if(!pairs.has(key)){
+      const results=possibleJoins(left,right)
+      pairs.set(key,{left,right,result:combination(left,right),results,node:assemble(phase,[left,right])})
+     }
+     for(const word of pairs.get(key).results){
+      const mask=a.mask|b.mask
+      if(present.has(word)){
+       if(present.get(word)!==mask)return
+       continue
+      }
+      const parts=leaves(word).sort()
+      const inputs=phase.tiles.filter(w=>bits.get(w)&mask)
+      if(parts.join('|')!==inputs.join('|'))return
+      present.set(word,mask)
+      terms.push({word,mask})
+     }
+    }
+   }
+  }
+  states+=inventoryCount(terms,(1n<<BigInt(bits.size))-1n)
+  function produce(action,from,to,requirements){
+   if(!from.every(w=>present.has(w)))return
+   let used=0n
+   for(const word of from){
+    if(used&present.get(word))return
+    used|=present.get(word)
+   }
+   const using=toolsFor(terms,requirements,used)
+   if(!using)return
+   const ready=assemble(phase,[...from,...using])
+   enqueue(unpack(transition(ready,action,from,[to],using)))
+  }
+  const tag=t=>w=>has(w,t)
+  if(!phase.milled)produce('mill',[],mill.product,[engages])
+  for(const rule of mixtures)produce('mix',rule.inputs,rule.product,[tag(rule.vessel)])
+  produce('bake',[kitchen.input],kitchen.product,[kitchen.cookware,...fixtures.oven.ports].map(tag))
+ }
+ return {states,capped:false,words:[...words].sort(),pairs}
+}
+
 // Pair-level evidence for the design audit. Reuse the same town search as
 // runWordFuzz, without loading external spelling lists or serializing paths.
-export function townSupply(limit=30000){
- return search(Object.values(sources).flatMap(Object.values),true,limit)
+export function townSupply(limit=30000,layout=sources){
+ const start=Object.values(layout).flatMap(Object.values)
+ return compressed(start,limit)??search(start,true,limit)
 }
 
 function witness(node){
@@ -94,8 +218,24 @@ function witness(node){
  return path.reverse()
 }
 
-function roundTrip(left,right,result){
- const parts=splitParts(result)
+// Town items remember their construction tree. The same spelling may
+// legitimately split two ways. Check the actual committed instance.
+function townParts(left,right,result){
+ const s=start(undefined,{})
+ const [a,b]=s.world.catalog.props(left).portable?[left,right]:[right,left]
+ const ground=!s.world.catalog.props(b).portable
+ if(!s.world.apply([[a,pack],[b,ground?square(s.room,s.pos):pack]]))return
+ const choices=ground?worldOutcomes(s,s.pos,a):pairOutcomes(s,a,b)
+ const choice=choices.find(o=>o.verb==='Join'&&o.word===result)
+ if(!choice)return
+ if(ground)interact(s,s.pos,choice.key,a)
+ else pair(s,a,b,choice.key)
+ const item=s.world.all().find(it=>it.word===result)
+ return item&&splitParts(item)
+}
+
+function roundTrip(left,right,result,town){
+ const parts=town?townParts(left,right,result):splitParts(result)
  if(!parts||![left+'|'+right,right+'|'+left].includes(parts.join('|'))){
   return {left,right,result,actualSplit:parts??null,possibleSplits:splits(result)}
  }
@@ -129,16 +269,16 @@ export function runWordFuzz({seeds,dict,limit=30000,general=false}={}){
  if(!Number.isSafeInteger(limit)||limit<1)throw Error('The state limit must be a positive integer.')
  const dictionaries=dict==null?defaultLists.filter(existsSync):[dict].flat()
  const entries=evidence(dictionaries)
- const {states,capped,words,pairs}=search(start,town,limit)
+ const {states,capped,words,pairs}=town?townSupply(limit):search(start,false,limit)
  const gaps=[],roundTrips=[],checked=new Set()
  let accepted=0
- for(const {left,right,result,node} of pairs.values()){
-  if(result){
-   accepted++
+ for(const {left,right,result,results,node} of pairs.values()){
+  if(results.length)accepted++
+  for(const result of results){
    const id=[left,right].sort().join('|')+'|'+result
    if(!checked.has(id)){
     checked.add(id)
-    const issue=roundTrip(left,right,result)
+    const issue=roundTrip(left,right,result,town)
     if(issue)roundTrips.push({...issue,path:witness(node)})
    }
   }

@@ -34,7 +34,7 @@ test('TEA is loose leaves and the joined TEACUP is empty porcelain',()=>{
 })
 
 test('putting tea into each town vessel adds visible leaves and unpacking restores its empty sprite',()=>{
- for(const word of ['CUP','TEACUP','PAN','BOWL','BEDPAN','WHEELBARROW']){
+ for(const word of ['CUP','TEACUP','PAN','BOWL','BEDPAN','WHEELBARROW','CAKE PAN','TEA BOWL','WATER BOWL']){
   const s=start(undefined,{})
   s.world.apply([['TEA',pack],[word,pack]])
   const empty=pixels(word)
@@ -45,5 +45,12 @@ test('putting tea into each town vessel adds visible leaves and unpacking restor
   separate(s,word)
   assert.ok(s.world.held('TEA'),word)
   assert.deepEqual(pixels(word,contents(s,word)),empty,word)
+ }
+})
+
+test('pouring a drink renders the liquid without its original cup or bottle',()=>{
+ for(const word of ['HONEY TEA','FLOWER TEA','ROCK TEA','BUTTER TEA','HONEY WATER','FLOWER WATER','FIREWATER']){
+  // No OffscreenCanvas exists here. Nested object art would require one.
+  assert.notDeepEqual(pixels('CUP',{material:word,amount:1}),pixels('CUP'),word)
  }
 })

@@ -6,6 +6,8 @@ Pip gets married today. You promised to bring the cake.
 
 Walk through town, pick up words and change what they mean. Tap to take, drag to combine or place, and hold to split. You can also select a word and tap a target.
 
+Open **Combos** with C to see the words you’ve made. Discoveries stay in this browser across restarts. The puzzle starts fresh.
+
 ## Development
 
 Use Node.js 22.12 or newer and Python 3 for the local playtest server.
@@ -23,7 +25,7 @@ Open [the town](http://127.0.0.1:4187/town.html). The local server disables cach
 - `npm run audit` checks advertised interaction outcomes.
 - `npm run audit:interactions` checks boundaries between the game and UI.
 - `npm run fuzz` explores reachable word combinations and mutates complete playthroughs. See [FUZZING.md](FUZZING.md).
-- `npm run audit:combinations` generates a local spoiler guide in `combinations.html` and `TOWN_COMBINATIONS.md`.
+- `npm run audit:combinations` refreshes the journal catalog and generates a local spoiler guide in `combinations.html` and `TOWN_COMBINATIONS.md`.
 
 ## Publication
 

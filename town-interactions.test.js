@@ -406,7 +406,7 @@ for(const method of ['selected','drag']){
  })
 }
 
-for(const word of ['ROCK CAKE','CUPCAKE','PANCAKE','TEACAKE','HONEY CAKE']){
+for(const word of ['ROCK CAKE','CUPCAKE','PANCAKE','TEACAKE','HONEY CAKE','CAKE BAR','HONEYCOMB CAKE']){
  test(word+' stays on the stand while Pip reacts, and taps back into the pack',()=>{
   const s=start(undefined,{island:{}})
   travel(s,'island',at(7,4))
@@ -424,3 +424,15 @@ for(const word of ['ROCK CAKE','CUPCAKE','PANCAKE','TEACAKE','HONEY CAKE']){
   assert.ok(s.world.held(id))
  })
 }
+
+test('alternate joins in the world use the same join cue as the rack',()=>{
+ const s=start(undefined,{}),events=[],g=new TownSession(s,e=>events.push(e))
+ const n=s.pos+1
+ assert.ok(s.world.apply([['WOOD',pack],['FIRE',square(s.room,n)]]))
+ g.select(s.world.held('WOOD').id)
+ visit(g,n)
+ const choice=g.outcomes.find(o=>o.word==='WOOD FIRE')
+ g.resolve(choice.key)
+ assert.equal(events.at(-1).effect,'join')
+ assert.equal(s.world.at(square(s.room,n)).word,'WOOD FIRE')
+})

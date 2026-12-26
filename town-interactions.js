@@ -15,7 +15,7 @@ export class TownSession {
  get inventory(){
   const s=this.state
   return s.world.all().filter(it=>it.at===pack||it.at===towing).map(item=>({
-   id:item.id,word:item.word,parts:s.world.child(item)?null:game.splitParts(item.word),load:game.contents(s,item),selected:this.selected===item.id
+   id:item.id,word:item.word,parts:s.world.child(item)?null:game.splitParts(item),load:game.contents(s,item),selected:this.selected===item.id
   }))
  }
  get selectedWord(){return this.state.world.carried(this.selected)?.word}
@@ -30,7 +30,7 @@ export class TownSession {
   const item=this.state.world.carried(this.selected)
   if(item){
    if(this.state.world.child(item))return 'unpack'
-   return game.splitParts(item.word)?'split':'selected'
+   return game.splitParts(item)?'split':'selected'
   }
   if(this.inventory.length)return 'carrying'
   return 'explore'
@@ -52,9 +52,9 @@ export class TownSession {
   const effect=result===false?'reject':action
   this.notify({type:'result',result,n,effect})
  }
- perform(n,verb,key){
+ perform(n,choice,key,verb=choice){
   const s=this.state,{ending,room}=s
-  const result=game.interact(s,n,verb,key)
+  const result=game.interact(s,n,choice,key)
   let effect=actions[verb]||'place'
   if(room!==s.room)effect='travel'
   if(!ending&&s.ending)effect='finish'
@@ -119,7 +119,7 @@ export class TownSession {
   this.walk(n,1,()=>{
    if(verb==='take'&&pickup!==this.sourceId(n))return this.finish(false,n)
    const options=()=>key?game.worldOutcomes(s,n,key):[]
-   this.decide(options,choice=>this.perform(n,choice||verb,key))
+   this.decide(options,(choice,action)=>this.perform(n,choice||verb,key,action))
   })
  }
  collectInto(from,key){

@@ -33,18 +33,25 @@ h2{font:bold 28px Georgia;color:var(--gold);margin:8px 0}
 dialog{background:#152633;color:var(--cream);border:2px solid #a17248;border-radius:12px;max-width:min(96vw,590px);padding:24px;text-align:center;box-shadow:0 15px 70px #0007}
 dialog::backdrop{background:#040919ad}
 dialog p{font:18px/1.35 Georgia;text-wrap:balance}
-#chart{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-rows:48px;margin:20px auto;gap:13px;font:15px Georgia}
-#chart span{position:relative;padding:5px 2px;overflow-wrap:anywhere;background:#31434d;border:1px solid #947152;border-radius:6px;display:grid;place-items:center}
-#chart .here{color:#102f33;background:var(--mint)}
-#chart .below:after,#chart .next:before{content:'';position:absolute;background:var(--gold)}
-#chart .below:after{width:2px;height:14px;bottom:-15px;left:50%}
-#chart .next:before{height:2px;width:14px;right:-15px;top:50%}
-
+#journal{width:min(94vw,560px);max-height:92dvh;padding:clamp(14px,4vw,25px);overflow:auto;background:linear-gradient(155deg,#233a48,#10202d 75%)}
+#journal h2{margin:4px 0 18px;font-size:32px}
+.tally{display:flex;justify-content:space-between;align-items:baseline;color:var(--mint);font-size:14px}
+.tally strong{color:var(--cream);font:700 18px Georgia}
+#progress{width:100%;height:7px;display:block;margin:10px 0 16px;accent-color:var(--mint);border:0;border-radius:4px;background:#0b1821;overflow:hidden}
+#progress::-webkit-progress-bar{background:#0b1821}
+#progress::-webkit-progress-value{background:var(--mint)}
+#discoveries:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:7px;padding:0 3px 0 0;margin:0 0 18px;max-height:min(53dvh,460px);overflow-y:auto;overscroll-behavior:contain}
+#discoveries li{display:flex;align-items:center;text-align:left;gap:10px;padding:8px 10px;background:#0b1a2699;border:1px solid #ba956442;border-radius:6px;min-width:0}
+#discoveries canvas{width:42px;height:42px;flex-shrink:0}
+#discoveries strong{font:700 14px/1.26 Georgia;letter-spacing:.3px;overflow-wrap:anywhere}
+#emptyBook{margin:35px auto;font-style:italic;color:#cfbf9f}
+#journal button{min-width:100px;min-height:40px}
+@media(max-width:440px){header h1{position:static;transform:none;white-space:normal;text-align:center;flex:1}.tools{gap:4px}}
 @media(max-width:680px){
  .brand{font-size:0}.tools button{padding:4px 6px}h1{font-size:11px;letter-spacing:1px;left:46%}
  #rack button{font-size:12px;padding:4px 5px;min-height:28px}#rack canvas{display:none}
  #actions button{font-size:13px;padding:7px 10px}
- #guide{font-size:11px}nav button{padding:3px 4px}#chart{font-size:12px}
+ #guide{font-size:11px}nav button{padding:3px 4px}
 }
 
 #rack span{font:600 11px system-ui;max-width:122px;overflow-wrap:anywhere;color:#43312f;border-left:1px solid #63392e66;padding-left:4px}

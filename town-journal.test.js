@@ -1,0 +1,41 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {journal} from './town-journal.js'
+import {results} from './town-results.js'
+import {townSupply} from './tools/word-fuzz.js'
+import {replay} from './tools/town-fuzz.js'
+
+test('the journal includes every reachable result once, with no recipe or pickup counts',()=>{
+ const supply=townSupply()
+ assert.ok(!supply.capped)
+ assert.deepEqual(results,[...new Set([...supply.pairs.values()].flatMap(p=>p.results))].sort(),
+  'Refresh the journal with npm run audit:combinations')
+ const r=replay([['tap','WHEELBARROW'],['split','WHEELBARROW']])
+ const j=journal(null)
+ j.record(r.g.state.made)
+ assert.deepEqual(j.read(),{total:results.length,remaining:results.length,words:[]})
+ for(let i=0;i<2;i++){
+  r.step(['pair','BARROW','WHEEL'])
+  r.step(['split','WHEELBARROW'])
+  j.record(r.g.state.made)
+ }
+ assert.deepEqual(j.read().words,['WHEELBARROW'])
+ assert.equal(j.read().remaining,results.length-1)
+})
+
+test('discoveries survive replays without restoring gameplay or counting retired words',()=>{
+ let data='["OBSOLETE","HONEY BUTTER CRACKER","HONEY BUTTER CRACKER"]'
+ const store={getItem:()=>data,setItem:(key,value)=>{data=value}}
+ const a=journal(store),b=journal(store)
+ a.record(['WOOD FIRE'])
+ b.record(['TEA FLOWER'])
+ assert.deepEqual(journal(store).read().words,['TEA FLOWER','WOOD FIRE','HONEY BUTTER CRACKER'])
+ assert.deepEqual(JSON.parse(data),['HONEY BUTTER CRACKER','WOOD FIRE','TEA FLOWER'])
+ data='corrupt'
+ assert.deepEqual(journal(store).read().words,[])
+})
+test('unavailable browser storage leaves the journal usable',()=>{
+ const j=journal({getItem(){throw Error()},setItem(){throw Error()}})
+ j.record(results)
+ assert.equal(j.read().remaining,0)
+})

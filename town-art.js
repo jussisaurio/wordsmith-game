@@ -1,3 +1,6 @@
+import {botany} from './town-botany.js'
+import {snacks,drawDrink} from './town-snacks.js'
+import {utensils} from './town-utensils.js'
 import {prop} from './town-props.js'
 import {food,teaLeaves} from './town-food.js'
 import {sprite} from './inn-art.js'
@@ -9,6 +12,7 @@ const fittings=new Set('BAR|BARBELL|HANDLE|DOORHANDLE|BIKE|FRAME|BELL|DOORBELL|H
 
 // Interior centre and usable half-width in each 32px vessel sprite.
 const rims={
+ 'TEA BOWL':[16,11,9], 'WATER BOWL':[16,15,11], 'CAKE PAN':[16,13,11],
  PAN:[12,17,9],BEDPAN:[14,16,8],BOWL:[16,14,11],
  CUP:[14,11,7],TEACUP:[14,11,7],WHEELBARROW:[13,7,10]
 }
@@ -40,14 +44,11 @@ function drawLoad(c,[x,y,radius],load,t){
  const {material}=load
  const r=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
  const width=radius
+ if(drawDrink(c,material,x,y,width,t))return
  if(material==='TEA'){
   teaLeaves(c,x,y,width)
  }else if(material==='BATTER'){
   batter(c,x,y,width,Math.round(width*.37))
- }else if(material==='WATER'){
-  r(x-width,y-1,2*width+1,3,'#267ac4')
-  r(x-width+2,y-2,2*width-3,3,'#65dafe')
-  r(x-width+3,y-2,4,1,'#fbfff7');r(x+2,y,2,1,'#fbfff7')
  }else if(material==='FLOUR'){
   r(x-width,y,2*width+1,2,'#dd9949')
   for(let i=0;i<6;i++){
@@ -82,6 +83,7 @@ export function drawWord(c,word,t=0,load=null){
  return drawn
 }
 function drawSprite(c,name,t,load){
+ if(botany(c,name,t)||snacks(c,name,t)||utensils(c,name,t))return true
  if(objects.has(name)){prop(c,name,t);return true}
  if(inn.has(name)){sprite(c,name,t);return true}
  if(fittings.has(name)){paint(c,name.toLowerCase(),t);return true}

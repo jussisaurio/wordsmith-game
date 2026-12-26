@@ -68,14 +68,15 @@ export class World {
   const base=this.#byId
   let next=this.#next
   const draft=new Map(this.#byId),touched=new Set()
-  for(const [ref,at] of edits){
+  for(const [ref,at,inputs] of edits){
    const create=typeof ref==='string'
    if(!create&&(!ref||draft.get(ref.id)!==ref||touched.has(ref.id)))return false
    if(create&&(!ref.trim()||!at))return false
    const id=create?next++:ref.id,word=create?ref:ref.word
+   const parts=create?inputs:ref.parts
    touched.add(id)
    if(at===null)draft.delete(id)
-   else if(typeof at==='string'&&at.length)draft.set(id,Object.freeze({id,word,at}))
+   else if(typeof at==='string'&&at.length)draft.set(id,Object.freeze(parts?{id,word,at,parts}:{id,word,at}))
    else return false
   }
   const slots=indexLocations(draft,this.catalog)

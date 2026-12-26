@@ -1,5 +1,6 @@
 // A vessel carries one word. Capacity limits the size of that word.
 const capacities = new Map([
+  ['TEA BOWL', 2], ['WATER BOWL', 3], ['CAKE PAN', 3],
   ['CUP', 1], ['TEACUP', 1], ['FOUNTAIN', 1],
   ['PAN', 2], ['BEDPAN', 2],
   ['WHEELBARROW', 3], ['SACK', 3], ['HOPPER', 3], ['BOWL', 3],
@@ -33,6 +34,9 @@ export function transfer(from, to, max = Infinity) {
 // Minimum container capacity for a single indivisible object. This is a
 // property of the object, independent of which vessel receives it.
 const sizes = new Map([
+  [1, 'BUTTER CRACKER|WATER CRACKER|HONEY CRACKER|TEA CRACKER|HONEY BUTTER|HONEY BUTTER CRACKER|BUTTER TEA|HONEY TEA|FLOWER TEA|ROCK TEA|HONEY WATER|TEA FLOWER|FLOWER WATER|ROCK FLOUR|WOOD FLOUR|WOODCRACKER'],
+  [2, 'CAKE BAR|FIRECRACKER FLOWER|FLYROCK'],
+  [3, 'HONEYCOMB CAKE'],
   [1, 'CRACKER|BUTTER|TEA|HONEY|WATER|FIREWATER|FLY|FIREFLY|FLOWER|BUTTERCUP|BUTTERFLY|BAR FLY'],
   [2, 'FIRECRACKER|HONEYCOMB|COMB|ROCK|WOOD|HONEYFLOWER|BUTTERFLOWER|CUPFLOWER|CUPCAKE|TEACAKE|PANCAKE'],
   [3, 'WHEEL|FLYWHEEL|BAR|FIREWOOD|ROCK CAKE|HONEY CAKE|WATER BUTTERCUP|BUTTERFLY FLOWER']

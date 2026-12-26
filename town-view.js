@@ -140,16 +140,15 @@ function scene(c,s,t,v,room,background){
  }
  if(room==='bakery'){
   const [ox,oy]=center(sp.oven)
-  if(!s.heat){
-   const occupied=!!items[sp.oven]
-   const x=ox-(occupied?15:0)
-   if(occupied&&(s.fuel||s.ignition)){
-    box(x-8,oy-16,18,4,'#4e2c34')
-    box(x-8,oy-16,18,1,'#95604c')
-   }
-   if(s.fuel)icon(s.fuel,x,oy-(occupied?23:11),occupied?25:32)
-   if(s.ignition)icon(s.ignition,x,oy-(occupied?22:10),16)
-  }
+  const parts=s.heatingParts||[]
+  const occupied=!!items[sp.oven]
+  parts.forEach((part,i)=>{
+   const x=ox+(occupied?(i?17:-17):(i-(parts.length-1)/2)*23)
+   const y=oy-(occupied?18:17)
+   box(x-10,y+8,20,3,'#4e2c34')
+   box(x-10,y+8,20,1,'#95604c')
+   icon(part.word,x,y,parts.length===1&&!occupied?30:22,false,part)
+  })
   stand(sp.output)
   const [x,y]=center(sp.output)
   box(x-18,y-8,36,6,'#fff2c7');box(x-18,y-3,36,2,'#db8767')

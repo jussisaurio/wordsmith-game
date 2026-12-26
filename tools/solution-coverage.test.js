@@ -65,3 +65,36 @@ test('the firecracker leaves a retrievable snack and the same sniff can lead to 
  assert.ok(s.crewReady)
  assert.ok(s.world.held(fire.id))
 })
+
+for(const spread of ['HONEY BUTTER','BUTTER CRACKER']){
+ test('reclaim '+spread+' after serving the snack, bake with WOOD FIRE and deliver',()=>{
+  const r=replay(before('hive'))
+  // Start at the orchard after crafting the rotor and splitting the flowerbed.
+  assert.ifError(r.issue)
+  const step=(...a)=>assert.ok(r.step(a),JSON.stringify(a))
+  const s=r.g.state
+  assert.equal(s.room,'orchard')
+  step('go','E');step('go','E');step('tap','FIRECRACKER');step('tap','WOOD')
+  step('go','W');step('go','W')
+  step('pair','FIRECRACKER','FLOWER','Join')
+  step('use','FIRECRACKER FLOWER','hive');step('tap','hive')
+  step('tap','FIRECRACKER FLOWER');step('split','FIRECRACKER FLOWER')
+  step('split','FIRECRACKER');step('split','HONEYCOMB')
+  const other=spread==='HONEY BUTTER'?'CRACKER':'HONEY'
+  step('pair',...spread.split(' '),'Join')
+  step('pair',spread,other,'Join')
+  step('go','S');step('use','HONEY BUTTER CRACKER','bed');step('wait',10)
+  assert.ok(s.crewReady)
+  step('tap','HONEY BUTTER CRACKER');step('split','HONEY BUTTER CRACKER')
+  assert.ok(s.world.held(other)&&s.world.held(spread))
+  step('split',spread)
+  step('go','E');step('go','E')
+  step('use','BUTTER','counter');step('use','FLOUR','counter')
+  step('tap','counter');step('use','BOWL','oven')
+  r.g.combine(s.world.held('WOOD').id,s.world.held('FIRE').id)
+  r.g.resolve(r.g.outcomes.find(o=>o.word==='WOOD FIRE').key)
+  step('use','WOOD FIRE','oven');step('wait',4)
+  step('use','WHEELBARROW','output');step('go','N');step('tap','boat');step('tap','table')
+  assert.equal(s.ending,'CAKE')
+ })
+}

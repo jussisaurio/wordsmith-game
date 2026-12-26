@@ -194,13 +194,13 @@ for(const order of orders){
   test(order.at(-1)+' last, to the wedding with '+delivery,()=>{
    const s=bake(order)
    wake(s)
-   const ingredient=splits(delivery)[0]?.[0]
+   const ingredient=splits(delivery)[0]?.find(w=>w!=='CAKE')
    if(ingredient==='ROCK'){
     go(s,'orchard')
     take(s,'ROCK')
     go(s,'inn')
    }
-   if(ingredient==='HONEY')take(s,'HONEYCOMB')
+   if(['HONEY','HONEYCOMB'].includes(ingredient))take(s,'HONEYCOMB')
    if(['TEA','CUP'].includes(ingredient))take(s,'TEACUP')
    go(s,'square','bakery')
    if(ingredient==='PAN')take(s,'PAN')

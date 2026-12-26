@@ -4,7 +4,7 @@ Run `npm run fuzz` for both checks. Run `npm test` for regression tests includin
 
 ## Level routes
 
-`npm run fuzz:town -- --seed 4187 --runs 1000 --steps 32` plays 30 complete routes, then 1,000 variations. The routes combine two drives, three honey scents and five ways to transport the cake. A separate controller test covers the fourth scent and sixth transport option together with HONEY CAKE. Mutations skip, repeat, reorder or insert inputs. Random walks start at spawn or after a real route prefix. Steps controls the random walk length. Milestones include the baselines.
+`npm run fuzz:town -- --seed 4187 --runs 1000 --steps 32` plays 30 complete routes, then 1,000 variations. The routes combine two drives, three honey scents and five ways to transport the cake. Additional controller tests cover the other joins, including HONEY CAKE as both scent and transport. Mutations skip, repeat, reorder or insert inputs. Random walks start at spawn or after a real route prefix. Steps controls the random walk length. Milestones include the baselines.
 
 The runner uses TownSession, skips dialogue and advances time in 100 ms ticks. It checks inventory conservation, location, production and delivery after actions. An unfinished random walk is expected. This cannot prove every reachable position is solvable or test browser gestures and animation.
 
@@ -21,6 +21,8 @@ Replay accepts partial routes. For a baseline failure also check whether the rep
 ## Words
 
 `npm run fuzz:words` tries ordered pairs that can coexist given the town supply and prints example derivations. The pool abstracts away walking and physical placement. Use `-- --general` to also scan the wider lexicon without supply constraints, or `-- BUTTERFLY FISH` to try a custom pool.
+
+The town search groups inventories by production phase. It tracks the source pieces consumed by each spelling and counts disjoint partitions. Identical spellings reached in different orders count once. The controller checks both split histories separately. Custom inputs and repeated sources use bounded enumeration.
 
 The scanner uses local system dictionaries when available. Specify `--dict PATH` once per newline-separated word list for reproducible comparisons. Use `--json` for structured output. Review rejected spellings, reverse-order matches and changed splits by hand. A dictionary may contain names, obsolete spellings or highly specialized terms. A match never adds a recipe.
 

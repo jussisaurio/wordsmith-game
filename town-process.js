@@ -15,10 +15,17 @@ function millInstance(world,rule){
   get bin(){return {amount:Number(!!world.at(storage))}}
  }
 }
-function kitchenInstance(world,rule){
- const port=name=>world.at(slot(rule.room,rule.work,name))?.word??null
+// A port stores one physical item. That item's capabilities can satisfy
+// several requirements, but it can only be installed and removed once.
+export function installedParts(world,room,n,ports){
+ return ports.map(role=>world.at(slot(room,n,role))).filter(Boolean)
+}
+function kitchenInstance(world,rule,ports){
+ const parts=()=>installedParts(world,rule.room,rule.work,ports)
+ const port=name=>parts().find(item=>world.catalog.has(item.word,name))?.word??null
  return {rule,work:square(rule.room,rule.work),output:square(rule.room,rule.output),
   baking:0,bakeSource:null,baked:false,
+  get heatingParts(){return parts()},
   get fuel(){return port('fuel')},
   get ignition(){return port('ignition')},
   get heat(){return Boolean(this.fuel&&this.ignition)}
@@ -27,7 +34,7 @@ function kitchenInstance(world,rule){
 const address=(s,n)=>typeof n==='number'?square(s.room,n):n
 export const millAt=(s,n)=>s.production.millIndex.get(address(s,n))
 export const kitchenAt=(s,n)=>s.production.kitchenIndex.get(address(s,n))
-function bind(world,{mills=production.mills,kitchens=production.kitchens}){
+function bind({world,bindings},{mills=production.mills,kitchens=production.kitchens}){
  const used=new Set()
  function index(instances,ports){
   const map=new Map()
@@ -40,7 +47,7 @@ function bind(world,{mills=production.mills,kitchens=production.kitchens}){
   return map
  }
  const grinders=mills.map(rule=>millInstance(world,rule))
- const ovens=kitchens.map(rule=>kitchenInstance(world,rule))
+ const ovens=kitchens.map(rule=>kitchenInstance(world,rule,bindings.get(square(rule.room,rule.work))?.f.ports??[]))
  return {mills:grinders,kitchens:ovens,
   millIndex:index(grinders,['input','outlet']),kitchenIndex:index(ovens,['work','output'])}
 }
@@ -57,13 +64,13 @@ export const measure=load=>load?.material||'empty'
 // Views are derived from ownership. The renderer cannot move an object by
 // modifying a room snapshot or by changing the displayed contents of a cup.
 export function processes(s,spec=production){
- s.production=bind(s.world,spec)
+ s.production=bind(s,spec)
  const get=(name,read)=>Object.defineProperty(s,name,{get:read})
  get('crewReady',()=>s.awake&&!s.journey)
  // Legacy room art and story checks follow the original, first machine.
  const [mill]=s.production.mills,[oven]=s.production.kitchens
  for(const field of ['mill','drive','milled','bin'])get(field,()=>mill?.[field])
- for(const field of ['fuel','ignition','heat','baking','bakeSource','baked'])get(field,()=>oven?.[field])
+ for(const field of ['heatingParts','fuel','ignition','heat','baking','bakeSource','baked'])get(field,()=>oven?.[field])
  get('towed',()=>s.world.at(towing))
  get('cargo',()=>s.towed?.word||null)
  get('bag',()=>s.world.all().filter(it=>it.at===pack).map(it=>it.word))

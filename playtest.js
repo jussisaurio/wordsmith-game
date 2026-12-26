@@ -18,7 +18,7 @@ function element(textContent=''){
   setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
   open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
 }
-for(const k of ['h1','nav','scene','pointer','guide','speech','size','rack','effects','choices','return','map','reset','atlas','chart','confirm','wedding','vows','atlas p','conversation','speaker','line','next','skip']){
+for(const k of ['h1','nav','scene','pointer','guide','speech','size','rack','effects','choices','return','combos','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','vows','conversation','speaker','line','next','skip']){
  controls.set(['nav','h1'].includes(k)?k:'#'+k,element(k))
 }
 Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})
@@ -29,7 +29,7 @@ globalThis.OffscreenCanvas=function(w,h){return createCanvas(w,h)}
 let frame,ms=0
 Object.assign(globalThis,{onkeydown:null,onkeyup:null,onblur:null,requestAnimationFrame:f=>frame=f})
 await import('./town.js')
-const buttons=()=>['return','map'].map(k=>$('#'+k)).filter(b=>!b.hidden).concat($('#choices').children)
+const buttons=()=>['return','combos'].map(k=>$('#'+k)).filter(b=>!b.hidden).concat($('#choices').children)
 const words=()=>$('#rack').children
 const text=b=>b.word||b['aria-label']||b.children.find(a=>typeof a==='string')||b.textContent
 const status=b=>!b.word?text(b):(b['aria-pressed']?'*':'')+text(b)+(b.children.find(a=>a?.textContent)?.textContent?' ('+b.children.find(a=>a?.textContent).textContent+')':'')
@@ -144,6 +144,6 @@ function run(){
  console.log($('#guide').textContent)
  console.log('Controls:',buttons().map(b=>status(b)+(b.disabled?' [disabled]':'')).join(' | '))
  if($('#pointer').style.visibility==='visible')console.log('Hover:', $('#pointer').textContent)
- if($('#atlas').open)console.log($('#chart').children.map(text))
+ if($('#journal').open)console.log($('#found').textContent,$('#remaining').textContent,$('#discoveries').children.map(row=>row.children[1].textContent))
  if($('#wedding').open)console.log($('#vows').children.map(text))
 }

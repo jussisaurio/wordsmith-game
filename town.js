@@ -1,16 +1,17 @@
-import {atlas} from './town-atlas.js'
+import {journal} from './town-journal.js'
 import {createFoley} from './town-foley.js'
 import {TownSession} from './town-interactions.js'
-import {premise} from './town-engine.js'
+import {tileItem} from './town-engine.js'
 import {exits,names,sites} from './town-map.js'
 import {draw,active,identify,hit,anchor} from './town-view.js'
 import {drawWord} from './town-art.js'
-import {opening,weddingLines} from './town-lines.js'
+import {opening,weddingLines,joke} from './town-lines.js'
 import {person} from './town-people.js'
 import {speak,hush} from './npc-voice.js'
 import {gestures} from './town-gestures.js'
 const $=q=>document.querySelector(q),canvas=$('#world'),ctx=canvas.getContext('2d')
 ctx.imageSmoothingEnabled=false
+const book=journal()
 let session=new TownSession(undefined,renderEvent),s=session.state
 let t=0,held='',until=0,party=0,previous=0,room,ending
 let v={reduceMotion:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,mode:'',word:null,from:s.pos,face:'up',last:-1,hover:-1,talk:null,focus:null}
@@ -44,6 +45,7 @@ $('#skip').onclick=endChat
 chat.oncancel=e=>{e.preventDefault();endChat()}
 chat.onclick=e=>{if(e.target.closest('.chat'))$('#next').click()}
 function say(text){
+ glance=null
  const conversation=text?.lines
  $('#speech').textContent=conversation?'':text||''
  until=!conversation&&text?t+6:0
@@ -69,6 +71,7 @@ function renderEvent(event){
   if(gate?.fixture&&!v.reduceMotion)v.voyage={time:t,east:gate.d==='E'}
  }
  if(event.type==='result'){
+  book.record(s.made)
   if(event.result===false){
    if(event.n!=null)v.rebuff={n:event.n,time:t}
    else recoil()
@@ -230,22 +233,27 @@ const cancelDrag=gestures({canvas,cell,rackAt,
  stopWalk:()=>session.pause(),source:n=>session.source(n),sourceId:n=>session.sourceId(n),
  preview:(word,n)=>{v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
 })
-$('#map').onclick=()=>{
- const chart=$('#chart')
- chart.replaceChildren()
- for(const {room,column,row} of atlas()){
-  const l=document.createElement('span')
-  l.style.gridColumn=column;l.style.gridRow=row
-  l.textContent=short[room]
-  if(room===s.room)l.classList.add('here')
-  for(const {d} of exits(room)){
-   if(d==='S')l.classList.add('below')
-   if(d==='E')l.classList.add('next')
-  }
-  chart.append(l)
+$('#combos').onclick=()=>{
+ const {words,total,remaining}=book.read()
+ $('#found').textContent=words.length+' of '+total+' made'
+ $('#remaining').textContent=remaining?remaining+' left':'Complete'
+ $('#progress').max=total
+ $('#progress').value=words.length
+ $('#emptyBook').hidden=!!words.length
+ const list=$('#discoveries')
+ list.hidden=!words.length
+ list.replaceChildren()
+ for(const word of words){
+  const row=document.createElement('li'),icon=document.createElement('canvas')
+  icon.width=icon.height=32
+  drawWord(icon.getContext('2d'),word,0)
+  const name=document.createElement('strong')
+  name.textContent=word
+  row.append(icon,name)
+  list.append(row)
  }
- $('#atlas p').textContent=premise
- $('#atlas').showModal()
+ $('#journal').showModal()
+ list.scrollTop=0
 }
 $('#reset').onclick=()=>{$('#confirm').returnValue='';$('#confirm').showModal()}
 $('#confirm').onclose=()=>{
@@ -266,23 +274,53 @@ onkeydown=e=>{
  if(e.repeat)return
  if(k==='escape'){cancelDrag();session.cancel();hud()}
  if(k==='x')session.separate()
- if(k==='m')$('#map').click()
+ if(k==='c'||k==='m')$('#combos').click()
  if(k==='e'){
   const n=session.nearby()
   if(n!==undefined)session.target(n,e.shiftKey?'take':undefined)
  }
 }
 onkeyup=e=>{if(held===e.key.toLowerCase()){held='';session.move(null)}}
-onblur=()=>{held='';cancelDrag();session.pause()}
+onblur=()=>{held='';pressing=false;cancelDrag();session.pause()}
+// Asides borrow an idle strip. Never queue a timer that could replace a
+// result, outlive its item, or fire after the player changes rooms.
+let glance=null,input='mouse',pressing=false
+for(const name of ['pointermove','pointerdown','pointerup','pointercancel','keydown']){
+ document.addEventListener?.(name,e=>{
+  input=e.pointerType||'keyboard'
+  if(name==='pointerdown')pressing=true
+  if(name==='pointerup'||name==='pointercancel')pressing=false
+ },true)
+}
+function inspected(){
+ if(pressing||v.mode||session.pending||session.path||held||v.voyage||party||document.hidden||document.hasFocus?.()===false)return
+ if(input==='touch')return session.selected&&s.world.carried(session.selected)
+ const button=input==='keyboard'?document.activeElement:$('#rack button:hover')||v.overSprite
+ if(button?.key!=null&&(!session.selected||session.selected===button.key))return s.world.carried(button.key)
+ if(input!=='keyboard'&&!session.selected&&v.hover>=0)return tileItem(s,v.hover)
+}
+function updateAside(modal){
+ const item=!modal&&!until&&inspected()
+ if(!item||item.id!==glance?.id){
+  if(glance?.shown)$('#speech').textContent=''
+  glance=item?{id:item.id,at:t+.85}:null
+ }else if(!glance.shown&&t>=glance.at){
+  const line=joke(item.word)
+  if(line)$('#speech').textContent=line
+  glance.shown=true
+ }
+}
 function frame(ms){
  const dt=previous?Math.min(.1,(ms-previous)/1000):0;previous=ms; t=ms/1000
  if(v.voyage&&t-v.voyage.time>=2.1)v.voyage=null
- if($('dialog[open]')==null){
+ const modal=$('dialog[open]')
+ if(!modal){
   session.tick(dt)
   v.focus=session.focus
   if(until&&t>until){v.talk=null;say('')}
   if(party&&t>=party){party=0;celebration()}
  }
+ updateAside(modal||speech)
  if(speech)session.updateProcesses(dt)
  if(speech&&$('#portrait')){
   const face=$('#portrait').getContext('2d')

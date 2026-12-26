@@ -1,4 +1,3 @@
-import {guide} from './solution-guide.js'
 import {createCanvas} from '@napi-rs/canvas'
 import {writeFileSync} from 'node:fs'
 import {auditCombinations,markdown} from './town-combinations.js'
@@ -10,7 +9,7 @@ import {pack} from '../town-world.js'
 globalThis.OffscreenCanvas=createCanvas
 const supply=townSupply()
 const audit=auditCombinations(supply)
-const {states,rows,blocked}=audit
+const {states,rows,blocked,guide}=audit
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const contents=new Map()
 for(const {left,right} of supply.pairs.values()){
@@ -38,11 +37,14 @@ function alternate(a,b){
  if(contents.get(b)?.has(a))return object(b,a)
  return ''
 }
-const ambiguous=rows.filter(r=>alternate(r.left,r.right))
+const ambiguous=new Set(rows.filter(r=>r.extra.length).map(r=>[r.left,r.right].sort().join('|')))
 const total=[...contents.values()].reduce((sum,group)=>sum+group.size,0)
 const table=rows.map(r=>{
- const alt=alternate(r.left,r.right)
- return '<tr data-alt="'+Boolean(alt)+'"><td>'+object(r.result)+'<div class="recipe">'+esc(r.join)+'</div></td><td>'+esc(r.physical)+'</td><td>'+esc(r.gameplay)+(alt?'<div class="also">Or keep them separate'+alt+'</div>':'')+'</td><td>'+esc(r.screen)+'</td></tr>'
+ const storage=alternate(r.left,r.right)
+ const spellings=supply.pairs.get(r.left+'|'+r.right).results.filter(word=>word!==r.result)
+ const alt=spellings.map(word=>'<div class="also">Or make'+object(word)+'</div>').join('')+
+  (storage?'<div class="also">Or keep them separate'+storage+'</div>':'')
+ return '<tr data-alt="'+Boolean(alt)+'"><td>'+object(r.result)+'<div class="recipe">'+esc(r.join)+'</div></td><td>'+esc(r.physical)+'</td><td>'+esc(r.gameplay)+alt+'</td><td>'+esc(r.screen)+'</td></tr>'
 }).join('\n')
 const shelves=[...contents].sort(([a],[b])=>a.localeCompare(b)).map(([w,items])=>'<tr><td>'+object(w)+'</td><td>'+[...items].sort().map(esc).join(' · ')+'</td></tr>').join('\n')
 const unavailable=blocked.map(r=>'<tr><td><b>'+esc(r.result)+'</b></td><td>'+esc(r.left)+' + '+esc(r.right)+'</td><td>'+esc(r.reason)+'</td></tr>').join('')
@@ -71,18 +73,18 @@ details{margin-top:26px}summary{cursor:pointer;font-weight:600}a{color:inherit}
 </style>
 <header><main><b>Wordsmith &nbsp; / &nbsp; Marigold Valley &nbsp; / &nbsp; Design audit</b>
 <h1>Town solutions &amp; combinations</h1>
-<p>${rows.length} reversible joins from ${states.toLocaleString('en-US')} possible inventories. ${ambiguous.length} pairs can also fill a container. Every result splits back into the ingredients shown.</p></main></header>
+<p>${rows.length} reversible joins from ${states.toLocaleString('en-US')} possible inventories. ${ambiguous.size} pairs give a choice of outcomes. Both input orders work. Splitting restores the ingredients used to make that object.</p></main></header>
 <main><a href="#joins">Jump to all word combinations ↓</a> · <a href="#storage">Container contents ↓</a>
 ${guide.map(([title,rows])=>'<h2>'+esc(title)+'</h2><div class="wrap"><table><tbody>'+rows.map(([key,line])=>'<tr><td><strong>'+esc(key)+'</strong></td><td>'+esc(line)+'</td></tr>').join('')+'</tbody></table></div>').join('')}
-<h2 id="joins">All word combinations</h2><section><input type="search" aria-label="Filter joins" placeholder="Search words, effects or roles"><label><input id="alt" type="checkbox"> Also fits in a container</label><output aria-live="polite"></output></section>
+<h2 id="joins">All word combinations</h2><section><input type="search" aria-label="Filter joins" placeholder="Search words, effects or roles"><label><input id="alt" type="checkbox"> Multiple outcomes</label><output aria-live="polite"></output></section>
 <div class="wrap"><table id="words"><thead><tr><th>Result &amp; ingredients</th><th>Physical properties</th><th>In play</th><th>What the player sees</th></tr></thead>
 <tbody>${table}</tbody></table></div>
-<p>Size is the minimum vessel capacity. “No fit” means the word cannot go inside another vessel. All five small cakes let you carry the wedding cake until you split them. Only the full three-tier cake completes the delivery.</p>
+<p>Size is the minimum vessel capacity. “No fit” means the word cannot go inside another vessel. Splitting a portable word made from CAKE returns the heavy cake to the ground nearby. Empty a loaded vessel first.</p>
 <h2 id="storage">Container contents</h2><p>${total} ways to put one loose word into an empty vessel. The word stays intact and can be taken out. This list excludes cooking, transfers from loaded vessels and cart loading on the ground.</p>
 <div class="wrap"><table><thead><tr><th>Vessel</th><th>Can hold</th></tr></thead><tbody>${shelves}</tbody></table></div>
 <h2>Unavailable in this town</h2><p>The dictionary accepts these spellings, but the ingredients cannot coexist.</p>
 <div class="wrap"><table><thead><tr><th>Result</th><th>Ingredients</th><th>Why</th></tr></thead><tbody>${unavailable}</tbody></table></div>
-<details><summary>How to reproduce this report</summary><p>Run <code>node tools/combinations-report.js</code> to rebuild from the game catalog, artwork and reachable ingredient pairs. Run <code>node --test tools/combinations-play.test.js</code> to replay the recipes from spawn. The inventory search abstracts away walking. The first table shows word joins. Only the container table covers storage.</p></details>
+<details><summary>How to reproduce this report</summary><p>Run <code>node tools/combinations-report.js</code> to rebuild from the game catalog, artwork and reachable ingredient pairs. Run <code>node --test tools/combinations-play.test.js</code> to replay the recipes from spawn. The inventory search abstracts away walking. The join table includes alternate spellings and storage choices. The container table lists all storage pairs.</p></details>
 </main>
 <script>
 const search=document.querySelector('[type=search]'),alt=document.querySelector('#alt'),count=document.querySelector('output')
@@ -99,6 +101,9 @@ function filter(){
 }
 search.oninput=alt.onchange=filter;filter()
 </script></html>`
+const results=[...new Set(rows.map(r=>r.result))].sort()
+writeFileSync(new URL('../town-results.js',import.meta.url),
+ '// Generated by npm run audit:combinations from reachable joins.\nexport const results='+JSON.stringify(results,null,1)+'\n')
 writeFileSync(new URL('../combinations.html',import.meta.url),html)
 writeFileSync(new URL('../TOWN_COMBINATIONS.md',import.meta.url),markdown(audit))
-console.log(rows.length,'joins,',ambiguous.length,'ambiguous pairs,',total,'storage pairs,',blocked.length,'unavailable spellings')
+console.log(rows.length,'joins,',ambiguous.size,'ambiguous pairs,',total,'storage pairs,',blocked.length,'unavailable spellings')
