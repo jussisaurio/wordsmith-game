@@ -1,4 +1,6 @@
-import {replacement} from './wedding-cast.js'
+import {tent,darkroom} from './darkroom-art.js'
+import {negative} from './negative-art.js'
+import {replacement,substituted} from './wedding-cast.js'
 import {celebration,woodshed,hearthShelf} from './town-furniture.js'
 import {valley} from './valley-ground.js'
 import {interior} from './town-inside.js'
@@ -14,14 +16,14 @@ import {millArt} from './process-art.js'
 import {bakeryArt} from './bakery-art.js'
 import {active,matePose,pickupWord,outletItem,tileItem,beeTarget,loaded,contents,measure} from './town-engine.js'
 
-const labels={axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
+const labels={studio:'Photographer',sailorPrint:'Photograph',weddingPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
 function rect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h)}
 export {active}
 export function identify(s,n,mode){
  const id=siteAt(s.room,n)
  if(!active(s,n))return ''
  const item=tileItem(s,n),word=item?.word
- const prop=replacement(id,s.ending)
+ const prop=replacement(id,substituted(s))
  if(prop)return prop
  if(id==='bed'&&!s.awake)return 'Sleeping bear'
  const part=pickupWord(s,n)
@@ -122,12 +124,15 @@ function scene(c,s,t,v,room,background){
  const items=s.objects[room],sp=sites[room]
  if(['quay','mill'].includes(room))riverside(c,room,t,false,!background)
  else if(['bakery','inn'].includes(room))interior(c,room,t,room==='bakery'&&s.heat)
+ else if(room==='darkroom')darkroom(c,t,s.ending)
+ else if(room==='station')negative(c,t)
  else valley(c,room,t,!!items[sp.spring])
  if(room==='island'){
   c.save();c.beginPath();c.rect(0,0,127,320);c.clip();water(c,t);c.restore()
   for(let i=0;i<320;i+=10)rect(c,125,i,5,9,'#744230')
   if(!background)ferry(c,t,ferryBerths[room].left)
  }
+ if(sp.studio!=null)tent(c,...center(sp.studio),t)
  if(room==='mill')millArt(c,s,t)
  const box=(x,y,w,h,color)=>rect(c,x,y,w,h,color)
  const icon=iconPainter(c,s,t)
@@ -183,7 +188,7 @@ function scene(c,s,t,v,room,background){
   if(!shapeAt(room,n)?.actor)continue
   if(background?['mate','skipper'].includes(id):!active(s,n))continue
   const [x,y]=anchor(room,n)
-  drawActor(c,id,x,y,t,v.talk===n,s.ending)
+  drawActor(c,id,x,y,t,v.talk===n,substituted(s))
  }
  for(const [i,w] of Object.entries(items)){
   const n=+i,[x,y]=anchor(room,n),id=siteAt(room,n)

@@ -11,7 +11,7 @@ test('all floor centers, prop bases and fixture anchors map back to their own ta
  const s=start()
  s.awake=true
  for(const room of Object.keys(sites)){
-  const from=exits(room)[0].approach
+  const from=exits(room)[0]?.approach??at(7,7)
   travel(s,room,from)
   for(let n=0;n<150;n++){
    if(!floor(room,n)&&!canPlace(room,n))continue

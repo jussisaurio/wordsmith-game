@@ -95,7 +95,39 @@ if(globalThis.AudioContext&&globalThis.document?.addEventListener){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
  document.querySelector('#effects')?.addEventListener?.('click',silence)
 }
+// The station repeats the first few notes of the wedding at half speed.
+function stationScore(){
+ let source
+ return play=>{
+  if(!play){source?.stop();source=null;return}
+  if(!unlock()||source)return
+  source=context.createBufferSource()
+  source.buffer=synth(16,(note,snap,layer)=>{
+   for(const [i,hz] of [370,440,554,392,440,554].entries()){
+    const at=i*.98
+    note(at,hz/2,4.6,.035);note(at+.28,hz/2,3.8,.013)
+   }
+   for(const at of [0,8]){
+    note(at,73.42,8,.048);note(at,110,7,.019)
+    layer(at,6,(t,u)=>Math.sin(Math.PI*u)**2*(Math.random()-.5)*.009)
+   }
+  })
+  source.loop=true;source.connect(context.destination);source.start()
+ }
+}
 const cues={
+ knock:()=>synth(2.4,(note,snap)=>{
+  for(const t of [.38,.83,1.66]){
+   snap(t,.22,.07);note(t,115,.26,.27);note(t,513,.35,.08);note(t+.11,115,.26,.04)
+  }
+ }),
+ wind:()=>synth(1.7,(note,snap)=>{
+  for(let i=0;i<18;i++){
+   const t=.1+.026*i+.0017*i*i
+   snap(t,.23,.03);note(t,990-21*i,.045,.086)
+  }
+  snap(1.18,.34,.06);note(1.19,184,.24,.14)
+ }),
  applause:()=>synth(2.1,(note,snap)=>{
   for(let i=0;i<80;i++){
    const t=Math.random()*1.94,v=(.08+.11*Math.random())*Math.min(1,(2-t)*1.6)
@@ -113,6 +145,8 @@ const cues={
  })
 }
 export function weddingSound(cue){
+ if(cue==='station'){silence();setScore(stationScore());return}
+ if(cue==='darkroom'){setScore(()=>{});return}
  if(cue==='end'||cue==='reset'){
   silence()
   setScore(null)

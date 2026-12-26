@@ -35,7 +35,7 @@ const layouts={
   sites:{hive:spot(3,3,{footprint:[3,2,3,3]}),gardener:actor(9,4)}
  },
  square:{
-  sites:{spring:spot(7,5,{footprint:[6,4,8,5]})}
+  sites:{studio:spot(11,4,{footprint:[10,2,12,4],boxes:[[-43,-95,44,12]]}),spring:spot(7,5,{footprint:[6,4,8,5]})}
  },
  bakery:{
   sites:{
@@ -60,6 +60,17 @@ const layouts={
   ground:[[4,2,13,8]],
   sites:{...deck(ferryBerths.island),pip:actor(7,3),groom:actor(8,4),table:spot(7,6,{raise:8})},
   walls:[[6,3],[8,3]]
+ },
+ darkroom:{
+  ground:[[1,4,13,8]],
+  sites:{
+   sailorPrint:spot(5,3,{offset:[0,-16],boxes:[[-32,-40,32,36]]}),
+   weddingPrint:spot(9,3,{offset:[0,-16],boxes:[[-32,-40,32,36]]})
+  }
+ },
+ station:{
+  ground:[[1,4,13,8]],
+  sites:{groom:actor(5,4),mate:actor(9,4)}
  }
 }
 

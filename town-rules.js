@@ -1,6 +1,10 @@
-import {sites,at} from './town-map.js'
+import {sites,at,stationEntry} from './town-map.js'
 
 // Scenario data. A fixture exposes only the operations and slots declared here.
+export const prints={
+ sailorPrint:{before:'miller',after:'mate',to:'station',spawn:stationEntry},
+ weddingPrint:{before:'gardener',after:'groom',to:'station',spawn:stationEntry}
+}
 export const fixtures={
  axle:{mount:'rotor',operate:true},
  chute:{material:'FLOUR',outlet:'grain',support:'container'},
@@ -12,6 +16,9 @@ export const fixtures={
  output:{output:true},
  bed:{lure:'fragrant',sniff:['food','dessert'],radius:3,wake:true},
  hive:{lure:'bloom',radius:6,guard:true},
+ studio:{door:true},
+ sailorPrint:{exposure:prints.sailorPrint},
+ weddingPrint:{exposure:prints.weddingPrint},
  boat:{passage:true,speaker:'skipper',deck:['freight']},
  freight:{surface:true,parking:true},
  mate:{requiresCrew:true},

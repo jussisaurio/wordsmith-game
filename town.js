@@ -1,5 +1,7 @@
 import {checkpoint} from './town-checkpoints.js'
-import {Wedding} from './wedding.js'
+import {drawExposure} from './exposure-scene.js'
+import {substituted,storyGoal,previewComplete} from './wedding-cast.js'
+import {Wedding,Exposure} from './wedding.js'
 import {drawWedding} from './wedding-scene.js'
 import {weddingSound} from './wedding-sound.js'
 import {journal} from './town-journal.js'
@@ -50,6 +52,7 @@ function showLine(){
 }
 function endChat(){
  hush();speech=null;v.talk=null;chat.close()
+ if(previewComplete(s))say(storyGoal(s))
 }
 $('#next').onclick=()=>++page<speech.lines.length?showLine():endChat()
 $('#skip').onclick=endChat
@@ -88,11 +91,13 @@ function renderEvent(event){
  if(room!==s.room){
   const gate=exits(room).find(e=>e.to===s.room)
   navigate()
-  if(gate?.fixture&&!v.reduceMotion)v.voyage={time:t,east:gate.d==='E'}
+  if(gate?.fixture==='boat'&&!v.reduceMotion)v.voyage={time:t,east:gate.d==='E'}
  }
  if(!ending&&s.ending){
   ending=s.ending
-  celebration(false)
+  playSequence(new Wedding(s.ending))
+ }else if(event.result?.sequence){
+  playSequence(new Exposure(event.result.subject,event.result.sequence==='portrait'))
  }else if(event.type==='result'){
   if(event.result===false){
    if(event.n!=null)v.rebuff={n:event.n,time:t}
@@ -165,7 +170,11 @@ function hud(){
 }
 function navigate(){
  v.voyage=null
+ const wasDark=room==='darkroom'
  room=s.room
+ if(room==='darkroom')weddingSound('darkroom')
+ else if(wasDark&&room==='island')weddingSound('end')
+ else if(room==='station'&&!wasDark)weddingSound('station')
  canvas.setAttribute('aria-label',names[s.room])
  v.hover=-1;v.talk=null;v.rebuff=null;v.from=s.pos;v.last=-1;held=''
  hud()
@@ -238,7 +247,7 @@ const cancelDrag=gestures({canvas,cell,rackAt,
  preview:(word,n)=>{v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
 })
 $('#goal').onclick=()=>{
- $('#promise').textContent=s.ending?'You kept your promise. You baked Pip’s wedding cake and brought it to the island.':premise
+ $('#promise').textContent=s.ending?storyGoal(s):premise
  $('#reminder').showModal()
 }
 $('#words').onclick=()=>{
@@ -270,17 +279,24 @@ $('#confirm').onclose=()=>{
 }
 const wedding=$('#wedding'),screen=$('#film').getContext('2d')
 screen.imageSmoothingEnabled=false
-function celebration(ready){
+function playSequence(sequence){
  held='';session.stop();say('')
- film=new Wedding(s.ending,ready)
+ film=sequence
+ wedding.setAttribute('aria-label',film instanceof Exposure?'The darkroom':'Pip’s wedding')
  wedding.showModal()
  showBeat()
+}
+function drawSequence(){
+ const render=film instanceof Exposure?drawExposure:drawWedding
+ render(screen,film,t,v.reduceMotion)
 }
 function showBeat(){
  hush()
  const beat=film.beat
  if(!beat){
+  const captured=film instanceof Exposure
   film=null;wedding.close()
+  if(captured){if(room==='station')weddingSound('station');return}
   weddingSound('end')
   const {summary,action}=discoveryRecap(book.read())
   say(summary+' '+action+'.')
@@ -292,7 +308,7 @@ function showBeat(){
  $('#cast').textContent=id==='mate'?'First mate':id?id[0].toUpperCase()+id.slice(1):''
  $('#vows').textContent=line||(shot==='ready'?'For Better or Batter':'')
  $('#advance').textContent=shot==='ready'?'Begin ▸':shot==='chapter'?'Continue ▸':'Next ▸'
- drawWedding(screen,film,t,v.reduceMotion)
+ drawSequence()
 }
 $('#advance').onclick=()=>{if(film){film.next();showBeat()}}
 $('#cut').onclick=()=>{if(film){film.skip();showBeat()}}
@@ -358,11 +374,11 @@ function frame(ms){
  if(speech&&$('#portrait')){
   const face=$('#portrait').getContext('2d')
   face.clearRect(0,0,32,32)
-  person(face,speech.id,t,true,s.ending)
+  person(face,speech.id,t,true,substituted(s))
  }
  if(film){
   if(!document.hidden&&film.tick(dt))showBeat()
-  else drawWedding(screen,film,t,v.reduceMotion)
+  else drawSequence()
  }
  if(!film)draw(ctx,s,t,v)
  requestAnimationFrame(frame)
@@ -370,6 +386,6 @@ function frame(ms){
 for(const type of ['pointerdown','keydown'])document.addEventListener?.(type,e=>{if(!e.repeat)v.voyage=null},true)
 navigate()
 if(!preview)say(opening)
-else if(startAt==='wedding')celebration(true)
-else if(s.ending)weddingSound('end')
+else if(startAt==='wedding')playSequence(new Wedding(s.ending,true))
+else if(s.ending&&!['darkroom','station'].includes(s.room))weddingSound('end')
 requestAnimationFrame(frame)

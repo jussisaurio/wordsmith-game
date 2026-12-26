@@ -234,6 +234,18 @@ function converse(s,id,w){
  }
  return reply
 }
+function door({s,n}){
+ const gate=exits(s.room).find(e=>e.n===n)
+ if(gate)return plan(s,'Enter',null,()=>{travel(s,gate.to,gate.spawn);return ''})
+}
+function exposure({s,f}){
+ return plan(s,'Inspect',null,()=>{
+  const {before,after,to,spawn}=f.exposure
+  if(!s.ending)return {sequence:'portrait',subject:before}
+  travel(s,to,spawn)
+  return {sequence:'exposure',subject:after}
+ })
+}
 function passage({s,f,n}){
  const gate=exits(s.room).find(e=>e.fixture&&e.n===n)
  if(!gate)return
@@ -308,7 +320,7 @@ function pairActions(s,a,b,where,allowJoin=true){
 function supply({s,n,f,held}){
  if(material(s,held).word===f.accept)return receive(s,n,held,'Supply')
 }
-const activation={passage,operate,receive:delivery}
+const activation={door,exposure,passage,operate,receive:delivery}
 const offering={mount,accept:supply,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
 function rolePlans(ctx,handlers){
  const roles=Object.keys(handlers).filter(role=>ctx.f[role])

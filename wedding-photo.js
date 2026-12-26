@@ -2,7 +2,7 @@
 const ink='#201b31',plum='#493047',slate='#405069',blue='#899cb4',silver='#c4d6db',
  white='#fffbec',cream='#fff0bb',gold='#ffd063',wine='#902f42',red='#df453e',peach='#ff9480'
 
-export function drawPhoto(c,progress,changed=true){
+export function drawPhoto(c,progress,changed=true,trapped=false){
  c.save()
  c.scale(2,2)
  const r=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
@@ -126,6 +126,15 @@ export function drawPhoto(c,progress,changed=true){
   poly(hair,[-28,-22],[15,-24],[0,-15],[-11,-10],[-24,-6],[-25,0])
   poly(shine,[-24,-24],[-11,-29],[8,-28],[-4,-23],[-20,-19])
   poly(dark,[11,-20],[25,-16],[27,2],[20,-8])
+  if(trapped&&!pip){
+   for(const s of [-1,1]){
+    const u=s*12
+    oval(u,3,6,7,white);oval(u,3,3,5,ink);r(u-2,0,2,2,white)
+    for(let i=0;i<5;i++)r(u-5+2*i,-10+s*(i-2),3,2,ink)
+   }
+   oval(0,19,6,8,ink);r(-4,13,9,2,white);r(-3,24,7,2,peach)
+   c.restore();return
+  }
   for(const s of [-1,1]){
    const u=s*12
    r(u-5,-6,9,2,dark);r(u-3,-7,5,1,dark)
@@ -146,7 +155,7 @@ export function drawPhoto(c,progress,changed=true){
   c.restore()
  }
  if(!changed)portrait(154,57,false)
- portrait(92,65,true)
+ if(!trapped)portrait(92,65,true)
  oval(92,121,29,13,'#153c43')
  for(let i=-3;i<=3;i++){
   const x=92+8*i,y=109+Math.abs(i)*3

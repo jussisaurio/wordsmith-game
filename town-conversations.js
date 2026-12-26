@@ -1,4 +1,4 @@
-import {replacement} from './wedding-cast.js'
+import {replacement,storyPhase,substituted} from './wedding-cast.js'
 import {engages} from './mill-power.js'
 import {kitchen,mill,wedding} from './town-rules.js'
 import {square} from './town-world.js'
@@ -37,6 +37,13 @@ const reception={
 // interactions (for instance showing the innkeeper a teacup) stay available.
 const phases={
  preparation:{},
+ negative:{
+  isolated:true,
+  exchanges:{
+   groom:['Where’s Pip? She was holding my hand.', 'I could see her through the glass. She was dancing with a broom.'],
+   mate:['There’s a pear on my ferry. Wearing my hat.', 'Who did he put in your place?']
+  }
+ },
  reception:{
   remarks:reception,
   reactions:{
@@ -162,15 +169,17 @@ function remark(s,id,topic,choices){
 }
 
 export function conversation(s,id,word,replies){
- const phase=s.ending?'reception':'preparation'
+ const phase=storyPhase(s)
  const script=phases[phase]
- const speaker=replacement(id,s.ending)
+ const speaker=replacement(id,substituted(s))
  if(speaker)return {lines:['…'],speaker,silent:true}
- if(word){
+ if(word&&!script.isolated){
   const match=script.reactions?.[id]?.find(({tag})=>s.world.catalog.has(word,tag))
   const reply=match?.line??replies[id]?.[word]
   if(reply)return {lines:[reply]}
  }
+ const lines=script.exchanges?.[id]
+ if(lines)return {lines,cursor:{topic:phase,index:0}}
  const greeting=script.remarks?.[id]
  if(greeting)return remark(s,id,phase,greeting)
  const topic=topicFor[id]?.(s)??'idle'

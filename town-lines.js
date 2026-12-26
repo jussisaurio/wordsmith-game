@@ -71,7 +71,7 @@ export function joke(word) {
 
 const titles = {
   baker: 'Baker', keeper: 'Innkeeper', miller: 'Miller',
-  gardener: 'Gardener', skipper: 'Skipper', pip: 'Pip', groom: 'Groom', mate: 'First mate'
+  photographer:'Photographer', gardener: 'Gardener', skipper: 'Skipper', pip: 'Pip', groom: 'Groom', mate: 'First mate'
 }
 
 // A speaker gets first refusal on a prop. Other props fall through to conversation.

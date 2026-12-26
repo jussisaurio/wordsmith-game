@@ -11,13 +11,20 @@ const milestones={
  quay:s=>s.baked&&s.room==='quay',
  delivery:s=>s.room==='island',
  wedding:delivered,
- after:delivered
+ after:delivered,
+ square:s=>s.room==='square'&&s.ending,
+ studio:s=>s.room==='darkroom'&&!s.ending,
+ darkroom:s=>s.room==='darkroom',
+ station:s=>s.room==='station'
+
 }
 
 export function checkpoint(name){
  if(!Object.hasOwn(milestones,name))return null
  const session=new TownSession()
- for(const input of routeFor(1,{collectExtras:false})){
+ const route=name==='studio'?[['go','S'],['tap','studio']]:
+  [...routeFor(1,{collectExtras:false}),['go','W'],['go','S'],['go','W'],['tap','studio'],['tap','weddingPrint']]
+ for(const input of route){
   const action=bindInventory(session.state,input)
   if(!action||!drive(session,action))break
   if(milestones[name](session.state))return session.state

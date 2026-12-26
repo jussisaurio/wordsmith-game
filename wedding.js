@@ -21,15 +21,23 @@ export const ceremony=[
  {duration:2.7,shot:'close'},
  {duration:3.3,shot:'chapter'}
 ]
-export class Wedding {
- constructor(cake,preview=false){
-  this.cake=cake
+export const exposure=[
+ {duration:2.7,shot:'prints'},
+ {duration:3.1,shot:'knock',cue:'knock'},
+ {duration:2,shot:'wind',cue:'wind'},
+ {duration:2.1,shot:'camera',id:'photographer',line:'Hold still.'},
+ {duration:2.55,shot:'caught',cue:'flash'},
+ {duration:1.5,shot:'arrive'}
+]
+export class Sequence {
+ constructor(beats,preview=false){
+  this.beats=beats
   this.index=preview?-1:0
   this.time=0
  }
- get beat(){return this.index<0?{shot:'ready',duration:Infinity}:ceremony[this.index]}
+ get beat(){return this.index<0?{shot:'ready',duration:Infinity}:this.beats[this.index]}
  get exposure(){return Math.min(1,this.time/2)}
- skip(){this.index=ceremony.length}
+ skip(){this.index=this.beats.length}
  next(){
   if(this.beat?.shot==='photo'&&this.exposure<1)this.time=2
   else this.advance()
@@ -43,5 +51,17 @@ export class Wedding {
   this.time+=dt
   if(this.beat&&this.time>=this.beat.duration){this.advance();return true}
   return false
+ }
+}
+export class Wedding extends Sequence {
+ constructor(cake,preview=false){
+  super(ceremony,preview)
+  this.cake=cake
+ }
+}
+export class Exposure extends Sequence {
+ constructor(subject,portrait=false){
+  super(portrait?[{duration:3.5,shot:'portrait'}]:exposure)
+  this.subject=subject
  }
 }

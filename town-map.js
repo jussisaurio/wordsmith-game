@@ -2,14 +2,14 @@ import {square} from './town-world.js'
 import {at,sites,furniture,floor,supportsPlacement,ferryBerths} from './town-geometry.js'
 export {at,xy,sites,furniture,floor,siteAt} from './town-geometry.js'
 export const distance=(a,b)=>Math.abs(a%15-b%15)+Math.abs(Math.floor(a/15)-Math.floor(b/15))
-export const names={bakery:'Bun & Daughters',square:'Marigold Square',inn:'The Woodland Inn',mill:'The Old Mill',orchard:'Bumble Orchard',quay:'Herring Quay',island:'Bellflower Isle'}
+export const names={bakery:'Bun & Daughters',square:'Marigold Square',inn:'The Woodland Inn',mill:'The Old Mill',orchard:'Bumble Orchard',quay:'Herring Quay',island:'Bellflower Isle',darkroom:'Darkroom',station:'Silver Junction'}
 export const sources={
  inn:{[furniture.inn.teaTable]:'TEACUP',[furniture.inn.shelf]:'PAN'},
  square:{[at(4,6)]:'FLOWERBED',[sites.square.spring]:'WATER'},
  orchard:{[at(6,5)]:'BUTTERFLY',[sites.orchard.hive]:'HONEYCOMB',[at(11,7)]:'ROCK'},
  mill:{[at(3,5)]:'WHEELBARROW'},
  bakery:{[sites.bakery.counter]:'BOWL'},
- quay:{[furniture.quay.woodshed]:'WOOD',[furniture.quay.celebration]:'FIRECRACKER'},island:{}
+ quay:{[furniture.quay.woodshed]:'WOOD',[furniture.quay.celebration]:'FIRECRACKER'},island:{},darkroom:{},station:{}
 }
 export const gates={N:at(7,0),E:at(14,5),S:at(7,9),W:at(0,5)}
 export const links={
@@ -20,11 +20,22 @@ const opposite={N:'S',S:'N',W:'E',E:'W'}
 export const entries={N:at(7,2),S:at(7,8),W:at(1,5),E:at(13,5)}
 const crossings={quay:{E:{fixture:'boat',approach:at(ferryBerths.quay.approach,5)}},island:{W:{fixture:'boat',approach:at(ferryBerths.island.approach,5)}}}
 const entry=(room,d)=>crossings[room]?.[d]?.approach??entries[d]
+// Interiors have a return threshold but no compass position on the town atlas.
+export const interiors={
+ darkroom:{room:'square',fixture:'studio',outside:at(11,5),inside:at(7,8),return:'S'}
+}
+export const stationEntry=at(7,7)
 export function exits(room){
- return Object.entries(links[room]).map(([d,to])=>{
+ const edges=Object.entries(links[room]??{}).map(([d,to])=>{
   const fixture=crossings[room]?.[d]?.fixture
   return {d,to,fixture,n:fixture?sites[room][fixture]:gates[d],approach:entry(room,d),spawn:entry(to,opposite[d])}
  })
+ for(const [inside,entry] of Object.entries(interiors)){
+  const {fixture,room:outside}=entry
+  if(room===outside)edges.push({d:fixture,fixture,n:sites[room][fixture],approach:entry.outside,to:inside,spawn:entry.inside})
+  if(room===inside)edges.push({d:entry.return,n:gates[entry.return],approach:entry.inside,to:outside,spawn:entry.outside,door:fixture})
+ }
+ return edges
 }
 // A path includes its last walkable tile and the opening beyond it.
 // The ferry has its own boarding, crew and cargo interactions.
