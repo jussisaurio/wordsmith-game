@@ -1,7 +1,7 @@
 import {journal} from './town-journal.js'
 import {createFoley} from './town-foley.js'
 import {TownSession} from './town-interactions.js'
-import {tileItem} from './town-engine.js'
+import {tileItem,premise} from './town-engine.js'
 import {exits,names,sites} from './town-map.js'
 import {draw,active,identify,hit,anchor} from './town-view.js'
 import {drawWord} from './town-art.js'
@@ -233,6 +233,10 @@ const cancelDrag=gestures({canvas,cell,rackAt,
  stopWalk:()=>session.pause(),source:n=>session.source(n),sourceId:n=>session.sourceId(n),
  preview:(word,n)=>{v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
 })
+$('#goal').onclick=()=>{
+ $('#promise').textContent=s.ending?'You kept your promise. Pip got her three-tier wedding cake.':premise
+ $('#reminder').showModal()
+}
 $('#words').onclick=()=>{
  const {words,total,remaining}=book.read()
  $('#found').textContent=words.length+' of '+total+' found'

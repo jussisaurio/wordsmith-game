@@ -29,6 +29,8 @@ test('cold reader sees the scene and resumes through player inputs', t=>{
  assert.match(run('barrow','click 287 350'),/Pack: —/)
  assert.match(run('click 544 288'),/Miller — .+\nControls: Done/ )
  assert.match(run('done'),/The Old Mill/)
+ assert.match(run('goal'),/Your sister Pip gets married today. You promised to bring her three-tier cake./)
+ assert.doesNotMatch(run('back'),/Your sister Pip/)
  const report=JSON.parse(run('--report'))
  assert.deepEqual([report.pickupsBeforeUse,report.firstUse,report.firstWorldUse,report.peakPack],[1,4,9,2])
  assert.deepEqual(report.placements,[11])
