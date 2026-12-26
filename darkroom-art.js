@@ -1,4 +1,4 @@
-import {person} from './town-people.js'
+import {print} from './print-art.js'
 
 const ink='#1c1427',plum='#412138',wine='#82243c',red='#c83a40',coral='#ff7960',
  brass='#bd6442',gold='#ffbd60',paper='#fff2ca'
@@ -77,7 +77,7 @@ export function tent(c,x,y,t=0){
 import {prints} from './town-rules.js'
 import {sites} from './town-map.js'
 import {anchor} from './town-geometry.js'
-export function darkroom(c,t=0,after=true){
+export function darkroom(c,t=0,after=true,closeup){
  c.save()
  const {r,box,disc,glow}=tools(c)
  r(0,0,480,320,ink)
@@ -147,15 +147,12 @@ export function darkroom(c,t=0,after=true){
   glow(x,132,142,'#fa351536',480)
  }
  for(let i=0;i<480;i++)r(i,43+Math.round(11*Math.sin(i*Math.PI/480)),1,2,brass)
- for(const [id,print] of Object.entries(prints)){
+ for(const [id,portrait] of Object.entries(prints)){
   const [x]=anchor('darkroom',sites.darkroom[id])
-  const kind=after?print.after:print.before
+  const kind=after?portrait.after:portrait.before
   r(x-30,61,68,74,'#180f22aa')
-  r(x-33,56,66,74,paper);r(x-30,59,60,63,'#e6a079')
-  disc(x,91,27,'#ffd191')
-  c.save();c.translate(x-32,60);c.scale(2,2)
-  person(c,kind,after?t:0)
-  c.restore()
+  r(x-33,56,66,74,paper)
+  print(c,kind,x-30,59,after?t:0,kind==='groom'?closeup:null)
   for(const a of [x-22,x+18]){
    box(a,49,6,14,brass);r(a+1,50,2,11,gold);r(a+1,54,4,2,plum)
   }

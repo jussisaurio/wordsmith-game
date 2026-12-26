@@ -116,6 +116,21 @@ function stationScore(){
  }
 }
 const cues={
+ rush:()=>synth(4,(note,snap,layer)=>{
+  // Acceleration of the sprockets dissolves into a distant train whistle.
+  let low=0
+  layer(0,3.98,(t,u)=>{
+   low+=.18*(Math.random()*2-1-low)
+   return Math.sin(Math.PI*u)**2*(.22*low+.054*Math.sin(6.283*(46*t+12*t*t)))
+  })
+  for(let i=0;i<36;i++){
+   const at=.12+2.94*(1-(1-i/36)**1.85)
+   snap(at,.074,.035);note(at,220+i*12,.09,.019)
+  }
+  for(const hz of [294,370,441]){
+   layer(2.4,1.56,(t,u)=>.029*Math.sin(Math.PI*u)**2*Math.sin(6.283*(hz*t-4*t*t)))
+  }
+ }),
  knock:()=>synth(2.4,(note,snap)=>{
   for(const t of [.38,.83,1.66]){
    snap(t,.22,.07);note(t,115,.26,.27);note(t,513,.35,.08);note(t+.11,115,.26,.04)

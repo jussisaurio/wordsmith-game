@@ -9,19 +9,21 @@ import {paint} from './room-art.js'
 import {drawWord} from './town-art.js'
 import {person} from './town-people.js'
 import {effect,confetti} from './town-fx.js'
-import {sites,siteAt,canPlace,floor,furniture} from './town-map.js'
+import {names,exits,sites,siteAt,canPlace,floor,furniture} from './town-map.js'
 import {anchor,center,shapeAt,sceneryHit,ferryBerths} from './town-geometry.js'
 export {anchor,center}
 import {millArt} from './process-art.js'
 import {bakeryArt} from './bakery-art.js'
 import {active,matePose,pickupWord,outletItem,tileItem,beeTarget,loaded,contents,measure} from './town-engine.js'
 
-const labels={studio:'Photographer',sailorPrint:'Photograph',weddingPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
+const labels={sailorPrint:'Photograph',weddingPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
 function rect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h)}
 export {active}
 export function identify(s,n,mode){
  const id=siteAt(s.room,n)
  if(!active(s,n))return ''
+ const door=exits(s.room).find(e=>e.interior&&e.n===n)
+ if(door)return names[door.to]
  const item=tileItem(s,n),word=item?.word
  const prop=replacement(id,substituted(s))
  if(prop)return prop

@@ -32,7 +32,7 @@ export function exits(room){
  })
  for(const [inside,entry] of Object.entries(interiors)){
   const {fixture,room:outside}=entry
-  if(room===outside)edges.push({d:fixture,fixture,n:sites[room][fixture],approach:entry.outside,to:inside,spawn:entry.inside})
+  if(room===outside)edges.push({interior:true,d:fixture,fixture,n:sites[room][fixture],approach:entry.outside,to:inside,spawn:entry.inside})
   if(room===inside)edges.push({d:entry.return,n:gates[entry.return],approach:entry.inside,to:outside,spawn:entry.outside,door:fixture})
  }
  return edges

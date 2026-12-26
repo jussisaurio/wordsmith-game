@@ -32,10 +32,14 @@ test('ordinary portraits before the wedding and reversible studio travel',()=>{
 for(const [x,subject] of [[176,'mate'],[304,'groom']]){
  test('inspecting the '+subject+' print captures the player and restores both speakers',()=>{
   const s=checkpoint('square'),click=visit(s)
+  assert.equal(identify(s,hit(s,368,120)),'Darkroom')
   const before=s.world.all()
   click(368,120)
   assert.equal(s.room,'darkroom')
-  assert.deepEqual(click(x,96),{sequence:'exposure',subject})
+  const capture=click(x,96)
+  assert.equal(capture.sequence,'exposure')
+  assert.equal(capture.subject,subject)
+  assert.ok(floor('darkroom',capture.origin))
   assert.equal(s.room,'station')
   assert.ok(floor(s.room,s.pos))
   assert.equal(exits(s.room).length,0)

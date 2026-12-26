@@ -242,8 +242,9 @@ function exposure({s,f}){
  return plan(s,'Inspect',null,()=>{
   const {before,after,to,spawn}=f.exposure
   if(!s.ending)return {sequence:'portrait',subject:before}
+  const origin=s.pos
   travel(s,to,spawn)
-  return {sequence:'exposure',subject:after}
+  return {sequence:'exposure',subject:after,origin}
  })
 }
 function passage({s,f,n}){

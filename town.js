@@ -91,13 +91,13 @@ function renderEvent(event){
  if(room!==s.room){
   const gate=exits(room).find(e=>e.to===s.room)
   navigate()
-  if(gate?.fixture==='boat'&&!v.reduceMotion)v.voyage={time:t,east:gate.d==='E'}
+  if(gate?.fixture&&!gate.interior&&!v.reduceMotion)v.voyage={time:t,east:gate.d==='E'}
  }
  if(!ending&&s.ending){
   ending=s.ending
   playSequence(new Wedding(s.ending))
  }else if(event.result?.sequence){
-  playSequence(new Exposure(event.result.subject,event.result.sequence==='portrait'))
+  playSequence(new Exposure(event.result.subject,event.result.sequence==='portrait',event.result.origin))
  }else if(event.type==='result'){
   if(event.result===false){
    if(event.n!=null)v.rebuff={n:event.n,time:t}

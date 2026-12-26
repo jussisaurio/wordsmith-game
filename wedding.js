@@ -26,8 +26,9 @@ export const exposure=[
  {duration:3.1,shot:'knock',cue:'knock'},
  {duration:2,shot:'wind',cue:'wind'},
  {duration:2.1,shot:'camera',id:'photographer',line:'Hold still.'},
- {duration:2.55,shot:'caught',cue:'flash'},
- {duration:1.5,shot:'arrive'}
+ {duration:2.2,shot:'caught',cue:'flash'},
+ {duration:3.9,shot:'tunnel',cue:'rush'},
+ {duration:.8,shot:'arrive'}
 ]
 export class Sequence {
  constructor(beats,preview=false){
@@ -60,8 +61,9 @@ export class Wedding extends Sequence {
  }
 }
 export class Exposure extends Sequence {
- constructor(subject,portrait=false){
+ constructor(subject,portrait=false,origin=69){
   super(portrait?[{duration:3.5,shot:'portrait'}]:exposure)
   this.subject=subject
+  this.origin=origin
  }
 }
