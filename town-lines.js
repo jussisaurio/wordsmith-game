@@ -166,14 +166,14 @@ const replies = {
   }
 }
 
-function orderLines(s){
- if(carriedIngredient(s,kitchen.input))return ['I’d know that batter anywhere. That’s my lump.']
+function kitchenWelcome(s){
+ if(carriedIngredient(s,kitchen.input))return ['Nice batter. My kitchen’s yours.']
  const flour=ready(s)||carriedIngredient(s,mill.product)
  const butter=supplied(s)||carriedIngredient(s,kitchen.supply)
- if(!flour&&!butter)return ['Pip’s cake? I’m out of flour and butter.']
- if(!flour)return ['Still waiting on the flour.']
- if(!butter)return ['I’m out of butter.']
- return ['Pip wanted seven layers. We agreed on three.']
+ const missing=[!flour&&'flour',!butter&&'butter'].filter(Boolean)
+ return dialogue('baker',
+  'Pip says you’re baking the cake yourself. Brave woman.',
+  missing.length?'My kitchen’s yours. I’m out of '+missing.join(' and ')+', though.':'My kitchen’s yours. Try to leave it standing.')
 }
 
 // A passenger can see a cake on the deck or in a parked cart. Baking it
@@ -197,7 +197,7 @@ function lines(s, id,scene) {
       if (scene.here) return ['Three layers, just as Pip asked.', 'Nobody ever asks to lick the mixing bowl at a funeral.']
       if (s.baked) return ['I’m still finding icing in my shoes.']
       if (s.baking) return ['Smells like a wedding.']
-      return orderLines(s)
+      return kitchenWelcome(s)
     case 'keeper':
       return s.awake ? ['Quiet, isn’t it? I can hear the mice arguing over the bill.']
         : ['That rumbling? Room one. He’s paid through winter.', 'You can hear him in the next parish.']
@@ -249,6 +249,8 @@ export function talk(s,id,word,previous) {
   const reply=reaction(id,word)
   if(reply)return reply
   const options=lines(s,id,scene)
+  // A scripted exchange plays in full. Single remarks rotate between visits.
+  if(!Array.isArray(options))return options
   // Only continue a conversation if the previous line still belongs to it.
   return dialogue(id,options[(options.indexOf(previous)+1)%options.length])
 }
@@ -258,11 +260,11 @@ export function dialogue(id,...lines){
 }
 const promise=[
  'Your sister Pip is getting married on the island today.',
- 'You promised to bring a big wedding cake with three layers.'
+ 'You promised to bake her wedding cake yourself. She wants three layers.'
 ]
 export const premise=promise.join(' ')
 export const opening=dialogue('miller',...promise,
- 'I’d have sent the baker her flour by now, but my mill’s broken.')
+ 'The baker’s still waiting for her flour. My mill’s broken.')
 
 export function weddingLines(s){
  const lines=['Pip stands on a chair to cut the cake.',

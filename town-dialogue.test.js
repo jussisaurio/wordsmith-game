@@ -78,3 +78,19 @@ test('a cake parked on the pier is visible but is not a passenger',()=>{
  assert.ok(r.step(['tap','boat']))
  assert.match(speak(s,'pip'),/Where’s the wedding cake/)
 })
+
+test('the baker lends the kitchen and only mentions missing ingredients, even if the oven is already hot',()=>{
+ for(const ingredients of [[],['FLOUR'],['BUTTER'],['FLOUR','BUTTER']]){
+  const s=start()
+  travel(s,'bakery',at(6,4))
+  assert.ok(s.world.apply([...ingredients,'WOOD FIRE'].map(word=>[word,pack])))
+  interact(s,sites.bakery.oven,'use','WOOD FIRE')
+  assert.ok(s.heat)
+  const {lines}=interact(s,sites.bakery.baker)
+  assert.match(lines[0],/baking the cake yourself/)
+  assert.match(lines[1],/kitchen’s yours/)
+  for(const word of ['FLOUR','BUTTER']){
+   assert.equal(lines[1].includes(word.toLowerCase()),!ingredients.includes(word))
+  }
+ }
+})
