@@ -156,7 +156,7 @@ const replies = {
     'HONEYCOMB CAKE': 'There seems to be rather a lot of air per guest.',
     'CAKE PAN': 'You’ve brought the packaging.',
     CUPCAKE: 'That’s my slice. Where’s everybody else’s?',
-    PANCAKE: 'Three tiers, I said. Who sat on it?',
+    PANCAKE: 'I asked for a tall cake. Who sat on it?',
     'HONEY CAKE': 'That’ll feed the bees. What about the guests?',
     'ROCK CAKE': 'I count six currants and forty guests.',
     TEACAKE: 'Save that for breakfast tomorrow.',
@@ -172,14 +172,14 @@ function orderLines(s){
  if(!flour&&!butter)return ['Pip’s cake? I’m out of flour and butter.']
  if(!flour)return ['Still waiting on the flour.']
  if(!butter)return ['I’m out of butter.']
- return ['She asked for three tiers. I talked her down from seven.']
+ return ['Pip wanted seven layers. We agreed on three.']
 }
 
 function lines(s, id) {
   switch (id) {
     case 'baker':
       if (s.cargo) return ['Very grand. My first wedding cake went by mule.', 'The mule ate the roses.']
-      if (s.baked) return ['I’ve counted the tiers. I’ll be counting them again at the quay.', 'Nobody ever asks to lick the mixing bowl at a funeral.']
+      if (s.baked) return ['Three layers, just as Pip asked.', 'Nobody ever asks to lick the mixing bowl at a funeral.']
       if (s.baking) return ['Smells like a wedding.']
       return orderLines(s)
     case 'keeper':
@@ -202,7 +202,7 @@ function lines(s, id) {
       return s.cargo ? ['All aboard. I’ve put the cake down as a family of four.', 'Nobody sneeze till we make land.']
         : ['My crew’s aboard. Beautiful day for a wedding.', 'I married at sea. We still wave at the spot.']
     case 'mate':
-      return ['I was awake. I was just listening to the inside of my head.', 'I love weddings. They always save me a tier.']
+      return ['I was awake. I was just listening to the inside of my head.', 'I love weddings. They always save me the top layer.']
     case 'groom':
       return ['I practised my vows on a gull. It accepted.', 'If you see it coming, cough.']
     case 'pip':
@@ -222,9 +222,12 @@ export function talk(s,id,word) {
 export function dialogue(id,...lines){
  return {id,speaker:titles[id],lines}
 }
-export const opening=dialogue('miller',
- 'Pip’s getting married on the island today. You’re bringing the cake, aren’t you?',
- 'Three tiers, she said. Twice.',
+const promise=[
+ 'Your sister Pip is getting married on the island today.',
+ 'You promised to bring a big wedding cake with three layers.'
+]
+export const premise=promise.join(' ')
+export const opening=dialogue('miller',...promise,
  'I’d have sent the baker her flour by now, but my mill’s broken.')
 
 export function weddingLines(s){

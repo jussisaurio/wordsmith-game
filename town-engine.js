@@ -9,7 +9,7 @@ import {installedParts,processes,notice,material,transferPlan,millAt,kitchenAt,i
 import {crank,advanceMill,fitsAxle} from './mill-power.js'
 export {matePose,advance,loaded,contents,measure,pour,unpack} from './town-process.js'
 export {desserts} from './town-catalog.js'
-export const premise='Your sister Pip gets married on the island today. You promised to bring her three-tier cake.'
+export {premise} from './town-lines.js'
 export function start(definitions=catalog,layout=sources,scenario={}){
  const locations=scenario.sites??sites
  const bindings=new Map()

@@ -217,7 +217,7 @@ const cancelDrag=gestures({canvas,cell,rackAt,
  preview:(word,n)=>{v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
 })
 $('#goal').onclick=()=>{
- $('#promise').textContent=s.ending?'You kept your promise. Pip got her three-tier wedding cake.':premise
+ $('#promise').textContent=s.ending?'You kept your promise. Pip got her wedding cake.':premise
  $('#reminder').showModal()
 }
 $('#words').onclick=()=>{
