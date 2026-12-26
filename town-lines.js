@@ -211,7 +211,7 @@ function lines(s, id,scene) {
     }
     case 'skipper':
       if (!s.crewReady) return ['We can’t leave. My first mate hasn’t shown up.']
-      if (scene.served) return ['I charge by the passenger. Crumbs travel free.']
+      if (scene.served) return ['My first mate? Best man I’ve ever worked with.']
       if (scene.atWedding) return scene.here
         ? ['The cake made it to the island in better shape than I did.']
         : ['Here we are. I’ll be here if you need a ride back.']
@@ -219,7 +219,6 @@ function lines(s, id,scene) {
       if (scene.here) return ['Is that cake waiting for another ferry?']
       return ['My crew’s aboard. Beautiful day for a wedding.', 'I married at sea. We still wave at the spot.']
     case 'mate':
-      if (scene.served) return ['I was saving that slice for later. Then it was later.']
       return ['I was awake. I heard myself snoring.', 'I love weddings. They always save me a slice.']
     case 'groom':
       if (scene.served) return ['We’re married! Even the gulls clapped.']
@@ -243,6 +242,7 @@ export function reaction(id,word){
 }
 export function talk(s,id,word,previous) {
   const scene=weddingScene(s)
+  if(scene.served&&id==='mate')return {...dialogue(id,'…'),silent:true}
   if(scene.served&&id===wedding.recipient&&word&&s.world.catalog.has(word,'dessert')){
     return dialogue(id,'More cake? I knew I could count on you.')
   }
@@ -265,14 +265,6 @@ const promise=[
 export const premise=promise.join(' ')
 export const opening=dialogue('miller',...promise,
  'The baker’s still waiting for her flour. My mill’s broken.')
-
-export function weddingLines(s){
- const lines=['Pip stands on a chair to cut the cake.',
-  'Pip saves you the first bite. “You kept your promise.”']
- if(s.made.includes('BEDPAN'))lines.push('Pip opens another present. “Why does everyone think we need a bedpan?”')
- else if(s.made.includes('BAR FLY'))lines.push('At the bar, a fly raises his glass with four hands.')
- return lines
-}
 
 export function discoveryRecap({words,total,remaining}){
  return remaining

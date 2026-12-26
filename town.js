@@ -1,3 +1,7 @@
+import {checkpoint} from './town-checkpoints.js'
+import {Wedding} from './wedding.js'
+import {drawWedding} from './wedding-scene.js'
+import {weddingSound} from './wedding-sound.js'
 import {journal} from './town-journal.js'
 import {createFoley} from './town-foley.js'
 import {TownSession} from './town-interactions.js'
@@ -5,15 +9,18 @@ import {tileItem,premise} from './town-engine.js'
 import {exits,names,sites,passageAt} from './town-map.js'
 import {draw,active,identify,hit,anchor} from './town-view.js'
 import {drawWord} from './town-art.js'
-import {opening,weddingLines,discoveryRecap,joke} from './town-lines.js'
+import {opening,discoveryRecap,joke} from './town-lines.js'
 import {person} from './town-people.js'
 import {speak,hush} from './npc-voice.js'
 import {gestures} from './town-gestures.js'
 const $=q=>document.querySelector(q),canvas=$('#world'),ctx=canvas.getContext('2d')
 ctx.imageSmoothingEnabled=false
-const book=journal()
-let session=new TownSession(undefined,renderEvent),s=session.state
-let t=0,held='',until=0,party=0,previous=0,room,ending
+const startAt=new URLSearchParams(globalThis.location?.search).get('state')
+const preview=checkpoint(startAt)
+let book=journal(preview?null:undefined)
+if(preview)book.record(preview.made)
+let session=new TownSession(preview??undefined,renderEvent),s=session.state
+let t=0,held='',until=0,film,previous=0,room,ending=s.ending
 let v={reduceMotion:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,mode:'',word:null,from:s.pos,face:'up',last:-1,hover:-1,talk:null,focus:null}
 const chat=$('#conversation')
 const foley=createFoley(),effects=$('#effects')
@@ -35,7 +42,7 @@ function showLine(){
  $('#line').setAttribute('data-quoted',String(/^“.*”$/s.test(line)))
  $('#next').textContent=page+1===speech.lines.length?'Done':'Next ▸'
  $('#skip').hidden=speech.lines.length===1
- if(audible)speak(speech.id,line)
+ if(audible&&!speech.silent)speak(speech.id,line)
 }
 function endChat(){
  hush();speech=null;v.talk=null;chat.close()
@@ -73,14 +80,16 @@ function renderEvent(event){
   navigate()
   if(gate?.fixture&&!v.reduceMotion)v.voyage={time:t,east:gate.d==='E'}
  }
- if(event.type==='result'){
+ if(!ending&&s.ending){
+  ending=s.ending
+  celebration(false)
+ }else if(event.type==='result'){
   if(event.result===false){
    if(event.n!=null)v.rebuff={n:event.n,time:t}
    else recoil()
   }
   say(event.result===true?'':event.result)
  }
- if(!ending&&s.ending){ending=s.ending;party=t+.8}
  hud()
 }
 function hud(){
@@ -247,15 +256,38 @@ $('#words').onclick=()=>{
 $('#reset').onclick=()=>{$('#confirm').returnValue='';$('#confirm').showModal()}
 $('#confirm').onclose=()=>{
  if($('#confirm').returnValue!=='restart')return
- session=new TownSession(undefined,renderEvent);s=session.state;party=0;ending=null;navigate();say(opening)
+ session=new TownSession(undefined,renderEvent);s=session.state;book=journal();ending=null;weddingSound('reset');navigate();say(opening)
 }
-function celebration(){
- const {summary,action}=discoveryRecap(book.read())
- const lines=[...weddingLines(s),summary]
- $('#explore').textContent=action
- $('#vows').replaceChildren(...lines.map(text=>{const el=document.createElement('p');el.textContent=text;return el}))
- $('#wedding').showModal()
+const wedding=$('#wedding'),screen=$('#film').getContext('2d')
+screen.imageSmoothingEnabled=false
+function celebration(ready){
+ held='';session.stop();say('')
+ film=new Wedding(s.ending,ready)
+ wedding.showModal()
+ showBeat()
 }
+function showBeat(){
+ hush()
+ const beat=film.beat
+ if(!beat){
+  film=null;wedding.close()
+  weddingSound('end')
+  const {summary,action}=discoveryRecap(book.read())
+  say(summary+' '+action+'.')
+  return
+ }
+ const {id,line,cue,shot}=beat
+ if(cue)weddingSound(cue)
+ if(audible&&line)speak(id,line)
+ $('#cast').textContent=id==='mate'?'First mate':id?id[0].toUpperCase()+id.slice(1):''
+ $('#vows').textContent=line||(shot==='ready'?'For Better or Batter':'')
+ $('#advance').textContent=shot==='ready'?'Begin ▸':shot==='chapter'?'Continue ▸':'Next ▸'
+ drawWedding(screen,film,t,v.reduceMotion)
+}
+$('#advance').onclick=()=>{if(film){film.next();showBeat()}}
+$('#cut').onclick=()=>{if(film){film.skip();showBeat()}}
+wedding.oncancel=e=>{e.preventDefault();$('#cut').click()}
+wedding.onclick=e=>{if(e.target===wedding||e.target.closest?.('button'))return;$('#advance').click()}
 const keys={a:'W',d:'E',w:'N',s:'S',arrowleft:'W',arrowright:'E',arrowup:'N',arrowdown:'S'}
 onkeydown=e=>{
  if($('dialog[open]')||e.repeat&&v.voyage)return
@@ -284,7 +316,7 @@ for(const name of ['pointermove','pointerdown','pointerup','pointercancel','keyd
  },true)
 }
 function inspected(){
- if(pressing||v.mode||session.pending||session.path||held||v.voyage||party||document.hidden||document.hasFocus?.()===false)return
+ if(pressing||v.mode||session.pending||session.path||held||v.voyage||film||document.hidden||document.hasFocus?.()===false)return
  if(input==='touch')return session.selected&&s.world.carried(session.selected)
  const button=input==='keyboard'?document.activeElement:$('#rack button:hover')||v.overSprite
  if(button?.key!=null&&(!session.selected||session.selected===button.key))return s.world.carried(button.key)
@@ -309,17 +341,25 @@ function frame(ms){
   session.tick(dt)
   v.focus=session.focus
   if(until&&t>until){v.talk=null;say('')}
-  if(party&&t>=party){party=0;celebration()}
+
  }
  updateAside(modal||speech)
  if(speech)session.updateProcesses(dt)
  if(speech&&$('#portrait')){
   const face=$('#portrait').getContext('2d')
   face.clearRect(0,0,32,32)
-  person(face,speech.id,t,true)
+  person(face,speech.id,t,true,s.ending)
  }
- draw(ctx,s,t,v)
+ if(film){
+  if(!document.hidden&&film.tick(dt))showBeat()
+  else drawWedding(screen,film,t,v.reduceMotion)
+ }
+ if(!film)draw(ctx,s,t,v)
  requestAnimationFrame(frame)
 }
 for(const type of ['pointerdown','keydown'])document.addEventListener?.(type,e=>{if(!e.repeat)v.voyage=null},true)
-navigate();say(opening);requestAnimationFrame(frame)
+navigate()
+if(!preview)say(opening)
+else if(startAt==='wedding')celebration(true)
+else if(s.ending)weddingSound('end')
+requestAnimationFrame(frame)

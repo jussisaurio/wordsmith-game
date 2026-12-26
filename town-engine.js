@@ -118,9 +118,14 @@ function delivery(ctx){
   return plan(s,'Talk',null,()=>failedOffer(recipient,gift.word,'blocked',order.blocked))
  }
  const moves=[[gift,square(room,table)]]
- if(cart)moves.push([cart,free(s)])
+ if(cart){
+  const parking=free(s,order.parking,[order.arrival,table])
+  if(!parking)return
+  moves.push([cart,parking])
+ }
  return plan(s,'Give',moves,()=>{
   s.ending=gift.word
+  if(order.arrival!=null&&floor(room,order.arrival)&&!tile(s,order.arrival))s.pos=order.arrival
   return dialogue(recipient,order.line)
  })
 }

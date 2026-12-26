@@ -20,11 +20,14 @@ function element(textContent=''){
   setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
   open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
 }
-for(const k of ['scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','explore','vows','conversation','speaker','line','outcome','next','skip']){
+for(const k of ['scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','advance','cut','cast','vows','conversation','speaker','line','outcome','next','skip']){
  controls.set('#'+k,element(k))
 }
 Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})
 controls.set('#world',world)
+controls.set('#film',createCanvas(480,320))
+if(actions[0]?.startsWith('--state=')&&!history.length)history.push(actions.shift())
+if(history[0]?.startsWith('--state='))globalThis.location={search:'?'+history[0].slice(2)}
 const $=q=>q==='dialog[open]'?[...controls.values()].find(e=>e.open):controls.get(q)
 globalThis.document={querySelector:$,createElement:t=>t==='canvas'?createCanvas(32,32):element()}
 globalThis.OffscreenCanvas=function(w,h){return createCanvas(w,h)}
@@ -41,9 +44,14 @@ function tick(seconds){
 }
 tick(.1)
 function play(action){
+ if(action.startsWith('--state='))return
  const [verb,x,y]=action.toLowerCase().split(' ')
  if(verb==='wait'){tick(Math.max(0,Math.min(10,+x)));return}
  const modal=$('dialog[open]')
+ if(modal===$('#wedding')){
+  if(!['begin','next','continue','skip','done'].includes(verb))throw Error('Use next or skip')
+  $(verb==='skip'?'#cut':'#advance').click();tick(.1);return
+ }
  if(modal===$('#conversation')){
   if(verb!=='next'&&verb!=='skip'&&verb!=='done')throw Error('Use next or skip')
   $(verb==='done'?'#next':'#'+verb).click()
@@ -133,10 +141,15 @@ function run(){
   try{play(a);history.push(a)}catch(e){rejected=e.message;break}
  }
  writeFileSync(log,JSON.stringify(history))
- const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(world,0,0,960,640)
+ const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage($('#wedding').open?$('#film'):world,0,0,960,640)
  const image=prefix+'.png';writeFileSync(image,out.toBuffer('image/png'))
  console.log(image)
  if(rejected)console.log(rejected)
+ if($('#wedding').open){
+  console.log($('#cast').textContent,$('#vows').textContent)
+  console.log('Controls:', $('#advance').textContent,'| Skip')
+  return
+ }
  console.log('Pack:',words().map(status).join(' | ')||'—')
  if($('#conversation').open){
   console.log($('#speaker').textContent+' — '+$('#line').textContent)
@@ -152,5 +165,5 @@ function run(){
  if($('#pointer').style.visibility==='visible')console.log('Hover:', $('#pointer').textContent)
  if($('#reminder').open)console.log($('#promise').textContent)
  if($('#journal').open)console.log($('#found').textContent,$('#remaining').textContent,$('#discoveries').children.map(row=>row.children[1].textContent))
- if($('#wedding').open)console.log($('#vows').children.map(text))
+
 }

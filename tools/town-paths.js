@@ -1,6 +1,6 @@
 // Inputs are player operations. No teleportation, item injection or stage flags.
 // A baseline is also a source of reachable intermediate states for mutations.
-export function routeFor(index){
+export function routeFor(index,{collectExtras=true}={}){
  const path=[]
  const add=(...args)=>path.push(args)
  const go=(...directions)=>directions.forEach(d=>add('go',d))
@@ -20,8 +20,10 @@ export function routeFor(index){
  if(!dessert)join('WHEEL','BARROW')
  go('W')
  if(stream){tap('BUTTERFLY');split('BUTTERFLY')}
- tap('ROCK')
- go('S');tap('PAN');tap('TEACUP');split('TEACUP')
+ if(collectExtras||dessert==='ROCK')tap('ROCK')
+ go('S')
+ if(collectExtras||dessert==='PAN')tap('PAN')
+ if(collectExtras||dessert==='TEA'||dessert==='CUP'){tap('TEACUP');split('TEACUP')}
  go('E');tap('FLOWERBED');split('FLOWERBED')
  if(!stream)tap('spring')
  go('N','W');use('FLOWER','hive');tap('hive')

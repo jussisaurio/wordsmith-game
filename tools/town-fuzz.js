@@ -5,6 +5,7 @@ import {TownSession} from '../town-interactions.js'
 import {sources,sites,exits,floor,canPlace} from '../town-map.js'
 import {square,pack,towing} from '../town-world.js'
 import {pairChoices,pickupId,choices} from '../town-engine.js'
+import {bindInventory,drive,reference} from './town-replay.js'
 import {routeFor} from './town-paths.js'
 
 const letters=words=>words.join('').replace(/[^A-Z]/g,'').split('').sort().join('')
@@ -47,67 +48,6 @@ export function checkTown(s){
  const expected=s.baked?letters([...stock,'CAKE']):s.milled?letters([...stock,'FLOUR']):original
  if(s.baked)balance.push('BUTTER')
  if(letters(balance)!==expected)fail('conservation',all.map(i=>i.word+'@'+i.at).join(' '))
-}
-
-function address(s,key){
- if(Number.isInteger(key))return key>=0&&key<150?key:undefined
- const fixture=sites[s.room][key]
- if(Number.isInteger(fixture))return fixture
- const found=Object.entries(s.objects[s.room]).find(([,word])=>word===key)
- return found?Number(found[0]):undefined
-}
-// Baseline scripts name inventory items. Freeze their actual identities at
-// execution so replay (including shrinking) never silently substitutes a twin.
-// Only bind inventory arguments. Numeric scene coordinates are not item IDs.
-const inventoryArgs={split:[1],return:[1],pair:[1,2],use:[1],collect:[2]}
-const reference=({id,word})=>({id,word})
-function bindInventory(s,input){
- const action=input.slice()
- for(const index of inventoryArgs[input[0]]??[]){
-  const ref=input[index]
-  const tagged=ref&&typeof ref==='object'
-  if(tagged&&!Number.isSafeInteger(ref.id))return
-  const item=s.world.carried(tagged?ref.id:ref)
-  if(!item||tagged&&item.word!==ref.word)return
-  action[index]=reference(item)
- }
- return action
-}
-function drive(g,[op,a,b,choice]){
- const s=g.state,cell=n=>typeof n==='object'?undefined:address(s,n)
- const x=cell(a),y=cell(b)
- switch(op){
-  case 'go':if(!exits(s.room).some(e=>e.d===a))return false
-   g.exit(a);break
-  case 'tap':case 'detach':
-   if(x==null)return false
-   g.target(x,op==='detach'?'take':undefined);break
-  case 'split':g.separate(a.id);break
-  case 'pair':
-   if(a.id===b.id)return false
-   g.combine(a.id,b.id);break
-  case 'use':
-   if(y==null)return false
-   g.target(y,null,a.id);break
-  case 'drag':
-   if(x==null||y==null||x===y||!g.source(x))return false
-   g.carry(x,y);break
-  case 'collect':
-   if(x==null||!g.source(x))return false
-   g.collectInto(x,b.id);break
-  case 'wait':
-   if(!Number.isFinite(a)||a<0||a>30)throw Error('Invalid wait')
-   for(let i=0;i<Math.round(a*10);i++)g.tick(.1)
-   return true
-  default:throw Error('Unknown action '+op)
- }
- for(let ticks=0;g.path&&ticks<160;ticks++)g.tick(.1)
- if(g.path)fail('movement','Player never arrived')
- if(g.pending){
-  if(choice&&!g.options.includes(choice)){g.cancel();return true}
-  g.resolve(choice||g.options[0])
- }
- return true
 }
 
 function randomAction(g,rng){

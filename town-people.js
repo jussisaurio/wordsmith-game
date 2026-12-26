@@ -1,3 +1,4 @@
+import {sack,bouquet} from './wedding-art.js'
 import {sprite} from './inn-art.js'
 
 // The town cast shares the courier's 32px grid, dark edges, and warm upper light.
@@ -20,7 +21,12 @@ const cast={
  gardener:{skin:honey,hair:auburn,coat:['#36523c','#75913c','#bcce5e'],width:17},
  crowd:{skin:fair,hair:dark,coat:[wine,'#bd5565',peach],width:16}
 }
-export function person(c,kind,t=0,talking=false){
+export function person(c,kind,t=0,talking=false,after=false){
+ if(after&&kind==='mate')return sack(c,t)
+ guest(c,kind,t,talking)
+ if(after&&kind==='pip')bouquet(c,16,24,true,t)
+}
+function guest(c,kind,t,talking){
  if(kind==='mate')return sprite(c,'awake',t,talking)
  const {skin,hair,coat,width,skirt}=cast[kind]??cast.crowd
  const phase=kind.length*.4+kind.charCodeAt(0)*.7

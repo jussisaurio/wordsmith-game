@@ -73,7 +73,7 @@ export function draw(c,s,t,v){
   const start=ferryBerths.quay.left,end=800+ferryBerths.island.left
   const x=Math.round(start+(end-start)*progress)-offset
   ferry(c,t,x,offset)
-  crew(c,x,t,true)
+  crew(c,x,t,s.ending)
   const icon=iconPainter(c,s,t)
   for(const n of Object.values(sites[s.room])){
    if(!shapeAt(s.room,n)?.mobile)continue
@@ -93,16 +93,16 @@ export function draw(c,s,t,v){
  }
  scene(c,s,t,v,s.room,false)
 }
-function drawActor(c,id,x,y,t,talking){
+function drawActor(c,id,x,y,t,talking,after){
  const flip=id==='mate'?-1:1
  c.save();c.translate(x-flip*20,y-(flip<0?28:25));c.scale(flip*1.25,1.25)
- person(c,id,t,talking);c.restore()
+ person(c,id,t,talking,after);c.restore()
 }
-function crew(c,x,t,hauling){
+function crew(c,x,t,after){
  for(const id of ['skipper','mate']){
   const [a,b]=anchor('quay',sites.quay[id])
-  const shift=hauling&&id==='mate'?Math.round(4*Math.sin(t*16)):0
-  drawActor(c,id,x+a-ferryBerths.quay.left+shift,b,t,false)
+  const shift=!after&&id==='mate'?Math.round(4*Math.sin(t*16)):0
+  drawActor(c,id,x+a-ferryBerths.quay.left+shift,b,t,false,after)
  }
 }
 function iconPainter(c,s,t){
@@ -180,7 +180,7 @@ function scene(c,s,t,v,room,background){
   if(!shapeAt(room,n)?.actor)continue
   if(background?['mate','skipper'].includes(id):!active(s,n))continue
   const [x,y]=anchor(room,n)
-  drawActor(c,id,x,y,t,v.talk===n)
+  drawActor(c,id,x,y,t,v.talk===n,s.ending)
  }
  for(const [i,w] of Object.entries(items)){
   const n=+i,[x,y]=anchor(room,n),id=siteAt(room,n)
