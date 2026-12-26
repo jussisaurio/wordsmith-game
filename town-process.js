@@ -2,7 +2,25 @@ import {createMill,advanceMill} from './mill-power.js'
 import {square,slot,inside,pack,towing} from './town-world.js'
 import {itinerary} from './town-journey.js'
 import {production,mixtures,commute} from './town-rules.js'
-import {sites,obstructed} from './town-map.js'
+import {sites,obstructed,distance} from './town-map.js'
+
+export function nearby(s,room,n,tag,radius,before){
+ const tags=Array.isArray(tag)?tag:[tag]
+ return Object.keys(s.objects[room]).find(key=>{
+  const item=s.world.at(square(room,key))
+  if(distance(+key,n)>=radius)return false
+  return [item,s.world.child(item)].some(it=>it&&
+   !(before?.has(item)&&before.has(it))&&tags.some(t=>s.world.catalog.has(it.word,t)))
+ })
+}
+function lure(s,instance){
+ if(!instance?.f.lure)return
+ const {room,n,f}=instance
+ return nearby(s,room,n,f.lure,f.radius)
+}
+export function beeTarget(s,n=s.sites[s.room].hive){
+ return lure(s,s.bindings.get(square(s.room,n)))
+}
 
 // A process owns its input, output and progress. Addresses include the room,
 // so identical fixtures in different rooms never share a drive or timer.

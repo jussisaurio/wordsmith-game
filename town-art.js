@@ -309,17 +309,28 @@ function drawSprite(c,name,t,load){
   }
   r(6,23,2,1,nut);r(25,24,2,1,rust);r(8,21,2,2,gold)
   break
- case 'FIREWATER':
-  oval(16,28,10,2,'rgba(24,18,40,.32)')
-  r(12,3,8,11,ink);r(13,4,6,9,tan);r(11,7,10,3,ink);r(12,8,8,1,ice)
-  ball(16,19,9,9,slate,ice);oval(16,20,7,7,nut);oval(16,19,6,6,rust)
-  r(9,17,15,7,cream);r(10,14,2,6,white)
-  for(let i=0;i<9;i++){
-   const w=Math.floor((8-i)*.42)
-   r(16-w+Math.round(Math.sin(t*7+i*.5)),23-i,2*w+1,1,scarlet)
-  }
-  r(15,20,2,3,gold);sparkle(22,13)
+ case 'FIREWATER':{
+  // Square shoulders, wax seal, dark paper label and a low glass on ice.
+  const amber='#d97617',whiskey='#91400f',glass='#bde4ed'
+  oval(16,28,14,2,'#24133355')
+  r(9,1,7,10,ink);r(10,2,5,8,whiskey)
+  r(8,1,9,5,ink);r(9,2,7,2,plum);r(10,2,2,2,scarlet)
+  r(9,4,7,1,tan);r(10,6,1,4,cream);r(11,6,2,5,amber)
+  r(7,9,11,2,ink);r(5,10,15,2,ink);r(4,11,17,17,ink);r(5,28,15,1,ink)
+  r(6,11,13,16,whiskey);r(8,10,9,2,amber);r(5,12,14,3,amber)
+  r(5,12,1,14,cream);r(7,11,4,1,white);r(6,12,2,2,gold)
+  r(7,24,11,3,amber);r(7,26,6,1,gold);r(5,27,14,1,rust)
+  r(6,14,13,10,ink);r(7,15,11,1,tan);r(8,23,9,1,tan)
+  r(8,17,2,3,cream);r(15,17,2,3,cream);r(12,18,1,2,cream)
+  r(9,20,3,1,cream);r(13,20,3,1,cream);r(10,21,1,1,cream);r(14,21,1,1,cream)
+  // Wide rim and heavy transparent base.
+  r(17,18,14,8,ink);r(18,26,12,4,ink);r(19,30,10,1,ink)
+  r(18,19,12,6,glass);r(19,20,10,3,slate);r(19,26,10,3,glass)
+  r(19,23,10,4,whiskey);r(19,22,10,2,amber);r(20,22,8,1,gold)
+  r(21,21,3,3,glass);r(21,21,3,1,white);r(25,23,3,2,tan)
+  r(18,19,6,1,white);r(19,20,1,5,white);r(20,27,8,1,white)
   break
+ }
  default:c.restore();return false
  }
  c.restore()

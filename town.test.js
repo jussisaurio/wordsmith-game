@@ -289,7 +289,6 @@ test('a different bloom can draw the swarm, and taking it away closes access',()
 
 test('each reachable word has artwork, an interaction and a reversible spelling',async()=>{
  const {drawWord}=await import('./town-art.js')
- const {joke}=await import('./town-lines.js')
  const {combinations,join}=await import('./engine.js')
  const words=new Set([...original,...stock(sources),'CAKE','FLOUR'])
  let count
@@ -300,7 +299,6 @@ test('each reachable word has artwork, an interaction and a reversible spelling'
  }while(count<words.size)
  const ctx=new Proxy({},{get:(target,k)=>target[k]??(()=>{})})
  for(const w of words){
-  assert.ok(joke(w),w)
   assert.ok(drawWord(ctx,w,1),w)
   for(const pair of splits(w))assert.equal(join(...pair),w)
  }

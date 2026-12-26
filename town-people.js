@@ -15,7 +15,6 @@ const cast={
  baker:{skin:umber,hair:dark,coat:[wine,red,peach],width:21,skirt:true},
  skipper:{skin:bronze,hair:grey,coat:[ink,slate,blue],width:19},
  pip:{skin:honey,hair:auburn,coat:linen,width:16,skirt:true},
- mayor:{skin:fair,hair:grey,coat:['#492f61','#714487','#b26ba3'],width:16},
  keeper:{skin:bronze,hair:dark,coat:teal,width:18,skirt:true},
  groom:{skin:umber,hair:black,coat:[ink,'#304361','#527291'],width:16},
  gardener:{skin:honey,hair:auburn,coat:['#36523c','#75913c','#bcce5e'],width:17},
@@ -100,10 +99,7 @@ export function person(c,kind,t=0,talking=false){
  }else{
   for(let i=0;i<4;i++)r(12+i,18+i,8-i*2,1,white)
   for(const y of [22,24])d(16,y,gold)
-  if(kind==='mayor'){
-   for(let i=0;i<9;i++)r(11+i,24-Math.floor(i*.75),2,2,brass)
-   trim(14,21,5,5,gold,leather);d(16,23,red)
-  }else if(kind==='skipper'){
+  if(kind==='skipper'){
    for(const x of [12,19])for(const y of [22,24])r(x,y,2,1,gold)
   }else{
    r(13,19,6,2,wine);r(15,19,2,2,red)
@@ -132,7 +128,7 @@ export function person(c,kind,t=0,talking=false){
   oval(10,16,12,6,slate);oval(11,15,10,6,silver)
   r(13,19,3,1,white);r(17,18,2,2,blue)
  }
- if(kind==='miller'||kind==='mayor'||kind==='skipper'){
+ if(kind==='miller'||kind==='skipper'){
   for(const sign of [-1,1]){
    const x=sign<0?10:17
    r(x,15,5,3,blue);r(x,15,5,2,white)
@@ -154,12 +150,6 @@ export function person(c,kind,t=0,talking=false){
   puff(5,2,22,8,blue);oval(7,3,18,5,white)
   r(8,7,16,3,ink);r(10,7,12,1,brass)
   r(13,4,6,4,slate);r(15,4,2,3,gold);r(14,6,4,1,gold)
- }else if(kind==='mayor'){
-  trim(9,1,14,9,ink);r(10,2,10,4,plum);r(11,2,2,4,slate)
-  r(10,6,12,2,wine);r(11,6,8,1,red);r(6,8,20,2,ink)
-  trim(16,10,6,6,gold,brass);r(17,11,4,4,skin[2])
-  r(18,blink?13:11,2,blink?1:3,ink);d(17,11,white)
-  r(22,15,1,3,gold)
  }else if(kind==='gardener'){
   puff(8,2,16,8,brass);oval(10,3,12,5,gold);r(9,6,14,2,green)
   trim(3,7,26,3,gold);r(7,8,7,1,cream);flower(22,6)

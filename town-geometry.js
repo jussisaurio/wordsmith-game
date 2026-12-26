@@ -35,7 +35,7 @@ const layouts={
   sites:{hive:spot(3,3,{footprint:[3,2,3,3]}),gardener:actor(9,4)}
  },
  square:{
-  sites:{spring:spot(7,5,{footprint:[6,4,8,5]}),mayor:actor(10,3)}
+  sites:{spring:spot(7,5,{footprint:[6,4,8,5]})}
  },
  bakery:{
   sites:{

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {start,interact,travel} from './town-engine.js'
+import {start,interact,travel,advance} from './town-engine.js'
 import {pack,square,inside} from './town-world.js'
 import {sites,at} from './town-map.js'
 import {routeFor} from './tools/town-paths.js'
@@ -25,7 +25,7 @@ test('a visit without the cake, a return with it and free play have distinct con
  step('go','S')
  step('use','WHEELBARROW','output')
  step('go','N')
- assert.match(speak(s,'skipper'),/family of four/)
+ assert.match(speak(s,'skipper'),/four seats/)
  step('tap','boat')
  assert.match(speak(s,'skipper'),/made it to the island/)
  step('tap','table')
@@ -45,7 +45,7 @@ test('the skipper sees stowed cargo and Pip sees the same cake before delivery',
  assert.ok(s.world.apply([['CAKE',inside(cart)]]))
  assert.match(speak(s,'skipper'),/first mate/)
  s.awake=true
- assert.match(speak(s,'skipper'),/family of four/)
+ assert.match(speak(s,'skipper'),/four seats/)
  interact(s,sites.quay.boat)
  assert.equal(s.room,'island')
  assert.match(speak(s,'skipper'),/made it to the island/)
@@ -167,4 +167,35 @@ test('a blocked handoff never claims the offered item is wrong or consumes it',(
  interact(s,sites.island.table,'take')
  assert.equal(interact(s,sites.island.pip).outcome,undefined)
  assert.equal(s.ending,'CAKE')
+})
+
+test('the innkeeper knows the guest, notices a failed breakfast and stops dropping clues after he wakes',()=>{
+ const s=start()
+ travel(s,'inn',at(8,4))
+ assert.match(speak(s,'keeper'),/first mate/)
+ assert.match(speak(s,'keeper'),/nose/)
+ assert.ok(s.world.apply([['CRACKER',pack],['HONEY',pack]]))
+ interact(s,sites.inn.bed,'use','CRACKER')
+ assert.match(speak(s,'keeper'),/nose/)
+ advance(s,4)
+ assert.match(speak(s,'keeper'),/picky eater/)
+ interact(s,sites.inn.bed,'use','HONEY')
+ advance(s,20)
+ assert.ok(s.crewReady)
+ assert.match(speak(s,'keeper'),/mice/)
+})
+
+test('the gardener sees the same bees and comb as the player, including blooms in vessels',()=>{
+ const s=start()
+ travel(s,'orchard',at(6,5))
+ const {hive}=sites.orchard
+ assert.match(speak(s,'gardener'),/wedding/)
+ const pot=square(s.room,at(4,3))
+ assert.ok(s.world.apply([['BOWL',pot]]))
+ assert.ok(s.world.apply([['BUTTERCUP',inside(s.world.at(pot))]]))
+ assert.match(speak(s,'gardener'),/guard/)
+ assert.equal(interact(s,hive,'take'),'HONEYCOMB')
+ assert.match(speak(s,'gardener'),/missing honeycomb/)
+ interact(s,at(4,3),'take')
+ assert.match(speak(s,'gardener'),/empty cells/)
 })

@@ -28,7 +28,7 @@ const visuals={
  CUPFLOWER:'Flower with pollen. Cannot hold liquid.',
  'FIRE-WHEEL':'Fiery flower with pollen. Neither a rotor nor an igniter.',
  FIREFLY:'Flashing halo, no ignition.',
- FIREWATER:'Sparking liquor bottle, no ignition.',
+ FIREWATER:'Whiskey bottle and glass, no ignition.',
  FIRECRACKER:'Red paper firecracker with a fuse. Splits into the only FIRE and an edible CRACKER.',
  FIREWOOD:'Uses the only FIRE. Split again to light the oven.',
  FLOWERBED:'Pollen draws the swarm.',

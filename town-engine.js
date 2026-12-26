@@ -5,9 +5,9 @@ import {dialogue,reaction,failedOffer,talk,joke,isSpeaker} from './town-lines.js
 import {World,pack,towing,inside,square,slot} from './town-world.js'
 import * as catalog from './town-catalog.js'
 import {fixtures,commute,wedding} from './town-rules.js'
-import {deckStations,installedParts,processes,notice,material,transferPlan,millAt,kitchenAt,intoPack,unpack} from './town-process.js'
+import {nearby,beeTarget,deckStations,installedParts,processes,notice,material,transferPlan,millAt,kitchenAt,intoPack,unpack} from './town-process.js'
 import {crank,advanceMill,fitsAxle} from './mill-power.js'
-export {matePose,advance,loaded,contents,measure,pour,unpack} from './town-process.js'
+export {beeTarget,matePose,advance,loaded,contents,measure,pour,unpack} from './town-process.js'
 export {desserts} from './town-catalog.js'
 export {premise} from './town-lines.js'
 export function start(definitions=catalog,layout=sources,scenario={}){
@@ -38,23 +38,6 @@ function composed(word,at,a,b){
 export function travel(s,to,pos){s.room=to;s.pos=pos}
 const binding=(s,n,room=s.room)=>s.bindings.get(square(room,n))
 const ruleAt=(s,n)=>binding(s,n)?.f||{}
-function nearby(s,room,n,tag,radius,before){
- const tags=Array.isArray(tag)?tag:[tag]
- return Object.keys(s.objects[room]).find(key=>{
-  const item=s.world.at(square(room,key))
-  if(distance(+key,n)>=radius)return false
-  return [item,s.world.child(item)].some(it=>it&&
-   !(before?.has(item)&&before.has(it))&&tags.some(t=>s.world.catalog.has(it.word,t)))
- })
-}
-function lure(s,instance){
- if(!instance?.f.lure)return
- const {room,n,f}=instance
- return nearby(s,room,n,f.lure,f.radius)
-}
-export function beeTarget(s,n=s.sites[s.room].hive){
- return lure(s,binding(s,n))
-}
 // World edits replace immutable instances. React only to a newly placed
 // item or newly added contents, not to everything still sitting nearby.
 function settle(s,commit){

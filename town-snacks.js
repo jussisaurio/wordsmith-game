@@ -10,7 +10,7 @@ const teas={
 // into the actual receiver, keeping the colour of the brew and its garnish.
 const drinks={
  'HONEY WATER':['#b26916','#ffca45'],'FLOWER WATER':['#638cc4','#dbdcff'],
- FIREWATER:['#932510','#ff6922'],WATER:['#267ac4','#65dafe']
+ FIREWATER:['#91400f','#d97617'],WATER:['#267ac4','#65dafe']
 }
 export function drawDrink(c,name,x,y,width,t){
  const tea=Object.hasOwn(teas,name)&&teas[name]

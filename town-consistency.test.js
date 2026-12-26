@@ -13,14 +13,14 @@ test('the intact flowerbed draws bees away from the comb',()=>{
  assert.ok(r.g.state.world.held('HONEYCOMB'))
 })
 
-test('pollen follows the bloom property and dry tea and empty cups have no steam',()=>{
+test('pollen follows blooms and cold objects produce no steam or sparks',()=>{
  function particles(w,catalog){
   const c=createCanvas(80,80).getContext('2d')
   c.translate(40,40)
   effect(c,w,.25,catalog)
   return c.getImageData(0,0,80,80).data.some(Boolean)
  }
- for(const word of ['CUP','TEACUP','TEA','MARIGOLD'])assert.equal(particles(word),false,word)
+ for(const word of ['CUP','TEACUP','TEA','MARIGOLD','FIREWATER'])assert.equal(particles(word),false,word)
  assert.ok(particles('FLOWERBED'))
  assert.ok(particles('MARIGOLD',createCatalog({MARIGOLD:{tags:['bloom']}})))
 })

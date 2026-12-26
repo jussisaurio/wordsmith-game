@@ -2,7 +2,7 @@ import {mix,foreground} from './town-mix.js'
 // Each syllable slides between two vocal resonances. No words or recorded voices.
 const voices={
  miller:[153,1],baker:[221,1.08],skipper:[125,.9],pip:[267,1.16],
- mayor:[182,.96],keeper:[199,1.02],groom:[167,1.08],gardener:[243,1.14],mate:[104,.84]
+ keeper:[199,1.02],groom:[167,1.08],gardener:[243,1.14],mate:[104,.84]
 }
 const vowels=[[730,1170],[400,1880],[360,880],[540,1450],[510,960],[420,2180]]
 const rate=24000

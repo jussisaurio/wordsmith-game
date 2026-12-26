@@ -94,13 +94,6 @@ export function effect(c,w,t=0,catalog=standard){
    rect(x,1-23*f,1,f<.6?2:1,f<.6?gold:'#ff884b')
   }
   break
- case 'FIREWATER':
-  // The liquor stays bottled. A tiny burst of sparks escapes the stopper.
-  for(let i=-1;i<=1;i++){
-   const f=cycle(t*.59)
-   if(f<.33)dot(i*20*f,-12-35*f+40*f*f,i?gold:cream)
-  }
-  break
  case 'BEDROCK':
   dy=cycle(t/3.5)<.055?1:0
   dust('#d5b9a2',3.5)
