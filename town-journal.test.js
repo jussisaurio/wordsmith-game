@@ -5,22 +5,29 @@ import {results} from './town-results.js'
 import {townSupply} from './tools/word-fuzz.js'
 import {replay} from './tools/town-fuzz.js'
 
-test('the journal includes every reachable result once, with no recipe or pickup counts',()=>{
+test('the journal includes all reachable words, counting new creations rather than pickups',()=>{
  const supply=townSupply()
  assert.ok(!supply.capped)
- assert.deepEqual(results,[...new Set([...supply.pairs.values()].flatMap(p=>p.results))].sort(),
+ assert.deepEqual(results,supply.words,
   'Refresh the journal with npm run audit:combinations')
- const r=replay([['tap','WHEELBARROW'],['split','WHEELBARROW']])
+ const r=replay([['tap','WHEELBARROW']])
  const j=journal(null)
  j.record(r.g.state.made)
  assert.deepEqual(j.read(),{total:results.length,remaining:results.length,words:[]})
+ r.step(['split','WHEELBARROW'])
+ j.record(r.g.state.made)
+ assert.deepEqual(j.read().words,['BARROW','WHEEL'])
+ r.step(['split','BARROW'])
+ j.record(r.g.state.made)
+ assert.deepEqual(j.read().words,['ROW','BAR','BARROW','WHEEL'])
+ r.step(['pair','BAR','ROW'])
  for(let i=0;i<2;i++){
   r.step(['pair','BARROW','WHEEL'])
   r.step(['split','WHEELBARROW'])
   j.record(r.g.state.made)
  }
- assert.deepEqual(j.read().words,['WHEELBARROW'])
- assert.equal(j.read().remaining,results.length-1)
+ assert.deepEqual(j.read().words,['WHEELBARROW','ROW','BAR','BARROW','WHEEL'])
+ assert.equal(j.read().remaining,results.length-5)
 })
 
 test('discoveries survive replays without restoring gameplay or counting retired words',()=>{

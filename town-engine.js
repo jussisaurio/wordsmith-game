@@ -22,7 +22,7 @@ export function start(definitions=catalog,layout=sources,scenario={}){
  }
  return processes({world:new World(definitions,layout),layout,sites:locations,bindings,
   deliveries:scenario.deliveries??[wedding],room:'mill',pos:at(7,6),
-  made:[],visits:{},turn:0,awake:false,ending:null},scenario.production)
+  get made(){return this.world.createdWords},visits:{},turn:0,awake:false,ending:null},scenario.production)
 }
 export const tileItem=(s,n,room=s.room)=>s.world.at(square(room,n))
 export const tile=(s,n)=>tileItem(s,n)?.word
@@ -81,14 +81,11 @@ function free(s,origin=s.pos,avoid=[],radius=Infinity){
 function change(s,edits,result=''){
  return settle(s,()=>edits.every(([,dest])=>dest!==undefined)&&s.world.apply(edits)?result:false)
 }
-function discover(s,w){
- if(!s.made.includes(w))s.made.push(w)
- return joke(w)||w
-}
+const aside=word=>joke(word)||word
 function combineItems(s,a,b,to,word=combination(a?.word,b?.word)){
  if(!a||!b||s.world.child(a)||s.world.child(b))return false
  if(!word||!s.world.apply([[a,null],[b,null],composed(word,to,a,b)]))return false
- return discover(s,word)
+ return aside(word)
 }
 export function edit(s,[first,second]){
  const a=s.world.held(first)
@@ -197,7 +194,7 @@ function mount({s,addr,n,item,held}){
  const edits=item?[[held,null],[item,null],composed(rotor,addr,held,item)]:[[held,addr]]
  return plan(s,'Mount',edits,()=>{
   syncRotor(s,n)
-  return item?discover(s,rotor):''
+  return item?aside(rotor):''
  })
 }
 function transfer(s,from,to,verb){
@@ -307,7 +304,7 @@ function joins(s,a,b,where){
  const words=possibleJoins(a.word,b.word)
  const dest=heavy(s,b)?pack:where
  return words.map(word=>plan(s,'Join',
-  [[a,null],[b,null],composed(word,dest,a,b)],()=>discover(s,word),result(word)))
+  [[a,null],[b,null],composed(word,dest,a,b)],()=>aside(word),result(word)))
 }
 function pairActions(s,a,b,where,allowJoin=true){
  if(a===b)return options()

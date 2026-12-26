@@ -25,7 +25,7 @@ function craft(word){
  return parts?[...parts.flatMap(craft),['pair',...parts,'Join']]:[]
 }
 test('every town join can be made and reversed through the shipped session',()=>{
- const {pairs,capped}=townSupply()
+ const {pairs,capped,words}=townSupply()
  assert.ok(!capped)
  const verified=new Set()
  for(const {left,right,results} of pairs.values())for(const result of results){
@@ -45,7 +45,7 @@ test('every town join can be made and reversed through the shipped session',()=>
   assert.ok(r.step(['split',result]))
   for(const w of movable)assert.ok(s.world.held(w),result+' lost '+w)
   if(fixed)assert.ok(Object.values(s.objects[kitchen.room]).includes(fixed),result+' lost '+fixed)
-  verified.add(result)
+  for(const word of s.made)verified.add(word)
  }
- assert.ok(verified.size>0)
+ assert.deepEqual([...verified].sort(),words)
 })

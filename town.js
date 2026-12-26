@@ -58,6 +58,7 @@ function say(text){
 }
 function renderEvent(event){
  if(event.effect)foley.play(event.effect)
+ if(event.type==='process'||event.type==='result')book.record(s.made)
  if(event.type==='process'&&session.pending)return
  if(event.type==='step'){
   v.voyage=null
@@ -71,7 +72,6 @@ function renderEvent(event){
   if(gate?.fixture&&!v.reduceMotion)v.voyage={time:t,east:gate.d==='E'}
  }
  if(event.type==='result'){
-  book.record(s.made)
   if(event.result===false){
    if(event.n!=null)v.rebuff={n:event.n,time:t}
    else recoil()
@@ -233,9 +233,9 @@ const cancelDrag=gestures({canvas,cell,rackAt,
  stopWalk:()=>session.pause(),source:n=>session.source(n),sourceId:n=>session.sourceId(n),
  preview:(word,n)=>{v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
 })
-$('#combos').onclick=()=>{
+$('#words').onclick=()=>{
  const {words,total,remaining}=book.read()
- $('#found').textContent=words.length+' of '+total+' made'
+ $('#found').textContent=words.length+' of '+total+' found'
  $('#remaining').textContent=remaining?remaining+' left':'Complete'
  $('#progress').max=total
  $('#progress').value=words.length
@@ -274,7 +274,7 @@ onkeydown=e=>{
  if(e.repeat)return
  if(k==='escape'){cancelDrag();session.cancel();hud()}
  if(k==='x')session.separate()
- if(k==='c'||k==='m')$('#combos').click()
+ if(k==='c'||k==='m')$('#words').click()
  if(k==='e'){
   const n=session.nearby()
   if(n!==undefined)session.target(n,e.shiftKey?'take':undefined)

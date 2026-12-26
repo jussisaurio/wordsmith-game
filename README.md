@@ -6,7 +6,7 @@ Pip gets married today. You promised to bring the cake.
 
 Walk through town, pick up words and change what they mean. Tap to take, drag to combine or place, and hold to split. You can also select a word and tap a target.
 
-Open **Combos** with C to see the words you’ve made. Discoveries stay in this browser across restarts. The puzzle starts fresh.
+Open **Words** with C to see discoveries from joining, splitting, milling and baking. Discoveries stay in this browser across restarts. The puzzle starts fresh.
 
 ## Development
 

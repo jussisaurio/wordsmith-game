@@ -33,6 +33,7 @@ export class World {
  #byId=new Map()
  #next=1
  #byAddress=new Map()
+ #created=new Set()
  constructor(catalog,stock={}){
   this.catalog=catalog
   const initial=[]
@@ -40,7 +41,9 @@ export class World {
    for(const [n,word] of Object.entries(items))initial.push([word,square(room,n)])
   }
   if(!this.apply(initial))throw Error('Invalid starting layout')
+  this.#created.clear()
  }
+ get createdWords(){return [...this.#created]}
  all(){return [...this.#byId.values()]}
  at(address){return this.#byAddress.get(address)}
  child(item){return item&&this.at(inside(item))}
@@ -85,6 +88,8 @@ export class World {
    if(this.#byId!==base)return false
    this.#byId=draft
    this.#byAddress=slots
+   // Only committed creations count. A transfer or preview never creates a word.
+   for(let id=this.#next;id<next;id++)this.#created.add(draft.get(id).word)
    this.#next=next
    return true
   }
