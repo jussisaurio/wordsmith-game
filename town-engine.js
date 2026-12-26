@@ -5,7 +5,7 @@ import {dialogue,reaction,talk,joke,isSpeaker} from './town-lines.js'
 import {World,pack,towing,inside,square,slot} from './town-world.js'
 import * as catalog from './town-catalog.js'
 import {fixtures,commute,wedding} from './town-rules.js'
-import {installedParts,processes,notice,material,transferPlan,millAt,kitchenAt,intoPack,unpack} from './town-process.js'
+import {deckStations,installedParts,processes,notice,material,transferPlan,millAt,kitchenAt,intoPack,unpack} from './town-process.js'
 import {crank,advanceMill,fitsAxle} from './mill-power.js'
 export {matePose,advance,loaded,contents,measure,pour,unpack} from './town-process.js'
 export {desserts} from './town-catalog.js'
@@ -22,7 +22,7 @@ export function start(definitions=catalog,layout=sources,scenario={}){
  }
  return processes({world:new World(definitions,layout),layout,sites:locations,bindings,
   deliveries:scenario.deliveries??[wedding],room:'mill',pos:at(7,6),
-  get made(){return this.world.createdWords},visits:{},turn:0,awake:false,ending:null},scenario.production)
+  get made(){return this.world.createdWords},lastLine:{},awake:false,ending:null},scenario.production)
 }
 export const tileItem=(s,n,room=s.room)=>s.world.at(square(room,n))
 export const tile=(s,n)=>tileItem(s,n)?.word
@@ -222,8 +222,9 @@ function dispense({s,n,f,held,addr}){
 }
 function converse(s,id,w){
  const key=square(s.room,s.sites[s.room][id])
- s.turn=s.visits[key]||0;s.visits[key]=s.turn+1
- return talk(s,id,w)
+ const reply=talk(s,id,w,s.lastLine[key])
+ if(!w)s.lastLine[key]=reply.lines[0]
+ return reply
 }
 function passage({s,f,n}){
  const gate=exits(s.room).find(e=>e.fixture&&e.n===n)
@@ -232,8 +233,7 @@ function passage({s,f,n}){
  // The vessel and all its occupied stations move in a single transaction.
  // Children stay attached by instance ID, even on the return trip.
  const moves=[]
- for(const id of f.deck){
-  const cargo=tileItem(s,s.sites[s.room][id])
+ for(const {id,cargo} of deckStations(s,f)){
   if(!cargo)continue
   const destination=s.sites[gate.to][id]
   if(destination==null)return
@@ -242,9 +242,8 @@ function passage({s,f,n}){
  return plan(s,'Board',moves,()=>{travel(s,gate.to,gate.spawn);return ''})
 }
 function stow({s,f,held}){
- for(const id of f.deck){
-  const n=s.sites[s.room][id]
-  if(n==null||tile(s,n))continue
+ for(const {n,cargo} of deckStations(s,f)){
+  if(n==null||cargo)continue
   const station=target(s,n,held.id)
   if(station.f.surface)return placement(station)
  }

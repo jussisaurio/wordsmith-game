@@ -51,6 +51,13 @@ function bind({world,bindings},{mills=production.mills,kitchens=production.kitch
  return {mills:grinders,kitchens:ovens,
   millIndex:index(grinders,['input','outlet']),kitchenIndex:index(ovens,['work','output'])}
 }
+// Boarding, stowage and dialogue share the same cargo manifest.
+export function deckStations(s,fixture){
+ return fixture.deck.map(id=>{
+  const n=s.sites[s.room][id]
+  return {id,n,cargo:s.world.at(square(s.room,n))}
+ })
+}
 export const material=(s,item)=>s.world.child(item)||item
 export function contents(s,word){
  const item=typeof word==='object'?word:s.world.held(word)||s.world.all().find(it=>it.word===word)

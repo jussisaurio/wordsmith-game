@@ -26,6 +26,6 @@ export const kitchen={
  grain:mill.product,supply:'BUTTER',input:'BATTER',cookware:'bakeware',product:'CAKE',seconds:2.5
 }
 export const production={mills:[mill],kitchens:[kitchen]}
-export const wedding={room:'island',recipient:'pip',table:sites.island.table,distance:2,line:'You came!'}
+export const wedding={room:'island',recipient:'pip',table:sites.island.table,distance:2,line:'My cake! You remembered all three layers!'}
 export const commute={rooms:['inn','square','bakery','quay'],start:sites.inn.bed,end:sites.quay.mate,
  sniff:1.55,rise:.65,stride:.105}

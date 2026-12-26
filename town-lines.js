@@ -1,6 +1,7 @@
 import {engages} from './mill-power.js'
-import {kitchen,mill} from './town-rules.js'
-import {carriedIngredient,supplied,ready} from './town-process.js'
+import {kitchen,mill,wedding} from './town-rules.js'
+import {square} from './town-world.js'
+import {deckStations,material,carriedIngredient,supplied,ready} from './town-process.js'
 // The same lines can play in response to a new word or to its physical form.
 const asides = {
   'BUTTER CRACKER': 'I dropped it. Butter side down. Both times.',
@@ -45,7 +46,7 @@ const asides = {
   PAN: 'The underside still bears the imprint of Dad’s first pancake.',
   FLY: 'He’s washed his hands about forty times. I still have doubts.',
   FLOUR: 'One small sneeze and everyone in town gets a dusting.',
-  CAKE: 'I can hear Pip arguing for the corner piece already.',
+  CAKE: 'Pip always asks for a corner piece. It’s a round cake.',
   FIRE: 'I can feel my eyebrows reconsidering their position.',
   WOOD: 'A very short tree.',
   TEA: 'The leaves predict a damp future for my pocket.',
@@ -54,7 +55,7 @@ const asides = {
   BED: 'Just looking at it, I’ve lost half an hour.',
   HONEY: 'My fingers have formed a lasting friendship.',
   COMB: 'One tooth missing. That makes two of us.',
-  WHEEL: 'I give it a little push. It takes that as permission to leave.',
+  WHEEL: 'I’d reinvent it, but I’m busy today.',
   BARROW: 'He’s been pushing that thing all day.',
   BAR: 'Solid iron. My tailor will be thrilled.',
   ROW: 'I’ve been meaning to get these in a row.',
@@ -175,11 +176,26 @@ function orderLines(s){
  return ['Pip wanted seven layers. We agreed on three.']
 }
 
-function lines(s, id) {
+// A passenger can see a cake on the deck or in a parked cart. Baking it
+// elsewhere or carrying a different dessert doesn't put it in this scene.
+function weddingScene(s){
+ const order=s.deliveries.find(d=>d.recipient===wedding.recipient)??wedding
+ const tag=s.bindings.get(square(order.room,order.table))?.f.receive
+ const carriesCake=item=>!!item&&!!tag&&s.world.catalog.has(material(s,item).word,tag)
+ const hauling=carriesCake(s.towed)
+ const here=hauling||Object.keys(s.objects[s.room]??{}).some(n=>carriesCake(s.world.at(square(s.room,n))))
+ const ferry=s.bindings.get(square(s.room,s.sites[s.room].boat))?.f
+ const aboard=hauling||!!ferry?.deck&&deckStations(s,ferry).some(({cargo})=>carriesCake(cargo))
+ return {here,hauling,aboard,atWedding:s.room===order.room,served:!!s.ending}
+}
+
+function lines(s, id,scene) {
   switch (id) {
     case 'baker':
-      if (s.cargo) return ['Very grand. My first wedding cake went by mule.', 'The mule ate the roses.']
-      if (s.baked) return ['Three layers, just as Pip asked.', 'Nobody ever asks to lick the mixing bowl at a funeral.']
+      if (scene.served) return ['How did Pip like the cake?']
+      if (scene.hauling) return ['Very grand. My first wedding cake went by mule.', 'The mule ate the roses.']
+      if (scene.here) return ['Three layers, just as Pip asked.', 'Nobody ever asks to lick the mixing bowl at a funeral.']
+      if (s.baked) return ['I’m still finding icing in my shoes.']
       if (s.baking) return ['Smells like a wedding.']
       return orderLines(s)
     case 'keeper':
@@ -189,6 +205,7 @@ function lines(s, id) {
       return s.objects.square[82] ? ['I cut the ribbon on this fountain myself.', 'It took three councillors to hold the water still.']
         : ['An excellent turnout for the opening of our new public bowl.']
     case 'miller':
+      if (scene.served) return ['Did anyone save me a slice?']
       if (s.milled) return ['Give Pip my best.']
       if (s.mill.latched) return ['Ah, there’s that lovely racket!']
       if (s.drive&&!engages(s.drive)) return [s.mill.attempted
@@ -196,17 +213,27 @@ function lines(s, id) {
         : 'That wheel won’t pull my belt tight.']
       return ['Pip’s flour? I’m behind on that order.']
     case 'gardener':
+      if (scene.served) return ['The bees want to know what happened to their share of the cake.']
       return ['You’re Pip’s family! She invited the whole orchard.', 'The queen insists on bringing thirty thousand guests.', 'They’ll all sit on one side.']
     case 'skipper':
       if (!s.crewReady) return ['We can’t leave. My first mate hasn’t shown up.']
-      return s.cargo ? ['All aboard. I’ve put the cake down as a family of four.', 'Nobody sneeze till we make land.']
-        : ['My crew’s aboard. Beautiful day for a wedding.', 'I married at sea. We still wave at the spot.']
+      if (scene.served) return ['I charge by the passenger. Crumbs travel free.']
+      if (scene.atWedding) return scene.here
+        ? ['The cake made it to the island in better shape than I did.']
+        : ['Here we are. I’ll be here if you need a ride back.']
+      if (scene.aboard) return ['I’ve put the cake down as a family of four.', 'Nobody sneeze till we make land.']
+      if (scene.here) return ['Is that cake waiting for another ferry?']
+      return ['My crew’s aboard. Beautiful day for a wedding.', 'I married at sea. We still wave at the spot.']
     case 'mate':
+      if (scene.served) return ['I was saving that slice for later. Then it was later.']
       return ['I was awake. I was just listening to the inside of my head.', 'I love weddings. They always save me the top layer.']
     case 'groom':
+      if (scene.served) return ['We’re married! Even the gulls clapped.']
       return ['I practised my vows on a gull. It accepted.', 'If you see it coming, cough.']
     case 'pip':
-      return ['There you are! I saved you the seat next to me.', 'He’s lovely, isn’t he? Terribly nervous around gulls.']
+      if (scene.served) return ['I saved you a seat next to me. And a very big slice.', 'He’s lovely, isn’t he? Terribly nervous around gulls.']
+      if (scene.here) return ['There’s my cake! Look how tall it is.']
+      return ['There you are! Where’s the wedding cake?', 'Forty guests. Forty forks. No wedding cake.']
     default: return ['Lovely day for it.']
   }
 }
@@ -214,9 +241,16 @@ export function reaction(id,word){
  const line=replies[id]?.[word]
  return line?dialogue(id,line):''
 }
-export function talk(s,id,word) {
-  const options=lines(s,id)
-  return reaction(id,word)||dialogue(id,options[(s.turn??0)%options.length])
+export function talk(s,id,word,previous) {
+  const scene=weddingScene(s)
+  if(scene.served&&id===wedding.recipient&&word&&s.world.catalog.has(word,'dessert')){
+    return dialogue(id,'More cake? I knew I could count on you.')
+  }
+  const reply=reaction(id,word)
+  if(reply)return reply
+  const options=lines(s,id,scene)
+  // Only continue a conversation if the previous line still belongs to it.
+  return dialogue(id,options[(options.indexOf(previous)+1)%options.length])
 }
 
 export function dialogue(id,...lines){
