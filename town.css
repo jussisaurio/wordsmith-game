@@ -58,7 +58,6 @@ dialog p{font:18px/1.35 Georgia;text-wrap:balance}
 }
 
 #rack span{font:600 11px system-ui;max-width:122px;overflow-wrap:anywhere;color:#43312f;border-left:1px solid #63392e66;padding-left:4px}
-#return{font-size:12px;padding:5px 8px}
 #take:not([aria-pressed=true]){border-color:#b59261}
 .tools #music{font:17px/16px system-ui;color:var(--gold);padding:5px 7px}
 #music[aria-pressed=false]{text-decoration:line-through;color:#b1b1b1}

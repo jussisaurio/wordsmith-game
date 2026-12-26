@@ -2,7 +2,7 @@ import {pack,square} from './town-world.js'
 import {ready} from './town-process.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {desserts,start as startTown,tile,travel,interact,edit,pair,park,unload,beeTarget,advance,returnWord,pour,unpack} from './town-engine.js'
+import {desserts,start as startTown,tile,travel,interact,edit,pair,park,unload,beeTarget,advance,pour,unpack} from './town-engine.js'
 import {at,distance,floor,sites,sources as stockLayout,route,exits,canPlace} from './town-map.js'
 import {explore} from './reach.js'
 import {splits} from './engine.js'
@@ -247,7 +247,7 @@ test('taking, splitting and returning do not depend on the number of unrelated w
  make(s,'CUP')
  assert.equal(s.bag.length,7)
  make(s,'TEACUP')
- assert.ok(returnWord(s,'TEACUP'))
+ act(s,at(3,4),'TEACUP')
  check(s)
  assert.ok(!s.bag.includes('TEACUP'))
  take(s,'TEACUP')
@@ -393,7 +393,7 @@ test('a parked vessel fills as grain is milled, and can transfer its load after 
  assert.ok(s.milled)
  assert.equal(s.bin.amount,0)
  take(s,'PAN')
- assert.equal(returnWord(s,'PAN'),false)
+ assert.equal(s.contents.PAN.material,'FLOUR')
  take(s,'FLYWHEEL')
  make(s,'WHEELBARROW')
  pour(s,'PAN','WHEELBARROW')
@@ -401,7 +401,9 @@ test('a parked vessel fills as grain is milled, and can transfer its load after 
  assert.equal(s.contents.WHEELBARROW.amount,1)
  act(s,sites.mill.chute,'WHEELBARROW')
  assert.equal(s.contents.WHEELBARROW.amount,1)
- assert.equal(returnWord(s,'PAN'),true)
+ go(s,'square','bakery')
+ act(s,at(5,3),'PAN')
+ assert.equal(tile(s,at(5,3)),'PAN')
  check(s)
  assert.ok(stock(s.objects).includes('PAN'))
 })

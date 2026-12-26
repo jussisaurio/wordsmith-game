@@ -82,10 +82,7 @@ function drive(g,[op,a,b,choice]){
   case 'tap':case 'detach':
    if(x==null)return false
    g.target(x,op==='detach'?'take':undefined);break
-  case 'split':case 'return':
-   if(op==='split')g.separate(a.id)
-   else{g.select(a.id);g.restore()}
-   break
+  case 'split':g.separate(a.id);break
   case 'pair':
    if(a.id===b.id)return false
    g.combine(a.id,b.id);break
@@ -129,7 +126,7 @@ function randomAction(g,rng){
  }
  if(words.length){
   const a=choose(words),b=choose(words)
-  pool.push(['split',a],['return',a],['pair',a,b],['use',a,target()])
+  pool.push(['split',a],['pair',a,b],['use',a,target()])
   // Bias toward actions with affordances but keep invalid guesses above.
   const possible=[]
   for(const w of words){

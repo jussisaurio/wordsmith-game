@@ -140,9 +140,6 @@ function hud(){
   choices.append(b)
  }
  v.word=session.selectedWord
- const origin=session.origin
- $('#return').hidden=!origin
- if(origin)$('#return').textContent='Return to '+short[origin.room]
  updatePointer()
 }
 const short={bakery:'Bakery',mill:'Mill',inn:'Inn',orchard:'Orchard',square:'Square',quay:'Quay',island:'Island'}
@@ -222,7 +219,6 @@ canvas.oncontextmenu=e=>{
  if(b)session.separate(b.key)
  else session.target(cell(e),'take')
 }
-$('#return').onclick=()=>session.restore()
 function recoil(){
  $('#rack').animate([{transform:'translateX(3px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:110,iterations:2})
 }

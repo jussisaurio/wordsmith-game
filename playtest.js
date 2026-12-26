@@ -18,7 +18,7 @@ function element(textContent=''){
   setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
   open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
 }
-for(const k of ['h1','nav','scene','pointer','guide','speech','size','rack','effects','choices','return','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','explore','vows','conversation','speaker','line','next','skip']){
+for(const k of ['h1','nav','scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','explore','vows','conversation','speaker','line','next','skip']){
  controls.set(['nav','h1'].includes(k)?k:'#'+k,element(k))
 }
 Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})
@@ -29,7 +29,7 @@ globalThis.OffscreenCanvas=function(w,h){return createCanvas(w,h)}
 let frame,ms=0
 Object.assign(globalThis,{onkeydown:null,onkeyup:null,onblur:null,requestAnimationFrame:f=>frame=f})
 await import('./town.js')
-const buttons=()=>['return','words','goal'].map(k=>$('#'+k)).filter(b=>!b.hidden).concat($('#choices').children)
+const buttons=()=>['words','goal'].map(k=>$('#'+k)).filter(b=>!b.hidden).concat($('#choices').children)
 const words=()=>$('#rack').children
 const text=b=>b.word||b['aria-label']||b.children.find(a=>typeof a==='string')||b.textContent
 const status=b=>!b.word?text(b):(b['aria-pressed']?'*':'')+text(b)+(b.children.find(a=>a?.textContent)?.textContent?' ('+b.children.find(a=>a?.textContent).textContent+')':'')
@@ -86,7 +86,7 @@ function inventoryReport(){
   get(){return speech},
   set(v){speech=v;if(/pockets full/i.test(v))refused=true}
  })
- const result={actions:history.length,pickupsBeforeUse:0,firstUse:null,firstWorldUse:null,peakPack:0,fullRefusals:[],returns:[],placements:[],events:[]}
+ const result={actions:history.length,pickupsBeforeUse:0,firstUse:null,firstWorldUse:null,peakPack:0,fullRefusals:[],placements:[],events:[]}
  for(const [index,action] of history.entries()){
   const step=index+1,before=pack()
   const rightWord=/^right (?![0-9])/i.test(action)
@@ -100,8 +100,7 @@ function inventoryReport(){
   const changed=[...after.keys()].filter(w=>after.get(w)!==before.get(w))
   if(!removed.length&&!changed.length)continue
   let kind
-  if(/^return to /i.test(action)){kind='return';result.returns.push(step)}
-  else if(/^click /i.test(action)&&removed.length===1&&cursor==='default'&&!changed.length){kind='place';result.placements.push(step)}
+  if(/^click /i.test(action)&&removed.length===1&&cursor==='default'&&!changed.length){kind='place';result.placements.push(step)}
   else if(rightWord||wordClick){
    const edit=rightWord?removed.length===1:removed.length===2
    kind=edit?'edit':'transfer'

@@ -19,7 +19,6 @@ export class TownSession {
   }))
  }
  get selectedWord(){return this.state.world.carried(this.selected)?.word}
- get origin(){return game.home(this.state,this.selected)}
  get outcomes(){return this.pending?.outcomes||[]}
  get options(){return this.outcomes.map(o=>o.key)}
  get focus(){return this.path?.target}
@@ -103,7 +102,6 @@ export class TownSession {
   const effect=s.world.child(s.world.carried(id))?'unload':'split'
   this.finish(game.separate(s,id),null,effect)
  }
- restore(){this.finish(game.returnWord(this.state,this.selected),null,'place')}
  walk(n,r,then){
   this.stop()
   const steps=route(this.state.room,this.state.pos,n,r,this.state.world)

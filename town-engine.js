@@ -1,4 +1,4 @@
-import {overlapsPlayer,plan,result,options,describe,choose} from './town-interaction-plans.js'
+import {plan,result,options,describe,choose} from './town-interaction-plans.js'
 import {join,splits} from './engine.js'
 import {at,exits,sites,sources,floor,canPlace,distance} from './town-map.js'
 import {dialogue,reaction,talk,joke,isSpeaker} from './town-lines.js'
@@ -96,21 +96,6 @@ export function edit(s,[first,second]){
  const edits=parts.map((word,i)=>[word,s.world.catalog.props(word).portable?pack:free(s),a.parts?.[i].parts])
  if(edits.some(([,dest])=>!dest))return false
  return change(s,[[a,null],...edits],parts.join('  +  '))
-}
-export function home(s,w){
- const item=s.world.held(w)
- if(!item||s.world.child(item))return null
- for(const [room,stock] of Object.entries(s.layout)){
-  for(const [n,word] of Object.entries(stock)){
-   const addr=square(room,n)
-   if(item.word===word&&!s.world.at(addr)&&!overlapsPlayer(s,[item,addr]))return {room,n:+n}
-  }
- }
- return null
-}
-export function returnWord(s,w){
- const target=home(s,w)
- return !!target&&s.world.apply([[s.world.held(w),square(target.room,target.n)]])
 }
 function heavy(s,item){
  return item&&!s.world.catalog.props(item.word).portable
@@ -265,9 +250,7 @@ function stow({s,f,held}){
  }
 }
 function offerLure({s,n,f,held,item,addr}){
- const origin=home(s,held.id)
- const replace=!item&&origin?.room===s.room&&origin.n===n
- if(replace)return plan(s,'Offer',[[held,addr]])
+ if(!item&&s.layout[s.room]?.[n]===held.word&&!s.world.child(held))return plan(s,'Offer',[[held,addr]])
  if(![f.lure,...(f.sniff??[])].some(tag=>s.world.catalog.has(material(s,held).word,tag)))return
  const dest=free(s,n,[],f.radius)
  if(dest)return plan(s,'Offer',[[held,dest]])
