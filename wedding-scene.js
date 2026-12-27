@@ -53,15 +53,6 @@ export function drawWedding(c,film,t,reduce){
   }
   c.restore();return
  }
- if(shot==='chapter'){
-  c.fillStyle='#101724';c.fillRect(0,0,480,320)
-  c.save();c.textAlign='center'
-  c.globalAlpha=reduce?1:Math.min(1,p*4)
-  c.fillStyle='#f8c37d';c.font='bold 12px monospace';c.fillText('C H A P T E R   I I',240,135)
-  c.fillStyle='#fff0c8';c.font='bold 31px Georgia, serif';c.fillText('At a Loss for Words',240,178)
-  for(const x of [154,326])c.fillRect(x-13,130,26,1)
-  c.restore();return
- }
  const changed=shot==='changed',group=shot==='group'
  const wide=shot==='ready'||shot==='cheer'||group
  const zoom=changed?3:wide?1.55:2

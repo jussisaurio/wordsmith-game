@@ -10,7 +10,9 @@ test('cold reader sees the scene and resumes through player inputs', t=>{
  t.after(()=>rmSync(dir,{recursive:true,force:true}))
  const run=(...actions)=>execFileSync(process.execPath,['playtest.js','reader',...actions],
   {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
- const start=run()
+ const title=run()
+ assert.match(title,/Wordsmith\nControls: Play/)
+ const start=run('Play')
  assert.match(start,/Pack: —/)
  const png=readFileSync(start.split('\n')[0])
  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[960,640])
@@ -39,8 +41,8 @@ test('cold reader sees the scene and resumes through player inputs', t=>{
  assert.doesNotMatch(goal,/\b(?:layers?|tiers?)\b/i)
  assert.doesNotMatch(run('back'),/Your sister Pip/)
  const report=JSON.parse(run('--report'))
- assert.deepEqual([report.pickupsBeforeUse,report.firstUse,report.firstWorldUse,report.peakPack],[1,5,10,2])
- assert.deepEqual(report.placements,[12])
+ assert.deepEqual([report.pickupsBeforeUse,report.firstUse,report.firstWorldUse,report.peakPack],[1,6,11,2])
+ assert.deepEqual(report.placements,[13])
  assert.deepEqual(report.events.map(e=>e.kind),['pickup','edit','edit','edit','use','place'])
 })
 
@@ -70,4 +72,15 @@ test('the offline pack distinguishes exposures and accepts a unique short name',
  assert.deepEqual(report.events.map(e=>e.pack),[
   ['SLIDE · Lighthouse','WINE','SLIDE · Rocks'],['SLIDE · Lighthouse','WINE']
  ])
+})
+
+test('both the ceremony and Skip land on the second Play screen',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'title-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ for(const path of [['skip'],['begin','wait 10','wait 10','wait 10','wait 10','wait 10']]){
+  const run=(...actions)=>execFileSync(process.execPath,['playtest.js',path[0],...actions],
+   {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
+  assert.match(run('--state=wedding',...path),/Swordsmith\nControls: Play/)
+  assert.match(run('Play'),/Bellflower Isle[\s\S]*swing/i)
+ }
 })

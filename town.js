@@ -4,7 +4,8 @@ import {announce,stopAnnouncement} from './gramophone-voice.js'
 import {checkpoint} from './town-checkpoints.js'
 import {drawExposure} from './exposure-scene.js'
 import {storyGoal,playerIdentity,substituted} from './wedding-cast.js'
-import {Wedding,Exposure} from './wedding.js'
+import {drawTitle} from './title-art.js'
+import {Title,Wedding,Exposure} from './wedding.js'
 import {drawWedding} from './wedding-scene.js'
 import {weddingSound} from './wedding-sound.js'
 import {journal} from './town-journal.js'
@@ -305,51 +306,56 @@ $('#words').onclick=()=>{
 $('#reset').onclick=()=>{$('#confirm').returnValue='';$('#confirm').showModal()}
 $('#confirm').onclose=()=>{
  if($('#confirm').returnValue!=='restart')return
- session=new TownSession(undefined,renderEvent);s=session.state;book=journal();ending=null;weddingSound('reset');updateTitle();navigate();say(opening)
+ session=new TownSession(undefined,renderEvent);s=session.state;book=journal();ending=null;weddingSound('reset');updateTitle();navigate();showTitle()
 }
 const wedding=$('#wedding'),screen=$('#film').getContext('2d')
 screen.imageSmoothingEnabled=false
+function showTitle(){
+ playSequence(new Title(playerIdentity(s)))
+}
 function playSequence(sequence){
  held='';session.stop();say('')
  film=sequence
- wedding.setAttribute('aria-label',film instanceof Departure?'Train journey':film instanceof Exposure?'The darkroom':'Pip’s wedding')
+ wedding.setAttribute('data-title',String(film instanceof Title))
+ wedding.setAttribute('aria-label',film.identity?.title??(film instanceof Departure?'Train journey':film instanceof Exposure?'The darkroom':'Pip’s wedding'))
  wedding.showModal()
  showBeat()
 }
 function drawSequence(){
- const render=film instanceof Departure?drawDeparture:film instanceof Exposure?drawExposure:drawWedding
+ const render=film instanceof Title?drawTitle:film instanceof Departure?drawDeparture:film instanceof Exposure?drawExposure:drawWedding
  render(screen,film,t,v.reduceMotion,s)
 }
 function showBeat(){
  hush()
  const beat=film.beat
  if(!beat){
-  const captured=film instanceof Exposure,departing=film instanceof Departure
+  const captured=film instanceof Exposure,departing=film instanceof Departure,title=film instanceof Title
   film=null;wedding.close();updateTitle()
+  if(title)return say(substituted(s)?discoveryRecap(book.read()):opening)
   if(departing){
    if(s.departed){session.returnToPlatform();weddingSound('station');say('Back before departure.')}
    return
   }
   if(captured){if(room==='station')weddingSound('station');return}
   weddingSound('quiet')
-  say(discoveryRecap(book.read()))
+  showTitle()
   return
  }
  const {id,line,cue,shot,card}=beat
  wedding.setAttribute('data-card',card?'true':'false')
- $('#cut').hidden=!!card
+ $('#cut').hidden=!!card||shot==='title'
  if(beat.revealIdentity)updateTitle()
  if(cue)weddingSound(cue)
  if(audible&&line)speak(id,line)
  $('#cast').textContent=titles[id]??id??''
  $('#vows').textContent=card||line||(shot==='ready'?'For Better or Batter':'')
- $('#advance').textContent=card?'Return to Silver Junction':shot==='ready'?'Begin ▸':shot==='chapter'?'Continue ▸':'Next ▸'
+ $('#advance').textContent=card?'Return to Silver Junction':shot==='ready'?'Begin ▸':shot==='title'?'Play':'Next ▸'
  drawSequence()
 }
 $('#advance').onclick=()=>{if(film){film.next();showBeat()}}
 $('#cut').onclick=()=>{if(film){film.skip();showBeat()}}
-wedding.oncancel=e=>{e.preventDefault();$('#cut').click()}
-wedding.onclick=e=>{if(film?.beat?.card||e.target===wedding||e.target.closest?.('button'))return;$('#advance').click()}
+wedding.oncancel=e=>{e.preventDefault();if(!$('#cut').hidden)$('#cut').click()}
+wedding.onclick=e=>{if($('#cut').hidden||e.target===wedding||e.target.closest?.('button'))return;$('#advance').click()}
 const keys={a:'W',d:'E',w:'N',s:'S',arrowleft:'W',arrowright:'E',arrowup:'N',arrowdown:'S'}
 function swing(){
  if(!film&&!v.mode&&!$('dialog[open]'))session.swing()
@@ -439,7 +445,7 @@ function frame(ms){
 for(const type of ['pointerdown','keydown'])document.addEventListener?.(type,e=>{if(!e.repeat)v.voyage=null},true)
 updateTitle(startAt==='wedding'?{}:s)
 navigate()
-if(!preview)say(opening)
+if(!preview)showTitle()
 else if(s.departed)playSequence(new Departure())
 else if(inRailway(s.room))say(storyGoal(s))
 else if(startAt==='wedding')playSequence(new Wedding(s.ending,true))

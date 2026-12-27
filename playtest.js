@@ -167,7 +167,8 @@ function run(){
  console.log(image)
  if(rejected)console.log(rejected)
  if($('#wedding').open){
-  console.log($('#cast').textContent,$('#vows').textContent)
+  if($('#advance').textContent==='Play')console.log($('#wedding')['aria-label'])
+  else console.log($('#cast').textContent,$('#vows').textContent)
   console.log('Controls:', $('#advance').textContent,$('#cut').hidden?'':'| Skip')
   return
  }

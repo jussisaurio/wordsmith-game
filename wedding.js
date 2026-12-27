@@ -16,8 +16,7 @@ export const ceremony=[
  {duration:2.7,shot:'changed',id:'pip',line:'Oh, that’s a lovely one of him.'},
  {duration:3,shot:'changed',id:'pip',line:'Will you pick up the pictures? I want to send one to Mum.'},
  {duration:3.2,shot:'deck',id:'skipper',line:'Come on, lad. Give us a hand with the ropes.'},
- {duration:2.7,shot:'close'},
- {duration:3.3,shot:'chapter'}
+ {duration:2.7,shot:'close'}
 ]
 export const exposure=[
  {duration:1.6,shot:'inspect'},
@@ -49,6 +48,12 @@ export class Sequence {
   this.time+=dt
   if(this.beat&&this.time>=this.beat.duration){this.advance();return true}
   return false
+ }
+}
+export class Title extends Sequence {
+ constructor(identity){
+  super([{shot:'title',duration:Infinity}])
+  this.identity=identity
  }
 }
 export class Wedding extends Sequence {
