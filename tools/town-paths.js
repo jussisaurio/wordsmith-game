@@ -3,7 +3,7 @@
 export function cinemaRoute(){
  return [
   ['go','W'],['go','S'],['go','W'],['tap','studio'],['tap','lightTable'],
-  ['tap','rose'],['go','S'],['go','E'],['tap','valet'],['split','TROUSER PRESS'],
+  ['tap','groom'],['go','S'],['go','E'],['tap','valet'],['split','TROUSER PRESS'],
   ['use','PRESS','bedside'],['use','ROSE','bedside'],['go','W'],['go','N'],
   ['go','E'],['go','E'],['use','DYE','projector']
  ]

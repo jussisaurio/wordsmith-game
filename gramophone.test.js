@@ -74,10 +74,10 @@ test('the station adds its discoveries only after arrival',async()=>{
  const {journal}=await import('./town-journal.js')
  const book=journal(null),original=book.read().total
  book.visit('station')
- book.record(['BALL'])
- book.record(['BELL'])
+ book.record(['CLOAK'])
+ book.record(['CLOCK'])
  assert.equal(book.read().total,original+stationWords.length)
- assert.deepEqual(book.read().words,['BELL','BALL'])
+ assert.deepEqual(book.read().words,['CLOCK','CLOAK'])
 })
 
 test('the station cloak fits the hotel rack and plays both ways with no audio listener',()=>{
@@ -130,7 +130,8 @@ test('talking to Mike and playing the horn are independent',()=>{
   return reply.lines
  }
  const greeting=talk()
- assert.match(greeting[0],/full collar/)
+ assert.match(greeting[0],/just in thyme/)
+ assert.doesNotMatch(greeting.join(' '),/colour|collar/i)
  assert.match(greeting.join(' '),/Fauxnograph/)
  assert.equal(s.record,undefined)
  play()

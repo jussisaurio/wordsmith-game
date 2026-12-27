@@ -3,8 +3,6 @@ import {conversation} from './town-conversations.js'
 const asides = {
   CLOCK: 'I held it to my ear. For a moment I could hear time passing.',
   CLOAK: 'I did a little turn. It billowed beautifully.',
-  BALL: 'I can still see the pattern of Kit’s boot.',
-  BELL: 'I rang it once. Six people stood up with their luggage.',
   'SPRING ONION': 'I can smell it through my pocket.',
   SPRING: 'I dropped it once. I had to wait for it to come back down.',
   ONION: 'I miss Pip. And now I’ve got a very good excuse to cry.',
@@ -16,21 +14,17 @@ const asides = {
   ROSE: 'I brushed against one petal. Now my thumb’s bright red.',
   DYE: 'I’ll have red fingers in every photograph from now on.',
   'ROSE WINE': 'I’m saving this for Pip. Well, most of it.',
-  'ROSE OIL': 'One drop and the bees start making plans for the two of us.',
+  'ROSE OIL': 'I smell like a whole flower shop.',
   GLASS: 'I’ve cleaned both sides. The smudge is on my nose.',
   WINE: 'A very good year. Apparently they’re still having it.',
   'PLATE GLASS': 'I walked into a very fine example of this once.',
-  'BELL GLASS': 'Mum kept a clock under one of these. In case it got out.',
-  SNOWBALL: 'There’s a perfectly good hat on the stationmaster’s head.',
-  SNOW: 'I’ve got some in my boots. I don’t remember picking that up.',
-  SNOWBELL: 'I gave it a shake. Not a peep.',
-  'TROUSER PRESS': 'Two hundred years on a train and everybody’s still got a crease.',
+  'TROUSER PRESS': 'Flattens trousers. Also flattens anything left in the pockets.',
   TROUSER: 'One trouser. Both legs. English is a wonderful language.',
   PRESS: 'I’m counting my fingers before and after.',
   OLIVE: 'All dressed up for a drink I can’t afford.',
-  'OLIVE OIL': 'I’ve developed a sudden interest in finding some bread.',
+  'OLIVE OIL': 'I’ve got more on my shirt than in the bottle.',
   OIL: 'I’ve wiped my hands on my trousers. Now I need to wipe my trousers.',
-  WINEPRESS: 'I was rather looking forward to taking my shoes off.',
+  WINEPRESS: 'So much for crushing grapes with my bare feet.',
   'BUTTER CRACKER': 'I dropped it. Butter side down. Both times.',
   'WATER CRACKER': 'They’ve baked all the excitement out of it.',
   'HONEY CRACKER': 'I tried to shake off the crumbs. Now they’re on my other hand.',
@@ -104,7 +98,7 @@ const sceneryAsides={
   projector:'I can make a very convincing rabbit in that beam.',
   cab:'I’ve always wanted to lean out of one of those and shout at a cow.',
   gramophone:'I can hear Mike humming between records.',
-  points:'Imagine having to get out and turn every corner by hand.',
+  points:'This lever weighs more than I do.',
   crate:'This way up. On two different sides.',
   wicket:'The wood’s worn away where people rest their elbows.',
   coatHook:'For a moment I thought someone was standing there.',
@@ -117,7 +111,7 @@ const sceneryAsides={
   supper:'I wonder what the soup of the day was.',
   model:'I bet the little train’s late too.',
   cutaway:'I hope he took the picture before he sawed it in half.',
-  posters:'I’ve seen this one. The train gets away.',
+  posters:'The train gets top billing. The passengers are all extras.',
   portrait:'I’d know Kit anywhere. He’s wearing the same coat.',
   nellPhoto:'Nell looks happy here. So does Ned, oddly enough.',
   nedPhoto:'He kept the wedding picture.',
@@ -134,7 +128,7 @@ export function joke(word) {
 }
 
 export const titles = {
-  officiant:'Officiant',tess:'Tess · Switch operator',mike:'Mike',master:'Stationmaster',porter:'Conductor',kit:'Kit',vera:'Vera',
+  officiant:'Officiant',chef:'Chef',tess:'Tess · Switch operator',mike:'Mike',master:'Stationmaster',porter:'Conductor',kit:'Kit',vera:'Vera',
   gull:'Gull',projectionist:'Projectionist',graves:'Mr Graves',nellPhoto:'Wedding photograph',nedPhoto:'Wedding photograph',nell:'Nell',ned:'Ned',portrait:'Class portrait',
   baker: 'Baker', keeper: 'Innkeeper', miller: 'Miller',
   photographer:'Photographer', gardener: 'Gardener', skipper: 'Skipper', pip: 'Pip', groom: 'Groom', mate: 'First mate'
@@ -145,9 +139,8 @@ export const isSpeaker=id=>Object.hasOwn(titles,id)
 const replies = {
   baker: {
     FLY: 'He’s on the payroll. We pay him in crumbs.',
-    BUTTERFLY: 'That’s the first time I’ve seen him dressed for work.',
+    BUTTERFLY: 'A fly in a pair of fancy wings.',
     FLOWER: 'I asked for flour once and got twelve roses.',
-    PAN: 'Mum used to bang one of those when dinner was ready.',
     BEDPAN: 'Out.',
     FIREWATER: 'That’s how my mother lost the other bakery.',
     PANCAKE: 'Did somebody sit on it?',
@@ -179,8 +172,8 @@ const replies = {
     ROW: 'Those three can swim.',
     BED: 'We call that a berth and charge double.',
     'WATER BED': 'Had one of those once. Lost the ship.',
-    FIREWATER: 'I know that smell. The innkeeper’s paint remover.',
-    'BAR FLY': 'Len’s barred. He knows why.'
+    FIREWATER: 'We strip the paint off the hull with that.',
+    'BAR FLY': 'That fly’s barred. He never pays.'
   },
   mate: {
     COMB: 'Last time I combed my fur, I found a teaspoon.',
@@ -194,7 +187,7 @@ const replies = {
     FIREWATER: 'No thanks. I’ve only got two words to say and I’ve been practising all week.'
   },
   pip: {
-    FLOWER: 'Behind your ear. Just like old times.',
+    FLOWER: 'I used to tuck flowers behind your ear.',
     BUTTERCUP: 'You always did know my favourite.',
     'CAKE BAR': 'I’ve seen bigger crumbs.',
     'HONEYCOMB CAKE': 'There seems to be rather a lot of air per guest.',
@@ -238,9 +231,3 @@ const promise=[
 export const premise=promise.join(' ')
 export const opening=dialogue('miller',...promise,
  'The baker’s still waiting for her flour. My mill’s broken.')
-
-export function discoveryRecap({words,total,remaining}){
- return remaining
-  ?`You found ${words.length} of ${total} village words.`
-  :`You found all ${total} village words!`
-}

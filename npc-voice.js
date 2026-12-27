@@ -1,6 +1,7 @@
 import {mix,foreground} from './town-mix.js'
 // Each syllable slides between two vocal resonances. No words or recorded voices.
 const voices={
+ chef:[128,1.15],
  tess:[177,1.14],
  mike:[141,1.22],
  miller:[153,1],baker:[221,1.08],skipper:[125,.9],pip:[267,1.16],

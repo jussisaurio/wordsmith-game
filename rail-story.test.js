@@ -30,7 +30,7 @@ test('the crew want to get home regardless of which witnesses they meet',()=>{
  const s=start()
  for(const id of ['master','tess','portrait','groom','mate','kit','nellPhoto','nedPhoto']){
   speak(s,id)
-  assert.equal(railwayGoal(s),'Get out of Silver Junction. Get back to Pip.')
+  assert.equal(railwayGoal(s),'Get out of this place, wherever it is. Get back to Pip.')
  }
 })
 
@@ -46,17 +46,18 @@ test('the complete projection works before meeting any witness, including after 
 test('trip reactions yield to earlier conversations, new testimony and the next ride',()=>{
  const s=ready()
  assert.equal(depart(s).route,'loop')
+ assert.doesNotMatch(railwayGoal(s),/Silver Junction/)
  assert.match(speak(s,'vera'),/past again/)
  assert.doesNotMatch(speak(s,'vera'),/past again/)
  assert.match(speak(s,'vera'),/west tunnel/)
- assert.match(speak(s,'master'),/stamp everyone back in/)
+ assert.match(speak(s,'master'),/give refunds/)
  speak(s,'portrait')
  assert.match(speak(s,'master'),/still eight/)
- assert.doesNotMatch(speak(s,'master'),/stamp everyone back in|still eight/)
+ assert.doesNotMatch(speak(s,'master'),/give refunds|still eight/)
  loadSlide(s)
  assert.equal(depart(s).route,'sea')
  assert.equal(depart(s).route,'home')
- assert.match(speak(s,'tess'),/owe the conductor/)
+ assert.match(speak(s,'tess'),/bet the conductor.*coast/)
  for(let i=0;i<3;i++)assert.doesNotMatch(speak(s,'tess'),/owe the conductor|rolled in/)
  assert.ok(s.world.apply([[s.world.at(square('cinema',s.sites.cinema.projector)),null]]))
  assert.equal(depart(s).route,'repeat')
@@ -67,7 +68,7 @@ test('the groom remembers the return trip after the projection changes',()=>{
  const s=ready()
  assert.equal(depart(s).route,'loop')
  loadSlide(s)
- assert.match(speak(s,'groom'),/film/)
+ assert.match(speak(s,'groom'),/back at the same station/)
  assert.match(speak(s,'porter'),/try again/)
  assert.match(speak(s,'porter'),/still going in circles/)
 })
@@ -161,7 +162,7 @@ test('first encounters acknowledge the visitors without hiding the local story o
   ['master',/cap/,/still eight/],['porter',/signal flags/,/station clock.*switch/],
   ['kit',/people of colour/,/two hundred and eleven/],['vera',/in colour/,/tracks/],
   ['nell',/in colour/,/honeymoon/],['ned',/In colour/,/original Hotel Venice/],
-  ['tess',/Hands off/,/oil/],['mike',/full collar/,/thyme/],
+  ['tess',/Hands off/,/oil/],
   ['graves',/ears/,/Undertaker/],['projectionist',/all the way round/,/Lighthouse Pier/]
  ]){
   const s=start(),first=speak(s,id)

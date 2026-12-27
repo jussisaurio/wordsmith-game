@@ -52,9 +52,10 @@ export function checkTown(s){
  }
  const additions=s.baked?['CAKE']:s.milled?['FLOUR']:[]
  for(const [addr,source] of s.bindings){
-  if(!source.f.renewable)continue
-  const word=s.layout[source.room][source.n],count=source.drawn??0
-  if(s.world.at(addr)?.word!==word||!Number.isSafeInteger(count)||count<0)fail('supply',addr)
+  const gift=source.f.gift
+  if(gift?.room!==source.room)continue
+  const word=gift.word,count=source.drawn??0
+  if(!Number.isSafeInteger(count)||count<0)fail('supply',addr)
   if(count)additions.push(word.repeat(count))
  }
  for(const [input,count] of Object.entries(s.transcriptions??{})){

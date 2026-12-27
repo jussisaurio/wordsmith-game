@@ -7,8 +7,12 @@ export const prints={
 }
 export const fixtures={
  model:{exhibit:'model'},cutaway:{exhibit:'cutaway',commentary:'cutaway'},posters:{exhibit:'posters'},
- rose:{surface:true},crate:{surface:true},valet:{surface:true},barTop:{renewable:true},cocktail:{surface:true},
- points:{service:'lubricant'},
+ groom:{gift:{
+  room:'station',word:'ROSE',
+  first:'Pip picked out these roses. Here, take one. I bought a dozen in case I crushed mine.',
+  again:'Here, have another rose.'
+ }},crate:{surface:true},valet:{surface:true},barTop:{surface:true},cocktail:{surface:true},
+ points:{service:'lubricant',attendant:'tess'},
  board:{surface:true},bedside:{surface:true},
  regulator:{support:'spring',drive:'mainspring',stall:'recoil'},
  coatHook:{support:'outerwear'},

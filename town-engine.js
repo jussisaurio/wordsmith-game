@@ -1,6 +1,6 @@
 import {canWordcraft} from './wedding-cast.js'
 import {rotateBeacon,photograph,untintedViews} from './railway-photo.js'
-import {depart,departureOffer} from './rail-story.js'
+import {depart,departureOffer,shownReaction} from './rail-story.js'
 import {transcribe} from './gramophone.js'
 import {plan,result,options,describe,choose} from './town-interaction-plans.js'
 import {join,splits} from './engine.js'
@@ -140,29 +140,20 @@ export function outletItem(s,n,room=s.room){
  const outlet=binding(s,n,room)?.f.outlet
  return outlet&&s.world.at(slot(room,n,outlet))
 }
-// A bowl is stock, not an issued item. Track actual components through
-// joins and drops. Material committed to a machine is no longer available.
+// Track components through joins and drops. Material committed to a machine is spent.
 function inCirculation(s,word){
  const contains=item=>item.word===word||item.parts?.some(contains)
- return s.world.all().some(item=>!s.bindings.get(item.at)?.f.renewable&&
-  !item.at.endsWith(':service')&&contains(item))
+ return s.world.all().some(item=>!item.at.endsWith(':service')&&contains(item))
 }
 // Preview, hold, drag and commit use the same validated ownership move.
 // A guard, a locked machine or a conflicting item in the pack can all veto it.
 function pickupPlan(s,n){
  const {f,item:top}=target(s,n)
  if(!canWordcraft(s)||locked({s,n,f})||f.guard&&!beeTarget(s,n))return
- if(f.renewable&&inCirculation(s,top?.word))return
  const item=outletItem(s,n)??top??installedParts(s.world,s.room,n,f.ports??[]).at(-1)
  if(!item)return
  const dest=heavy(s,s.world.child(item))?towing:pack
- const edits=[[item,dest]]
- if(f.renewable)edits.push([item.word,item.at,null,item.subject])
- const action=plan(s,'take',edits,()=>{
-  if(f.renewable){
-   const source=binding(s,n)
-   source.drawn=(source.drawn??0)+1
-  }
+ const action=plan(s,'take',[[item,dest]],()=>{
   if(f.mount)syncRotor(s,n)
   return dest===pack?item.word:''
  })
@@ -248,6 +239,11 @@ function converse(s,id,w){
  if(cursor)s.conversations[id]=cursor
  if(!w){
   const n=s.sites[s.room]?.[id]
+  const source=binding(s,n),gift=source?.f.gift
+  if(gift?.room===s.room&&!inCirculation(s,gift.word)&&change(s,[[gift.word,pack]],true)){
+   source.drawn=(source.drawn??0)+1
+   reply.lines=[...reply.lines,source.drawn===1?gift.first:gift.again]
+  }
   if(ruleAt(s,n).departure)return {...reply,offer:departureOffer(s,n)}
   const trip=exits(s.room).find(e=>e.fixture&&ruleAt(s,e.n).speaker===id)
   if(trip&&s.crewReady)return {...reply,offer:{label:'Sail to '+names[trip.to],direction:trip.d,decline:'Stay'}}
@@ -343,7 +339,13 @@ function extract({s,item:tool,held:input}){
  const recipe=s.world.catalog.props(input.word).extract
  if(!recipe||!s.world.catalog.has(tool.word,recipe.tool))return
  if(s.world.child(tool)||s.world.child(input)||inCirculation(s,recipe.product))return
- return plan(s,'Press',[[input,null],[recipe.product,input.at]],()=>{
+ // A compound that returns its input on splitting must not mint another
+ // copy of the other component while that component is still available.
+ const parts=splitParts(recipe.product)
+ const yieldWord=parts?.includes(input.word)&&parts.find(w=>w!==input.word)
+ if(yieldWord&&inCirculation(s,yieldWord))return
+ const output=yieldWord?composed(recipe.product,input.at,input,{word:yieldWord}):[recipe.product,input.at]
+ return plan(s,'Press',[[input,null],output],()=>{
   const counts=s.extractions??={}
   counts[input.word]=(counts[input.word]??0)+1
   return {motion:'press',tool:tool.id}
@@ -380,12 +382,7 @@ function exhibit({s,f}){
 }
 const exploration={crossing,door,exposure,passage}
 const activation={...exploration,exhibit,beacon:rotateBeacon,camera:photograph,service:pullLever,phonograph:transcribe,operate,receive:delivery}
-function replenish({s,n,item,held}){
- const source=binding(s,n)
- if(!source.drawn||held.word!==item?.word||s.world.child(held))return
- return plan(s,'Return',[[held,null]],()=>{source.drawn--;return ''})
-}
-const offering={renewable:replenish,service,phonograph:transcribe,mount,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
+const offering={service,phonograph:transcribe,mount,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
 function rolePlans(ctx,handlers){
  const roles=Object.keys(handlers).filter(role=>ctx.f[role])
  if(roles.length)return options(...roles.flatMap(role=>handlers[role](ctx)))
@@ -401,7 +398,8 @@ function fixtureActions(ctx){
  if(f.outlet&&(!item||s.world.at(slot(s.room,n,f.outlet))))return options(dispense(ctx))
  const actions=rolePlans(ctx,offering)
  if(actions?.size)return actions
- if(isSpeaker(id))return options(plan(s,'Show',null,()=>converse(s,id,held.word)))
+ const speaker=isSpeaker(id)?id:shownReaction(f.attendant,held.word)&&f.attendant
+ if(speaker)return options(plan(s,'Show',null,()=>converse(s,speaker,held.word)))
  if(f.surface&&held.at!==towing)return
  // A dedicated fixture consumes the attempt even when its role rejects it.
  // Its contents cannot be edited behind the fixture's back.

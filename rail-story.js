@@ -58,21 +58,27 @@ export function depart(s){
 export function railwayGoal(s){
  if(s.departed)return 'End of preview'
  if(s.returnStop)return 'Find a way back home to Pip.'
- if(s.trips)return 'Find a way out of Silver Junction and back home to Pip.'
- return 'Get out of Silver Junction. Get back to Pip.'
+ if(s.trips)return 'Find a way out of here and back home to Pip.'
+ return 'Get out of this place, wherever it is. Get back to Pip.'
 }
 
 // Each visit plays one short exchange. Topics change with physical events
 // or testimony, even if a player met the witnesses in a different order.
+const declineOil=['Keep it. That oil’s far too good for two-hundred-year-old bread.']
+const admirePress=['Now that’s a lovely press. Mine used to put more oil on the ceiling than in the bottle.']
 const passengers={
+ chef:{
+  shown:{
+   OIL:declineOil,'OLIVE OIL':declineOil,PRESS:admirePress,WINEPRESS:admirePress,
+   'TROUSER PRESS':['I press olives. The hotel does my trousers.']
+  },
+  first:['We serve our bread with freshly pressed olive oil.','The bread’s a little less fresh, since it’s been here for two centuries.'],
+ },
  gull:{
   voice:'groom',
   first:['That’s the gull I practised my vows on.'],
-  again:['I’m married now. I thought I made that clear.']
  },
  mike:{
-  greeting:'Well, I’ll be! You’re in full collar!',
-  loop:['I heard the train brake. Then I heard my heart break.'],
   first:[
    'Evening. You’re just in thyme for the show.',
    'If you know the words, sing a lung.',
@@ -83,19 +89,18 @@ const passengers={
    'That was two hundred and three years ago.',
    'I’ve been playing requests ever since.'
   ],
-  ready:['I’ve written a farewell song for the last train.','It’s four hundred verses long.']
  },
  groom:{
-  away:['Why is that gull staring at me?'],
-  loop:['I watched the whole film and we’re still here.'],
+  away:['I practised my wedding vows on that gull. I think it remembers.'],
+  loop:['We’re back at the same station. I didn’t even get out of my seat.'],
   first:['Pip said “I do.” I remember that much.','Then the flash went off. Where’s Pip?'],
   again:['The photographer said to hold still for a second. How long have I been gone?'],
   sea:['That was our lighthouse. I could see it from the wedding.'],
-  rocks:['That bird recognised me. I’m sure of it.'],
+  rocks:['I practised my wedding vows on a gull. Just saw it again on the rocks.'],
   ready:['Do you suppose Pip’s looking for me too?']
  },
  mate:{
-  loop:['Next time I’ll stand at the back and wave to myself.'],
+  loop:['We’re back already? I haven’t even sat down yet.'],
   rocks:['Those rocks look a lot smaller from a boat.'],
   sea:['All that time at sea and I’ve never seen a train tie up at a pier.'],
   first:['Did the skipper get everyone home?','Last thing I remember, I was standing next to the groom.'],
@@ -103,7 +108,7 @@ const passengers={
  },
  master:{
   greeting:'Good God. Take off your cap a moment. Is your HAIR in colour too?',
-  loop:['I used to stamp everyone back in. Then I started selling returns.'],
+  loop:['You’re back. I used to give refunds when that happened.'],
   sea:['The coast! I can smell the salt on your coat.'],
   diverted:['I can hear the clock ticking from here.','We gave up running trains years before the clock broke.'],
   first:['Someone took our picture on this platform just before noon.','That was 203 years ago. My son Kit was eight.','He’s still eight.'],
@@ -111,14 +116,18 @@ const passengers={
   ready:['Two tickets on the noon train. One adult, one child.','I’ve kept them in this pocket for 203 years.']
  },
  tess:{
+  shown:{
+   'OLIVE OIL':['Hey! That’s salad dressing. I’m running a railway.'],
+   'ROSE OIL':['I’m not putting perfume on my switch.']
+  },
   greeting:'Hands off the tools. I don’t want any of that colour coming off on them.',
   loop:['I watched you leave. Then you rolled in from the other end of the platform.'],
   first:['Six times we sent that train out. Six times it came straight back to this station.','So I let the switch rust. It needs a little oil, I guess. But what’s the point?'],
   again:['My brother’s the stationmaster. He used to come down here to measure Kit against the signal post. Same mark every year.'],
   freed:['That’s the first time I’ve seen the brass under all that rust.'],
-  sea:['The train made it to the coast? I owe the conductor a drink.'],
+  sea:['I bet the conductor a drink the train would never reach the coast. I lost.'],
   aligned:['You’re on the main line now. Good luck.'],
-  ready:['My brother still keeps two tickets in his pocket. One for him, one for Kit.']
+  ready:['My brother’s the stationmaster. He’s been packed for 203 years.']
  },
  porter:{
   greeting:'Is that RED? I’ve spent 203 years telling my signal flags apart by the holes!',
@@ -136,18 +145,16 @@ const passengers={
    'For 203 years I’ve shown passengers the view from Lighthouse Pier. We always come back to Silver Junction.',
    'Grandad painted every slide by hand. He’d paint the lighthouse stripes red. All I’ve ever seen is grey.'
   ],
-  again:['I tried running it backwards once. Nobody noticed.']
+  again:['I once showed the lighthouse upside down. Nobody said a word.']
  },
  kit:{
   greeting:'DAD! The people of colour are here! You said I made them up!',
   loop:['Dad was still waving goodbye when you came back.'],
   first:['Dad says I can cross the tracks on my own when I’m nine.','I’m two hundred and eleven.'],
-  again:['Mum said she’d be waiting at the other end.','I hope she brought a book.'],
-  ready:['Do you think Mum will recognise me?'],
+  again:['Mum said she’d be waiting at the other end. That was 203 years ago.','I hope she brought a book.'],
+  ready:['Mum hasn’t seen me in 203 years. Do you think she’ll recognise me?'],
   shown:{
    ROSE:['Can I see the other side?','Oh! It’s red on the back too!'],
-   SNOWBALL:['You can have that one. I’m on a last warning.'],
-   BALL:['Ned’s still got my other one.','I kicked it through his window a hundred years ago.']
   }
  },
  vera:{
@@ -162,22 +169,22 @@ const passengers={
  },
  nedPhoto:{
   voice:'ned',
-  first:['That’s the town hall behind us.','Nell wanted a church. I wanted somewhere that kept records.']
+  first:['That’s the town hall behind us.','Nell and I got married there.']
  },
  nell:{
   greeting:'NED! Get to your window! I’ve got a guest in colour!',
-  loop:['Ned waved when the train came back. He hasn’t waved at me in years.'],
+  loop:['My ex-husband waved at me when the train came back. First time in years.'],
   first:['We were going to Venice on honeymoon. Then we got stuck here.','I opened the hotel. Ned got the name in the divorce. I kept using it.'],
-  again:['Ned once hired a man to stand in his window and look happy.'],
-  ready:['I’ve still got our tickets to Venice. I use them as bookmarks.'],
-  shown:{ONION:['I cried when I cut it. Ned thought it was the divorce.']}
+  again:['The hotel opposite hired a man to stand in the window and look like a happy guest.'],
+  ready:['We never made it to Venice. I use our honeymoon tickets as bookmarks.'],
+  shown:{ONION:['I was chopping onions when my husband asked for a divorce. He thought I was heartbroken.']}
  },
  ned:{
-  greeting:'In colour, are we? Did Nell send you over here to rub it in?',
-  loop:['Nell waved from her window when the train came back. I waved back. Don’t tell her.'],
-  first:['Welcome to the original Hotel Venice.','Yes, hers opened first. Mine was the first one called the Original.'],
-  again:['The divorce was cheaper than changing the signs.'],
-  ready:['I wonder if Nell kept our tickets to Venice.']
+  greeting:'In colour, are we? Wait till the hotel across the street sees you!',
+  loop:['My ex-wife waved at me when the train came back. I nearly fell out of the window.'],
+  first:['Welcome to the original Hotel Venice.','The Hotel Venice across the street opened first. Mine was the first one called the Original.'],
+  again:['My ex-wife runs the hotel opposite. We recommend each other to difficult guests.'],
+  ready:['We got stuck here on our honeymoon. I wonder if Nell kept the tickets.']
  },
  cutaway:{
   voice:'graves',
@@ -192,11 +199,10 @@ const passengers={
  },
  graves:{
   greeting:'Oh, magnificent! Even the insides of your ears are in colour!',
-  loop:['I made two frames for one wedding. A year later they ordered two divorce certificates.'],
   first:['Undertaker by trade. Nobody ages here. Nobody dies.','So I took the lids off the coffins and made all these lovely display cases.'],
   again:['I built the camera over there from the original plans. Even the screws are the right size.'],
-  evidence:['I’ve replaced the frame four times.','Kit still fits into that school coat.'],
-  ready:['I suppose I’ll be getting my old job back.']
+  evidence:['I’ve replaced the frame on Kit’s school portrait four times in 203 years.','Kit still fits into that school coat.'],
+  ready:['I was an undertaker before we got stuck here. I’m in no hurry to get back to work.']
  },
  portrait:{
   voice:'graves',
@@ -226,10 +232,11 @@ function nextTopic(s,script,last,voice){
  if(script.aligned&&switched(s))return 'aligned'
  return script.again&&last.topic==='first'?'again':'first'
 }
+export const shownReaction=(id,word)=>passengers[id]?.shown?.[word]
 export function junctionExchange(s,id,word){
  const script=passengers[id]
  if(!script)return
- const reaction=script.shown?.[word]
+ const reaction=shownReaction(id,word)
  if(reaction)return {lines:reaction}
  const last=s.conversations[id]??{}
  const blocked=script.blockers?.filter(check=>!check.met(s))

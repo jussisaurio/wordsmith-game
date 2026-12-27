@@ -15,7 +15,7 @@ import {tileItem,premise} from './town-engine.js'
 import {exits,names,sites,passageAt,siteAt} from './town-map.js'
 import {draw,drawPortrait,active,identify,hit,anchor} from './town-view.js'
 import {drawItem} from './item-art.js'
-import {opening,discoveryRecap,inspectionAside,titles,itemLabel} from './town-lines.js'
+import {opening,inspectionAside,titles,itemLabel} from './town-lines.js'
 import {speak,hush} from './npc-voice.js'
 import {gestures} from './town-gestures.js'
 const $=q=>document.querySelector(q),canvas=$('#world'),ctx=canvas.getContext('2d')
@@ -205,7 +205,7 @@ function navigate(){
  else if(wasDark&&!inRailway(room))weddingSound('reset')
  else if(inRailway(room)&&!wasDark&&!wasRail)weddingSound('station')
  canvas.setAttribute('aria-label',names[s.room])
- v.hover=-1;v.talk=null;v.rebuff=null;v.from=s.pos;v.last=-1;held=''
+ v.hover=-1;v.talk=null;v.rebuff=null;v.motion=null;v.from=s.pos;v.last=-1;held=''
  hud()
 }
 const guides={
@@ -331,7 +331,7 @@ function showBeat(){
  if(!beat){
   const captured=film instanceof Exposure,departing=film instanceof Departure,title=film instanceof Title
   film=null;wedding.close();updateTitle()
-  if(title)return say(substituted(s)?discoveryRecap(book.read()):opening)
+  if(title)return say(substituted(s)?'':opening)
   if(departing){
    if(s.departed){session.returnToPlatform();weddingSound('station');say('Back before departure.')}
    return

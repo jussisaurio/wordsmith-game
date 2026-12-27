@@ -76,7 +76,7 @@ const layouts={
  venice:{
   ground:[[1,4,13,8]],
   sites:{
-   cocktail:surface(3,3,{offset:[0,-10]}),barTop:spot(8,3,{offset:[0,-24],integrated:true,boxes:[[-19,-19,20,13]]}),
+   cocktail:surface(3,3,{offset:[0,-10]}),barTop:surface(8,3,{offset:[0,-20]}),
    gramophone:spot(10,3,{offset:[0,-22],boxes:[[-17,-19,17,19]]}),
    mike:{...actor(11,3,[4,-26]),clipBottom:93},
    nellPhoto:spot(5,3,{offset:[-48,-66],boxes:[[-52,-32,52,34]]}),nell:actor(4,4)}
@@ -130,7 +130,7 @@ const layouts={
  },
  diner:{
   ground:[[1,4,13,8]],
-  sites:{supper:surface(11,3,{offset:[0,-8]}),
+  sites:{chef:actor(3,4),supper:surface(11,3,{offset:[0,-8]}),
    board:surface(7,3,{offset:[0,-8]}),setting:surface(5,3,{offset:[0,-8]})}
  },
  cinema:{
@@ -143,7 +143,7 @@ const layouts={
  station:{
   ground:[[1,4,13,8]],
   sites:{
-   groom:actor(5,4),mate:actor(9,4),rose:surface(5,5,{walkable:true}),
+   groom:actor(5,4),mate:actor(9,4),
    regulator:spot(11,4,{offset:[0,-45],boxes:[[-34,-93,35,43]],integrated:true}),
   }
  }

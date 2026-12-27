@@ -64,13 +64,13 @@ test('the offline pack distinguishes exposures and accepts a unique short name',
   {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
  const both=run('--state=rocks','click 160 352','silver','skip','E','right 532 368','slide')
  assert.match(both,/Choose a full label from the pack/)
- assert.match(both,/Pack: SLIDE · Lighthouse \| WINE \| SLIDE · Rocks/)
+ assert.match(both,/Pack: SLIDE · Lighthouse \| OLIVE \| WINE \| SLIDE · Rocks/)
  const one=run('slide · rocks','click 532 368','slide')
- assert.match(one,/Pack: \*SLIDE · Lighthouse \| WINE\n/)
+ assert.match(one,/Pack: \*SLIDE · Lighthouse \| OLIVE \| WINE\n/)
  const report=JSON.parse(run('--report'))
- assert.equal(report.peakPack,3)
+ assert.equal(report.peakPack,4)
  assert.deepEqual(report.events.map(e=>e.pack),[
-  ['SLIDE · Lighthouse','WINE','SLIDE · Rocks'],['SLIDE · Lighthouse','WINE']
+  ['SLIDE · Lighthouse','OLIVE','WINE','SLIDE · Rocks'],['SLIDE · Lighthouse','OLIVE','WINE']
  ])
 })
 
@@ -81,6 +81,8 @@ test('both the ceremony and Skip land on the second Play screen',t=>{
   const run=(...actions)=>execFileSync(process.execPath,['playtest.js',path[0],...actions],
    {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
   assert.match(run('--state=wedding',...path),/Swordsmith\nControls: Play/)
-  assert.match(run('Play'),/Bellflower Isle[\s\S]*swing/i)
+  const reception=run('Play')
+  assert.match(reception,/Bellflower Isle[\s\S]*swing/i)
+  assert.doesNotMatch(reception,/village words|You found/i)
  }
 })

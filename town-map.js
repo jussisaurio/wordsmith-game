@@ -12,7 +12,7 @@ export const townSources={
  quay:{[furniture.quay.woodshed]:'WOOD',[furniture.quay.celebration]:'FIRECRACKER'},island:{},darkroom:{}
 }
 export const railwaySources={
- station:{[at(1,8)]:'SNOWBALL',[sites.station.rose]:'ROSE'},
+ station:{},
  office:{[sites.office.coatHook]:'CLOAK'},
  boulevard:{},museum:{},
  freight:{},

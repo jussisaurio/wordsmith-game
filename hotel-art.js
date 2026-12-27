@@ -111,19 +111,6 @@ export function hotel(c,t=0,west=true){
   for(let x=234;x<438;x+=41)panel(x,106,38,19,wood,brass,oak,wood)
   panel(227,93,220,13,ink,brass,tan,oak)
   r(230,96,214,3,'#ce8653');r(230,103,214,1,gold)
-  // The brass foot is fixed to the bar. Olives sit above the glazed rim.
-  oval(272,96,18,3,wood);oval(272,95,11,2,brass)
-  oval(272,84,17,6,ink);oval(272,84,15,4,wood)
-  for(const [x,y] of [[265,81],[277,79],[270,76],[281,84],[263,85],[273,84]]){
-   oval(x,y,5,4,ink);oval(x,y,4,3,'#628029')
-   oval(x-1,y-1,3,2,'#b3c542');r(x-2,y-2,2,1,ivory);r(x+1,y,2,2,'#c73b2a')
-  }
-  for(let i=0;i<10;i++){
-   const w=17-Math.floor(i*i/8)
-   r(272-w,86+i,2*w+1,1,ink)
-   if(i<9)r(273-w,86+i,2*w-1,1,i<2?ivory:i===3?brass:'#47969b')
-  }
-  r(262,90,4,2,ivory)
   for(const x of [399,415]){
    panel(x,78,6,17,ink,brass)
    r(x-5,79,9,4,brass);r(x-5,82,3,4,gold)

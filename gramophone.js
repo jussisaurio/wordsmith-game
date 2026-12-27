@@ -1,11 +1,10 @@
 import {pack} from './town-world.js'
 import {plan,result} from './town-interaction-plans.js'
 
-const platform=[['CLOCK','CLOAK'],['BALL','BELL']]
+const platform=[['CLOCK','CLOAK']]
 export const stationWords=[...platform.flat(),'SPRING ONION','SPRING','ONION','CLOCK SPRING',
  'WINEGLASS','PLATE','GLASS PLATE','SLIDE','ROSE','DYE','ROSE WINE','ROSE OIL',
- 'GLASS','WINE','PLATE GLASS','BELL GLASS',
- 'SNOWBALL','SNOW','SNOWBELL',
+ 'GLASS','WINE','PLATE GLASS',
  'TROUSER PRESS','TROUSER','PRESS','OLIVE','OLIVE OIL','OIL','WINEPRESS']
 export const pairs=[['FLOWER','FLOUR'],['BUTTER','BATTER'],...platform]
 export const flipTime=.46,flightTime=.62,recordLength=flipTime+flightTime

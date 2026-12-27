@@ -51,9 +51,9 @@ export function checkpoint(name){
  else route.push(['tap','cab'],['tap','board'],['split','SPRING ONION'],
   ['use','ONION','board'],['go','W'],['go','W'],['go','W'],['tap','master'],['tap','coatHook'],['go','E'],
   ['go','S'],['go','S'],['tap','portrait'],['go','N'],['go','W'],['use','CLOAK','gramophone'],['go','E'],['go','N'],['pair','CLOCK','SPRING'],
-  ['use','CLOCK SPRING','regulator'],...(colour?[['tap','rose']]:[]),['go','S'],['go','E'],['tap','valet'],['split','TROUSER PRESS'],['use','TROUSER','bedside'],
+  ['use','CLOCK SPRING','regulator'],...(colour?[['tap','groom']]:[]),['go','S'],['go','E'],['tap','valet'],['split','TROUSER PRESS'],['use','TROUSER','bedside'],
   ['use','PRESS','valet'],...(colour?[['use','ROSE','valet']]:[]),['go','W'],['go','W'],['tap','barTop'],...(photograph?[['tap','cocktail']]:[]),['go','E'],['go','E'],
-  ['use','OLIVE','valet'],['go','W'],['go','N'],['go','E'],['go','S'],['use','OIL','points'],['tap','points'],
+  ['use','OLIVE','valet'],['split','OLIVE OIL'],['go','W'],['go','N'],['go','E'],['go','S'],['use','OIL','points'],['tap','points'],
   ['go','N'],
   ...(photograph?[
    ['tap','cab'],['tap','supper'],

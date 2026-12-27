@@ -15,6 +15,7 @@ const honey=['#bd6050','#f3965e','#ffd18b'], bronze=['#853f35','#c46b42','#f2a76
 const grey=[slate,blue,silver], auburn=[leather,chestnut,brass], dark=[ink,plum,'#925653'],
  black=[ink,'#363048','#605173'], linen=[blue,silver,white], teal=[pine,green,mint]
 const cast={
+ chef:{skin:honey,hair:black,coat:linen,width:22},
  tess:{skin:umber,hair:auburn,coat:[slate,blue,silver],width:18},
  mike:{skin:bronze,hair:black,coat:[pine,green,mint],width:18},
  master:{skin:bronze,hair:grey,coat:['#182147','#304777','#5077a0'],width:22},

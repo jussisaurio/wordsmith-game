@@ -174,40 +174,6 @@ export function token(c,word,t=0,motion,subject){
   }
   r(-7,-15,6,3,gold);r(-7,-15,6,1,cream)
   c.restore()
- }else if(word==='SNOWBALL'){
-  const {oval,r}=brush(c,16,16)
-  oval(0,5,7,7,ink);oval(0,5,6,6,ice)
-  oval(-1,4,5,5,silver);oval(-2,3,4,4,white)
-  r(-4,3,2,1,silver);r(0,6,1,1,silver);r(2,8,2,1,white)
-  c.restore()
- }else if(word==='SNOW'){
-  const {oval,r}=brush(c,16,16)
-  for(const [x,y,w,h] of [[-6,5,9,6],[1,1,9,9],[8,6,7,5]]){
-   oval(x,y,w,h,ink);oval(x,y,w-1,h-1,ice)
-   oval(x-1,y-2,w-2,h-3,white)
-  }
-  r(-10,-10,3,3,white);r(10,-6,2,2,silver);r(5,-13,2,2,white)
-  c.restore()
- }else if(word==='SNOWBELL'){
-  const {oval,r}=brush(c,16,16)
-  for(let i=0;i<24;i++)r(8-i*.66,11-i,3,4,'#674037')
-  for(const [x,y] of [[-9,-6],[6,-8],[-1,1]]){
-   r(x-1,y,2,6,'#679743')
-   oval(x+2,y,6,3,'#174637');oval(x+3,y-1,4,2,'#90d956')
-   oval(x,y+6,4,4,ink);oval(x,y+6,3,3,white)
-   r(x-4,y+7,9,2,silver);r(x-1,y+8,2,3,gold)
-  }
-  c.restore()
- }else if(word==='BALL'){
-  const {r,oval}=brush(c,16,16)
-  oval(0,0,13,13,ink);oval(0,0,12,12,'#ba273c')
-  oval(-2,-2,10,10,'#ff5844')
-  for(let i=-9;i<=11;i++){
-   const y=1+.44*i-.045*i*i
-   r(i,y,1,5,cream);r(i,y+1,1,3,'#299bd9')
-  }
-  r(-7,-7,4,2,white);r(-8,-5,2,2,cream)
-  c.restore()
  }else if(word==='CLOAK'){
   const {oval,r}=brush(c,16,0)
   for(let y=9;y<29;y++){
@@ -377,18 +343,6 @@ export function token(c,word,t=0,motion,subject){
   r(-9,top,19,h,ink);r(-8,top,17,h,ice);r(-6,top,11,h,steel)
   oval(0,top,9,4,ink);oval(0,top,8,3,silver);oval(0,top,6,2,blue)
   r(-6,top+3,2,h-1,white);r(5,top+3,1,h-2,silver)
-  c.restore()
- }else if(word==='BELL'||word==='BELL GLASS'){
-  const {r,oval,box}=brush(c,16,0)
-  const glass=word==='BELL GLASS',face=glass?steel:amber,edge=glass?silver:gold
-  oval(0,5,4,4,ink);oval(0,5,3,3,edge);oval(0,5,1,1,face)
-  oval(0,16,10,10,ink);oval(0,16,9,9,face)
-  r(-10,16,21,10,ink);r(-9,16,19,10,face)
-  oval(-2,16,6,8,edge);r(-8,16,13,9,edge)
-  r(-6,12,2,10,white);r(-5,11,3,2,cream)
-  box(-13,23,27,5,edge,face)
-  oval(0,27,13,3,ink);oval(0,27,11,2,glass?blue:wine)
-  if(!glass){oval(0,28,4,3,ink);oval(0,28,3,2,gold)}
   c.restore()
  }else return false
  return true

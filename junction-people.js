@@ -19,6 +19,17 @@ function rose({r,d},x,y){
 }
 
 export const junctionCostume={
+ chef({puff,r,oval}){
+  puff(7,1,18,8,silver)
+  for(const x of [6,12,18])puff(x,x===12?0:1,8,7,white)
+  r(9,6,14,4,ink);r(10,6,12,3,white);r(10,8,12,1,silver)
+  for(const x of [10,17]){
+   oval(x,15,5,2,ink)
+   r(x===10?9:22,14,2,2,ink)
+  }
+  r(12,19,8,2,wine);r(15,20,2,3,red)
+  for(const x of [12,19])for(const y of [22,25])r(x,y,2,1,ink)
+ },
  tess({puff,r,trim}){
   puff(5,1,22,9,copper);r(9,3,14,2,gold)
   trim(5,7,22,4,oak)

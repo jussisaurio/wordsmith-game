@@ -80,7 +80,7 @@ const topics={
   ready:['My crew’s aboard. Beautiful day for a wedding.', 'I married at sea. We still wave at the spot.']
  },
  mate:{idle:['I was awake. I heard myself snoring.', 'I love weddings. They always save me a slice.']},
- groom:{idle:['I practised my vows on a gull. It accepted.', 'If you see it coming, cough.']},
+ groom:{idle:['I practised my vows on a gull. It accepted.']},
  pip:{
   arrived:['There’s my cake! It’s beautiful.'],
   waiting:['There you are! Where’s the wedding cake?', 'Forty guests. Forty forks. No wedding cake.']

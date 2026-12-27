@@ -53,7 +53,7 @@ export function identify(s,n,mode){
  if(part&&part!==word)return (labels[id]||id)+' · '+part
  if(loaded(s,item))return word+' holds '+measure(contents(s,item))
  if(word)return itemLabel(item)
- if(id==='counter'||id==='dish'||id==='rose')return ''
+ if(id==='counter'||id==='dish')return ''
  return labels[id]||titles[id]||id?.slice(0,1).toUpperCase()+id?.slice(1)
 }
 function cartLoad(s,w,item){

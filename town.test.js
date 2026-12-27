@@ -298,8 +298,11 @@ test('each reachable word has artwork, an interaction and a reversible spelling'
  const {combinations,join}=await import('./engine.js')
  const {townSources,railwaySources}=await import('./town-map.js')
  const {stationWords,homophone}=await import('./gramophone.js')
+ const {fixtures}=await import('./town-rules.js')
+ const catalog=await import('./town-catalog.js')
  function vocabulary(layout,products=[],transform=()=>null){
-  const words=new Set([...stock(layout),...products])
+  const gifts=Object.values(fixtures).flatMap(({gift})=>gift&&Object.hasOwn(layout,gift.room)?[gift.word]:[])
+  const words=new Set([...stock(layout),...gifts,...products])
   let count
   do{
    count=words.size
@@ -312,7 +315,7 @@ test('each reachable word has artwork, an interaction and a reversible spelling'
   return words
  }
  // No inventory can cross the photograph. Combine only within a chapter.
- const station=vocabulary(railwaySources,['DYE','OIL'],homophone)
+ const station=vocabulary(railwaySources,[],word=>homophone(word)||catalog.props(word).extract?.product)
  assert.deepEqual(station,new Set(stationWords))
  const words=new Set([...vocabulary(townSources,['CAKE','FLOUR']),...station])
  const ctx=new Proxy({},{get:(target,k)=>target[k]??(()=>{})})

@@ -7,10 +7,9 @@ import {bindInventory,drive} from './tools/town-replay.js'
 import {switched,lubricated} from './rail-story.js'
 
 import {checkTown} from './tools/town-fuzz.js'
-import {pairOutcomes,worldOutcomes} from './town-engine.js'
+import {interact,pairOutcomes,worldOutcomes} from './town-engine.js'
 
-for(const lubricant of ['OIL','OLIVE OIL']){
- test('make '+lubricant+' and service the switch',()=>{
+test('press, show the chef, split, service the switch and press again',()=>{
   const s=checkpoint('works'),game=new TownSession(s)
   const play=(...steps)=>steps.forEach(step=>{
    assert.ok(drive(game,bindInventory(s,step)))
@@ -27,21 +26,36 @@ for(const lubricant of ['OIL','OLIVE OIL']){
   }
   play(['use','PRESS','valet'],['use','OLIVE','valet'])
   assert.equal(s.world.byId(press.id).at,square('veniceEast',s.sites.veniceEast.valet))
-  assert.ok(!s.world.held('OLIVE')&&s.world.held('OIL'))
-  play(['go','W'],['go','W'])
-  if(lubricant==='OLIVE OIL')play(['tap','barTop'],['pair','OLIVE','OIL'])
-  play(['go','E'],['go','N'],['go','E'],['go','S'])
-  const held=s.world.held(lubricant)
-  assert.ok(held)
-  play(['use',lubricant,'points'])
+  assert.ok(s.world.held('OLIVE OIL')&&!s.world.held('OIL'))
+  play(['go','W'],['go','N'],['go','E'],['tap','cab'])
+  for(const lubricant of ['OLIVE OIL','OIL']){
+   if(lubricant==='OIL')play(['split','OLIVE OIL'])
+   const held=s.world.held(lubricant)
+   const reply=interact(s,s.sites.diner.chef,'use',held.word)
+   assert.match(reply.lines.join(' '),/Keep it/)
+   assert.equal(s.world.held(lubricant).id,held.id)
+   assert.equal(s.conversations.chef,undefined)
+  }
+  play(['go','W'],['go','S'],['pair','OLIVE','OIL'])
+  const bottle=s.world.held('OLIVE OIL')
+  for(const target of ['points','tess']){
+   const reply=interact(s,s.sites.freight[target],'use',bottle.word)
+   assert.equal(reply.id,'tess')
+   assert.equal(s.world.held(bottle.word).id,bottle.id)
+   assert.ok(!lubricated(s)&&!switched(s))
+  }
+  play(['split','OLIVE OIL'])
+  const held=s.world.held('OIL')
+  play(['use','OIL','points'])
   assert.ok(lubricated(s)&&!switched(s))
   play(['go','N'],['go','S'],['tap','points'])
   assert.ok(switched(s))
   play(['tap','points'])
   assert.ok(lubricated(s)&&!switched(s))
   assert.deepEqual(s.world.byId(held.id),{...held,at:slot('freight',s.sites.freight.points,'service')})
- })
-}
+  play(['go','N'],['go','W'],['go','S'],['go','E'],['use','OLIVE','valet'])
+  assert.ok(s.world.held('OLIVE OIL'))
+})
 
 test('a placed winepress cannot produce a second oil while one exists',()=>{
  const s=checkpoint('bar'),game=new TownSession(s)
@@ -55,25 +69,23 @@ test('a placed winepress cannot produce a second oil while one exists',()=>{
   assert.ok(drive(game,bindInventory(s,step)))
   checkTown(s)
  }
- assert.deepEqual(worldOutcomes(s,s.sites.venice.barTop,'WINEPRESS'),[])
  const play=(...steps)=>steps.forEach(step=>{
   assert.ok(drive(game,bindInventory(s,step)))
   checkTown(s)
  })
  play(['use','WINEPRESS',96],['tap','barTop'])
  const olive=s.world.held('OLIVE')
- play(['tap','barTop'],['use','OLIVE','cocktail'],['tap','barTop'])
- assert.ok(!s.world.held('OLIVE'))
- play(['tap','cocktail'])
+ assert.ok(!s.objects.venice[s.sites.venice.barTop])
+ play(['use','OLIVE','barTop'],['tap','barTop'])
  assert.equal(s.world.held('OLIVE').id,olive.id)
- play(['use','OLIVE',96],['tap','barTop'])
+ play(['use','OLIVE',96],['split','OLIVE OIL'])
  assert.deepEqual(worldOutcomes(s,96,'OLIVE'),[])
  play(['use','OIL','cocktail'])
  assert.deepEqual(worldOutcomes(s,96,'OLIVE'),[])
- play(['tap','cocktail'],['pair','OLIVE','OIL'],['tap','barTop'])
- assert.ok(s.world.held('OLIVE OIL')&&!s.world.held('OLIVE'))
- play(['split','OLIVE OIL'])
- assert.ok(s.world.held('OIL')&&s.world.held('OLIVE'))
+ play(['tap','cocktail'],['go','E'],['go','N'],['tap','groom'])
+ play(['pair','ROSE','OIL'],['go','S'],['go','W'])
+ assert.ok(s.world.held('ROSE OIL'))
+ assert.deepEqual(worldOutcomes(s,96,'OLIVE'),[])
  assert.equal(s.objects.venice[96],'WINEPRESS')
 })
 
@@ -91,7 +103,7 @@ test('dragging a garnish onto a placed press animates only that machine',async t
  assert.equal(effect,'crank')
  assert.equal(result.motion,'press')
  assert.equal(n,96)
- assert.ok(s.world.held('OIL'))
+ assert.ok(s.world.held('OLIVE OIL'))
  const motion={n,kind:result.motion,tool:result.tool,room:s.room,time:0}
  function frame(motion,reduceMotion=false){
   const c=createCanvas(480,320),ctx=c.getContext('2d')
@@ -102,28 +114,8 @@ test('dragging a garnish onto a placed press animates only that machine',async t
  assert.deepEqual(frame(motion,true),frame())
  assert.deepEqual(frame({...motion,tool:-1}),frame())
  assert.ok(drive(game,['tap',96]))
- assert.ok(s.world.held('PRESS')&&s.world.held('OIL'))
+ assert.ok(s.world.held('PRESS')&&s.world.held('OLIVE OIL'))
  assert.deepEqual(frame(motion),frame())
-})
-
-test('the bar serves single olives, including after a return and after servicing the track',()=>{
- const s=checkpoint('loop'),game=new TownSession(s)
- assert.ok(switched(s))
- const play=(...steps)=>steps.forEach(step=>{
-  assert.ok(drive(game,bindInventory(s,step)))
-  checkTown(s)
- })
- play(['go','W'],['go','S'],['go','W'])
- const before=s.world.all().length
- play(['tap','barTop'])
- const first=s.world.held('OLIVE')
- assert.equal(s.world.all().length,before+1)
- play(['use','OLIVE','barTop'])
- assert.equal(s.world.all().length,before)
- assert.ok(!s.world.held('OLIVE'))
- play(['tap','barTop'])
- assert.notEqual(s.world.held('OLIVE').id,first.id)
- assert.equal(s.objects.venice[s.sites.venice.barTop],'OLIVE')
 })
 
 test('greyscale signals change silhouettes at the platform, shed and switch',async()=>{
@@ -145,4 +137,80 @@ test('greyscale signals change silhouettes at the platform, shed and switch',asy
    assert.equal(intensity(0,6)>200,on)
   }
  }
+})
+
+test('the groom replaces a pressed rose without duplicating loose or compounded roses',()=>{
+ const fresh=checkpoint('station')
+ assert.ok(!fresh.world.all().some(i=>i.word==='ROSE'))
+ const meet=()=>interact(fresh,fresh.sites.station.groom)
+ assert.match(meet().lines.join(' '),/Pip.*rose/)
+ assert.ok(fresh.world.held('ROSE'))
+ assert.doesNotMatch(meet().lines.join(' '),/rose/)
+ checkTown(fresh)
+ for(const tint of [false,true]){
+  const s=checkpoint('colour'),game=new TownSession(s)
+  const play=(...steps)=>steps.forEach(step=>{
+   assert.ok(drive(game,bindInventory(s,step)))
+   checkTown(s)
+  })
+  if(tint)play(['go','E'],['use','DYE','projector'],['go','W'])
+  play(['go','W'])
+  const chat=()=>interact(s,s.sites.station.groom)
+  assert.match(chat().lines.join(' '),/rose/)
+  assert.ok(s.world.held('ROSE'))
+  checkTown(s)
+  play(['go','S'],['go','W'],['tap','cocktail'],['split','WINEGLASS'],['pair','ROSE','WINE'],['go','E'],['go','N'])
+  assert.ok(s.world.held('ROSE WINE'))
+  chat()
+  assert.ok(!s.world.held('ROSE'))
+  play(['split','ROSE WINE'],['use','ROSE',80])
+  chat()
+  assert.ok(!s.world.held('ROSE'))
+  checkTown(s)
+ }
+})
+
+test('the chef distinguishes a trouser press from both working presses without taking them',()=>{
+ const s=checkpoint('bar'),game=new TownSession(s)
+ const play=(...steps)=>steps.forEach(step=>{
+  assert.ok(drive(game,bindInventory(s,step)))
+  checkTown(s)
+ })
+ play(['tap','cocktail'],['split','WINEGLASS'],['go','E'],['go','E'],['tap','valet'],
+  ['go','W'],['go','N'],['go','E'],['tap','cab'])
+ const reply=interact(s,s.sites.diner.chef,'use','TROUSER PRESS')
+ assert.match(reply.lines.join(' '),/trousers/)
+ play(['split','TROUSER PRESS'])
+ for(const word of ['PRESS','WINEPRESS']){
+  if(word==='WINEPRESS')play(['pair','PRESS','WINE'])
+  const reply=interact(s,s.sites.diner.chef,'use',word)
+  assert.match(reply.lines.join(' '),/lovely press/)
+  assert.ok(s.world.held(word))
+  checkTown(s)
+ }
+})
+
+test('the bar displays the current item and clears when it is taken',async t=>{
+ const {draw}=await import('./town-view.js')
+ const {createCanvas}=await import('@napi-rs/canvas')
+ globalThis.OffscreenCanvas=createCanvas
+ t.after(()=>{delete globalThis.OffscreenCanvas})
+ const s=checkpoint('bar'),game=new TownSession(s)
+ const play=step=>assert.ok(drive(game,bindInventory(s,step)))
+ const counter=()=>{
+  const ctx=createCanvas(480,320).getContext('2d')
+  draw(ctx,s,.55,{from:s.pos,last:0,face:'down',hover:-1,reduceMotion:true})
+  return ctx.getImageData(260,80,24,18).data
+ }
+ const olive=counter()
+ play(['tap','barTop'])
+ const empty=counter()
+ assert.notDeepEqual(empty,olive)
+ play(['tap','cocktail'])
+ play(['use','WINEGLASS','barTop'])
+ const glass=counter()
+ assert.notDeepEqual(glass,empty)
+ assert.notDeepEqual(glass,olive)
+ play(['tap','barTop'])
+ assert.deepEqual(counter(),empty)
 })
