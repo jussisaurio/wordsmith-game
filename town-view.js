@@ -1,3 +1,4 @@
+import {distantLight} from './landmark-art.js'
 import {titles} from './town-lines.js'
 import {boulevard} from './boulevard-art.js'
 import {museum} from './museum-art.js'
@@ -33,7 +34,7 @@ import {anchor,center,shapeAt,sceneryHit,ferryBerths} from './town-geometry.js'
 export {anchor,center}
 import {millArt} from './process-art.js'
 import {bakeryArt} from './bakery-art.js'
-import {suppliedItem,active,matePose,pickupWord,outletItem,tileItem,beeTarget,loaded,contents,measure} from './town-engine.js'
+import {suppliedItem,active,matePose,pickupWord,outletItem,tileItem,beeTarget,loaded,contents,measure,canPreviewPlacement} from './town-engine.js'
 
 const labels={
  pumpkin:'Prize pumpkin',tomato:'Tomato',aubergines:'Soil',onions:'Soil',
@@ -69,6 +70,22 @@ function itemFrame(s,room,n,word){
  const [x,y]=anchor(room,n)
  return {x,y:y+12-size/2-raise,size}
 }
+const cargoFrame=({x,y,size})=>({x,y:y-size/2,size:Math.round(size*.85)})
+// Use the artwork itself for overhanging pixels. Sample the resting pose
+// once so moving parts don't flicker in and out of the pointer target.
+const silhouettes=new Map()
+function spriteHit(word,{x,y,size},px,py){
+ const u=Math.floor((px-Math.round(x))*32/size+16)
+ const v=Math.floor((py-Math.round(y))*32/size+16)
+ if(u<0||u>=32||v<0||v>=32)return false
+ if(typeof OffscreenCanvas==='undefined')return v>=3
+ if(!silhouettes.has(word)){
+  const c=new OffscreenCanvas(32,32).getContext('2d')
+  drawWord(c,word,0)
+  silhouettes.set(word,c.getImageData(0,0,32,32).data)
+ }
+ return silhouettes.get(word)[(v*32+u)*4+3]>64
+}
 export function hit(s,x,y){
  const room=s.room
  const raw=sceneryHit(room,x,y,n=>active(s,n))
@@ -80,8 +97,8 @@ export function hit(s,x,y){
   if(shapeAt(room,n)?.boxes)continue
   const frame=itemFrame(s,room,n,word)
   const load=cartLoad(s,word,tileItem(s,n))
-  const top=frame.y-frame.size/2+(load?-frame.size*.425:3)
-  if(Math.abs(x-frame.x)<frame.size/2&&y>=top&&y<frame.y+frame.size/2)return n
+  if(load&&spriteHit(load,cargoFrame(frame),x,y))return n
+  if(spriteHit(word,frame,x,y))return n
  }
  return raw
 }
@@ -112,13 +129,13 @@ export function draw(c,s,t,v){
    const frame=itemFrame(s,s.room,n,item.word)
    icon(item.word,x+frame.x-ferryBerths[s.room].left,frame.y,frame.size,false,item)
   }
-  const player=x+16+64*progress+32*Math.max(0,(progress-.86)/.14)
-  c.save();c.translate(player-18,151);c.scale(1.15,1.15)
-  paint(c,playerIdentity(s).sprite,t,voyage.east?'right':'left',false);c.restore()
-  if(s.cargo){
-   c.save();c.translate(player+9,146);c.scale(1.2,1.2)
-   drawWord(c,s.cargo,t);c.translate(6,-6);c.scale(.7,.7);drawWord(c,s.world.child(s.towed).word,t);c.restore()
-  }
+  // Walk around the load. The trolley stays on the same planks in both
+  // views, regardless of which shore the camera is approaching.
+  const player=x+23+Math.round(82*progress)
+  const y=176-(s.cargo?Math.round(42*Math.sin(Math.PI*progress)):0)
+  c.save();c.translate(player-19,y-23);c.scale(1.1875,1.1875)
+  paint(c,playerIdentity(s).sprite,t,voyage.east?'right':'left',true);c.restore()
+  if(s.cargo)icon(s.cargo,x+deckCart.x,deckCart.y,40,false,s.towed)
   return
  }
  scene(c,s,t,v,s.room,false)
@@ -173,9 +190,31 @@ function iconPainter(c,s,t){
     }
    }
   }
-  if(cargo)icon(cargo,x,y-size/2,Math.round(size*.85))
+  if(cargo){
+   const frame=cargoFrame({x,y,size})
+   icon(cargo,frame.x,frame.y,frame.size)
+  }
  }
  return icon
+}
+// A wheeled load waits on the cargo lane while its owner addresses the
+// crew. Interpolate between tile poses so boarding never flips the load.
+const deckCart={x:76,y:176}
+function playerCenter(s,n){
+ const berth=ferryBerths[s.room]
+ const [x,y]=center(n)
+ if(!berth)return [x,y]
+ // Keep the side walkways inside the rail and leave room for the cart.
+ if(n===sites[s.room].boat&&s.cargo)return [berth.left+44,y]
+ if(x>=berth.left&&x<berth.left+128&&n%15===berth.approach)
+  return [x+(x<berth.left+64?7:-7),y]
+ return [x,y]
+}
+function towPosition(s,n){
+ const [x,y]=center(n),berth=ferryBerths[s.room]
+ if(berth&&x>=berth.left&&x<berth.left+128)return [berth.left+deckCart.x,deckCart.y]
+ const side=x>360||active(s,n+1)?-1:1
+ return [x+side*28,y]
 }
 function scene(c,s,t,v,room,background){
  const items=s.objects[room],sp=sites[room]
@@ -210,6 +249,7 @@ function scene(c,s,t,v,room,background){
  if(room==='island'){
   c.save();c.beginPath();c.rect(0,0,127,320);c.clip();water(c,t);c.restore()
   for(let i=0;i<320;i+=10)rect(c,125,i,5,9,'#744230')
+  distantLight(c,24,40)
   if(!background)ferry(c,t,ferryBerths[room].left)
  }
  for(const n of grass[room]??[]){
@@ -331,8 +371,9 @@ function scene(c,s,t,v,room,background){
  }
  if(v.hover>=0&&(floor(room,v.hover)||canPlace(room,v.hover)||active(s,v.hover))){
   const [x,y]=anchor(room,v.hover)
-  if(v.mode==='place'&&v.word&&(canPlace(room,v.hover)||shapeAt(room,v.hover)?.mobile)&&!items[v.hover]){
-   c.save();c.globalAlpha=.6;icon(v.word,x,y,32,false,s.world.byId(v.itemId));c.restore()
+  if(v.mode==='place'&&v.word&&canPreviewPlacement(s,v.hover,v.itemId??v.word)){
+   const frame=itemFrame(s,room,v.hover,v.word)
+   c.save();c.globalAlpha=.6;icon(v.word,frame.x,frame.y,frame.size,false,s.world.byId(v.itemId));c.restore()
   }
   for(const a of [-1,1])for(const b of [-1,1]){
    const color=v.mode==='take'?'#86ffcc':'#ffe49e'
@@ -350,8 +391,8 @@ function scene(c,s,t,v,room,background){
  }
  const wrap=v.wrap!=null
  const f=wrap&&v.reduceMotion ? 1 : Math.min(1,(t-v.last)/(v.stepDuration??.116))
- const [x,y]=center(v.from).map((u,i)=>{
-  const end=center(s.pos)[i]
+ const [x,y]=playerCenter(s,v.from).map((u,i)=>{
+  const end=playerCenter(s,s.pos)[i]
   if(wrap){
    const delta=center(v.wrap)[i]-u
    return Math.round(f<.5?u+delta*3*f:end-delta*3*(1-f))
@@ -360,10 +401,10 @@ function scene(c,s,t,v,room,background){
  })
  v.carriedSprite=null
  if(s.cargo){
-  const side=x>360||active(s,s.pos+1)?-1:1
-  const cx=x+side*28
-  v.carriedSprite={id:s.towed.id,x:cx,y}
-  icon(s.cargo,cx,y-(v.overSprite&&!v.reduceMotion?3:0),40,false,s.towed)
+  const start=towPosition(s,v.from),end=towPosition(s,s.pos)
+  const [cx,cy]=end.map((p,i)=>Math.round(start[i]+(p-start[i])*f))
+  v.carriedSprite={id:s.towed.id,x:cx,y:cy}
+  icon(s.cargo,cx,cy-(v.overSprite&&!v.reduceMotion?3:0),40,false,s.towed)
  }
  c.save()
  // Keep objects on the player's own tile visible and targetable.

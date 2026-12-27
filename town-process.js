@@ -1,3 +1,4 @@
+import {plan,result} from './town-interaction-plans.js'
 import {createMill,advanceMill} from './mill-power.js'
 import {square,slot,inside,pack,towing} from './town-world.js'
 import {itinerary} from './town-journey.js'
@@ -129,8 +130,7 @@ export function mixture(s,source,receiver){
 }
 // Preview the exact ownership edit that will be applied. A loaded
 // source passes its contents and keeps the empty vessel.
-export function transferPlan(s,source,receiver){
- if(!source||!receiver||source===receiver)return
+function transferEdits(s,source,receiver){
  const load=material(s,source),current=s.world.child(receiver)
  const recipe=mixture(s,source,receiver)
  if(recipe)return {
@@ -140,12 +140,19 @@ export function transferPlan(s,source,receiver){
  if(current||!s.world.catalog.fits(receiver.word,load.word))return
  return {verb:load===source?'Put in':'Pour',product:load.word,edits:[[load,inside(receiver)]]}
 }
-export function commitTransfer(s,receiver,plan){
- if(!plan||!s.world.apply(plan.edits))return false
- return plan.verb==='Mix'?plan.product:receiver.word+' holds '+plan.product
+export function transferPlan(s,source,receiver,action){
+ if(!source||!receiver||source===receiver)return
+ // Moving a load need not edit either vessel. Bind both references now
+ // and refuse to publish if anything moves between preview and commit.
+ if(s.world.byId(source.id)!==source||s.world.byId(receiver.id)!==receiver)return
+ const move=transferEdits(s,source,receiver)
+ if(!move)return
+ const {verb,product,edits}=move
+ const preview={...result(receiver.word,product),operation:verb}
+ return plan(s,action??verb,edits,()=>verb==='Mix'?product:preview.label,preview)
 }
-export function putInside(s,source,receiver){
- return commitTransfer(s,receiver,transferPlan(s,source,receiver))
+function putInside(s,source,receiver){
+ return transferPlan(s,source,receiver)?.commit()??false
 }
 export function pour(s,from,to){
  return putInside(s,s.world.held(from),s.world.held(to))

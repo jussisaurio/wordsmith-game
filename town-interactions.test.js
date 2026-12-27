@@ -500,3 +500,19 @@ test('the through track wraps in either direction by tap and by walking, without
   }
  }
 })
+
+test('the station crossing takes eight steps at both replay and display rates',()=>{
+ for(const hz of [10,30,60,120]){
+  const session=new TownSession()
+  travel(session.state,'station',at(7,7))
+  for(let i=0;i<hz;i++)session.tick(1/hz)
+  session.exit('E')
+  let frames=0
+  while(session.path&&frames<hz*2){
+   session.tick(1/hz)
+   frames++
+  }
+  assert.equal(session.state.room,'works')
+  assert.ok(Math.abs(frames/hz-8*.116)<=1/hz,hz+' Hz took '+frames+' frames')
+ }
+})

@@ -37,7 +37,8 @@ const initial=requested?restore(requested):null
 const preview=initial?.state
 let book=journal(initial?.name?null:undefined)
 let session=new TownSession(preview??undefined,renderEvent),s=session.state
-let t=0,held='',until=0,film,previous=0,room,ending=s.ending
+const held=[]
+let t=0,until=0,film,previous=0,room,ending=s.ending
 let v={reduceMotion:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,mode:'',word:null,from:s.pos,face:'up',last:-1,hover:-1,talk:null,focus:null}
 const chat=$('#conversation')
 const foley=createFoley(),effects=$('#effects')
@@ -100,7 +101,7 @@ function say(text){
  $('#speech').textContent=conversation?'':text||''
  until=!conversation&&text?t+6:0
  if(conversation){
-  held='';session.stop()
+  releaseControls();session.stop()
   v.pendingExchange=text.exchange
   if(text.exchange)v.motion=null
   speech=text;page=0;v.talk=sites[s.room][text.id]
@@ -234,7 +235,7 @@ function navigate(){
  else if(wasDark&&!inRailway(room))weddingSound('reset')
  else if(inRailway(room)&&!wasDark&&!wasRail)weddingSound('station')
  canvas.setAttribute('aria-label',names[s.room])
- v.hover=-1;v.talk=null;v.rebuff=null;v.motion=null;v.from=s.pos;v.last=-1;v.wrap=null;held=''
+ v.hover=-1;v.talk=null;v.rebuff=null;v.motion=null;v.from=s.pos;v.last=-1;v.wrap=null;releaseControls()
  hud()
 }
 const guides={
@@ -306,7 +307,13 @@ const cancelDrag=gestures({canvas,cell,rackAt,
  stopWalk:()=>session.pause(),pickup:n=>session.pickup(n),
  preview:(word,n,id)=>{v.itemId=id??session.selected;v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
 })
+function releaseControls(){
+ cancelDrag()
+ held.length=0
+ session.move(null)
+}
 $('#goal').onclick=()=>{
+ releaseControls()
  const {goal,notes}=goalReminder(s)
  $('#promise').textContent=goal
  $('#leads').replaceChildren(...notes.map(note=>{
@@ -319,6 +326,7 @@ $('#goal').onclick=()=>{
 }
 $('#words').onclick=()=>{
  if(session.canSwing)return
+ releaseControls()
  $('#chapter').textContent=book.title
  const {words,total,remaining}=book.read()
  $('#found').textContent=words.length+' of '+total+' found'
@@ -341,7 +349,7 @@ $('#words').onclick=()=>{
  $('#journal').showModal()
  list.scrollTop=0
 }
-$('#reset').onclick=()=>{$('#confirm').returnValue='';$('#confirm').showModal()}
+$('#reset').onclick=()=>{releaseControls();$('#confirm').returnValue='';$('#confirm').showModal()}
 $('#confirm').onclose=()=>{
  if($('#confirm').returnValue!=='restart')return
  replaceRun(null)
@@ -352,7 +360,7 @@ function showTitle(){
  playSequence(new Title(playerIdentity(s)))
 }
 function playSequence(sequence){
- held='';session.stop();say('')
+ releaseControls();session.stop();say('')
  film=sequence
  wedding.setAttribute('data-title',String(film instanceof Title))
  wedding.setAttribute('aria-label',film.identity?.title??(film instanceof Departure?'Train journey':film instanceof Exposure?'The darkroom':'Pip’s wedding'))
@@ -363,7 +371,7 @@ function drawSequence(){
  const render=film instanceof Title?drawTitle:film instanceof Departure?drawDeparture:film instanceof Exposure?drawExposure:drawWedding
  render(screen,film,t,v.reduceMotion,s)
 }
-function showBeat(){
+function showBeat(paint=true){
  hush()
  const beat=film.beat
  if(!beat){
@@ -389,7 +397,7 @@ function showBeat(){
  $('#cast').textContent=titles[id]??id??''
  $('#vows').textContent=card||line||(shot==='ready'?'For Better or Batter':'')
  $('#advance').textContent=card?'Return to Silver Junction':shot==='ready'?'Begin ▸':shot==='title'?'Play':'Next ▸'
- drawSequence()
+ if(paint)drawSequence()
 }
 $('#advance').onclick=()=>{if(film){film.next();showBeat()}}
 $('#cut').onclick=()=>{if(film){film.skip();showBeat()}}
@@ -414,7 +422,8 @@ onkeydown=e=>{
   // The session walks continuously until release or travel. OS repeats
   // must not restart movement after an exit has stopped it.
   if(e.repeat)return
-  held=k
+  if(!session.direction)held.length=0
+  held.push(k)
   session.move(keys[k])
   return
  }
@@ -424,7 +433,7 @@ onkeydown=e=>{
   return
  }
  if(e.repeat)return
- if(k==='escape'){cancelDrag();session.cancel();hud()}
+ if(k==='escape'){releaseControls();session.cancel();hud()}
  if(k==='x')session.separate()
  if(k==='c'||k==='m')$('#words').click()
  if(k==='e'){
@@ -432,8 +441,14 @@ onkeydown=e=>{
   if(n!==undefined)session.target(n,e.shiftKey?'take':undefined)
  }
 }
-onkeyup=e=>{if(held===e.key.toLowerCase()){held='';session.move(null)}}
-onblur=()=>{freezeCaption();held='';pressing=false;cancelDrag();session.pause()}
+onkeyup=e=>{
+ const i=held.indexOf(e.key.toLowerCase())
+ if(i<0)return
+ held.splice(i,1)
+ // A click or exit may already have stopped keyboard movement.
+ if(i===held.length&&session.direction)session.move(keys[held.at(-1)]??null)
+}
+onblur=()=>{freezeCaption();pressing=false;releaseControls();session.pause()}
 // Asides borrow an idle strip. Never queue a timer that could replace a
 // result, outlive its item, or fire after the player changes rooms.
 let glance=null,input='mouse',pressing=false,frozen=false
@@ -452,7 +467,7 @@ for(const name of ['pointermove','pointerdown','pointerup','pointercancel']){
  },true)
 }
 function inspected(){
- if(pressing||v.mode||session.pending||session.path||held||v.voyage||film||document.hidden||document.hasFocus?.()===false)return
+ if(pressing||v.mode||session.pending||session.path||held.length||v.voyage||film||document.hidden||document.hasFocus?.()===false)return
  if(session.selected)return s.world.carried(session.selected)
  if(input==='touch')return
  const button=input==='keyboard'?document.activeElement:$('#rack button:hover')||v.overSprite
@@ -476,7 +491,7 @@ function updateAside(modal){
   glance.shown=true
  }
 }
-function frame(ms){
+function frame(ms,paint=true){
  const dt=previous?Math.min(.1,(ms-previous)/1000):0;previous=ms; t=ms/1000
  if(v.voyage&&t-v.voyage.time>=2.1)v.voyage=null
  const modal=$('dialog[open]')
@@ -490,17 +505,17 @@ function frame(ms){
  }
  updateAside(modal||speech)
  if(speech)session.updateProcesses(dt)
- if(speech&&$('#portrait')){
+ if(paint&&speech&&$('#portrait')){
   drawPortrait($('#portrait').getContext('2d'),s,speech.id,t,v.pendingExchange)
  }
  if(film){
-  if(!document.hidden&&film.tick(dt))showBeat()
-  else drawSequence()
+  if(!document.hidden&&film.tick(dt))showBeat(paint)
+  else if(paint)drawSequence()
  }
  if(v.clippings.length)v.clippings=v.clippings.filter(p=>t-p.start<.43)
  v.swing=session.swingPose
  if(session.face)v.face=session.face
- if(!film)draw(ctx,s,t,v)
+ if(paint&&!film)draw(ctx,s,t,v)
  requestAnimationFrame(frame)
 }
 for(const type of ['pointerdown','keydown'])document.addEventListener?.(type,e=>{if(!e.repeat)v.voyage=null},true)
@@ -529,7 +544,7 @@ function replaceRun(run){
 }
 const passwords=passwordPanel({
  save(){
-  held=''
+  releaseControls()
   session.stop()
   return encodePassword(s)
  },

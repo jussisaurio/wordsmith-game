@@ -29,7 +29,7 @@ function branch(name,code,actions,required=false){
   input=action
   if(input[0]!=='accept')g.declineOffer()
   reply=null
-  const packBefore=g.state.bag.slice()
+  const packBefore=g.state.bag.slice(),itemsBefore=g.state.world.all()
   const before=reviewer&&encodePassword(g.state)
   const bound=bindInventory(g.state,input)
   if(!bound||!drive(g,bound)){
@@ -40,7 +40,7 @@ function branch(name,code,actions,required=false){
   }
   if(!reply)continue
   const route=name+' → '+path(actions.slice(0,index+1))
-  const changes=dialogueChanges(packBefore,g.state.bag,reply)
+  const changes=dialogueChanges(packBefore,g.state.bag,reply,{before:itemsBefore,after:g.state.world})
   if(changes.invalid)issues.add(route+' — '+reply.id+' mismatched handoff '+changes.summary)
   reviewer?.collect(g.state,before,reply,route,[...transcript],changes)
   count++

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {mkdtempSync,rmSync} from 'node:fs'
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {createCanvas,loadImage} from '@napi-rs/canvas'
@@ -38,4 +38,26 @@ test('offline PNG shows conversation, world feedback and film below the clickabl
  const film=await screenshot('film','--state=wedding','begin')
  assert.match(film.text,/Pip .+\nControls: Next/)
  assert.equal(film.bands,2)
+})
+
+test('painting at command boundaries preserves tow hit testing, film frames and pack reports',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'cold-paint-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ function capture(name,actions,paint){
+  const env={...process.env,TMPDIR:dir,TMP:dir,TEMP:dir,WORDSMITH_PAINT_ALL:paint}
+  const run=(...inputs)=>execFileSync(process.execPath,['playtest.js',name+paint,...inputs],{encoding:'utf8',env})
+  const [path,...lines]=run(...actions).split('\n')
+  return {text:lines.join('\n'),png:readFileSync(path),report:JSON.parse(run('--report'))}
+ }
+ for(const [name,actions,expected] of [
+  ['tow',['--state=delivery','click 416 352','click 472 352'],/\*WHEELBARROW/],
+  ['film',['--state=wedding','begin','wait 3.2'],/Groom /]
+ ]){
+  const fast=capture(name,actions,'0'),full=capture(name,actions,'1')
+  assert.match(fast.text,expected)
+  assert.equal(fast.text,full.text)
+  assert.ok(fast.png.equals(full.png),name+' PNG differed')
+  assert.deepEqual(fast.report,full.report)
+  assert.ok(!('fullRefusals' in fast.report))
+ }
 })

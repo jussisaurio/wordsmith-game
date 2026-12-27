@@ -136,3 +136,33 @@ test('distinct subjects can travel together but ambiguous names never select a s
  assert.ok(w.apply([[a,bench(5)]]))
  assert.equal(w.carried('PRINT'),b)
 })
+
+test('restoring ownership replaces instance references, including those from a sibling world',()=>{
+ const first=world(['ROCK']),second=world([])
+ const snapshot=first.snapshot()
+ second.restore(snapshot)
+ first.restore(snapshot)
+ assert.deepEqual(first.snapshot(),second.snapshot())
+ rejected(first,[snapshot.items[0],null])
+ rejected(second,[snapshot.items[0],null])
+ rejected(first,[second.at(bench(0)),pack])
+})
+
+test('creation and restoration own immutable copies of nested ingredients',()=>{
+ const w=world([])
+ const parts=[{word:'HONEY'},{word:'BUTTER CRACKER',parts:[{word:'BUTTER'},{word:'CRACKER'}]}]
+ const commit=w.prepare([['HONEY BUTTER CRACKER',pack,parts]])
+ parts[1].parts[0].word='CAKE'
+ assert.ok(commit())
+ const snapshot=JSON.parse(JSON.stringify(w.snapshot()))
+ assert.equal(snapshot.items[0].parts[1].parts[0].word,'BUTTER')
+ w.restore(snapshot)
+ snapshot.items[0].parts[1].parts[0].word='CAKE'
+ const whole=w.held('HONEY BUTTER CRACKER')
+ assert.equal(whole.parts[1].parts[0].word,'BUTTER')
+ assert.ok(Object.isFrozen(whole.parts[1].parts))
+ assert.ok(Object.isFrozen(whole.parts[1].parts[0]))
+ assert.throws(()=>w.restore(snapshot),/Invalid item/)
+ assert.equal(w.held(whole.id),whole)
+ rejected(w,[whole,null],['HONEY BUTTER CRACKER',pack,parts])
+})

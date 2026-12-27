@@ -8,7 +8,7 @@ export function projection(s){
  const slide=itemAt(s,'cinema','projector')
  if(untintedViews[slide?.subject])return {reel:'station',subject:untintedViews[slide.subject]}
  if(slide?.subject)return {reel:slide.subject==='lighthouse'?'sea':slide.subject,subject:slide.subject}
- return {reel:'station'}
+ return slide?{reel:'station',blank:true}:{reel:'station'}
 }
 const beamIndex=s=>s.beam??0
 export function rotateBeacon({s,f}){

@@ -46,7 +46,7 @@ export const fixtures={
  back:{support:'photoPlate'},
  crank:{beacon:['rocks','ship']},shutter:{camera:true,input:'back'},setting:dining,
  supper:dining,
- projector:{support:'transparency',initialSubject:'monochrome'},
+ projector:{support:'photoPlate',initialSubject:'monochrome',onInstall:'projectionist'},
  cab:{door:true},
  porter:{departure:true},
  gramophone:{phonograph:true},
@@ -80,6 +80,6 @@ export const kitchen={
  grain:mill.product,supply:'BUTTER',input:'BATTER',cookware:'bakeware',product:'CAKE',seconds:2.5
 }
 export const production={mills:[mill],kitchens:[kitchen]}
-export const wedding={room:'island',recipient:'pip',arrival:at(5,5),parking:at(5,7),alternatives:['dessert'],blocked:'There’s already something on the cake stand.',table:sites.island.table,distance:2,line:'My cake! You really did bake it yourself!'}
+export const wedding={finale:true,room:'island',recipient:'pip',arrival:at(5,5),parking:at(5,7),alternatives:['dessert'],blocked:'There’s already something on the cake stand.',table:sites.island.table,distance:2,line:'My cake! You really did bake it yourself!'}
 export const commute={rooms:['inn','square','bakery','quay'],start:sites.inn.bed,end:sites.quay.mate,
  sniff:1.55,rise:.65,stride:.105}

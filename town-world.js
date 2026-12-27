@@ -1,10 +1,44 @@
 // Object identity and ownership. An address is a tile, a fixture slot,
 // the pack, or the inside of a particular instance (never a spelling).
+import {join} from './engine.js'
+
 export const pack='pack'
 export const towing='towing'
 export const square=(room,n)=>'tile:'+room+':'+n
 export const inside=item=>'inside:'+item.id
 export const slot=(room,n,name)=>square(room,n)+':'+name
+
+// A compound owns its seams, never live references to the original items.
+// Snapshot imports and newly composed items cross the same boundary.
+const nonempty=value=>typeof value==='string'&&value.trim().length>0
+function craftNode(input,depth=0){
+ const {word,subject,parts}=input??{}
+ if(!nonempty(word)||subject!=null&&!nonempty(subject))return
+ const node={word}
+ if(subject)node.subject=subject
+ if(parts!=null){
+  if(depth>=32||!Array.isArray(parts)||parts.length!==2)return
+  if(join(parts[0]?.word,parts[1]?.word)!==word)return
+  const left=craftNode(parts[0],depth+1),right=craftNode(parts[1],depth+1)
+  if(!left||!right)return
+  node.parts=Object.freeze([left,right])
+ }
+ return Object.freeze(node)
+}
+
+function itemAt(id,at,input){
+ if(!nonempty(at))return
+ const node=craftNode(input)
+ return node&&Object.freeze({id,at,...node})
+}
+
+// Existing items already own frozen parts. Moving one leaves the tree intact.
+function moveItem(draft,item,at,subject){
+ if(at===null)return draft.delete(item.id)
+ if(!nonempty(at)||subject!=null&&!nonempty(subject))return false
+ draft.set(item.id,Object.freeze({...item,at,...(subject&&{subject})}))
+ return true
+}
 
 // Every address must round-trip without aliases. In particular inside:01
 // must not permit a second, invisible child for owner 1.
@@ -83,10 +117,12 @@ export class World {
  restore({next,items,created,collected}){
   const draft=new Map()
   if(!Number.isSafeInteger(next)||next<1)throw Error('Invalid item sequence')
-  for(const item of items){
-   if(!Number.isSafeInteger(item.id)||item.id<1||item.id>=next||draft.has(item.id)||!item.word?.trim())
-    throw Error('Invalid item')
-   draft.set(item.id,Object.freeze(item))
+  for(const source of items){
+   const {id,at}=source
+   if(!Number.isSafeInteger(id)||id<1||id>=next||draft.has(id))throw Error('Invalid item')
+   const item=itemAt(id,at,source)
+   if(!item)throw Error('Invalid item')
+   draft.set(id,item)
   }
   const slots=indexLocations(draft,this.catalog,this.#report)
   if(!slots)throw Error('Invalid ownership')
@@ -126,17 +162,17 @@ export class World {
   const base=this.#byId
   let next=this.#next
   const draft=new Map(this.#byId),touched=new Set()
-  for(const [ref,at,inputs,exposure] of edits){
-   const create=typeof ref==='string'
-   if(!create&&(!ref||draft.get(ref.id)!==ref||touched.has(ref.id)))return false
-   if(create&&(!ref.trim()||!at))return false
-   const id=create?next++:ref.id,word=create?ref:ref.word
-   const parts=create?inputs:ref.parts
-   const subject=create?exposure:exposure??ref.subject
-   touched.add(id)
-   if(at===null)draft.delete(id)
-   else if(typeof at==='string'&&at.length)draft.set(id,Object.freeze({id,word,at,...(parts&&{parts}),...(subject&&{subject})}))
-   else return false
+  for(const [ref,at,parts,subject] of edits){
+   if(typeof ref==='string'){
+    const item=itemAt(next++,at,{word:ref,parts,subject})
+    if(!item)return false
+    draft.set(item.id,item)
+    touched.add(item.id)
+    continue
+   }
+   if(!ref||base.get(ref.id)!==ref||touched.has(ref.id))return false
+   if(!moveItem(draft,ref,at,subject))return false
+   touched.add(ref.id)
   }
   const slots=indexLocations(draft,this.catalog,this.#report)
   if(!slots)return false

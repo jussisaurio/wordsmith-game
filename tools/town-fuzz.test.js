@@ -142,3 +142,30 @@ test('the shipped pan can bake a wedding cake in either ingredient order',()=>{
   assert.equal(r.g.state.world.at(square(kitchen.room,kitchen.work)).word,'PAN')
  }
 })
+
+test('authored routes stop at missing inputs and unavailable choices without substituting a default',()=>{
+ const wheel=[['tap','WHEELBARROW'],['split','WHEELBARROW']]
+ const path=routeFor(0),kitchen=path.slice(0,path.findIndex(a=>a[2]==='counter'))
+ for(const [setup,action,words] of [
+  [wheel,['pair','WHEEL','BARROW','Bogus'],['WHEEL','BARROW']],
+  [wheel,['use','WHEEL','axle','Bogus'],['WHEEL']],
+  [[...wheel,['use','WHEEL',80]],['collect',80,'BARROW','Bogus'],['WHEEL','BARROW']],
+  [kitchen,['pair','BUTTER','CUP','Bogus'],['BUTTER','CUP']],
+  [[],['drag','WHEELBARROW',80,'Bogus'],['WHEELBARROW']],
+  [wheel,['split','MISSING'],['WHEEL','BARROW']]
+ ]){
+  const actions=[...setup,action,['go','W']]
+  const r=replay(actions)
+  assert.equal(r.issue?.code,'unavailable')
+  assert.match(r.issue.detail,new RegExp('Step '+(setup.length+1)+' unavailable'))
+  const again=replay(r.trace)
+  assert.deepEqual(again.g.state.world.snapshot(),r.g.state.world.snapshot())
+  assert.equal(again.g.state.pos,r.g.state.pos)
+  assert.ok(!r.g.pending)
+  for(const word of words)assert.ok(r.g.state.world.held(word))
+  const mutation=replay(actions,{strict:false})
+  assert.ifError(mutation.issue)
+  assert.deepEqual(mutation.trace.at(-1),['go','W'])
+  for(const word of words)assert.ok(mutation.g.state.world.held(word))
+ }
+})

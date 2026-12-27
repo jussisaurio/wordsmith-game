@@ -120,7 +120,7 @@ function randomAction(g,rng){
  return choose(pool)
 }
 
-function runner(){
+function runner(strict){
  const trace=[],effects=new Set(),rooms=new Set(['mill']),progress=new Set()
  let last
  const g=new TownSession(undefined,event=>{
@@ -140,7 +140,8 @@ function runner(){
   const offer=action[0]==='use'?s.world.carried(action[1].id):null
   const item=s.world.child(offer)||offer
   trace.push(action)
-  if(!drive(g,action)){trace.pop();return false}
+  // Even an unavailable choice can have walked or picked up its source.
+  if(!drive(g,action,strict))return false
   rooms.add(s.room)
   checkTown(s)
   if(s.mill.progress>progressBefore&&![before,s.drive].some(w=>w==='FLYWHEEL'||w==='WATERWHEEL'))
@@ -163,20 +164,25 @@ function runner(){
  return {g,step,trace,effects,rooms,progress}
 }
 
-function execute(program){
- const r=runner()
+function execute(program,strict){
+ const r=runner(strict)
  try{program(r)}
  catch(e){r.issue={code:e.code||'exception',detail:e.message}}
  return r
 }
-export function replay(actions){
- return execute(r=>{for(const a of actions)r.step(a)})
+export function replay(actions,{strict=true}={}){
+ return execute(r=>{
+  for(const [index,a] of actions.entries()){
+   if(!r.step(a)&&strict)fail('unavailable','Step '+(index+1)+' unavailable: '+JSON.stringify(a))
+  }
+ },strict)
 }
+const replayMutation=actions=>replay(actions,{strict:false})
 function shrink(trace,code){
  let best=trace,tries=0
  for(let size=Math.floor(best.length/2);size;size=Math.floor(size/2)){
   for(let i=0;i+size<=best.length&&tries++<120;){
-   const candidate=replay([...best.slice(0,i),...best.slice(i+size)])
+   const candidate=replayMutation([...best.slice(0,i),...best.slice(i+size)])
    if(candidate.issue?.code===code)best=candidate.trace
    else i+=size
   }
@@ -220,7 +226,7 @@ export function fuzzTown({seed=12345,runs=120,steps=24}={}){
     }
 
    }
-  })
+  },base)
   if(base&&!r.issue)stats.baselines++
   if(!base&&r.g.state.ending&&!r.issue)stats.mutationWins++
   for(const name of r.rooms)rooms.add(name)
@@ -238,7 +244,7 @@ export function fuzzTown({seed=12345,runs=120,steps=24}={}){
  for(const issue of failures.values()){
   if(issue.code!=='baseline'){
    issue.trace=shrink(issue.trace,issue.code)
-   issue.detail=replay(issue.trace).issue.detail
+   issue.detail=replayMutation(issue.trace).issue.detail
   }
   stats.findings.push(issue)
  }
@@ -248,7 +254,7 @@ export function fuzzTown({seed=12345,runs=120,steps=24}={}){
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const {values}=parseArgs({options:{seed:{type:'string'},runs:{type:'string'},steps:{type:'string'},replay:{type:'string'},json:{type:'boolean'}}})
  if(values.replay){
-  const r=replay(JSON.parse(readFileSync(values.replay,'utf8')))
+  const r=replayMutation(JSON.parse(readFileSync(values.replay,'utf8')))
   console.log(JSON.stringify({issue:r.issue,room:r.g.state.room,actions:r.trace.length,progress:[...r.progress]}))
   if(r.issue)process.exitCode=1
  }else{

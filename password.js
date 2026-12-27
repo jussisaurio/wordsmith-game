@@ -1,6 +1,6 @@
 import {start} from './town-engine.js'
 import {contains,join} from './engine.js'
-import {shapeAt} from './town-geometry.js'
+import {shapeAt,sites} from './town-geometry.js'
 import {floor,walkable,distance,passageAt,canPlace} from './town-map.js'
 import {commute} from './town-rules.js'
 import {pack,towing,square,slot} from './town-world.js'
@@ -36,7 +36,7 @@ millerPrint gardenerPrint kit vera cocktail barTop valet gramophone mike nellPho
 nell coatHook nedPhoto ned bedside model cutaway posters graves portrait points
 crate tess porter gull crank shutter back cab chef supper board setting
 projectionist projector master regulator first again ready sea idle waiting reception`.split(/\s+/)
-const version='W2.'
+const version='W3.'
 const maxLength=65536
 function check(ok){
  if(!ok)throw Error('Invalid password')
@@ -49,7 +49,7 @@ function crc(bytes,seed=0xffffffff){
  }
  return n>>>0
 }
-const seed=crc(new TextEncoder().encode(version))
+const formatSeed=prefix=>crc(new TextEncoder().encode(prefix))
 
 // Each field has one layout shared by the reader and writer. The reader
 // constructs only these fields, never assigning arbitrary keys to game state.
@@ -128,7 +128,7 @@ function word(io,value){
  check(/^[A-Z]+(?:[ -][A-Z]+)*$/.test(text)&&contains(text))
  return text
 }
-function address(io,value){
+function address(io,value,drop=false){
  const [,r,n,port]=value?.split(':')??[]
  const kind=table([pack,towing,'inside','tile',...ports,'luggage'])(io,
   port?.startsWith('luggage-')?'luggage':port??value?.split(':')[0])
@@ -142,10 +142,13 @@ function address(io,value){
   check(Number.isInteger(cell))
  }else{
   cell=tile(io,Number(n))
-  // Only W2 distinguishes loose drops from named fixtures. Older
-  // coordinates can also refer to valid installed parts and trades.
-  if(!io.writing&&kind==='tile'&&!canPlace(place,cell)&&
-     (!io.legacy||shapeAt(place,cell)?.seat))io.displaced.add(square(place,cell))
+  // W1 also stored installed parts as coordinates. Only move those
+  // coordinates for a new obstruction or a collision with fresh stock.
+  if(drop&&!io.writing&&kind==='tile'&&Object.hasOwn(sites,place)){
+   const shape=shapeAt(place,cell)
+   const blocked=!canPlace(place,cell)&&(!io.legacy||shape?.seat||!shape||!names.includes(shape.id))
+   io.drops.set(square(place,cell),blocked)
+  }
  }
  if(kind==='tile')return square(place,cell)
  const name=kind==='luggage'?'luggage-'+uint(io,Number(port?.slice(8))):kind
@@ -156,14 +159,15 @@ function parts(io,value,parent,depth=0){
  check(depth<32)
  const pair=[0,1].map(i=>{
   const name=word(io,value?.[i].word)
-  return Object.freeze({word:name,parts:parts(io,value?.[i].parts,name,depth+1)})
+  const subject=io.current&&name==='SLIDE'?table(subjects)(io,value?.[i].subject):undefined
+  return Object.freeze({word:name,parts:parts(io,value?.[i].parts,name,depth+1),...(subject&&{subject})})
  })
  check(join(pair[0].word,pair[1].word)===parent)
  return Object.freeze(pair)
 }
 function item(io,value,original){
  const id=original?.id??uint(io,value?.id)
- const name=original?.word??word(io,value?.word),at=address(io,value?.at)
+ const name=original?.word??word(io,value?.word),at=address(io,value?.at,true)
  const subject=name==='SLIDE'?table(subjects)(io,value?.subject):undefined
  const inputs=original?undefined:parts(io,value?.parts,name)
  return {id,word:name,at,...(subject&&{subject}),...(inputs&&{parts:inputs})}
@@ -196,11 +200,11 @@ function ownership(io,world){
  const restored={next:uint(io,next),created:list(word)(io,created),collected:list(word)(io,collected)}
  if(io.writing)return
  check(restored.next>stock.length&&added.every(it=>it.id>stock.length))
- restoreStock(world,stock,initial,added,restored,io.displaced)
+ restoreStock(world,stock,initial,added,restored,io.drops)
 }
 // Apply only the player's edits over the current layout. New sources
 // appear, untouched sources move with the level, and spent ones stay spent.
-function restoreStock(world,stock,changes,added,restored,displaced){
+function restoreStock(world,stock,changes,added,restored,drops){
  const current=world.initial.slice(),retained=[]
  const available=new Map()
  for(const it of current){
@@ -245,10 +249,13 @@ function restoreStock(world,stock,changes,added,restored,displaced){
  }
  const items=current.flatMap((it,i)=>!it?[]:[it===world.initial[i]?it:migrate(it)])
  items.push(...extras,...retained.map(migrate),...added.map(migrate))
- if(displaced.size){
+ if(drops.size){
+  const fresh=new Set([...world.initial,...extras])
+  const stockTiles=new Set(items.filter(it=>fresh.has(it)).map(it=>it.at))
   const occupied=new Set(items.map(it=>it.at))
   for(const it of items){
-   if(!displaced.has(it.at)||world.initial.includes(it))continue
+   if(!drops.has(it.at)||fresh.has(it))continue
+   if(!drops.get(it.at)&&!stockTiles.has(it.at))continue
    const [,room,n]=it.at.split(':')
    const dest=nearbyFloor(room,Number(n),cell=>canPlace(room,cell)&&!occupied.has(square(room,cell)))
    it.at=square(room,dest)
@@ -271,6 +278,32 @@ const story=record({
 const mill=record({angle:real(7),shaft:real(7),speed:real(10),progress:real(1),rotor:word,attempted:bool,latched:bool,tension:real(1)},true)
 const oven=record({baking:real(1),bakeSource:tile,baked:bool},true)
 const fixture=record({drawn:uint,engaged:bool},true)
+// W1 and W2 held one anonymous mill and oven. W3 keys active machines
+// by their working fixture so adding or reordering machines is harmless.
+function machinery(io,{mills,kitchens,millIndex,kitchenIndex}){
+ if(!io.current){
+  const motion=mill(io),baking=oven(io)
+  if(Object.keys(motion).length)Object.assign(mills[0].mill,motion)
+  if(Object.keys(baking).length)Object.assign(kitchens[0],baking)
+  return
+ }
+ function machines(instances,index,key,field,snapshot){
+  const entries=[]
+  if(io.writing)for(const instance of instances){
+   const active=Object.entries(snapshot(instance)).filter(([k,v])=>k==='bakeSource'?v!=null:v)
+   if(active.length)entries.push([instance[key],Object.fromEntries(active)])
+  }
+  const saved=map(address,field)(io,Object.fromEntries(entries))
+  if(io.writing)return
+  for(const [at,values] of Object.entries(saved)){
+   const machine=index.get(at)
+   check(machine?.[key]===at)
+   Object.assign(machine.mill??machine,values)
+  }
+ }
+ machines(mills,millIndex,'input',mill,m=>m.mill)
+ machines(kitchens,kitchenIndex,'work',oven,({baking,bakeSource,baked})=>({baking,bakeSource,baked}))
+}
 // A new actor or prop can occupy a previously valid standing position.
 // Recover locally, never move the player across the map or onto an exit.
 function restorePosition(s,location){
@@ -290,9 +323,7 @@ function state(io,s){
  const flags=story(io,{...s,awake:s.awake||undefined,ending:s.ending??undefined,
   conversations:Object.keys(s.conversations).length?s.conversations:undefined,
   mown:Object.keys(s.mown).length?s.mown:undefined})
- const grinder=s.mill,kitchen=s.production.kitchens[0]
- const motion=mill(io,Object.fromEntries(Object.entries(grinder).filter(([,v])=>v)))
- const baking=oven(io,{baking:kitchen.baking||undefined,bakeSource:kitchen.bakeSource??undefined,baked:kitchen.baked||undefined})
+ machinery(io,s.production)
  const fixtures=map(address,fixture)(io,Object.fromEntries([...s.bindings].filter(([,b])=>b.drawn||b.engaged!=null)))
  ownership(io,s.world)
  if(io.writing)return
@@ -308,8 +339,6 @@ function state(io,s){
  if(flags.sniff)check(flags.sniff.elapsed<flags.sniff.delay&&flags.sniff.delay===commute.sniff)
  for(const cursor of Object.values(flags.conversations??{}))if(cursor.voice)cursor.trip??=undefined
  Object.assign(s,location,flags)
- Object.assign(grinder,motion)
- Object.assign(kitchen,baking)
  for(const [key,value] of Object.entries(fixtures)){
   const binding=s.bindings.get(key)
   check(binding&&(!value.drawn||binding.f.gift)&&(value.engaged==null||binding.f.service))
@@ -321,8 +350,8 @@ function base64(bytes){
 }
 export function encodePassword(s){
  const bytes=[]
- state({bytes,offset:0,writing:true,state:s},s)
- const sum=crc(bytes,seed)
+ state({bytes,offset:0,writing:true,current:true,state:s},s)
+ const sum=crc(bytes,formatSeed(version))
  bytes.push(sum>>>24,(sum>>>16)&255,(sum>>>8)&255,sum&255)
  check(bytes.length<=maxLength*3/4-3)
  return version+base64(bytes)
@@ -330,15 +359,15 @@ export function encodePassword(s){
 export function decodePassword(text,create=start){
  check(typeof text==='string'&&text.length<=maxLength)
  const code=text.replace(/\s/g,'')
- const legacy=code.startsWith('W1.')
- check(legacy||code.startsWith(version))
+ const prefix=code.slice(0,version.length),legacy=prefix==='W1.'
+ check(legacy||prefix==='W2.'||prefix===version)
  const payload=code.slice(version.length)
  const raw=atob(payload.replaceAll('-','+').replaceAll('_','/'))
  const data=Uint8Array.from(raw,c=>c.charCodeAt(0))
  check(data.length>=4&&base64(data)===payload)
  const bytes=data.subarray(0,-4)
- check(crc(bytes,legacy?legacySeed:seed)===new DataView(data.buffer).getUint32(bytes.length))
- const s=create(),io={bytes,offset:0,legacy,state:s,displaced:new Set()}
+ check(crc(bytes,legacy?legacySeed:formatSeed(prefix))===new DataView(data.buffer).getUint32(bytes.length))
+ const s=create(),io={bytes,offset:0,legacy,current:prefix===version,state:s,drops:new Map()}
  state(io,s)
  check(io.offset===bytes.length)
  return s

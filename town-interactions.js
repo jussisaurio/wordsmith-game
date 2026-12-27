@@ -113,9 +113,9 @@ export class TownSession {
   if(result?.lines&&ending===s.ending)effect=null
   this.finish(result,n,effect,duplicate)
  }
- decide(read,perform){
+ decide(read,perform,confirm=false){
   const outcomes=read()
-  if(outcomes.length<=1)return perform(outcomes[0]?.key,operation(outcomes[0]))
+  if(!confirm&&outcomes.length<=1)return perform(outcomes[0]?.key,operation(outcomes[0]))
   this.pending={outcomes,read,perform}
   this.notify({type:'choice'})
  }
@@ -145,12 +145,12 @@ export class TownSession {
   this.selected=this.selected===id?null:id
   this.notify({type:'selection',effect:'select'})
  }
- combine(a,b){
+ combine(a,b,confirm=false){
   this.cancel()
   this.decide(()=>game.pairOutcomes(this.state,a,b),(key,verb)=>{
    const {result,duplicate}=this.state.world.attempt(()=>game.pair(this.state,a,b,key))
    this.finish(result,null,actions[verb]||'place',duplicate)
-  })
+  },confirm)
  }
  separate(id=this.selected){
   if(!id||this.canSwing)return
@@ -165,7 +165,7 @@ export class TownSession {
   if(steps)this.path={steps,target:then?n:null,then}
   else this.finish(false,n)
  }
- target(n,verb,key){
+ target(n,verb,key,confirm=false){
   const s=this.state
   const path=passageAt(s.room,n)
   // A tap walks through an exit. An explicit drop always targets the
@@ -180,14 +180,14 @@ export class TownSession {
   if(verb==='take')return this.take(n)
   this.walk(n,1,()=>{
    const options=()=>key?game.worldOutcomes(s,n,key):[]
-   this.decide(options,(choice,action)=>this.perform(n,choice||verb,key,action))
+   this.decide(options,(choice,action)=>this.perform(n,choice||verb,key,action),confirm)
   })
  }
- collectInto(from,key){this.take(from,{combineWith:key})}
- carry(from,to){this.take(from,{destination:to})}
+ collectInto(from,key,confirm=false){this.take(from,{combineWith:key,confirm})}
+ carry(from,to,confirm=false){this.take(from,{destination:to,confirm})}
  // A world drag starts as the same pickup as a tap or hold. Only continue
  // if the exact item reached the inventory or tow slot.
- take(from,{combineWith,destination}={}){
+ take(from,{combineWith,destination,confirm}={}){
   const s=this.state,id=this.sourceId(from)
   this.cancel()
   this.walk(from,1,()=>{
@@ -195,10 +195,10 @@ export class TownSession {
    if(combineWith!=null&&!s.world.held(combineWith))return this.finish(false,from)
    const result=game.interact(s,from,'take')
    if(result!==false&&!result?.sequence){
-    if(combineWith!=null&&s.world.held(id))return this.combine(id,combineWith)
+    if(combineWith!=null&&s.world.held(id))return this.combine(id,combineWith,confirm)
     if(destination!=null&&s.world.carried(id)){
      this.notify({type:'selection'})
-     return this.target(destination,null,id)
+     return this.target(destination,null,id,confirm)
     }
    }
    this.finish(result,from,'take')
@@ -265,14 +265,15 @@ export class TownSession {
   this.updateProcesses(dt)
   if(this.pending)return
   const s=this.state
-  this.delay-=dt
+  // Carry fractional step time across frames, without banking idle time.
+  this.delay=Math.max(0,this.delay)-dt
   if(this.delay>0||this.swingPose?.progress<sweepEnd)return
   const next=this.step()
   if(next!==undefined){
-   const from=s.pos
-   s.pos=next;this.delay=.116
+   const from=s.pos,duration=.116
+   s.pos=next;this.delay=Math.max(0,this.delay+duration)
    this.face=({1:'right','-1':'left',15:'down','-15':'up'})[next-from]
-   this.notify({type:'step',from,to:next,duration:this.delay})
+   this.notify({type:'step',from,to:next,duration})
   }else if(this.path){
    const {then}=this.path
    this.path=null

@@ -387,28 +387,28 @@ export function token(c,word,t=0,motion,subject){
   r(11,17,11,8,cream);oval(16,21,3,3,'#698421',.5)
   r(14,19,2,2,'#da352a');r(10,14,1,9,white)
   c.restore()
- }else if(word==='PLATE'||word==='GLASS PLATE'){
+ }else if(word==='PLATE'){
   const {oval,r}=brush(c,16,16)
-  const glass=word==='GLASS PLATE'
-  oval(0,2,15,9,ink);oval(0,2,14,8,glass?steel:ice)
-  oval(0,0,15,9,ink);oval(0,0,14,8,glass?silver:white)
-  oval(0,0,12,7,glass?ice:gold);oval(0,0,11,6,glass?steel:white)
-  oval(0,0,9,5,glass?blue:ice);oval(0,1,8,4,glass?steel:silver)
+  oval(0,2,15,9,ink);oval(0,2,14,8,ice)
+  oval(0,0,15,9,ink);oval(0,0,14,8,white)
+  oval(0,0,12,7,gold);oval(0,0,11,6,white)
+  oval(0,0,9,5,ice);oval(0,1,8,4,silver)
   r(-9,-5,6,1,white);r(7,5,4,1,white)
-  if(glass)for(let i=0;i<8;i++)r(1-i,i-3,3,1,silver)
   c.restore()
- }else if(word==='PLATE GLASS'||word==='SLIDE'){
-  const {box,r,oval}=brush(c,0,0)
-  if(word==='SLIDE'){
-   box(1,4,30,24,gold,rust);box(4,7,24,18,white,'#cdcdcd')
+ }else if(word==='GLASS PLATE'||word==='PLATE GLASS'||word==='SLIDE'){
+  const {box,r}=brush(c,0,0)
+  const exposed=word==='SLIDE'
+  box(1,4,30,24,exposed?gold:white,exposed?rust:steel)
+  if(exposed){
+   box(4,7,24,18,white,'#cdcdcd')
    thumbnail(c,subject,6,10)
    for(const a of [2,28])for(const b of [5,25])r(a,b,2,2,cream)
   }else{
-   box(4,2,24,28,white,steel);box(5,3,21,25,silver,'#92dfff80')
+   r(3,6,26,20,ice);r(4,7,24,18,steel)
    for(let i=0;i<16;i++){
-    r(7+i,20-i,1,4,silver);r(7+i,26-i,1,1,white)
+    r(5+i,22-i,3,1,silver);r(11+i,23-i,1,1,white)
    }
-   r(6,4,1,22,silver);r(6,26,19,1,ice)
+   r(5,8,1,12,white);r(6,8,8,1,white);r(18,23,9,1,ice)
   }
   c.restore()
  }else if(word==='WINE'||word==='ONION WINE'){

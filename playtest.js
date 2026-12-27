@@ -1,3 +1,4 @@
+import {playtestDOM} from './playtest-dom.js'
 import {exits,names} from './town-map.js'
 import {center,anchor} from './town-geometry.js'
 // Offline player adapter. Runs the game's actual controller and canvas, with
@@ -8,31 +9,17 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 const args=process.argv.slice(2)
 const report=args.includes('--report')
+const paintAll=process.env.WORDSMITH_PAINT_ALL==='1'
 const [id='player',...actions]=args.filter(a=>a!=='--report')
 if(!/^[a-z0-9_-]+$/i.test(id))throw Error('Use a short alphanumeric session name')
 const prefix=join(tmpdir(),'wordsmith-'+id),log=prefix+'.json'
 if(report&&(!existsSync(log)||actions.length))throw Error('Use --report with an existing session and no new actions')
 const history=existsSync(log)?JSON.parse(readFileSync(log,'utf8')):[]
-const world=createCanvas(480,320)
-const controls=new Map()
-function element(textContent=''){
- return {textContent,style:{},children:[],classList:{add(){}},animate(){},click(){this.onclick?.()},
-  setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
-  open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
-}
-for(const k of ['titlePassword','getCode','passwordPanel','codeForm','codeTitle','code','passwordActions','copyCode','copyLink','codeStatus','closeCode','enterCode','loadGame','gameTitle','swing','scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','leads','chapter','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','advance','cut','cast','vows','conversation','speaker','line','outcome','next','skip','accept']){
- controls.set('#'+k,element(k))
-}
-Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})
-controls.set('#world',world)
-controls.set('#film',createCanvas(480,320))
 if(actions[0]?.startsWith('--state=')&&!history.length)history.push(actions.shift())
 if(history[0]?.startsWith('--state='))globalThis.location={search:'?'+history[0].slice(2)}
-const $=q=>q==='dialog[open]'?[...controls.values()].find(e=>e.open):controls.get(q)
-globalThis.document={querySelector:$,createElement:t=>t==='canvas'?createCanvas(32,32):element()}
-globalThis.OffscreenCanvas=function(w,h){return createCanvas(w,h)}
+const {world,$,document,OffscreenCanvas}=playtestDOM()
 let frame,ms=0
-Object.assign(globalThis,{onkeydown:null,onkeyup:null,onblur:null,requestAnimationFrame:f=>frame=f})
+Object.assign(globalThis,{document,OffscreenCanvas,onkeydown:null,onkeyup:null,onblur:null,requestAnimationFrame:f=>frame=f})
 await import('./town.js')
 const buttons=()=>['words','goal','swing'].map(k=>$('#'+k)).filter(b=>!b.hidden).concat($('#choices').children)
 const words=()=>$('#rack').children
@@ -49,8 +36,14 @@ function inventoryButton(name){
  return matches[0]
 }
 const passages=()=>exits(Object.keys(names).find(room=>names[room]===world['aria-label']))
-function tick(seconds){
- for(let i=0;i<Math.ceil(seconds*10);i++)frame(ms+=100)
+function tick(seconds,paintLast=true){
+ // Keep every simulation step, including fractional key repeats. Paint at
+ // command boundaries so the next pointer event sees the current tow sprite.
+ const end=ms+Math.round(seconds*1000)
+ while(ms<end){
+  ms=Math.min(end,ms+100)
+  frame(ms,paintAll||paintLast&&ms===end)
+ }
 }
 tick(.1)
 function play(action){
@@ -116,8 +109,8 @@ function play(action){
  }else if(verb==='holdkey'){
   const press=repeat=>onkeydown({key:x,repeat,preventDefault(){}})
   press(false)
-  tick(.4)
-  for(let i=0;i<30;i++){press(true);tick(.05)}
+  tick(.4,false)
+  for(let i=0;i<30;i++){press(true);tick(.05,false)}
   onkeyup({key:x})
   tick(.3)
  }else if(verb==='shortcut'){
@@ -139,24 +132,16 @@ function play(action){
  }
 }
 // Review the visible pack after each command, ignoring selection changes.
-// Capture fresh messages so a lingering refusal isn't counted on later clicks.
 function inventoryReport(){
  const pack=()=>new Map(words().map(b=>[b.key,status(b).replace(/^\*/,'')]))
- let speech=$('#speech').textContent,refused=false
- Object.defineProperty($('#speech'),'textContent',{
-  get(){return speech},
-  set(v){speech=v;if(/pockets full/i.test(v))refused=true}
- })
- const result={actions:history.length,pickupsBeforeUse:0,firstUse:null,firstWorldUse:null,peakPack:0,fullRefusals:[],placements:[],events:[]}
+ const result={actions:history.length,pickupsBeforeUse:0,firstUse:null,firstWorldUse:null,peakPack:0,placements:[],events:[]}
  for(const [index,action] of history.entries()){
   const step=index+1,before=pack()
   const rightWord=/^right (?![0-9])/i.test(action)
   const wordClick=!!inventoryButton(action)||/^(?:join$|put in$|icon )/i.test(action)
-  refused=false
   const cursor=play(action)
   const after=pack()
   result.peakPack=Math.max(result.peakPack,after.size)
-  if(refused)result.fullRefusals.push(step)
   const removed=[...before.keys()].filter(w=>!after.has(w))
   const changed=[...after.keys()].filter(w=>after.get(w)!==before.get(w))
   if(!removed.length&&!changed.length)continue

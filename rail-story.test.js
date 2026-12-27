@@ -4,6 +4,9 @@ import {start} from './town-engine.js'
 import {slot,square} from './town-world.js'
 import {depart,junctionExchange,railwayGoal} from './rail-story.js'
 import {TownSession} from './town-interactions.js'
+import {checkpointRoute} from './town-checkpoints.js'
+import {bindInventory,drive} from './tools/town-replay.js'
+import {encodePassword,decodePassword} from './password.js'
 
 function speak(s,id){
  const {lines,cursor}=junctionExchange(s,id)
@@ -128,6 +131,27 @@ test('repairing the train preserves introductions and does not imply departure o
   assert.doesNotMatch(speak(s,id),/whistle|getting on|that pear|that broom|who she married/i)
  }
  assert.equal(s.trips,undefined)
+})
+
+test('pre-wedding conversations do not count as introductions at a repaired Junction',()=>{
+ const game=new TownSession(),s=game.state
+ for(const step of checkpointRoute('loop')){
+  if(step[1]==='porter')break
+  if(s.room==='quay'&&step[1]==='E')assert.ok(drive(game,['tap','mate']))
+  if(step[1]==='table')assert.ok(drive(game,['tap','groom']))
+  assert.ok(drive(game,bindInventory(s,step)),step.join(' '))
+ }
+ assert.ok(drive(game,['go','W']))
+ assert.equal(s.room,'station')
+ for(const id of ['mate','groom'])assert.equal(s.conversations[id].topic,'idle')
+ const resumed=decodePassword(encodePassword(s))
+ for(const id of ['mate','groom']){
+  assert.match(speak(resumed,id),/flash/)
+  assert.equal(resumed.conversations[id].topic,'first')
+  const again=decodePassword(encodePassword(resumed))
+  speak(again,id)
+  assert.equal(again.conversations[id].topic,'ready')
+ }
 })
 
 test('the wedding party remember the flash, not the substitutions that followed it',()=>{

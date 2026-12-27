@@ -1,3 +1,4 @@
+import {createCatalog} from './town-catalog.js'
 import {pack,square} from './town-world.js'
 import {ready} from './town-process.js'
 import test from 'node:test'
@@ -853,3 +854,32 @@ for(const [target,source] of [['PAN','BOWL'],['BOWL','PAN']]){
   check(s)
  })
 }
+
+test('a photograph retains its subject when used as a component',()=>{
+ const s=startTown(undefined,{})
+ assert.ok(s.world.apply([['SLIDE',pack,null,'ship'],['ROCK',pack]]))
+ assert.ok(pair(s,'SLIDE','ROCK'))
+ assert.ok(separate(s,'ROCKSLIDE'))
+ assert.equal(s.world.held('SLIDE').subject,'ship')
+})
+
+test('splitting two bulky components reserves separate landing squares',()=>{
+ const s=startTown(createCatalog({FIRE:{portable:false},WOOD:{portable:false}}),{})
+ assert.ok(s.world.apply([['FIREWOOD',pack]]))
+ assert.ok(separate(s,'FIREWOOD'))
+ const items=s.world.all()
+ assert.deepEqual(items.map(i=>i.word),['FIRE','WOOD'])
+ for(const item of items)assert.match(item.at,/^tile:mill:/)
+ assert.notEqual(items[0].at,items[1].at)
+})
+
+test('a delivery outside the finale leaves the rest of the pack alone',()=>{
+ const order={room:'island',table:sites.island.table,recipient:'pip',distance:1,line:'Thank you.'}
+ const s=startTown(createCatalog({PARCEL:{tags:['tiered']}}),{},{deliveries:[order]})
+ travel(s,order.room,at(5,5))
+ assert.ok(s.world.apply([['PARCEL',pack],['WOOD',pack]]))
+ assert.ok(interact(s,order.table,'use','PARCEL'))
+ assert.equal(tile(s,order.table),'PARCEL')
+ assert.ok(s.world.held('WOOD'))
+ assert.equal(s.ending,null)
+})

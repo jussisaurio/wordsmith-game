@@ -71,6 +71,11 @@ export function railProbes(branch){
   probe(name,...ride,...go('W'),tap('groom'),tap('mate'))
  }
  probe('cinema',tap('projector'),tap('projectionist'))
+ for(const before of [[],[tap('projectionist'),tap('projector')]]){
+  probe('hotel',tap('drinks'),['split','WINEGLASS'],...go('WNE'),tap('cab'),tap('supper'),
+   ['pair','GLASS','PLATE'],...go('WE'),...before,['use','GLASS PLATE','projector'],
+   ...visit('projectionist'),tap('projector'),tap('projectionist'),['use','SLIDE','projector'],tap('projectionist'))
+ }
  probe('lighthouse',...ride,...go('E'),...visit('projectionist'),tap('projectionist'))
  probe('lighthouse',...ride,...go('W'),tap('regulator'),...go('E'),tap('porter'))
  probe('lighthouse',...ride,...go('S'),tap('tess'))

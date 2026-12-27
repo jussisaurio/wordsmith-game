@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {inside,pack,slot,square} from './town-world.js'
 import {start,interact,travel} from './town-engine.js'
 import {sites} from './town-map.js'
-import {advance,kitchenAt,millAt,ready,supplied} from './town-process.js'
+import {advance,kitchenAt,millAt,ready,supplied,transferPlan} from './town-process.js'
 import {kitchen,mill} from './town-rules.js'
 
 function town(stock,spec){
@@ -12,6 +12,24 @@ function town(stock,spec){
  travel(s,'annex',100)
  return s
 }
+
+test('a transfer binds both vessels even when only their contents would move',()=>{
+ for(const moved of ['BOWL','CUP']){
+  const s=start(undefined,{}),w=s.world
+  assert.ok(w.apply([['BOWL',pack],['CUP',pack]]))
+  const bowl=w.held('BOWL'),cup=w.held('CUP')
+  assert.ok(w.apply([['WATER',inside(bowl)]]))
+  const preview=transferPlan(s,bowl,cup)
+  assert.equal(preview.verb,'Pour')
+  assert.ok(w.apply([[w.held(moved),square('inn',33)]]))
+  const before=w.snapshot()
+  assert.equal(preview.commit(),false)
+  assert.equal(transferPlan(s,bowl,cup),undefined)
+  assert.deepEqual(w.snapshot(),before)
+  assert.equal(w.child(bowl).word,'WATER')
+  assert.equal(w.child(cup),undefined)
+ }
+})
 
 test('two identical mill layouts keep separate drives, progress, outlets and events',()=>{
  const second={...mill,room:'annex'}

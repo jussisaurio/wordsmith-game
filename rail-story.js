@@ -173,6 +173,8 @@ export const passengers={
  projectionist:{
   greeting:'Good heavens! You’re in colour all the way round!',
   screening:['The picture’s in colour! I could watch it all day.'],
+  interjectWhen:s=>projection(s).blank,
+  interjection:['Lovely bit of glass. Shame there’s no photograph on it.'],
   empty:['There’s no slide in the projector. You’re watching the old film of Silver Junction.'],
   first:[
    'I put on a lantern show in the tunnel. Gives the passengers a view when the windows go dark.',
@@ -290,6 +292,7 @@ function nextTopic(s,script,last,voice){
  if(script.aligned&&switched(s)&&last.topic!=='aligned')return 'aligned'
  return script.again&&last.topic==='first'?'again':'first'
 }
+export const interjects=(s,id)=>passengers[id]?.interjectWhen?.(s)
 export const shownReaction=(id,word)=>passengers[id]?.shown?.[word]
 export function tradeState(s,id){
  const {stock,wearing}=passengers[id]
@@ -302,12 +305,14 @@ export function junctionExchange(s,id,word){
  const script=passengers[id]
  if(!script)return
  const reaction=shownReaction(id,word)
- const last=s.conversations[id]??{}
  const voice=script.voice??id
+ // Village cursors share the actor ID but have no Junction voice.
+ const prior=s.conversations[id]
+ const last=prior?.voice===voice?prior:{}
  // Seeing the player and having explained a topic are separate facts.
  if(reaction)return {lines:reaction,cursor:script.greeting?{...last,voice}:undefined}
  const blocked=script.blockers&&departureBlocks(s,script.blockers)
- const topic=blocked?.length?'blocked':nextTopic(s,script,last,voice)
+ const topic=interjects(s,id)?'interjection':blocked?.length?'blocked':nextTopic(s,script,last,voice)
  const entry=topic==='blocked'?[...(s.visitedStops?.size?[]:script.blocked),...blocked]:[...script[topic]]
  if(topic==='first'&&script.rusty&&!lubricated(s))entry.push(script.rusty)
  const {changed,supplied}=tradeState(s,id)
@@ -316,7 +321,7 @@ export function junctionExchange(s,id,word){
  if(topic==='first'&&outfit)entry.push(...(changed?[outfit.exchanged]:supplied?[outfit.supplied]:outfit.request))
  if(topic==='again'&&outfit&&!changed)entry.splice(0,entry.length,supplied?outfit.supplied:outfit.repeat)
  const met=Object.values(s.conversations).some(scene=>scene.voice===voice)
- const lines=script.greeting&&!met&&!changed&&!supplied?[script.greeting,...entry]:entry
+ const lines=topic!=='interjection'&&script.greeting&&!met&&!changed&&!supplied?[script.greeting,...entry]:entry
  const cursor={...last,topic,voice,trip:s.trips}
  if(topic==='evidence'||topic==='ready')cursor[topic]=true
  return {lines,cursor,voice:script.voice}

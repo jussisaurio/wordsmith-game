@@ -74,9 +74,14 @@ export function seaside(c,t){
  }
 }
 
-function picture(c,t,{reel,subject}){
+function picture(c,t,{reel,subject,blank}){
  c.save()
  const {x,y,w,h}=cinemaScreen
+ if(blank){
+  c.fillStyle='#fff';c.fillRect(x,y,w,h)
+  c.restore()
+  return
+ }
  c.beginPath();c.rect(x,y,w,h);c.clip()
  c.fillStyle=ink;c.fillRect(120,15,240,127)
  c.translate(120,0);c.scale(.5,.5)

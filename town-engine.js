@@ -1,11 +1,11 @@
 import {canWordcraft} from './wedding-cast.js'
 import {rotateBeacon,photograph,untintedViews} from './railway-photo.js'
-import {depart,departureOffer,shownReaction} from './rail-story.js'
+import {depart,departureOffer,shownReaction,interjects} from './rail-story.js'
 import {transcribe,homophone} from './gramophone.js'
 import {plan,result,options,describe,choose} from './town-interaction-plans.js'
 import {join,splits} from './engine.js'
-import {at,exits,names,sites,sources,floor,canPlace,distance} from './town-map.js'
-import {dialogue,reaction,failedOffer,talk,resolveTalk,joke,isSpeaker} from './town-lines.js'
+import {route,at,exits,names,sites,sources,floor,canPlace,distance} from './town-map.js'
+import {dialogue,reaction,failedOffer,resolveTalk,joke,isSpeaker} from './town-lines.js'
 import {World,pack,towing,inside,square,slot} from './town-world.js'
 import * as catalog from './town-catalog.js'
 import {fixtures,commute,wedding} from './town-rules.js'
@@ -37,7 +37,7 @@ export function possibleJoins(a,b){
 export const combination=(a,b)=>possibleJoins(a,b)[0]??null
 function composed(word,at,a,b){
  const parts=join(a.word,b.word)===word?[a,b]:[b,a]
- return [word,at,Object.freeze(parts.map(item=>Object.freeze({word:item.word,parts:item.parts})))]
+ return [word,at,parts]
 }
 export function travel(s,to,pos){s.room=to;s.pos=pos}
 const binding=(s,n,room=s.room)=>s.bindings.get(square(room,n))
@@ -64,7 +64,7 @@ function settle(s,commit){
 function free(s,origin=s.pos,avoid=[],radius=Infinity){
  const candidates=[]
  for(let n=0;n<150;n++){
-  if(n!==s.pos&&distance(n,origin)<radius&&!avoid.includes(n)&&!tile(s,n)&&floor(s.room,n)&&canPlace(s.room,n))candidates.push(n)
+  if(n!==s.pos&&distance(n,origin)<radius&&!avoid.includes(square(s.room,n))&&!tile(s,n)&&floor(s.room,n)&&canPlace(s.room,n))candidates.push(n)
  }
  const nearest=candidates.sort((a,b)=>distance(a,origin)-distance(b,origin))[0]
  return nearest===undefined?null:square(s.room,nearest)
@@ -77,9 +77,15 @@ function splitEdits(s,a){
  if(!a||s.world.child(a))return false
  const parts=splitParts(a)
  if(!parts)return false
- const edits=parts.map((word,i)=>[word,s.world.catalog.props(word).portable?pack:free(s),a.parts?.[i].parts])
- if(edits.some(([,dest])=>!dest))return false
- return [[a,null],...edits]
+ const edits=[[a,null]],reserved=[]
+ for(const [i,word] of parts.entries()){
+  const part=a.parts?.[i]
+  const dest=s.world.catalog.props(word).portable?pack:free(s,s.pos,reserved)
+  if(!dest)return false
+  if(dest!==pack)reserved.push(dest)
+  edits.push([word,dest,part?.parts,part?.subject])
+ }
+ return edits
 }
 function split(s,a){
  const edits=splitEdits(s,a)
@@ -108,7 +114,7 @@ function alternativeOffer(ctx,order,gift){
  // Placing an item succeeds independently of the recipient accepting it.
  return (n===order.table&&placement(ctx,decline))||plan(s,'Show',null,decline)
 }
-function stowWeddingLuggage(s,room,table,moves){
+function stowLuggage(s,room,table,moves){
  // The wedding changes who we control. Stow the old pack and clear
  // portable barriers while setting up, before pickups become unavailable.
  for(const item of s.world.all()){
@@ -117,29 +123,43 @@ function stowWeddingLuggage(s,room,table,moves){
    moves.push([item,slot(room,table,'luggage-'+item.id)])
  }
 }
+// A deliberate offer takes precedence over a suitable object nearby.
+function offeredItem({s,f,held},{room,table,recipient,distance}){
+ const source=held??s.world.at(towing)
+ if(source)return material(s,source)
+ for(const n of [table,s.sites[room][recipient]]){
+  const local=nearby(s,room,n,f.receive,distance+1)
+  if(local!=null)return material(s,tileItem(s,local,room))
+ }
+}
+function deliveryMoves(s,order,gift){
+ const {room,table,arrival}=order
+ const cart=s.world.at(towing)
+ const moves=[[gift,square(room,table)]]
+ if(cart&&s.world.child(cart)===gift){
+  const parking=free(s,order.parking,[square(room,arrival),square(room,table)])
+  if(!parking)return
+  moves.push([cart,parking])
+ }
+ if(order.finale)stowLuggage(s,room,table,moves)
+ return moves
+}
 function delivery(ctx){
- const {s,n,f,held}=ctx
+ const {s,n,f}=ctx
  const order=s.deliveries.find(d=>d.room===s.room&&(d.table===n||s.sites[d.room][d.recipient]===n))
  if(!order||s.ending)return
- const {room,table,recipient,distance}=order
- const cart=held&&held.at!==towing?null:s.world.at(towing)
- const local=nearby(s,room,table,f.receive,distance+1)??nearby(s,room,s.sites[room][recipient],f.receive,distance+1)
- const gift=material(s,cart||held||tileItem(s,local,room))
+ const {room,table,recipient}=order
+ const gift=offeredItem(ctx,order)
  if(!gift)return
  if(!s.world.catalog.has(gift.word,f.receive))return alternativeOffer(ctx,order,gift)
  const occupied=tileItem(s,table,room)
  if(occupied&&occupied!==gift){
   return plan(s,'Talk',null,()=>failedOffer(recipient,gift.word,'blocked',order.blocked))
  }
- const moves=[[gift,square(room,table)]]
- if(cart){
-  const parking=free(s,order.parking,[order.arrival,table])
-  if(!parking)return
-  moves.push([cart,parking])
- }
- stowWeddingLuggage(s,room,table,moves)
+ const moves=deliveryMoves(s,order,gift)
+ if(!moves)return
  return plan(s,'Give',moves,()=>{
-  s.ending=gift.word
+  if(order.finale)s.ending=gift.word
   if(order.arrival!=null&&floor(room,order.arrival)&&!tile(s,order.arrival))s.pos=order.arrival
   return dialogue(recipient,order.line)
  })
@@ -155,12 +175,13 @@ function inCirculation(s,word){
 }
 // Preview, hold, drag and commit use the same validated ownership move.
 // A guard, a locked machine or a conflicting item in the pack can all veto it.
+const carryLocation=(s,item)=>heavy(s,s.world.child(item))?towing:pack
 function pickupPlan(s,n){
  const {f,item:top}=target(s,n)
  if(!canWordcraft(s)||f.handover||locked({s,n,f})||f.guard&&!beeTarget(s,n))return
  const item=outletItem(s,n)??top??installedParts(s.world,s.room,n,f.ports??[]).at(-1)
  if(!item)return
- const dest=heavy(s,s.world.child(item))?towing:pack
+ const dest=carryLocation(s,item)
  const action=plan(s,'take',[[item,dest]],()=>{
   if(f.mount)syncRotor(s,n)
   return dest===pack?item.word:''
@@ -212,15 +233,9 @@ function mount({s,addr,n,item,held}){
  if(!fitsAxle(held.word))return
  return plan(s,'Mount',[[held,addr]],()=>{syncRotor(s,n);return ''})
 }
-function transfer(s,from,to,verb){
- const move=transferPlan(s,from,to)
- if(!move)return
- const preview={...result(to.word,move.product),operation:move.verb}
- return plan(s,verb??move.verb,move.edits,()=>move.verb==='Mix'?move.product:preview.label,preview)
-}
 function receive(s,n,held,verb){
  const dest=square(s.room,n),item=s.world.at(dest)
- if(item)return transfer(s,held,item,verb)
+ if(item)return transferPlan(s,held,item,verb)
  return plan(s,verb,[[material(s,held),dest]])
 }
 function recipient({s,f,held,id}){
@@ -241,7 +256,7 @@ function recipient({s,f,held,id}){
 function dispense({s,n,f,held,addr}){
  const storage=f.outlet?slot(s.room,n,f.outlet):addr
  const supply=s.world.at(storage)
- if(supply)return transfer(s,supply,held,'Transfer')
+ if(supply)return transferPlan(s,supply,held,'Transfer')
  const offered=material(s,held)
  if(f.outlet&&offered!==held)return
  if(offered.word===(f.reservoir||f.material))return plan(s,'Transfer',[[offered,storage]])
@@ -295,7 +310,7 @@ function crossing({s,n,f}){
 function passage({s,f,n}){
  const gate=exits(s.room).find(e=>e.fixture&&e.n===n)
  if(!gate)return
- if(!s.crewReady)return plan(s,'Talk',null,()=>talk(s,f.speaker))
+ if(!s.crewReady)return plan(s,'Talk',null,()=>converse(s,f.speaker))
  // The vessel and all its occupied stations move in a single transaction.
  // Children stay attached by instance ID, even on the return trip.
  const moves=[]
@@ -409,8 +424,8 @@ function tint(s,slide,pigment){
 }
 function pairActions(s,a,b,where,allowJoin=true){
  if(a===b)return options()
- return options(tint(s,a,b),tint(s,b,a),...(allowJoin?joins(s,a,b,where):[]),transfer(s,a,b),
-  where===pack?transfer(s,b,a):null)
+ return options(tint(s,a,b),tint(s,b,a),...(allowJoin?joins(s,a,b,where):[]),transferPlan(s,a,b),
+  where===pack?transferPlan(s,b,a):null)
 }
 function service({s,n,f,held}){
  const target=slot(s.room,n,'service')
@@ -502,7 +517,7 @@ function fixtureActions(ctx){
  if(actions?.size)return actions
  const speaker=isSpeaker(id)?id:shownReaction(f.attendant,held.word)&&f.attendant
  if(speaker)return options(plan(s,'Show',null,()=>converse(s,speaker,held.word)))
- if(f.surface&&held.at!==towing)return
+ if(f.surface&&carryLocation(s,held)!==towing)return
  // A dedicated fixture consumes the attempt even when its role rejects it.
  // Its contents cannot be edited behind the fixture's back.
  return actions
@@ -519,9 +534,11 @@ function directActions(ctx){
  return actions
 }
 function installed({s,f,addr}){
+ if(f.onInstall&&interjects(s,f.onInstall))return converse(s,f.onInstall)
  if(f.stall&&driveState(s,addr)==='stalled')return {motion:f.stall}
  return ''
 }
+const surface=({s,f,id,n})=>f.surface||!id&&canPlace(s.room,n)
 function placement(ctx,after){
  const {s,item,f,held,addr,id,n}=ctx
  if(f.support&&supported(s,f,held)){
@@ -529,13 +546,13 @@ function placement(ctx,after){
   if(item)edits.push([item,pack])
   return plan(s,item?'Swap':'Place',edits,()=>installed(ctx),result(held.word,s.world.child(held)?.word))
  }
- if(item||!(f.surface||!id&&canPlace(s.room,n)))return
+ if(item||!surface(ctx))return
  const order=s.deliveries.find(d=>d.room===s.room&&d.table===n)
  return plan(s,'Place',[[held,addr]],after??(order?()=>reaction(order.recipient,held.word):null))
 }
 function worldActions(ctx){
  const {s,n,item,held,f}=ctx
- if(held.at===towing&&!f.receive&&!f.passage){
+ if(carryLocation(s,held)===towing&&!f.receive&&!f.passage){
   const parking=f.parking||floor(s.room,n)
   return parking?options(placement(ctx)):options()
  }
@@ -550,6 +567,24 @@ function worldActions(ctx){
 export function worldOutcomes(s,n,w){
  const ctx=target(s,n,w)
  return !ctx.held||locked(ctx)?[]:describe(worldActions(ctx))
+}
+// A scene drag has a validated pickup source but is not yet in the pack.
+// Preview only a placement on this square, never a proxy's remote target.
+export function canPreviewPlacement(s,n,key){
+ const ctx=target(s,n,key)
+ if(ctx.item||!(surface(ctx)||ctx.f.support)||locked(ctx))return false
+ if(!ctx.held){
+  const item=s.world.byId(key)
+  if(!item||!item.at.startsWith('tile:'+s.room+':'))return false
+  const from=Number(item.at.split(':')[2])
+  if(pickup(s,from)!==item)return false
+  const path=route(s.room,s.pos,from,1,s.world)
+  if(!path)return false
+  // The pickup walk may put the player on the proposed drop square.
+  if(path.length)ctx.s=Object.assign(Object.create(s),{pos:path.at(-1)})
+  ctx.held=item
+ }
+ return worldActions(ctx).has('Place')
 }
 export const choices=(s,n,w)=>worldOutcomes(s,n,w).map(o=>o.key)
 function inventoryActions(s,a,b){

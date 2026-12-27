@@ -4,7 +4,7 @@ import {loadSize,vessel} from './vessels.js'
 // inherit the capabilities of their parts (e.g. FIREWOOD is fuel).
 const facts={
  'GLASS PLATE':{tags:['photoPlate']},'PLATE GLASS':{tags:['photoPlate']},
- SLIDE:{tags:['transparency','photoPlate']},
+ SLIDE:{tags:['photoPlate']},
  'OIL PRESS':{tags:['screwPress']},
  PRESS:{tags:['screwPress']},WINEPRESS:{tags:['screwPress']},
  ROSE:{extract:{product:'DYE'},tags:['pigmented']},

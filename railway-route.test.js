@@ -52,7 +52,11 @@ test('loose items can join on the nightstand',()=>{
 for(const plate of ['GLASS PLATE','PLATE GLASS'])
 test('the pier retains the '+plate+' and beacon setting across return trips',()=>{
  const s=checkpoint('colour'),arrivals=[]
- const game=new TownSession(s,e=>{if(e.result?.pier)arrivals.push(e.result.pier)})
+ let remark
+ const game=new TownSession(s,e=>{
+  if(e.result?.pier)arrivals.push(e.result.pier)
+  if(e.result?.id==='projectionist')remark=e.result.lines
+ })
  function run(...actions){
   for(const input of actions){
    const action=bindInventory(s,input)
@@ -65,7 +69,10 @@ test('the pier retains the '+plate+' and beacon setting across return trips',()=
  game.resolve(game.outcomes.find(o=>o.word===plate).key)
  const blank=s.world.held(plate)
  run(['go','W'],['go','E'],['use',plate,'projector'])
- assert.equal(projection(s).reel,'station')
+ assert.deepEqual(projection(s),{reel:'station',blank:true})
+ assert.deepEqual(remark,['Lovely bit of glass. Shame there’s no photograph on it.'])
+ assert.equal(s.world.held('SLIDE').subject,'monochrome')
+ run(['use','SLIDE','projector'])
  assert.equal(s.world.held(plate).id,blank.id)
  run(['use','DYE','projector'],['go','W'],['tap','porter'],['accept'])
  assert.equal(s.room,'coast')

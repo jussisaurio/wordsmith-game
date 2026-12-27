@@ -1,4 +1,4 @@
-import {clockTower,distantLight,expressPoster} from './landmark-art.js'
+import {clockTower,expressPoster} from './landmark-art.js'
 // Fixed 15 × 10 scenes. Bake the varied leaves, stones and roof tiles once.
 const cache=new Map()
 const ink='#241d31',oak='#713634',bark='#512834',copper='#ac5835',apricot='#e99246',
@@ -218,9 +218,6 @@ export function water(c,t,offset=0){
 // in the same deck coordinates at both landings and in transit.
 export function ferry(c,t,x,offset=x===0?800:0){
  const {r,box,line,disc,glow}=brush(c)
- const light=Math.round(346-330*offset/800)
- distantLight(c,light,40)
- clockTower(c,light+32,44,true)
  c.save();c.translate(x,0)
  const wheel=(a,b,radius,phase)=>{
   disc(a,b,radius+2,ink);disc(a,b,radius,honey);disc(a,b,radius-2,bark)
@@ -285,6 +282,7 @@ export function riverside(c,room,t=0,powered=false,boatHere=false){
    if(x<420&&y>117&&y<205)continue
    r(x,y,3+i%11,1,i%3?'#8cdbc9a6':'#ffe094bc')
   }
+  clockTower(c,378,44,true)
   if(boatHere)ferry(c,t,352)
  }else{
   for(let i=0;i<16;i++){

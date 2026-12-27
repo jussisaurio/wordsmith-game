@@ -10,6 +10,18 @@ import {bindInventory,drive} from './tools/town-replay.js'
 import {pantsRoute} from './tools/town-paths.js'
 import {encodePassword,decodePassword} from './password.js'
 
+test('attempting the crossing records the same first mate reminder as asking the skipper',()=>{
+ for(const action of [['go','E'],['tap','skipper']]){
+  const game=new TownSession(),s=game.state
+  assert.ok(drive(game,['go','E']))
+  assert.doesNotMatch(goalReminder(s).notes.join(' '),/first mate/)
+  assert.ok(drive(game,action))
+  assert.equal(s.room,'quay')
+  assert.match(goalReminder(s).notes.join(' '),/first mate/)
+  assert.deepEqual(goalReminder(decodePassword(encodePassword(s))),goalReminder(s))
+ }
+})
+
 test('hotel reminders follow meetings and actual exchanges, including a password resume',()=>{
  const game=new TownSession(checkpoint('bar')),s=game.state
  const notes=()=>goalReminder(s).notes.join(' ')

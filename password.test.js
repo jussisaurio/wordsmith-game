@@ -1,8 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {start,tileItem} from './town-engine.js'
+import {start,tileItem,advance} from './town-engine.js'
 import {TownSession} from './town-interactions.js'
-import {pack,inside} from './town-world.js'
+import {mill,kitchen} from './town-rules.js'
+import {journal} from './town-journal.js'
+import {pack,inside,slot,square} from './town-world.js'
 import {checkpoint} from './town-checkpoints.js'
 import {bindInventory,drive} from './tools/town-replay.js'
 import {routeFor,cinemaRoute} from './tools/town-paths.js'
@@ -70,7 +72,7 @@ test('a nested craft, a loaded vessel and separate slides retain their identitie
 test('corrupt, oversized and truncated codes fail without changing the current run',()=>{
  const s=start(),code=encodePassword(s)
  assert.deepEqual(decodePassword(' '+code.slice(0,7)+'\n'+code.slice(7)),s)
- for(const bad of [null,'','W3.'+code.slice(3),'W1.'+'a'.repeat(65536),code.slice(0,-1),code+'A']){
+ for(const bad of [null,'','W4.'+code.slice(3),'W2.'+code.slice(3),'W1.'+'a'.repeat(65536),code.slice(0,-1),code+'A']){
   assert.throws(()=>decodePassword(bad))
  }
  for(let i=0;i<code.length;i++){
@@ -96,7 +98,7 @@ test('published W1 codes keep their identifier indices across cast edits',()=>{
  const code='W1.A0MEAQ4DQgAAAAAAABQAAJT43G4'
  const s=decodePassword(code)
  assert.equal(s.room,'mill')
- assert.match(encodePassword(s),/^W2\./)
+ assert.match(encodePassword(s),/^W3\./)
 })
 
 test('edits follow sources across room reordering, additions, removals and relocated pickups',()=>{
@@ -165,4 +167,65 @@ test('saved floor drops stay reachable when a seat replaces their tile',()=>{
  assert.equal(s.world.at('tile:freight:80').word,'EGG')
  assert.equal(s.world.at('tile:freight:96').word,'OLIVE')
  roundTrip(s)
+})
+
+test('historical hotel drops survive the new drinks table and bartender',()=>{
+ // OLIVE dropped on the old floor in e0991b2 (W1) and a2f7d5e (W2).
+ for(const code of ['W1.A2EAAAAAAR8DDW0AFAAAyWGaAw','W2.A2EAAAAAAQEfAw0AbQAUAADNGog7',
+                    'W1.A2EAAAAAAR8DDV4AFAAAL-BYVQ','W2.A2EAAAAAAQEfAw0AXgAUAAArm0pt']){
+  const s=decodePassword(code)
+  assert.equal(tileItem(s,109,'veniceEast').word,'WINEGLASS')
+  assert.ok(['tile:veniceEast:110','tile:veniceEast:95'].includes(s.world.all().find(it=>it.word==='OLIVE').at))
+  roundTrip(s)
+ }
+})
+
+test('a completed W2 mill stays completed after collecting its output',()=>{
+ const s=decodePassword('W2.A2EA3wEAQBK0HAZm8XAAQBfWF1qrHogAQBgAAAAAAAABSAEBAAAAEzRBQiYxDzZKCUsdAAlFR0dQTEFOVFNTYmVQV1haAAIUSAMDAQwAFSIEAwENABYCSCIAzOVlcQ')
+ assert.ok(s.milled)
+ assert.ok(s.world.apply([[s.world.at(s.production.mills[0].storage),pack]]))
+ advance(s,8)
+ assert.equal(s.bin.amount,0)
+ roundTrip(s)
+})
+
+test('a photographic subject survives inside a crafted word',()=>{
+ const s=start()
+ assert.ok(s.world.apply([['ROCK',pack],['SLIDE',pack,null,'ship']]))
+ assert.ok(drive(new TownSession(s),bindInventory(s,['pair','ROCK','SLIDE'])))
+ const t=roundTrip(s)
+ assert.ok(drive(new TownSession(t),bindInventory(t,['split','ROCKSLIDE'])))
+ assert.equal(t.world.held('SLIDE').subject,'ship')
+})
+
+test('a shared checkpoint imports discoveries into the current chapter journal',()=>{
+ const s=decodePassword(encodePassword(checkpoint('spring')))
+ let data='[]'
+ const storage={getItem:()=>data,setItem:(key,value)=>{data=value}}
+ journal(storage).observe(s)
+ const book=journal(storage)
+ assert.deepEqual(book.read().words,[])
+ book.visit(s.room)
+ assert.ok(book.read().words.includes('CLOCK'))
+})
+
+test('production follows each fixture across a change in machine order',()=>{
+ const grinder={...mill,room:'square'},stove={...kitchen,room:'inn',seconds:16}
+ const layout={mill:{},bakery:{},square:{[grinder.input]:'WATERWHEEL'},inn:{[stove.work]:'PAN'}}
+ const sites={...start().sites,square:{axle:grinder.input,chute:grinder.outlet},inn:{oven:stove.work,output:stove.output}}
+ const create=(mills,kitchens)=>start(undefined,layout,{sites,production:{mills,kitchens}})
+ const s=create([mill,grinder],[kitchen,stove])
+ const pan=s.world.at(square(stove.room,stove.work))
+ assert.ok(s.world.apply([['BATTER',inside(pan)],['WOOD',slot(stove.room,stove.work,'fuel')],
+  ['FIRE',slot(stove.room,stove.work,'ignition')]]))
+ advance(s,8)
+ const t=decodePassword(encodePassword(s),()=>create([grinder,mill],[stove,kitchen]))
+ assert.ok(t.milled)
+ assert.equal(t.baking,.5)
+ assert.equal(t.production.mills[1].milled,false)
+ assert.equal(t.production.kitchens[1].baking,0)
+ assert.ok(t.world.apply([[t.world.at(t.production.mills[0].storage),pack]]))
+ advance(t,8)
+ assert.equal(t.bin.amount,0)
+ assert.equal(t.world.at(t.production.kitchens[0].output).word,'CAKE')
 })

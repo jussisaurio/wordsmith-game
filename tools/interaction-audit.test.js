@@ -1,3 +1,4 @@
+import {parseSync} from 'vite'
 import {test} from 'node:test'
 import {spawnSync} from 'node:child_process'
 import {readFileSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs'
@@ -73,11 +74,36 @@ test('town engine follows the interaction boundaries',()=>{
  assert.equal(errors.length,0,errors.map(format).join('\n'))
 })
 
-test('browser code dispatches commands and the simulation has no browser dependency',()=>{
- const read=name=>readFileSync(new URL('../'+name+'.js',import.meta.url),'utf8')
- for(const name of ['town-engine','town-interactions','town-process','town-world','town-rules']){
-  assert.doesNotMatch(read(name),/\b(document|window|requestAnimationFrame|HTMLElement)\b|from ['"].*(town-view|town-gestures|town-art)\.js/,name)
+test('the entire gameplay dependency graph stays headless and acyclic',()=>{
+ const browser=new Set(['document','window','requestAnimationFrame','HTMLElement','OffscreenCanvas','AudioContext'])
+ const checked=new Set()
+ function visit(file,parents=[]){
+  const path=[...parents,file]
+  const trace=path.map(f=>f.pathname.split('/').at(-1)).join(' → ')
+  assert.ok(!parents.some(f=>f.href===file.href),trace)
+  if(checked.has(file.href))return
+  checked.add(file.href)
+  assert.doesNotMatch(file.pathname,/\/(?:town|town-view|town-gestures|[^/]+-art)\.js$/,trace)
+  // Generated dictionary data is several megabytes of literal strings.
+  if(file.pathname.endsWith('/lexicon/wordnet.js'))return
+  const {program,module}=parseSync(file.pathname,readFileSync(file,'utf8'))
+  function inspectNode(node){
+   if(!node||typeof node!=='object')return
+   if(node.type==='Identifier'&&browser.has(node.name))assert.fail(trace+' references '+node.name)
+   for(const child of Object.values(node))inspectNode(child)
+  }
+  inspectNode(program)
+  const exports=module.staticExports.flatMap(e=>e.entries)
+  for(const entry of [...module.staticImports,...exports]){
+   const dependency=entry.moduleRequest?.value
+   if(dependency?.startsWith('.'))visit(new URL(dependency,file),path)
+  }
  }
+ for(const root of ['town-interactions','town-goals','password'])visit(new URL('../'+root+'.js',import.meta.url))
+})
+
+test('browser code dispatches commands without directly mutating the simulation',()=>{
+ const read=name=>readFileSync(new URL('../'+name+'.js',import.meta.url),'utf8')
  for(const name of ['town','town-view','town-gestures']){
   assert.doesNotMatch(read(name),/\bs\.\w+\s*=(?!=)|\.world\.apply\(|from ['"].*(town-rules|town-world|town-process)\.js/,name)
  }

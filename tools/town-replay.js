@@ -25,9 +25,12 @@ export function bindInventory(s,input){
  }
  return action
 }
-export function drive(g,[op,a,b,choice]){
+export function drive(g,[op,a,b,choice],strict=true){
  const s=g.state,cell=n=>typeof n==='object'?undefined:address(s,n)
  const x=cell(a),y=cell(b)
+ // Check a key at arrival, even when the session would auto-commit the sole option.
+ const confirm=choice!=null
+ if(confirm&&!['pair','use','drag','collect'].includes(op))return false
  switch(op){
   case 'accept':if(!g.acceptOffer())return false;break
   case 'go':if(!exits(s.room).some(e=>e.d===a))return false
@@ -38,16 +41,16 @@ export function drive(g,[op,a,b,choice]){
   case 'split':g.separate(a.id);break
   case 'pair':
    if(a.id===b.id)return false
-   g.combine(a.id,b.id);break
+   g.combine(a.id,b.id,confirm);break
   case 'use':
    if(y==null)return false
-   g.target(y,null,a.id);break
+   g.target(y,null,a.id,confirm);break
   case 'drag':
    if(x==null||y==null||x===y||!g.source(x))return false
-   g.carry(x,y);break
+   g.carry(x,y,confirm);break
   case 'collect':
    if(x==null||!g.source(x))return false
-   g.collectInto(x,b.id);break
+   g.collectInto(x,b.id,confirm);break
   case 'wait':
    if(!Number.isFinite(a)||a<0||a>30)throw Error('Invalid wait')
    for(let i=0;i<Math.round(a*10);i++)g.tick(.1)
@@ -56,9 +59,8 @@ export function drive(g,[op,a,b,choice]){
  }
  for(let ticks=0;g.path&&ticks<160;ticks++)g.tick(.1)
  if(g.path)throw Object.assign(new Error('Player never arrived'),{code:'movement'})
- if(g.pending){
-  if(choice&&!g.options.includes(choice)){g.cancel();return true}
-  g.resolve(choice||g.options[0])
- }
+ // Mutation traces retain walking and elapsed time before cancellation.
+ if(confirm&&!g.options.includes(choice)){g.cancel();return !strict}
+ if(g.pending)g.resolve(choice??g.options[0])
  return true
 }
