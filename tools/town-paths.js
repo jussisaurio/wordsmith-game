@@ -1,10 +1,17 @@
 // Inputs are player operations. No teleportation, item injection or stage flags.
 // A baseline is also a source of reachable intermediate states for mutations.
+export function cloakRoute(){
+ return [
+  ['tap','valet'],['split','TROUSER PRESS'],['go','E'],['go','E'],
+  ['use','TROUSER','ned'],['go','W'],['go','W']
+ ]
+}
+
 export function cinemaRoute(){
  return [
   ['go','W'],['go','S'],['go','W'],['tap','studio'],['tap','lightTable'],
-  ['tap','groom'],['go','S'],['go','E'],['tap','valet'],['split','TROUSER PRESS'],
-  ['use','PRESS','bedside'],['use','ROSE','bedside'],['go','W'],['go','N'],
+  ['tap','groom'],['go','S'],['go','W'],...cloakRoute(),['use','CLOAK','gramophone'],
+  ['use','PRESS',96],['use','ROSE',96],['go','E'],['go','N'],
   ['go','E'],['go','E'],['use','DYE','projector']
  ]
 }

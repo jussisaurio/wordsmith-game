@@ -45,7 +45,7 @@ test('the wall photos are clickable only at the frames, not on the furnishings b
 })
 
 test('only taps cross exits, even when the dragged item matches the selection',()=>{
- for(const n of [at(14,5),at(0,5)])for(const selected of [true,false]){
+ for(const n of [at(14,5),at(7,9)])for(const selected of [true,false]){
   const s=start(),g=new TownSession(s)
   travel(s,'station',at(7,5))
   assert.ok(s.world.apply([['WINEGLASS',pack]]))
@@ -58,7 +58,7 @@ test('only taps cross exits, even when the dragged item matches the selection',(
   g.select(id)
   g.target(n)
   for(let i=0;i<60&&g.path;i++)g.tick(.13)
-  assert.equal(s.room,n===at(14,5)?'works':'office')
+  assert.equal(s.room,n===at(14,5)?'works':'boulevard')
  }
 })
 

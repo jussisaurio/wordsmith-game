@@ -36,14 +36,14 @@ const cast={
  crowd:{skin:fair,hair:dark,coat:[wine,'#bd5565',peach],width:16}
 }
 export const person=pixelSprite(personPixels)
-function personPixels(c,kind,t=0,talking=false,after=false){
+function personPixels(c,kind,t=0,talking=false,after=false,costume){
  if(kind==='photographer')return photographer(c,t,talking)
  const prop=replacement(kind,after)
  if(prop==='PEAR')return pear(c)
  if(prop==='BROOM')return broom(c)
- guest(c,kind,t,talking)
+ guest(c,kind,t,talking,costume)
 }
-function guest(c,kind,t,talking){
+function guest(c,kind,t,talking,costume){
  if(kind==='mate')return sprite(c,'awake',t,talking)
  const {skin,hair,coat,width,skirt}=cast[kind]??cast.crowd
  const phase=kind.length*.4+kind.charCodeAt(0)*.7
@@ -71,7 +71,7 @@ function guest(c,kind,t,talking){
   r(x-1,y-1,2,2,peach);d(x,y,gold)
  }
  r(6,28,20,2,'rgba(24,16,39,.32)');r(9,30,14,1,'rgba(24,16,39,.25)')
- for(const x of [10,17]){
+ if(costume?.word!=='CLOAK')for(const x of [10,17]){
   trim(x,22,5,7,slate)
   trim(x===10?9:x,26,6,4,kind==='groom'?plum:leather)
   r(x,27,3,1,kind==='groom'?blue:brass)
@@ -177,7 +177,7 @@ function guest(c,kind,t,talking){
   puff(8,2,16,8,brass);oval(10,3,12,5,gold);r(9,6,14,2,green)
   trim(3,7,26,3,gold);r(7,8,7,1,cream);flower(22,6)
  }else if(junctionCostume[kind]){
-  junctionCostume[kind]({r,d,trim,puff,oval,wave,skin})
+  junctionCostume[kind]({r,d,trim,puff,oval,wave,skin,costume,lift})
  }else{
   oval(8,4,15,6,hair[1]);r(10,5,7,2,hair[2])
   for(let i=0;i<4;i++)r(9+i,10-i,3,2,hair[1])

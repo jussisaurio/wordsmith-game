@@ -20,7 +20,7 @@ function element(textContent=''){
   setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
   open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
 }
-for(const k of ['gameTitle','swing','scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','advance','cut','cast','vows','conversation','speaker','line','outcome','next','skip','accept']){
+for(const k of ['titlePassword','getCode','passwordPanel','codeForm','codeTitle','code','passwordActions','copyCode','copyLink','codeStatus','closeCode','enterCode','loadGame','gameTitle','swing','scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','advance','cut','cast','vows','conversation','speaker','line','outcome','next','skip','accept']){
  controls.set('#'+k,element(k))
 }
 Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})
@@ -58,6 +58,19 @@ function play(action){
  const [verb,x,y]=action.toLowerCase().split(' ')
  if(verb==='wait'){tick(Math.max(0,Math.min(10,+x)));return}
  const modal=$('dialog[open]')
+ if(modal===$('#passwordPanel')){
+  if(verb==='back')modal.close()
+  else if(verb==='load'){
+   $('#enterCode').click()
+   $('#code').value=action.slice(5)
+   $('#codeForm').onsubmit({preventDefault(){}})
+  }else throw Error('Use load PASSWORD or back')
+  tick(.1);return
+ }
+ if(verb==='password'&&(!modal&&!$('#getCode').hidden||modal===$('#wedding')&&!$('#titlePassword').hidden)){
+  $(modal?'#titlePassword':'#getCode').click()
+  return
+ }
  if(modal===$('#wedding')){
   if(action.toLowerCase()===$('#advance').textContent.toLowerCase()){$('#advance').click();tick(.1);return}
   if(verb==='skip'&&$('#cut').hidden)throw Error('Skip is unavailable')
@@ -166,10 +179,16 @@ function run(){
  const image=prefix+'.png';writeFileSync(image,out.toBuffer('image/png'))
  console.log(image)
  if(rejected)console.log(rejected)
+ if($('#passwordPanel').open){
+  console.log($('#codeTitle').textContent,$('#code').value)
+  if($('#codeStatus').textContent)console.log($('#codeStatus').textContent)
+  console.log('Controls: load PASSWORD | Back')
+  return
+ }
  if($('#wedding').open){
   if($('#advance').textContent==='Play')console.log($('#wedding')['aria-label'])
   else console.log($('#cast').textContent,$('#vows').textContent)
-  console.log('Controls:', $('#advance').textContent,$('#cut').hidden?'':'| Skip')
+  console.log('Controls:', $('#advance').textContent,!$('#titlePassword').hidden?'| Password':$('#cut').hidden?'':'| Skip')
   return
  }
  console.log($('#gameTitle').textContent)

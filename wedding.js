@@ -5,6 +5,8 @@ export const ceremony=[
  {duration:3,id:'pip',line:wedding.line,cue:'start'},
  {duration:2,id:'groom',line:'Was there some doubt?'},
  {duration:2,id:'pip',line:'Considerable.'},
+ {duration:3,id:'officiant',line:'Do you take Pip to be your wife?'},
+ {duration:1.6,id:'groom',line:'I do.'},
  {duration:4,id:'officiant',line:'Pip, do you take this man to be your husband?'},
  {duration:1.6,id:'pip',line:'I do.'},
  {duration:2.4,shot:'cheer',cue:'applause'},

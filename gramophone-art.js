@@ -61,11 +61,12 @@ export function gramophone(c,x,y,t=0,playing=false){
 }
 
 // The fence follows the platform edge. Its only break is one paving tile.
-export function railing(c,x,y){
+export function railing(c,x,y,open){
+ const edge=open?18:0
  const {r}=brush(c,x,y)
  for(const d of [-1,1]){
   const length=d>0?116:64
-  for(let i=18;i<length;i++){
+  for(let i=edge;i<length;i++){
    const j=i*d
    r(-9,j,31,1,night)
    r(-9,j,3,1,steel);r(-9,j,1,1,ice)
@@ -76,7 +77,6 @@ export function railing(c,x,y){
     r(11,j-1,4,4,ink);r(11,j-1,2,2,silver)
    }
   }
-  const edge=18
   r(0,d>0?edge:-length,3,length-edge,ink)
   r(1,d>0?edge:-length,1,length-edge,steel)
  }

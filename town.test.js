@@ -761,12 +761,20 @@ test('an occupied oven never reroutes a full vessel or starts a counter bake thr
  check(s)
 })
 
-test('tap pickup can be reversed at every starting location',async()=>{
+test('loose starting items can be returned and owned stock requires a handover',async()=>{
  const {defaultAction}=await import('./town-engine.js')
  for(const [room,stock] of Object.entries(stockLayout)){
   for(const [key,w] of Object.entries(stock)){
    const n=+key,s=startTown()
    s.room=room
+   const handover=s.bindings.get(square(room,n))?.f.handover
+   if(handover){
+    assert.equal(handover.stock,w)
+    assert.equal(defaultAction(s,n),'use')
+    assert.equal(interact(s,n,'take'),false)
+    assert.equal(tile(s,n),w)
+    continue
+   }
    if(room==='orchard'&&w==='HONEYCOMB')s.world.apply([['FLOWER',square(room,at(4,3))]])
    assert.equal(defaultAction(s,n),'take')
    interact(s,n,defaultAction(s,n))

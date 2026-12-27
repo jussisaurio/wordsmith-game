@@ -25,8 +25,8 @@ export function drawExposure(c,film,t,reduce,state){
    expressPoster(c,0,0)
    c.restore();return
   }
-  c.save();c.translate(240,160);c.scale(3.55,3.55);c.translate(['miller','mate'].includes(film.subject)?-176:-304,-92)
-  darkroom(c,t,['mate','groom'].includes(film.subject));c.restore();return
+  c.save();c.translate(240,160);c.scale(3.55,3.55);c.translate(film.subject==='miller'?-176:-304,-92)
+  darkroom(c,t,!!state.ending);c.restore();return
  }
  const entering=shot==='tunnel'
  const travel=entering&&!reduce?ease(p/.37):0

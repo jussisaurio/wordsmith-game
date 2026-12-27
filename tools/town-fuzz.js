@@ -183,6 +183,7 @@ export function fuzzTown({seed=12345,runs=120,steps=24}={}){
    if(base){
     for(const action of path)if(!r.step(action))fail('baseline','Unavailable action '+JSON.stringify(action))
     if(!r.g.state.ending)fail('baseline','Known route did not finish')
+    if(visitCinema&&!r.g.state.world.held('CLOCK'))fail('baseline','The hotel exchange never produced a clock')
     if(visitCinema&&r.g.state.world.at(square('cinema',sites.cinema.projector))?.subject!=='lighthouse')
      fail('baseline','The projected slide was never tinted')
    }else{

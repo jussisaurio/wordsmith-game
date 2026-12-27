@@ -157,8 +157,8 @@ export function intoPack(s,item){
 export function unpack(s,w){
  return intoPack(s,s.world.child(s.world.held(w)))
 }
-export function carriedIngredient(s,word){
- return s.world.all().some(it=>it.at===pack&&provides(material(s,it),word))
+export function presentIngredient(s,word){
+ return s.world.all().some(it=>(it.at===pack||it.at.startsWith('tile:'+s.room+':'))&&provides(material(s,it),word))
 }
 function provides(input,word){
  return input?.word===word||mixtures.some(rule=>rule.product===input?.word&&rule.inputs.includes(word))

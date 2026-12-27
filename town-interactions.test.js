@@ -23,7 +23,7 @@ test('tap operates an installed rotor, hold detaches the same item, and the mill
  assert.equal(pig.load,null)
  session.select(wheel.id)
  visit(session,sites.mill.axle)
- assert.match(interact(s,sites.mill.miller).lines[0],/won’t pull my belt tight/)
+ assert.match(interact(s,sites.mill.miller).lines[0],/never run the mill/)
  visit(session,sites.mill.axle)
  assert.ok(s.mill.speed>0)
  assert.equal(s.drive,'WHEEL')

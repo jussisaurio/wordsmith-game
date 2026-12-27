@@ -32,3 +32,14 @@ Open [the town](http://127.0.0.1:4187/). The local server disables caching. To s
 Pushes to main run the tests and deploy the Vite build to GitHub Pages. Only the game goes into the Pages artifact. Vite hashes the game, dictionary, styles and soundtrack separately. The entry point is `index.html`. Relative URLs allow hosting under a project path.
 
 The [vocabulary](lexicon/README.md) includes data from Princeton WordNet 3.0. Its license and copyright notice are included in [the dictionary](lexicon/wordnet.js) and preserved in the production bundle. The background track is “Peaceful Village”, created with Suno.
+
+## Sharing a playtest
+
+Use the key in Wordsmith to copy a password or a link. On the Wordsmith title screen choose **Password** and paste either. For a fresh staged run enter `WEDDING`, `STATION`, `HOTEL` (Ned) or `BAR` (Nell). Swordsmith has no password controls.
+
+Passwords snapshot the world, pack, and conversation history. Finish a conversation before sharing. They don't resume the current speech page, gesture or animation. Use the same game build. Changes to the world or word list can invalidate a code. The link carries the password after the # and needs no server storage.
+
+## Reviewing the adventure
+
+- `npm run audit:dialogue -- nell` prints playable exchange transcripts. See [the review prompt](DIALOGUE_REVIEW.md). Use `-- --check` for structural checks.
+- `npm run audit:roles` attempts to complete three routes while skipping each room or character independently. A successful bypass is a reason to assess the story or clue value. A failed bypass only applies to the tested paths.

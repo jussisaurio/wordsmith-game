@@ -47,8 +47,8 @@ test('trip reactions yield to earlier conversations, new testimony and the next 
  const s=ready()
  assert.equal(depart(s).route,'loop')
  assert.doesNotMatch(railwayGoal(s),/Silver Junction/)
- assert.match(speak(s,'vera'),/past again/)
- assert.doesNotMatch(speak(s,'vera'),/past again/)
+ assert.match(speak(s,'vera'),/pull straight back in/)
+ assert.doesNotMatch(speak(s,'vera'),/pull straight back in/)
  assert.match(speak(s,'vera'),/west tunnel/)
  assert.match(speak(s,'master'),/give refunds/)
  speak(s,'portrait')
@@ -58,10 +58,10 @@ test('trip reactions yield to earlier conversations, new testimony and the next 
  assert.equal(depart(s).route,'sea')
  assert.equal(depart(s).route,'home')
  assert.match(speak(s,'tess'),/bet the conductor.*coast/)
- for(let i=0;i<3;i++)assert.doesNotMatch(speak(s,'tess'),/owe the conductor|rolled in/)
+ for(let i=0;i<3;i++)assert.doesNotMatch(speak(s,'tess'),/owe the conductor|heard you come straight back/)
  assert.ok(s.world.apply([[s.world.at(square('cinema',s.sites.cinema.projector)),null]]))
- assert.equal(depart(s).route,'repeat')
- assert.match(speak(s,'tess'),/rolled in/)
+ assert.equal(depart(s).route,'loop')
+ assert.match(speak(s,'tess'),/heard you come straight back/)
 })
 
 test('the groom remembers the return trip after the projection changes',()=>{
@@ -161,8 +161,8 @@ test('first encounters acknowledge the visitors without hiding the local story o
  for(const [id,remark,story] of [
   ['master',/cap/,/still eight/],['porter',/signal flags/,/station clock.*switch/],
   ['kit',/people of colour/,/two hundred and eleven/],['vera',/in colour/,/tracks/],
-  ['nell',/in colour/,/honeymoon/],['ned',/In colour/,/original Hotel Venice/],
-  ['tess',/Hands off/,/oil/],
+  ['nell',/in colour/,/honeymoon/],['ned',/In colour/,/Original Hotel Venice/],
+  ['tess',/rub off/,/oil/],
   ['graves',/ears/,/Undertaker/],['projectionist',/all the way round/,/Lighthouse Pier/]
  ]){
   const s=start(),first=speak(s,id)
@@ -183,4 +183,36 @@ test('the conductor gets one first look at the colour coast, even after a loop',
   assert.equal(depart(s).route,'home')
   assert.equal(depart(s).firstLook,undefined)
  }
+})
+
+test('either hotel and either wedding photo make sense before meeting the other owner',()=>{
+ const first=id=>speak(start(),id)
+ assert.match(first('nell'),/Hotel Venice.*divorce.*name.*across the street/)
+ assert.match(first('ned'),/Original Hotel Venice.*ex-wife Nell.*Hotel Venice/)
+ assert.match(first('nellPhoto'),/Ned and me.*wedding/)
+ assert.match(first('nedPhoto'),/Nell and I got married/)
+})
+
+test('repairing the switch first keeps the history without a stale request for oil',()=>{
+ for(const engaged of [true,false]){
+  const s=ready()
+  s.bindings.get(square('freight',s.sites.freight.points)).engaged=engaged
+  const lines=Array.from({length:4},()=>speak(s,'tess')).join(' ')
+  assert.match(lines,/Six times.*straight back/)
+  assert.doesNotMatch(lines,/needs a little oil/)
+ }
+})
+
+test('crew remember a successful crossing even after returning to a grey projection',()=>{
+ const s=ready()
+ loadSlide(s)
+ assert.match(speak(s,'projectionist'),/Look at it now/)
+ assert.match(speak(s,'projectionist'),/Grandad.*203 years/)
+ assert.equal(depart(s).route,'sea')
+ assert.equal(depart(s).route,'home')
+ assert.ok(s.world.apply([[s.world.at(square('cinema',s.sites.cinema.projector)),null]]))
+ assert.equal(depart(s).route,'loop')
+ assert.match(speak(s,'porter'),/sea air/)
+ assert.doesNotMatch(speak(s,'porter'),/still going in circles/)
+ assert.equal(depart(s).route,'repeat')
 })

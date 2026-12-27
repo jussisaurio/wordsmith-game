@@ -31,7 +31,7 @@ function setup(name='station'){
   return item.id
  }
  function go(to){
-  const west=['office','station','works','cinema']
+  const west=['station','works','cinema']
   tap(west.indexOf(to)>west.indexOf(s.room)?472:6,176)
   assert.equal(s.room,to)
  }
@@ -49,10 +49,8 @@ function setup(name='station'){
 test('the signal clock drives departure and its spring can be recovered',()=>{
  const {s,tap,go,play,game,leave}=setup()
  assert.doesNotMatch(railwayGoal(s),/train/)
- go('office')
- assert.equal(tap(304,144).id,'master')
+ assert.equal(tap(112,144).id,'master')
  assert.match(railwayGoal(s),/Pip/)
- go('station')
  go('works')
  const blocked=tap(144,176)
  assert.equal(blocked.offer,undefined)
@@ -63,10 +61,10 @@ test('the signal clock drives departure and its spring can be recovered',()=>{
  game.separate(s.world.held('SPRING ONION').id)
  tap(8,176)
  go('station')
- go('office');tap(398,104);go('station')
- tap(240,312);tap(472,176);tap(240,110)
+ tap(240,312);tap(8,176);tap(216,83)
  game.separate(s.world.held('TROUSER PRESS').id)
- tap(176,100,'TROUSER')
+ tap(472,176);tap(472,176)
+ tap(336,144,'TROUSER')
  tap(8,176);tap(8,176)
  play('CLOAK')
  tap(272,84)
@@ -178,20 +176,19 @@ test('all railway words have art and each transformation can be reversed',()=>{
  assert.equal(new Set(pairs.flat()).size,pairs.length*2)
 })
 
-test('dragging a source through the machine discovers both words',async()=>{
+test('dragging the traded cloak through the machine adds the clock to the journal',async()=>{
  const {journal}=await import('./town-journal.js')
  const {sites}=await import('./town-map.js')
- const {s,game,tap}=setup('office')
+ const {s,game,tap}=setup('cloak')
  const book=journal(null)
  book.observe(s)
  const before=book.read().words
- tap(398,104)
- tap(470,176);tap(240,305);tap(8,176)
+ assert.ok(before.includes('CLOAK'))
  tap(176,208,'CLOAK')
  game.carry(hit(s,176,208),sites.venice.gramophone)
  for(let i=0;i<80&&game.path;i++)game.tick(.12)
  book.observe(s)
- assert.deepEqual(book.read().words.filter(w=>!before.includes(w)),['CLOCK','CLOAK'])
+ assert.deepEqual(book.read().words.filter(w=>!before.includes(w)),['CLOCK'])
 })
 
 test('the first screening and the first departure follow the same reel',()=>{
@@ -314,7 +311,8 @@ test('the cab is an ordinary doorway whether the train can leave or not',()=>{
   tap(8,176)
   assert.equal(s.room,'works')
   assert.ok(s.world.held('PLATE')&&!s.world.held('WINEGLASS'))
-  assert.equal(tap(144,176,'PLATE').offer,undefined)
+  assert.equal(!!tap(144,176,'PLATE').offer,ready)
+  game.declineOffer()
   assert.equal(game.acceptOffer(),false)
  }
 })
@@ -379,13 +377,13 @@ test('the projectionist distinguishes grey and coloured views without changing t
   assert.equal(before.reel,newFilm?'sea':'station')
   const reply=tap(304,208)
   assert.equal(reply.id,'projectionist')
-  assert.equal(reply.lines.some(line=>/painted every slide by hand.*stripes red.*grey/i.test(line)),!newFilm)
-  assert.match(reply.lines.join(' '),newFilm?/203 years.*grey.*blue/i:/203 years.*Lighthouse Pier.*Silver Junction/i)
-  assert.match(tap(304,208).lines.join(' '),/upside down/)
+  assert.equal(reply.lines.some(line=>/painted every slide by hand.*stripes were red.*grey/i.test(line)),!newFilm)
+  assert.match(reply.lines.join(' '),newFilm?/203 years.*grey.*Look at it now/i:/Back when the train ran.*Lighthouse Pier.*Silver Junction/i)
+  assert.match(tap(304,208).lines.join(' '),newFilm?/painted every slide/:/upside down/)
   if(newFilm){
    tap(266,177)
    assert.deepEqual(projection(s),{reel:'station'})
-   assert.match(tap(304,208).lines.join(' '),/Lighthouse Pier.*Silver Junction/i)
+   assert.doesNotMatch(tap(304,208).lines.join(' '),/only ever seen|All I’ve ever seen/i)
    tap(266,177,'SLIDE')
   }
   assert.deepEqual(projection(s),before)
@@ -413,7 +411,7 @@ test('hand tinting works in either order and preserves the plate through install
 test('dialogue portraits use the same exposure as the people on the platform',()=>{
  const c=createCanvas(32,32).getContext('2d')
  for(const [room,id,colour] of [
-  ['office','master',false],['station','groom',true],['station','mate',true],
+  ['station','master',false],['station','groom',true],['station','mate',true],
   ['cinema','projectionist',false],['boulevard','kit',false],['inn','keeper',true]
  ]){
   drawPortrait(c,{room},id,1)

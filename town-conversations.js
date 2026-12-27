@@ -3,11 +3,11 @@ import {replacement,storyPhase,substituted} from './wedding-cast.js'
 import {engages} from './mill-power.js'
 import {kitchen,mill,wedding} from './town-rules.js'
 import {square} from './town-world.js'
-import {beeTarget,nearby,deckStations,material,carriedIngredient,supplied,ready} from './town-process.js'
+import {beeTarget,nearby,deckStations,material,presentIngredient} from './town-process.js'
 
 // Conversation state is derived from the world on each visit. Only the cursor
 // for the last topic is remembered. A distinct item reaction leaves that cursor alone.
-const reception={
+export const reception={
  pip:[
   'I had to take the broom’s tie off to get his ring on.',
   'I saved you a seat next to me. And a very big slice.'
@@ -17,12 +17,12 @@ const reception={
   'That cutlass you made me still holds an edge. Twelve years I’ve had it.'
  ],
  keeper:[
-  'The pear left his hat here again. Good thing he owns two.',
-  'I put a pillow on either side of him now. Saves a nasty bump in the night.'
+  'The pear always asks for a room with a flat floor.',
+  'I put a pillow on each side of the pear so he won’t roll out of bed.'
  ],
  gardener:[
   'The pear grew up in this orchard. His mum’s the tall one on the left.',
-  'He comes home every spring to see her bloom.'
+  'The pear comes home every spring to see his mum bloom.'
  ],
  baker:[
   'I made the broom’s first birthday cake. His mother wouldn’t let me light the candle.',
@@ -30,7 +30,7 @@ const reception={
  ],
  miller:[
   'The broom worked here before he met Pip. You could eat off that floor.',
-  'Did anyone save me a slice?'
+  'Pip used to come here for flour with a bucket bigger than she was.'
  ]
 }
 
@@ -43,9 +43,9 @@ const phases={
  reception:{remarks:reception,isolated:true}
 }
 
-const topics={
+export const topics={
  baker:{
-  hauling:['Very grand. My first wedding cake went by mule.', 'The mule ate the roses.'],
+  hauling:['My first wedding cake went by mule. The mule ate the roses.'],
   here:['You baked that yourself. I’m almost out of a job.'],
   baked:['I’m still finding icing in my shoes.'],
   baking:['Smells like a wedding.']
@@ -55,21 +55,21 @@ const topics={
   stirring:['There goes his nose. The rest of him usually takes a little longer.'],
   refused:['One sniff and straight back to sleep. Even in his dreams he’s a picky eater.'],
   sleeping:['The ferry’s first mate asked me to wake him. I’ve been shouting since dawn.',
-   'He can tell what’s for breakfast in his sleep. His nose gives him away.']
+   'The first mate slept through a thunderstorm last night.']
  },
  miller:{
   milled:['Give Pip my best.'],
   latched:['Ah, there’s that lovely racket!'],
-  slack:['That wheel won’t pull my belt tight.'],
+  slack:['I’ve never run the mill with a wheel like that.'],
   slipping:['Lovely spin. The belt’s still slack, so the millstones aren’t turning.'],
   waiting:['Pip’s flour? I’m behind on that order.']
  },
  gardener:{
-  distracted:['They haven’t noticed the missing honeycomb yet.'],
-  missing:['They’re counting the empty cells. This could take a while.'],
-  busy:['There goes the entire guard. Not one of them stayed behind.'],
-  idle:['At my wedding, every bee in that hive came to sit on my flowers.',
-   'I should have shaken them off before I threw the flowers.']
+  distracted:['The bees haven’t noticed the missing honeycomb yet.'],
+  missing:['The bees are counting the empty cells. This could take a while.'],
+  busy:['There goes the entire guard. Not one bee left at the hive.'],
+  idle:['I’ve been invited to the wedding. The bees haven’t.',
+   'The bees have taken over the orchard. I just pick the apples.']
  },
  skipper:{
   absent:['We can’t leave. My first mate hasn’t shown up.'],
@@ -88,12 +88,12 @@ const topics={
 }
 
 function kitchenWelcome(s){
- const greeting=carriedIngredient(s,kitchen.input)
+ const greeting=presentIngredient(s,kitchen.input)
   ?'Nice batter.'
   :'Pip says you’re baking the cake yourself. Brave woman.'
  const oven=s.heat?'The oven’s hot.':s.ignition?'The oven’s still cold.':'Haven’t lit the oven yet.'
- const flour=ready(s)||carriedIngredient(s,mill.product)
- const butter=supplied(s)||carriedIngredient(s,kitchen.supply)
+ const flour=presentIngredient(s,mill.product)
+ const butter=presentIngredient(s,kitchen.supply)
  const missing=[!flour&&'flour',!butter&&'butter'].filter(Boolean)
  const lines=[greeting,'Kitchen’s yours. '+oven]
  if(missing.length)lines.push('I’m out of '+missing.join(' and ')+', though.')
@@ -158,13 +158,8 @@ function remark(s,id,topic,choices){
 }
 
 export function conversation(s,id,word,replies){
- const answer=exchange(s,id,word,replies)
- // Everyday item reactions leave the greeting cycle untouched. In the
- // Junction an unanswered offer falls back to actual witness testimony.
- if(word&&!phases[storyPhase(s)].exchange)delete answer.cursor
- return answer
-}
-function exchange(s,id,word,replies){
+ // Item reactions return without advancing the conversation. Everything
+ // else follows the ordinary talk path, including any travel choices.
  const phase=storyPhase(s)
  const script=phases[phase]
  const speaker=replacement(id,substituted(s))

@@ -29,7 +29,7 @@ test('ordinary portraits before the wedding and reversible studio travel',()=>{
  assert.equal(s.room,'darkroom')
 })
 
-for(const [x,subject] of [[176,'mate'],[304,'groom']]){
+for(const [x,subject] of [[176,'miller'],[304,'gardener']]){
  test('inspecting the '+subject+' print is optional and the composite starts the crossing',()=>{
   const s=checkpoint('square'),click=visit(s)
   assert.equal(identify(s,hit(s,368,120)),'Darkroom')
@@ -47,7 +47,7 @@ for(const [x,subject] of [[176,'mate'],[304,'groom']]){
   assert.ok(floor('darkroom',capture.origin))
   assert.equal(s.room,'station')
   assert.ok(floor(s.room,s.pos))
-  assert.deepEqual(exits(s.room).map(e=>e.to),['office','works','boulevard'])
+  assert.deepEqual(exits(s.room).map(e=>e.to),['works','boulevard'])
   assert.ok(before.every(item=>item.at!=='pack'))
   assert.deepEqual(s.bag,[])
   assert.deepEqual(s.world.all().map(i=>[i.id,i.word]),before.map(i=>[i.id,i.word]))

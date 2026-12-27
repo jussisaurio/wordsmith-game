@@ -58,9 +58,9 @@ Kit was eight when the photograph was taken. His father used to measure him agai
 
 ### While they waited
 
-Nell and Ned were on their way to Venice for their honeymoon. They spent their wedding night on a station bench. By the time they divorced, Nell had opened the Hotel Venice. Ned got the name in the settlement. Nell kept using it. There are now two rival Hotels Venice.
+Nell and Ned were on their way to Venice for their honeymoon. They spent their wedding night on a station bench. By the time they divorced, Nell had opened the Hotel Venice. Ned got the name in the settlement. Nell kept using it. There are now two rival Hotels Venice. Ned demanded Nell take down her sign. She took his only trousers down from the washing line instead. Two hundred years later, he’s still wearing a cloak and waiting for his trousers back.
 
-At Nell’s bar, Mike plays requests on his Fauxnograph. Nell hired him for one knight.
+Nell uses a trouser press as a shelf at the bar. Split it and you can trade the trousers for Ned’s cloak, keeping the press. At the bar, Mike plays requests on his Fauxnograph. Nell hired him for one knight.
 
 Mr Graves came to Silver Junction as an undertaker. Two centuries without a funeral gave him time to pursue his interest in photography. He took the lids off his coffins and turned them into display cases. His museum has a camera he built from the original plans, right down to the screws.
 

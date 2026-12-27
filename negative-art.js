@@ -3,7 +3,7 @@ import {person} from './town-people.js'
 import {platformClock} from './works-art.js'
 import {railing} from './gramophone-art.js'
 import {center} from './town-geometry.js'
-import {gates} from './town-map.js'
+import {exits,gates} from './town-map.js'
 // A silver print. Work in whole pixels, including the edges of the light.
 export function negative(c,t=0,clock='empty',clear=false,elapsed=Infinity){
  const ink='#0b102b',night='#182147',blue='#304777',steel='#5077a0',
@@ -173,21 +173,21 @@ export function negative(c,t=0,clock='empty',clear=false,elapsed=Infinity){
   r(224,y,32,8,ink);r(225,y,30,7,steel);r(225,y,30,1,ice)
  }
  const [edge,level]=center(gates.E)
- railing(c,edge-6,level)
- c.save();c.translate(480,0);c.scale(-1,1)
- railing(c,edge-6,level)
- c.restore()
- // Slatted sills at both exits.
- for(let x=448;x<480;x+=8){
-  r(x,160,8,32,ink);r(x+1,161,6,30,steel);r(x+1,161,1,29,ice)
+ const openings=exits('station')
+ for(const d of ['E','W']){
+  const open=openings.some(exit=>exit.d===d)
+  c.save()
+  if(d==='W'){c.translate(480,0);c.scale(-1,1)}
+  railing(c,edge-6,level,open)
+  if(open){
+   for(let x=448;x<480;x+=8){
+    r(x,level-16,8,32,ink);r(x+1,level-15,6,30,steel);r(x+1,level-15,1,29,ice)
+   }
+   r(448,level-16,2,32,ice)
+   glow(480,level,48,'#a5eaff77')
+  }
+  c.restore()
  }
- r(448,160,2,32,ice)
- glow(480,176,48,'#a5eaff77')
- for(let x=0;x<32;x+=8){
-  r(x,160,8,32,'#8e4a32');r(x,162,6,28,'#bb703c')
- }
- r(30,160,2,32,'#ffcb71')
- glow(0,176,48,'#ffbb5277')
  for(const x of [15,465]){
   for(const y of [134,289]){
    post(x,y-62,62)

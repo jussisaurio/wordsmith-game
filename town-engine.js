@@ -149,7 +149,7 @@ function inCirculation(s,word){
 // A guard, a locked machine or a conflicting item in the pack can all veto it.
 function pickupPlan(s,n){
  const {f,item:top}=target(s,n)
- if(!canWordcraft(s)||locked({s,n,f})||f.guard&&!beeTarget(s,n))return
+ if(!canWordcraft(s)||f.handover||locked({s,n,f})||f.guard&&!beeTarget(s,n))return
  const item=outletItem(s,n)??top??installedParts(s.world,s.room,n,f.ports??[]).at(-1)
  if(!item)return
  const dest=heavy(s,s.world.child(item))?towing:pack
@@ -237,10 +237,10 @@ function dispense({s,n,f,held,addr}){
 function converse(s,id,w){
  const {reply,cursor}=resolveTalk(s,id,w)
  if(cursor)s.conversations[id]=cursor
- if(!w){
+ if(!w||cursor){
   const n=s.sites[s.room]?.[id]
   const source=binding(s,n),gift=source?.f.gift
-  if(gift?.room===s.room&&!inCirculation(s,gift.word)&&change(s,[[gift.word,pack]],true)){
+  if(!w&&gift?.room===s.room&&!inCirculation(s,gift.word)&&change(s,[[gift.word,pack]],true)){
    source.drawn=(source.drawn??0)+1
    reply.lines=[...reply.lines,source.drawn===1?gift.first:gift.again]
   }
@@ -255,7 +255,7 @@ function door({s,n}){
  if(gate)return plan(s,'Enter',null,()=>{travel(s,gate.to,gate.spawn);return ''})
 }
 function exposure({s,f}){
- const subject=s.ending?f.exposure.after:f.exposure.before
+ const subject=f.exposure
  return plan(s,'Inspect',null,()=>({sequence:'portrait',subject}))
 }
 function crossing({s,n,f}){
@@ -380,9 +380,18 @@ function pullLever({s,n}){
 function exhibit({s,f}){
  return plan(s,'Inspect',null,()=>({motion:f.exhibit,...(f.commentary?converse(s,f.commentary):{})}))
 }
+// An owner releases the actual stock on their tile. An exchange leaves the
+// payment there, so revisiting or reassembling the gift cannot renew stock.
+function handover({s,f,item,held,addr}){
+ const {owner,stock,price,line,motion}=f.handover
+ if(item?.word!==stock||held?.word!==price||s.world.child(held))return
+ const moves=[[item,pack]]
+ if(held)moves.push([held,addr])
+ return plan(s,held?'Give':'Take',moves,()=>({...dialogue(owner,line),motion}))
+}
 const exploration={crossing,door,exposure,passage}
-const activation={...exploration,exhibit,beacon:rotateBeacon,camera:photograph,service:pullLever,phonograph:transcribe,operate,receive:delivery}
-const offering={service,phonograph:transcribe,mount,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
+const activation={...exploration,handover,exhibit,beacon:rotateBeacon,camera:photograph,service:pullLever,phonograph:transcribe,operate,receive:delivery}
+const offering={handover,service,phonograph:transcribe,mount,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
 function rolePlans(ctx,handlers){
  const roles=Object.keys(handlers).filter(role=>ctx.f[role])
  if(roles.length)return options(...roles.flatMap(role=>handlers[role](ctx)))

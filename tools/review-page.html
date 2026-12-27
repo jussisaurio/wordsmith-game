@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordsmith · Dialogue review</title>
+<style>
+body{max-width:780px;margin:3vh auto;padding:0 12px;background:#172031;color:#f9edd4;font:16px/1.5 system-ui}
+select,button,input{font:inherit;border:1px solid #655f5d;background:#283348;color:inherit;padding:.45em;border-radius:6px;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.4}nav{display:flex;flex-wrap:wrap;gap:8px;margin:.7em 0}
+img{image-rendering:pixelated;width:100%;display:block}figure{margin:0 auto;max-width:560px}
+h1{font-size:1.15em;color:#fec677}blockquote{font:21px/1.4 Georgia;margin:.4em 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}small{color:#c6d9e8}
+</style>
+<h1>Wordsmith · Dialogue review</h1>
+<nav><select id="filter"></select><select id="card"></select></nav>
+<figure><img id="scene" alt="Captured game scene"><small id="who"></small>
+<blockquote id="line"></blockquote><div id="options"></div>
+<nav><button id="back">Previous</button><button id="next">Next page</button><button id="advance">Next card</button></nav>
+<details><summary>Evidence and reviewer verdict</summary>
+<nav><select id="variant"></select><select id="frame"></select></nav>
+<pre id="details"></pre></details></figure>
+<script type="application/json" id="data">QUEUE_DATA</script>
+<script>
+const cards=JSON.parse(document.querySelector('#data').textContent)
+const get=id=>document.getElementById(id)
+const pick=(id,items)=>get(id).replaceChildren(...items.map((s,i)=>new Option(s,i)))
+let page=0,subset,c
+function render(){
+ const e=c.examples[+get('variant').value]
+ get('scene').hidden=!e.frames.length
+ if(e.frames.length)get('scene').src='frames/'+e.frames[+get('frame').value]+'.png'
+ get('who').textContent=(c.speaker||c.id)+' · '+(page+1)+' / '+c.lines.length
+ get('line').textContent=c.lines[page]
+ get('options').textContent=page===c.lines.length-1?c.outcome||c.choices?.join('  ·  ')||'':''
+ get('next').disabled=page===c.lines.length-1
+ get('back').disabled=page===0
+ get('details').textContent=[c.key+'  '+c.status,c.review?.reviewer,c.review?.note,e.route,
+ 'Pack after action: '+(e.pack?.join(', ')||'—'),...(e.previous||[]),'State: '+(e.before||'Unobserved')].join('\n')
+}
+function variant(){
+ const frames=c.examples[+get('variant').value].frames
+ pick('frame',frames.length===3?['Before','During','After']:['Scene'])
+ get('frame').selectedIndex=frames.length-1
+ render()
+}
+function choose(){
+ c=subset[+get('card').value];page=0
+ document.querySelector('details').open=false
+ pick('variant',c.examples.map((e,i)=>'Example '+(i+1)+' of '+c.examples.length))
+ variant()
+}
+const filters=['All',...new Set(cards.flatMap(c=>[c.status,c.id]))]
+pick('filter',filters)
+function filter(){
+ const f=filters[+get('filter').value]
+ subset=cards.filter(c=>f==='All'||c.status===f||c.id===f)
+ pick('card',subset.map((c,i)=>(i+1)+' / '+subset.length+' · '+c.room+' · '+c.id+' · '+c.key.slice(0,8)))
+ choose()
+}
+get('filter').onchange=filter;get('card').onchange=choose
+get('variant').onchange=variant;get('frame').onchange=render
+get('next').onclick=()=>{page++;render()}
+get('back').onclick=()=>{page--;render()}
+get('advance').onclick=()=>{get('card').selectedIndex=(get('card').selectedIndex+1)%subset.length;choose()}
+filter()
+</script>

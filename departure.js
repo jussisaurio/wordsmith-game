@@ -22,7 +22,7 @@ export class Departure extends Sequence {
    {shot:'return',duration:2.1},
    {shot:'back',duration:4,id:'mate',line:screen.subject&&route==='loop'
     ?'That was our lighthouse! Where’d the red stripes go?'
-    :'Silver Junction? I just waved goodbye to that lamp.'}
+    :'We’re back? I just waved goodbye to that lamp.'}
   ]:route==='ship'?[
    tunnel,
    {shot:'sea',duration:3.4,subject:route,id:'mate',line:'Ahoy! Any chance of a lift home?'},

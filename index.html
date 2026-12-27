@@ -3,7 +3,7 @@
 <title>Wordsmith · For Better or Batter</title>
 <link rel="stylesheet" href="town.css">
 <main>
-<header><div class="brand"><svg viewBox="0 0 42 36" width="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9L12 31 21 15 30 31 39 9M9 10L13 19M33 10L29 19"/><path fill="currentColor" d="M21 2L25 8 21 13 17 8Z"/></svg><span id="gameTitle">Wordsmith</span></div><div class="tools"><button id="music" aria-label="Music" aria-pressed="true" title="Mute music">♫</button><button id="effects" aria-label="Sound effects and voices" aria-pressed="true" title="Mute sound effects and voices"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h4l5-4v14l-5-4H2Z"/><path d="M14 7q3 3 0 6M16.5 4q5 6 0 12"/></svg></button><button id="goal" aria-label="Show goal" aria-haspopup="dialog" title="Show goal">?</button><button id="words" aria-haspopup="dialog" title="Words (C)">Words</button><button id="dev" popovertarget="developer" aria-label="Developer menu" title="Developer menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 7a6 6 0 0 1-8 7l-7 7a2.83 2.83 0 0 1-4-4l7-7a6 6 0 0 1 7-8l-4 4 1 4 4 1Z"/></svg></button><button id="reset" title="Start over" aria-label="Start over">↻</button></div></header>
+<header><div class="brand"><svg viewBox="0 0 42 36" width="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9L12 31 21 15 30 31 39 9M9 10L13 19M33 10L29 19"/><path fill="currentColor" d="M21 2L25 8 21 13 17 8Z"/></svg><span id="gameTitle">Wordsmith</span></div><div class="tools"><button id="music" aria-label="Music" aria-pressed="true" title="Mute music">♫</button><button id="effects" aria-label="Sound effects and voices" aria-pressed="true" title="Mute sound effects and voices"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h4l5-4v14l-5-4H2Z"/><path d="M14 7q3 3 0 6M16.5 4q5 6 0 12"/></svg></button><button id="goal" aria-label="Show goal" aria-haspopup="dialog" title="Show goal">?</button><button id="words" aria-haspopup="dialog" title="Words (C)">Words</button><button id="getCode" aria-label="Game password" aria-haspopup="dialog" title="Game password"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="4.3"/><path d="M9 10l8 8m-3-3 3-3m-6 0 2-2"/></svg></button><button id="reset" title="Start over" aria-label="Start over">↻</button></div></header>
 <div id="scene">
 <canvas id="world" width="480" height="320"></canvas>
 <div id="pointer" class="world-label"></div>
@@ -33,12 +33,20 @@
 <p id="emptyBook">The first page is still blank.</p>
 <form method="dialog"><button autofocus>Back</button></form>
 </dialog>
-<form id="developer" popover method="get"><button name="state" value="wedding">Skip to wedding</button></form>
+<dialog id="passwordPanel" aria-labelledby="codeTitle">
+<form id="codeForm">
+<h2 id="codeTitle">Game password</h2>
+<textarea id="code" rows="3" aria-labelledby="codeTitle" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" translate="no"></textarea>
+<div id="passwordActions"><button type="button" id="copyCode">Copy password</button><button type="button" id="copyLink">Copy link</button></div>
+<p role="status" id="codeStatus"></p>
+<footer><button type="button" id="closeCode">Back</button><button type="button" id="enterCode">Enter password</button><button id="loadGame" type="submit">Continue</button></footer>
+</form>
+</dialog>
 <dialog id="confirm"><h2>Start over?</h2><p>Your discoveries stay in the journal.</p><form method="dialog"><button>Cancel</button> <button value="restart">Start over</button></form></dialog>
 <dialog id="wedding" aria-label="Pip’s wedding">
 <canvas id="film" width="480" height="320"></canvas>
 <div id="subtitles"><div aria-live="polite"><small id="cast"></small><div id="vows"></div></div>
-<div class="transport"><button id="advance" autofocus>Next ▸</button><button id="cut">Skip</button></div></div>
+<div class="transport"><button id="advance" autofocus>Next ▸</button><button id="titlePassword" hidden aria-haspopup="dialog">Password</button><button id="cut">Skip</button></div></div>
 </dialog>
 <audio id="soundtrack" loop preload="auto" src="music/peaceful-village.mp3"></audio>
 <script type="module" src="town-music.js"></script>

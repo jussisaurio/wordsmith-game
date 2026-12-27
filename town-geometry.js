@@ -65,8 +65,8 @@ const layouts={
   ground:[[1,4,13,8]],
   sites:{
    lightTable:spot(7,3,{offset:[0,-8],boxes:[[-26,-24,26,21]]}),
-   sailorPrint:spot(5,3,{offset:[0,-16],boxes:[[-32,-40,32,36]]}),
-   weddingPrint:spot(9,3,{offset:[0,-16],boxes:[[-32,-40,32,36]]})
+   millerPrint:spot(5,3,{offset:[0,-16],boxes:[[-32,-40,32,36]]}),
+   gardenerPrint:spot(9,3,{offset:[0,-16],boxes:[[-32,-40,32,36]]})
   }
  },
  boulevard:{
@@ -77,13 +77,14 @@ const layouts={
   ground:[[1,4,13,8]],
   sites:{
    cocktail:surface(3,3,{offset:[0,-10]}),barTop:surface(8,3,{offset:[0,-20]}),
+   valet:spot(6,3,{offset:[8,-29],boxes:[[-20,-34,21,24]],integrated:true}),
    gramophone:spot(10,3,{offset:[0,-22],boxes:[[-17,-19,17,19]]}),
    mike:{...actor(11,3,[4,-26]),clipBottom:93},
    nellPhoto:spot(5,3,{offset:[-48,-66],boxes:[[-52,-32,52,34]]}),nell:actor(4,4)}
  },
  veniceEast:{
   ground:[[1,4,13,8]],
-  sites:{valet:surface(7,3,{offset:[0,-6]}),coatHook:spot(1,3,{offset:[0,-38],boxes:[[-18,-35,19,51]]}),nedPhoto:spot(9,3,{offset:[48,-66],boxes:[[-52,-32,52,34]]}),ned:actor(10,4),bedside:surface(5,3,{offset:[0,-8]})}
+  sites:{coatHook:spot(1,3,{offset:[0,-38],boxes:[[-18,-35,19,51]]}),nedPhoto:spot(9,3,{offset:[48,-66],boxes:[[-52,-32,52,34]]}),ned:{...actor(10,4),integrated:true},bedside:surface(5,3,{offset:[0,-8]})}
  },
  museum:{
   ground:[[1,4,13,8],[7,2,7,3]],
@@ -92,13 +93,6 @@ const layouts={
    cutaway:spot(12,6,{footprint:[10,5,13,6],offset:[-7,-11],boxes:[[-53,-32,55,29]]}),
    posters:spot(11,3,{offset:[-3,-48],boxes:[[-80,-50,81,56]]}),
    graves:actor(9,5),portrait:spot(4,3,{offset:[-20,-42],boxes:[[-84,-62,84,54]]})}
- },
- office:{
-  ground:[[1,4,13,8]],
-  sites:{
-   coatHook:spot(12,3,{offset:[-2,-4],boxes:[[-17,-25,18,17]]}),
-   master:actor(9,4),wicket:surface(6,3,{offset:[0,-6],boxes:[[-22,-16,23,17]]})
-  }
  },
  freight:{
   ground:[[1,4,13,8],[7,2,7,3]],
@@ -143,7 +137,7 @@ const layouts={
  station:{
   ground:[[1,4,13,8]],
   sites:{
-   groom:actor(5,4),mate:actor(9,4),
+   master:actor(3,4),groom:actor(5,4),mate:actor(9,4),
    regulator:spot(11,4,{offset:[0,-45],boxes:[[-34,-93,35,43]],integrated:true}),
   }
  }

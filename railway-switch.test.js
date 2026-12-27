@@ -15,7 +15,7 @@ test('press, show the chef, split, service the switch and press again',()=>{
    assert.ok(drive(game,bindInventory(s,step)))
    checkTown(s)
   })
-  play(['go','W'],['go','S'],['go','W'],['tap','barTop'],['go','E'],['go','E'],['tap','valet'])
+  play(['go','W'],['go','S'],['go','W'],['tap','barTop'],['tap','valet'])
   assert.deepEqual(pairOutcomes(s,'TROUSER PRESS','OLIVE'),[])
   play(['split','TROUSER PRESS'])
   const press=s.world.held('PRESS')
@@ -24,8 +24,8 @@ test('press, show the chef, split, service the switch and press again',()=>{
    game.combine(...args.map(word=>s.world.held(word).id))
    assert.ok(s.world.held('OLIVE')&&!s.world.held('OIL'))
   }
-  play(['use','PRESS','valet'],['use','OLIVE','valet'])
-  assert.equal(s.world.byId(press.id).at,square('veniceEast',s.sites.veniceEast.valet))
+  play(['go','E'],['go','E'],['use','PRESS','bedside'],['use','OLIVE','bedside'])
+  assert.equal(s.world.byId(press.id).at,square('veniceEast',s.sites.veniceEast.bedside))
   assert.ok(s.world.held('OLIVE OIL')&&!s.world.held('OIL'))
   play(['go','W'],['go','N'],['go','E'],['tap','cab'])
   for(const lubricant of ['OLIVE OIL','OIL']){
@@ -53,7 +53,7 @@ test('press, show the chef, split, service the switch and press again',()=>{
   play(['tap','points'])
   assert.ok(lubricated(s)&&!switched(s))
   assert.deepEqual(s.world.byId(held.id),{...held,at:slot('freight',s.sites.freight.points,'service')})
-  play(['go','N'],['go','W'],['go','S'],['go','E'],['use','OLIVE','valet'])
+  play(['go','N'],['go','W'],['go','S'],['go','E'],['use','OLIVE','bedside'])
   assert.ok(s.world.held('OLIVE OIL'))
 })
 
@@ -61,8 +61,8 @@ test('a placed winepress cannot produce a second oil while one exists',()=>{
  const s=checkpoint('bar'),game=new TownSession(s)
  const steps=[
   ['tap','cocktail'],['split','WINEGLASS'],
-  ['go','E'],['go','E'],['use','GLASS','bedside'],
   ['tap','valet'],['split','TROUSER PRESS'],['pair','PRESS','WINE'],
+  ['go','E'],['go','E'],['use','GLASS','bedside'],
   ['go','W'],['go','W']
  ]
  for(const step of steps){
@@ -94,8 +94,8 @@ test('dragging a garnish onto a placed press animates only that machine',async t
  const {createCanvas}=await import('@napi-rs/canvas')
  globalThis.OffscreenCanvas=createCanvas
  t.after(()=>{delete globalThis.OffscreenCanvas})
- const s=checkpoint('hotel'),events=[],game=new TownSession(s,e=>events.push(e))
- for(const step of [['tap','valet'],['split','TROUSER PRESS'],['go','W'],['go','W'],['use','PRESS',96],['drag','barTop',96]]){
+ const s=checkpoint('bar'),events=[],game=new TownSession(s,e=>events.push(e))
+ for(const step of [['tap','valet'],['split','TROUSER PRESS'],['use','PRESS',96],['drag','barTop',96]]){
   assert.ok(drive(game,bindInventory(s,step)))
   checkTown(s)
  }
@@ -176,8 +176,8 @@ test('the chef distinguishes a trouser press from both working presses without t
   assert.ok(drive(game,bindInventory(s,step)))
   checkTown(s)
  })
- play(['tap','cocktail'],['split','WINEGLASS'],['go','E'],['go','E'],['tap','valet'],
-  ['go','W'],['go','N'],['go','E'],['tap','cab'])
+ play(['tap','cocktail'],['split','WINEGLASS'],['tap','valet'],
+  ['go','E'],['go','N'],['go','E'],['tap','cab'])
  const reply=interact(s,s.sites.diner.chef,'use','TROUSER PRESS')
  assert.match(reply.lines.join(' '),/trousers/)
  play(['split','TROUSER PRESS'])

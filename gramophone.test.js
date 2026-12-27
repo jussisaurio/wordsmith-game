@@ -80,10 +80,8 @@ test('the station adds its discoveries only after arrival',async()=>{
  assert.deepEqual(book.read().words,['CLOCK','CLOAK'])
 })
 
-test('the station cloak fits the hotel rack and plays both ways with no audio listener',()=>{
- const {s,tap,play,g}=setup('office')
- tap(398,104)
- tap(470,176);tap(240,305);tap(8,176)
+test('the borrowed cloak fits the hotel rack and plays both ways with no audio listener',()=>{
+ const {s,tap,play,g}=setup('cloak')
  assert.ok(s.world.held('CLOAK'))
  play('CLOAK')
  assert.ok(s.world.held('CLOCK'))

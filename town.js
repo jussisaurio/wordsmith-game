@@ -2,6 +2,8 @@ import {inRailway} from './rail-story.js'
 import {Departure,drawDeparture} from './departure.js'
 import {announce,stopAnnouncement} from './gramophone-voice.js'
 import {checkpoint} from './town-checkpoints.js'
+import {encodePassword,decodePassword} from './password.js'
+import {passwordPanel,passwordFromLink} from './password-panel.js'
 import {drawExposure} from './exposure-scene.js'
 import {storyGoal,playerIdentity,substituted} from './wedding-cast.js'
 import {drawTitle} from './title-art.js'
@@ -20,9 +22,19 @@ import {speak,hush} from './npc-voice.js'
 import {gestures} from './town-gestures.js'
 const $=q=>document.querySelector(q),canvas=$('#world'),ctx=canvas.getContext('2d')
 ctx.imageSmoothingEnabled=false
-const startAt=new URLSearchParams(globalThis.location?.search).get('state')
-const preview=checkpoint(startAt)
-let book=journal(preview?null:undefined)
+function restore(code){
+ const name=code.toLowerCase()
+ if(/^[a-z]+$/.test(name)){
+  const state=checkpoint(name)
+  return state?{state,name}:null
+ }
+ try{return {state:decodePassword(code)}}catch{return null}
+}
+const linked=passwordFromLink(globalThis.location?.hash??'')
+const requested=linked??new URLSearchParams(globalThis.location?.search).get('state')
+const initial=requested?restore(requested):null
+const preview=initial?.state
+let book=journal(initial?.name?null:undefined)
 let session=new TownSession(preview??undefined,renderEvent),s=session.state
 let t=0,held='',until=0,film,previous=0,room,ending=s.ending
 let v={reduceMotion:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,mode:'',word:null,from:s.pos,face:'up',last:-1,hover:-1,talk:null,focus:null}
@@ -127,6 +139,7 @@ function renderEvent(event){
 function hud(){
  $('#swing').hidden=!session.canSwing
  $('#words').hidden=session.canSwing
+ $('#getCode').hidden=session.canSwing
  v.overSprite=null
  const rack=$('#rack')
  const focus=document.activeElement?.key
@@ -306,7 +319,7 @@ $('#words').onclick=()=>{
 $('#reset').onclick=()=>{$('#confirm').returnValue='';$('#confirm').showModal()}
 $('#confirm').onclose=()=>{
  if($('#confirm').returnValue!=='restart')return
- session=new TownSession(undefined,renderEvent);s=session.state;book=journal();ending=null;weddingSound('reset');updateTitle();navigate();showTitle()
+ replaceRun(null)
 }
 const wedding=$('#wedding'),screen=$('#film').getContext('2d')
 screen.imageSmoothingEnabled=false
@@ -344,6 +357,7 @@ function showBeat(){
  const {id,line,cue,shot,card}=beat
  wedding.setAttribute('data-card',card?'true':'false')
  $('#cut').hidden=!!card||shot==='title'
+ $('#titlePassword').hidden=shot!=='title'||session.canSwing
  if(beat.revealIdentity)updateTitle()
  if(cue)weddingSound(cue)
  if(audible&&line)speak(id,line)
@@ -443,10 +457,45 @@ function frame(ms){
  requestAnimationFrame(frame)
 }
 for(const type of ['pointerdown','keydown'])document.addEventListener?.(type,e=>{if(!e.repeat)v.voyage=null},true)
-updateTitle(startAt==='wedding'?{}:s)
-navigate()
-if(!preview)showTitle()
-else if(s.departed)playSequence(new Departure())
-else if(inRailway(s.room))say(storyGoal(s))
-else if(startAt==='wedding')playSequence(new Wedding(s.ending,true))
+function launch(run){
+ updateTitle(run?.name==='wedding'?{}:s)
+ navigate()
+ if(!run)showTitle()
+ else if(s.departed)playSequence(new Departure())
+ else if(inRailway(s.room))say(storyGoal(s))
+ else if(run.name==='wedding')playSequence(new Wedding(s.ending,true))
+}
+function replaceRun(run){
+ cancelDrag()
+ if(wedding.open)wedding.close()
+ film=null
+ say('')
+ session=new TownSession(run?.state,renderEvent)
+ s=session.state
+ book=journal(run?.name?null:undefined)
+ ending=s.ending
+ room=undefined
+ v.face='up'
+ weddingSound('reset')
+ if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname)
+ launch(run)
+}
+const passwords=passwordPanel({
+ save(){
+  held=''
+  session.stop()
+  return encodePassword(s)
+ },
+ load(code){
+  const run=restore(code)
+  if(!run)return false
+  replaceRun(run)
+  return true
+ }
+})
+globalThis.addEventListener?.('hashchange',()=>{
+ if(passwordFromLink(location.hash)!==null)location.reload()
+})
+launch(initial)
+if(linked!==null&&!initial)passwords.invalid()
 requestAnimationFrame(frame)

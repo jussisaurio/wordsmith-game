@@ -2,8 +2,8 @@ import {sites,at,stationEntry} from './town-map.js'
 
 // Scenario data. A fixture exposes only the operations and slots declared here.
 export const prints={
- sailorPrint:{before:'miller',after:'mate'},
- weddingPrint:{before:'gardener',after:'groom'}
+ millerPrint:'miller',
+ gardenerPrint:'gardener'
 }
 export const fixtures={
  model:{exhibit:'model'},cutaway:{exhibit:'cutaway',commentary:'cutaway'},posters:{exhibit:'posters'},
@@ -11,12 +11,19 @@ export const fixtures={
   room:'station',word:'ROSE',
   first:'Pip picked out these roses. Here, take one. I bought a dozen in case I crushed mine.',
   again:'Here, have another rose.'
- }},crate:{surface:true},valet:{surface:true},barTop:{surface:true},cocktail:{surface:true},
+ }},crate:{surface:true},barTop:{surface:true},cocktail:{surface:true},
+ valet:{handover:{
+  owner:'nell',stock:'TROUSER PRESS',motion:'shelve',
+  line:'You can have the trouser press. I only use it as a shelf.'
+ }},
+ ned:{handover:{
+  owner:'ned',stock:'CLOAK',price:'TROUSER',motion:'dress',
+  line:'A perfect fit! Here, take my cloak.'
+ }},
  points:{service:'lubricant',attendant:'tess'},
  board:{surface:true},bedside:{surface:true},
  regulator:{support:'spring',drive:'mainspring',stall:'recoil'},
  coatHook:{support:'outerwear'},
- wicket:{surface:true},
  back:{support:'photoPlate'},
  crank:{beacon:['rocks','ship']},shutter:{camera:true,input:'back'},setting:{surface:true},
  supper:{surface:true},
@@ -36,10 +43,10 @@ export const fixtures={
  bed:{lure:'fragrant',sniff:['food','dessert'],radius:3,wake:true},
  hive:{lure:'bloom',radius:6,guard:true},
  studio:{door:true},
- advert:{exposure:{before:'advert',after:'advert'}},
+ advert:{exposure:'advert'},
  lightTable:{afterWedding:true,crossing:{to:'station',spawn:stationEntry,sequence:'exposure'}},
- sailorPrint:{exposure:prints.sailorPrint},
- weddingPrint:{exposure:prints.weddingPrint},
+ millerPrint:{exposure:prints.millerPrint},
+ gardenerPrint:{exposure:prints.gardenerPrint},
  boat:{passage:true,speaker:'skipper',deck:['freight']},
  freight:{surface:true,parking:true},
  mate:{requiresCrew:true},

@@ -80,9 +80,31 @@ test('both the ceremony and Skip land on the second Play screen',t=>{
  for(const path of [['skip'],['begin','wait 10','wait 10','wait 10','wait 10','wait 10']]){
   const run=(...actions)=>execFileSync(process.execPath,['playtest.js',path[0],...actions],
    {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
-  assert.match(run('--state=wedding',...path),/Swordsmith\nControls: Play/)
+  assert.match(run('--state=wedding',...path),/Swordsmith\nControls: Play(?! \| Password)/)
   const reception=run('Play')
   assert.match(reception,/Bellflower Isle[\s\S]*swing/i)
   assert.doesNotMatch(reception,/village words|You found/i)
  }
+})
+
+test('a shared password resumes mid-exchange and a typo leaves the pack alone',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'password-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const run=(id,...actions)=>execFileSync(process.execPath,['playtest.js',id,...actions],
+  {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
+ const first=run('sender','--state=bar','click 432 166')
+ assert.match(first,/Nell — You can have the trouser press/)
+ const code=run('sender','done','right TROUSER PRESS','password').match(/Your password (W1\.[\w-]+)/)[1]
+ assert.match(run('recipient','password','load https://example.org/#password='+code),/Pack: TROUSER \| PRESS/)
+ assert.match(run('recipient','E','E','TROUSER','click 672 288'),/Pack: CLOAK \| PRESS/)
+ assert.match(run('recipient','done','password','load W1.bad'),/didn’t work/)
+ assert.match(run('recipient','back'),/Pack: CLOAK \| PRESS/)
+})
+
+test('skip on the first visible page still lets Ned explain his trade on the next tap',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'skip-ned-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const result=execFileSync(process.execPath,['playtest.js','ned','--state=hotel','click 672 288','skip','click 672 288'],
+  {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
+ assert.match(result,/Ned — .*cloak.*trousers/)
 })

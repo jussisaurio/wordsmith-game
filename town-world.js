@@ -54,6 +54,28 @@ export class World {
  }
  get collectedWords(){return [...this.#collected]}
  get createdWords(){return [...this.#created]}
+ snapshot(){
+  return {next:this.#next,items:this.all(),created:this.createdWords,collected:this.collectedWords}
+ }
+ // Rebuild indexes in one transaction. Replaying acquisitions would change
+ // discovery order and assign new IDs to loads, owners and stowed luggage.
+ restore({next,items,created,collected}){
+  const draft=new Map()
+  if(!Number.isSafeInteger(next)||next<1)throw Error('Invalid item sequence')
+  for(const item of items){
+   if(!Number.isSafeInteger(item.id)||item.id<1||item.id>=next||draft.has(item.id)||!item.word?.trim())
+    throw Error('Invalid item')
+   draft.set(item.id,Object.freeze(item))
+  }
+  const slots=indexLocations(draft,this.catalog)
+  if(!slots)throw Error('Invalid ownership')
+  const made=new Set(created),taken=new Set(collected)
+  this.#byId=draft
+  this.#byAddress=slots
+  this.#next=next
+  this.#created=made
+  this.#collected=taken
+ }
  all(){return [...this.#byId.values()]}
  byId(id){return this.#byId.get(id)}
  at(address){return this.#byAddress.get(address)}

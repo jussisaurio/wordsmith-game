@@ -173,7 +173,7 @@ test('the innkeeper knows the guest, notices a failed breakfast and stops droppi
  const s=start()
  travel(s,'inn',at(8,4))
  assert.match(speak(s,'keeper'),/first mate/)
- assert.match(speak(s,'keeper'),/nose/)
+ assert.match(speak(s,'keeper'),/thunderstorm/)
  assert.ok(s.world.apply([['CRACKER',pack],['HONEY',pack]]))
  interact(s,sites.inn.bed,'use','CRACKER')
  assert.match(speak(s,'keeper'),/nose/)
@@ -234,4 +234,21 @@ test('dialogue follows the speaker across rooms and word reactions leave the cur
  const reply=interact(s,sites.quay.skipper)
  assert.match(reply.lines[0],/cutlass you made/)
  assert.equal(reply.offer.direction,'E')
+})
+
+test('the baker sees ingredients even when the player drops them in the kitchen',()=>{
+ const s=start()
+ travel(s,'bakery',at(7,6))
+ assert.ok(s.world.apply([['FLOUR',square(s.room,82)],['BUTTER',square(s.room,83)]]))
+ assert.doesNotMatch(interact(s,sites.bakery.baker).lines.join(' '),/out of/)
+})
+
+test('a fallback conversation still offers travel while a specific joke stays an aside',()=>{
+ const s=start()
+ s.awake=true
+ travel(s,'island',at(5,5))
+ assert.ok(s.world.apply([['BED',pack],['WATER',pack]]))
+ const show=w=>interact(s,sites.island.skipper,'use',w)
+ assert.equal(show('BED').offer,undefined)
+ assert.equal(show('WATER').offer.direction,'W')
 })

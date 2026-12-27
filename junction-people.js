@@ -78,8 +78,14 @@ export const junctionCostume={
   trim(3,7,26,3,gold);r(5,8,12,1,white)
   rose(p,22,5);rose(p,19,19)
   r(10,23,12,2,'#153c43');trim(14,22,4,4,gold,oak)
+  if(p.costume?.trayY!=null){
+   const hand=19+Math.round(p.costume.trayY/1.25)
+   for(let i=0;i<=10;i++)trim(21+i,18+Math.round((hand-18)*i/10),5,5,'#137064')
+   trim(30,hand,5,5,p.skin[2])
+  }
  },
  ned(p){
+  if(p.costume?.word==='CLOAK')return wrapped(p)
   const {r,trim,puff}=p
   puff(8,2,16,7,gold);r(10,3,9,1,white)
   r(9,6,14,2,wine);trim(5,7,22,3,gold)
@@ -124,4 +130,50 @@ export const junctionCostume={
   r(17,20,2,5,gold);r(17,19,2,1,ink)
   trim(22,17,4,10,oak);trim(20,16,9,5,steel);r(21,17,6,1,silver)
  }
+}
+
+// The travelling cloak hides his boater. Keep the same dark lining,
+// double folds and brass clasp as the loose cloak, even in silver.
+function wrapped({r,d,trim,skin,lift}){
+ const lining='#512335',fold='#c73650',light='#ff7461'
+ for(const x of [10,17]){
+  trim(x,21,5,10+lift,skin[1]);r(x+1,23,2,3,skin[2])
+  r(x+1,26+lift,3,3,white);r(x+1,27+lift,3,1,wine)
+  trim(x===10?9:17,28+lift,6,3,white)
+ }
+ // A deep hood frames his face. Only his eyebrows and moustache peek out.
+ for(let y=0;y<18;y++){
+  const w=[4,6,8,9,10,10,11,11][y]??11
+  if(y<6){
+   r(16-w,y,2*w,1,ink)
+   if(y)r(17-w,y,2*w-2,1,y===1?light:'#e84454')
+   continue
+  }
+  const gap=Math.min(7,y-3,23-y)
+  for(const sign of [-1,1]){
+   const x=sign<0?16-w:16+gap
+   r(x,y,w-gap,1,ink)
+   r(x+1,y,w-gap-2,1,'#e84454')
+   r(sign<0?x+1:x+w-gap-2,y,1,1,light)
+  }
+ }
+ for(const x of [11,17])r(x,15,4,1,oak)
+ r(10,14,2,1,red);r(20,14,2,1,red)
+ r(11,10,3,1,skin[2]);r(18,10,3,1,skin[2])
+ r(11,10,2,1,ink);r(13,9,2,1,ink);r(19,10,2,1,ink);r(17,9,2,1,ink)
+ // Spread the hem wide around a narrow opening at the knees.
+ for(let i=0;i<14;i++){
+  const w=10+Math.floor(i*.5),gap=Math.max(0,Math.min(7,i-3))
+  for(const sign of [-1,1]){
+   const x=sign<0?16-w:16+gap
+   r(x,17+i,w-gap,1,ink)
+   if(i===13)continue
+   r(x+1,17+i,w-gap-2,1,lining)
+   const edge=sign<0?16-w+1:16+w-5
+   r(edge,17+i,4,1,fold)
+   r(edge+(sign<0?2:0),17+i,2,1,light)
+   if(i>=4)r(sign<0?14-gap:17+gap,17+i,1,1,fold)
+  }
+ }
+ trim(13,17,6,5,gold);r(14,18,3,2,white);d(17,20,brass)
 }

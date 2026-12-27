@@ -184,12 +184,6 @@ section:has(#choices:not(:empty)) #speech{display:none}
 #wedding[data-card=true] #cast,#wedding[data-card=true] #cut{display:none}
 #wedding[data-card=true] #advance{white-space:nowrap;min-height:40px}
 
-#dev{display:grid;place-items:center;min-height:27px;anchor-name:--wrench}
-#developer{padding:4px;background:#152633;border:1px solid #a17248;border-radius:9px;box-shadow:0 6px 24px #0008}
-#developer button{min-height:42px;color:var(--gold);border:0}
-@supports(top:anchor(bottom)){
- #developer{position-anchor:--wrench;inset:auto;top:calc(anchor(bottom) + 6px);right:anchor(right);margin:0}
-}
 @media(max-width:390px){.brand svg{display:none}.tools{gap:3px}.tools button{padding-inline:5px}}
 
 #wedding[data-title=true]{width:min(98vw,144dvh,1080px);overflow:hidden;border:2px solid #392136;box-shadow:0 0 0 1px #e3aa58,0 20px 70px #0009}
@@ -199,3 +193,17 @@ section:has(#choices:not(:empty)) #speech{display:none}
 #wedding[data-title=true] #subtitles>div:first-child,#wedding[data-title=true] #cut{display:none}
 #wedding[data-title=true] #advance{width:clamp(112px,22vw,196px);height:clamp(41px,5vw,57px);font:900 clamp(20px,3vw,30px) Georgia;letter-spacing:1px;color:#3e2030;text-shadow:0 1px #fff4bc;background:linear-gradient(#fff0a0 0 8%,#ffce61 8% 83%,#e8903b 83%);border:3px solid #421d31;box-shadow:0 0 0 2px #ffc664,0 5px #36182b;border-radius:6px}
 #wedding[data-title=true] #advance:active{translate:0 3px}
+
+#wedding[data-title=true] .transport{display:flex;align-items:center;gap:clamp(10px,2vw,20px)}
+#titlePassword{color:var(--cream);font:bold clamp(15px,2.1vw,22px) Georgia;min-width:clamp(104px,17vw,160px);height:clamp(41px,5vw,57px);background:#21243a;border:2px solid #ffc664;box-shadow:0 4px #36182b}
+#titlePassword:active{translate:0 3px}
+#getCode{display:grid;place-items:center}
+#passwordPanel{width:min(94vw,480px);padding:clamp(15px,4vw,25px);background:linear-gradient(155deg,#233a48,#10202d 75%)}
+#codeTitle{margin:0 0 18px;font-size:25px}
+#code{display:block;width:100%;margin-bottom:12px;padding:12px;resize:none;overflow-wrap:anywhere;white-space:pre-wrap;word-break:break-all;color:var(--cream);background:#0b1927;border:1px solid #839695;border-radius:6px;font:16px/1.45 ui-monospace,monospace}
+#code:focus{outline:2px solid var(--mint);outline-offset:1px}
+#passwordActions:not([hidden]),#passwordPanel footer{display:flex;justify-content:space-between;gap:8px}
+#passwordPanel button{min-height:42px}
+#passwordActions button{flex:1;padding-inline:5px;color:var(--gold)}
+#codeStatus{font:14px/1.4 system-ui;min-height:1.4em;margin:8px 0 12px;color:var(--cream)}
+#loadGame{background:var(--mint);border-color:#b4ffdb;color:#122535}

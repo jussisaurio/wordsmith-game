@@ -1,5 +1,4 @@
 import {pixelSprite} from './pixel-sprite.js'
-import {weddingPortrait} from './developing-tray.js'
 import {paint} from './room-art.js'
 import {person} from './town-people.js'
 import {drawPhoto} from './wedding-photo.js'
@@ -154,15 +153,6 @@ function darkroomPixels(c,t=0,after=true){
   glow(x,132,142,'#fa351536',480)
  }
  for(let i=0;i<480;i++)r(i,43+Math.round(11*Math.sin(i*Math.PI/480)),1,2,brass)
- // The print beside the drying tray is still intact.
- if(after){
-  c.save();c.translate(390,58);c.rotate(-.07)
-  r(-3,-3,54,39,paper)
-  c.imageSmoothingEnabled=false
-  c.drawImage(weddingPortrait(),0,0,48,33)
-  box(19,-7,6,11,brass)
-  c.restore()
- }
  // The same old photograph hangs here before the wedding.
  box(211,82,58,45,plum);box(213,84,54,41,paper)
  c.imageSmoothingEnabled=false
@@ -170,7 +160,7 @@ function darkroomPixels(c,t=0,after=true){
  box(237,77,6,11,brass)
  for(const [id,portrait] of Object.entries(prints)){
   const [x]=anchor('darkroom',sites.darkroom[id])
-  const kind=after?portrait.after:portrait.before
+  const kind=portrait
   r(x-30,61,68,74,'#180f22aa')
   r(x-33,56,66,74,paper)
   print(c,kind,x-30,59,0)

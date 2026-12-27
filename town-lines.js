@@ -93,18 +93,17 @@ const sceneryAsides={
   shutter:'It’s old. Belongs in a museum, quite frankly.',
   back:'The little brass catches have worn smooth.',
   crank:'Someone’s polished the handle with the palm of their hand.',
-  gull:'We’ve met. He had half my lunch.',
+  gull:'He’s sizing up my lunch.',
   regulator:'I’ve never seen so many people check the same clock.',
   projector:'I can make a very convincing rabbit in that beam.',
   cab:'I’ve always wanted to lean out of one of those and shout at a cow.',
-  gramophone:'I can hear Mike humming between records.',
+  gramophone:'The man at the bar hums between records.',
   points:'This lever weighs more than I do.',
   crate:'This way up. On two different sides.',
-  wicket:'The wood’s worn away where people rest their elbows.',
   coatHook:'For a moment I thought someone was standing there.',
-  valet:'It stands up straighter than I do.',
+  valet:'A perfectly rectangular patch of clean wood.',
   bedside:'I checked the drawer. Somebody else has already had the mint.',
-  cocktail:'There’s a little ring for every drink Nell’s served here.',
+  cocktail:'There’s a little ring for every drink ever served here.',
   barTop:'My sleeve’s stuck.',
   board:'The knife marks go right through to the table.',
   setting:'I can see all the way into the kitchen. Dangerous when you’re hungry.',
@@ -112,9 +111,9 @@ const sceneryAsides={
   model:'I bet the little train’s late too.',
   cutaway:'I hope he took the picture before he sawed it in half.',
   posters:'The train gets top billing. The passengers are all extras.',
-  portrait:'I’d know Kit anywhere. He’s wearing the same coat.',
-  nellPhoto:'Nell looks happy here. So does Ned, oddly enough.',
-  nedPhoto:'He kept the wedding picture.',
+  portrait:'A whole class sitting still. How did the teacher manage it?',
+  nellPhoto:'That’s a lot of steps for a bride in heels.',
+  nedPhoto:'A wedding photograph in a hotel bedroom.',
 }
 const subjects={monochrome:'Grey lighthouse',lighthouse:'Lighthouse',rocks:'Rocks',ship:'Ship'}
 export function itemLabel({word,subject}){
@@ -136,11 +135,11 @@ export const titles = {
 
 // A speaker gets first refusal on a prop. Other props fall through to conversation.
 export const isSpeaker=id=>Object.hasOwn(titles,id)
-const replies = {
+export const replies = {
   baker: {
     FLY: 'He’s on the payroll. We pay him in crumbs.',
-    BUTTERFLY: 'A fly in a pair of fancy wings.',
-    FLOWER: 'I asked for flour once and got twelve roses.',
+    BUTTERFLY: 'Please keep it out of the kitchen.',
+    FLOWER: 'Lovely. Keep it out of the batter.',
     BEDPAN: 'Out.',
     FIREWATER: 'That’s how my mother lost the other bakery.',
     PANCAKE: 'Did somebody sit on it?',
@@ -163,7 +162,7 @@ const replies = {
   },
   gardener: {
     COMB: 'Have you ever tried to comb a bee?',
-    HONEY: 'We split the profits. They get the summer. I get a jar.',
+    HONEY: 'The bees do all the work. I put my name on the jar.',
     BUTTERFLY: 'Every spring he comes back and pretends we’ve never met.',
     'BUTTERFLY FLOWER': 'Which end do I water?',
     FIRE: 'Those trees took twenty years to grow. Back up.'
@@ -178,8 +177,8 @@ const replies = {
   mate: {
     COMB: 'Last time I combed my fur, I found a teaspoon.',
     HONEY: 'I could smell that in my dream.',
-    BED: 'Five minutes. You can time me by the tide.',
-    'HONEY CAKE': 'I’ll just have the bit between the top and the bottom.'
+    BED: 'I could go for another nap.',
+    'HONEY CAKE': 'I’ll have the slice with the most honey.'
   },
   groom: {
     COMB: 'I’ve been using a fork. It shows, doesn’t it?',
@@ -190,7 +189,7 @@ const replies = {
     FLOWER: 'I used to tuck flowers behind your ear.',
     BUTTERCUP: 'You always did know my favourite.',
     'CAKE BAR': 'I’ve seen bigger crumbs.',
-    'HONEYCOMB CAKE': 'There seems to be rather a lot of air per guest.',
+    'HONEYCOMB CAKE': 'It’s mostly holes. How am I meant to feed forty people?',
     'CAKE PAN': 'You’ve brought the packaging.',
     CUPCAKE: 'That’s my slice. Where’s everybody else’s?',
     PANCAKE: 'Who sat on my wedding cake?',

@@ -14,10 +14,10 @@ test('the first departure can go straight to sea and the second to the ship',()=
  const route=[
   ['go','E'],['tap','cab'],['tap','board'],['split','SPRING ONION'],
   ['use','ONION','board'],['go','W'],['go','W'],
-  ['go','W'],['tap','coatHook'],['go','E'],['go','S'],['go','W'],['use','CLOAK','gramophone'],['go','E'],['go','N'],['pair','CLOCK','SPRING'],['use','CLOCK SPRING','regulator'],
-  ['tap','groom'],['go','S'],['go','E'],['tap','valet'],['split','TROUSER PRESS'],['use','TROUSER','bedside'],
-  ['use','PRESS','valet'],['go','W'],['go','W'],['tap','barTop'],['tap','cocktail'],['go','E'],['go','E'],
-  ['use','OLIVE','valet'],['split','OLIVE OIL'],['use','ROSE','valet'],['go','W'],['go','N'],['go','E'],['go','S'],['use','OIL','points'],['tap','points'],['go','N'],
+  ['go','S'],['go','W'],['tap','valet'],['split','TROUSER PRESS'],['go','E'],['go','E'],
+  ['use','TROUSER','ned'],['use','PRESS','bedside'],['go','W'],['go','W'],['use','CLOAK','gramophone'],['go','E'],['go','N'],['pair','CLOCK','SPRING'],['use','CLOCK SPRING','regulator'],
+  ['tap','groom'],['go','S'],['go','W'],['tap','barTop'],['tap','cocktail'],['go','E'],['go','E'],
+  ['use','OLIVE','bedside'],['split','OLIVE OIL'],['use','ROSE','bedside'],['go','W'],['go','N'],['go','E'],['go','S'],['use','OIL','points'],['tap','points'],['go','N'],
   ['tap','cab'],['tap','supper'],
   ['split','WINEGLASS'],['pair','GLASS','PLATE'],['go','W'],
   ['go','E'],['use','DYE','projector'],['go','W'],['tap','porter'],['accept'],
@@ -38,8 +38,8 @@ test('the first departure can go straight to sea and the second to the ship',()=
 })
 
 test('loose items can join on the nightstand',()=>{
- const s=checkpoint('hotel'), game=new TownSession(s)
- for(const input of [['tap','valet'],['split','TROUSER PRESS'],['use','PRESS','bedside']]){
+ const s=checkpoint('bar'), game=new TownSession(s)
+ for(const input of [['tap','valet'],['split','TROUSER PRESS'],['go','E'],['go','E'],['use','PRESS','bedside']]){
   assert.ok(drive(game,bindInventory(s,input)))
  }
  assert.equal(worldOutcomes(s,s.sites.veniceEast.bedside,'TROUSER')[0]?.word,'TROUSER PRESS')

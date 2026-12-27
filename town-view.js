@@ -1,14 +1,13 @@
 import {titles} from './town-lines.js'
 import {boulevard} from './boulevard-art.js'
 import {museum} from './museum-art.js'
-import {hotel} from './hotel-art.js'
+import {hotel,clearBar} from './hotel-art.js'
 import {rocks} from './rocks-art.js'
 import {coast} from './coast-art.js'
 import {cameraState,projection} from './railway-photo.js'
 import {carriage} from './carriage-art.js'
 import {freight} from './freight-art.js'
 import {visitor,silverRoom,running,clockRunning,clockState,switched,lubricated} from './rail-story.js'
-import {office} from './office-art.js'
 import {works} from './works-art.js'
 import {monochrome} from './monochrome.js'
 import {cinema,cinemaScreen} from './cinema-art.js'
@@ -37,7 +36,7 @@ import {active,matePose,pickupWord,outletItem,tileItem,beeTarget,loaded,contents
 
 const labels={
  lightTable:'Double exposure',advert:'Railway poster',
- crank:'Lighthouse crank',shutter:'Camera',back:'Plate holder',setting:'Counter',supper:'Dining table',points:'Track switch',model:'Model railway',cutaway:'Camera',posters:'Cinema posters',crate:'Crate',cocktail:'Table',barTop:'Bar',valet:'Valet stand',board:'Cutting board',bedside:'Nightstand',regulator:'Signal clock',cab:'Cab',wicket:'Ticket counter',projector:'Projector',coatHook:'Coat rack',gramophone:'Fauxnograph',sailorPrint:'Photograph',weddingPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
+ crank:'Lighthouse crank',shutter:'Camera',back:'Plate holder',setting:'Counter',supper:'Dining table',points:'Track switch',model:'Model railway',cutaway:'Camera',posters:'Cinema posters',crate:'Crate',cocktail:'Table',barTop:'Bar',valet:'Table',board:'Cutting board',bedside:'Nightstand',regulator:'Signal clock',cab:'Cab',projector:'Projector',coatHook:'Coat rack',gramophone:'Fauxnograph',millerPrint:'Photograph',gardenerPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
 function rect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h)}
 export {active}
 export function identify(s,n,mode){
@@ -48,6 +47,7 @@ export function identify(s,n,mode){
  const item=tileItem(s,n),word=item?.word
  const prop=replacement(id,substituted(s))
  if(prop)return prop
+ if(id==='ned')return titles[id]
  if(id==='bed'&&!s.awake)return 'Sleeping bear'
  const part=pickupWord(s,n)
  if(part&&part!==word)return (labels[id]||id)+' · '+part
@@ -125,16 +125,16 @@ export function drawPortrait(c,s,id,t){
  c.save()
  c.fillStyle='#284452'
  c.fillRect(0,0,32,32)
- person(c,id,t,true,substituted(s))
+ person(c,id,t,true,substituted(s),id==='ned'?tileItem(s,sites.veniceEast.ned,'veniceEast'):undefined)
  if(silverRoom(s.room)&&!visitor(id))monochrome(c)
  c.restore()
 }
-function drawActor(c,id,x,y,t,talking,after,clipBottom){
+function drawActor(c,id,x,y,t,talking,after,clipBottom,costume){
  const flip=id==='mate'?-1:1
  c.save()
  if(clipBottom!=null){c.beginPath();c.rect(0,0,480,clipBottom);c.clip()}
  c.translate(x-flip*20,y-(flip<0?28:25));c.scale(flip*1.25,1.25)
- person(c,id,t,talking,after);c.restore()
+ person(c,id,t,talking,after,costume);c.restore()
 }
 function crew(c,x,t,after){
  for(const id of ['skipper','mate']){
@@ -159,7 +159,6 @@ function scene(c,s,t,v,room,background){
  if(['quay','mill'].includes(room))riverside(c,room,t,false,!background)
  else if(['bakery','inn'].includes(room))interior(c,room,t,room==='bakery'&&s.heat)
  else if(room==='darkroom')darkroom(c,t,s.ending)
- else if(room==='office')office(c,t)
  else if(room==='boulevard')boulevard(c,t)
  else if(room==='museum'){
   const motion=v.motion?.room===room?v.motion:null
@@ -248,7 +247,16 @@ function scene(c,s,t,v,room,background){
   if(!shapeAt(room,n)?.actor)continue
   if(background?['mate','skipper'].includes(id):!active(s,n)&&v.talk!==n)continue
   const [x,y]=anchor(room,n)
-  const drawPerson=()=>drawActor(c,id,x,y,t,v.talk===n,substituted(s),shapeAt(room,n).clipBottom)
+  const actor=(dx=0,dy=0,costume)=>drawActor(c,id,x+dx,y+dy,t,v.talk===n,substituted(s),shapeAt(room,n).clipBottom,costume)
+  const drawPerson=()=>{
+   const elapsed=kind=>!v.reduceMotion&&v.motion?.room===room&&v.motion.kind===kind?t-v.motion.time:Infinity
+   if(id==='nell')return clearBar(c,!!items[sp.valet],elapsed('shelve'),actor)
+   if(id==='ned'){
+    const u=Math.min(1,elapsed('dress')/.56)
+    return actor(0,-Math.round(9*Math.sin(Math.PI*u)),u<.5?{word:'CLOAK'}:tileItem(s,n,room))
+   }
+   actor()
+  }
   if(silver&&visitor(id))colourLayer.push(drawPerson)
   else drawPerson()
  }
