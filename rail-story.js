@@ -50,6 +50,8 @@ export function depart(s){
  const route=reel==='station'?(s.lastRide==='station'?'repeat':'loop'):reel
  const stop=stops[route]
  const firstLook=!s.visitedStops?.has(route)?stop?.firstLook:undefined
+ // They try the Express until they see where the lighthouse service ends.
+ const family=!s.visitedStops?.has('sea')&&(reel==='station'||reel==='sea')
  s.departed=route==='ship'
  if(!s.departed){
   s.trips=(s.trips??0)+1
@@ -62,7 +64,7 @@ export function depart(s){
    s.pos=at(3,5)
   }
  }
- return {sequence:'departure',route,screen,firstLook,pier:stop?.arrival?.(s)}
+ return {sequence:'departure',route,screen,firstLook,family,pier:stop?.arrival?.(s)}
 }
 
 export function railwayGoal(s){
@@ -120,8 +122,9 @@ export const passengers={
  },
  master:{
   greeting:'Good God. Even the hair under your cap is in colour!',
-  loop:['You’re back. I used to give refunds when that happened.'],
-  sea:['The coast! I can smell the salt on your coat.'],
+  loop:['Silver Junction again. I used to give refunds for that.'],
+  evidenceWhen:s=>s.visitedStops?.has('sea'),
+  evidence:['Kit and I stayed on the train at the pier. We’ll wait here for a train to his mum’s station.'],
   diverted:['I can hear the clock ticking from here.','We gave up running trains years before the clock broke.'],
   first:['Someone took our picture on the station platform just before noon.','That was 203 years ago. My son Kit was eight.','He’s still eight.'],
   again:['Every train we sent out came right back to this platform.','By the time the clock broke, we’d stopped selling tickets.'],
@@ -148,7 +151,7 @@ export const passengers={
   repeat:['Silver Junction! All change for… Silver Junction.','I was hoping I’d get to say something else with you aboard. Shall we try again?'],
   retry:['We’re still going in circles. Want to try again?'],
   setback:['Back at Silver Junction. I was getting used to the sea air.','Shall we try again?'],
-  away:['End of the line. Back to Silver Junction?'],
+  away:['Back to Silver Junction?'],
   sea:['All aboard for…','Oh, I do like a bit of suspense. Shall we take another trip?'],
   blockers:departureChecks,
   ready:['The signal’s clear. First time in 203 years we’ve had new passengers. Shall we go?']
@@ -164,19 +167,15 @@ export const passengers={
  },
  kit:{
   greeting:'Were you born in colour or does it come in when you get older?',
-  loop:['Dad says your train came back before he’d finished waving goodbye.'],
+  loop:['I thought the train would get to Mum’s station this time.'],
+  evidenceWhen:s=>s.visitedStops?.has('sea'),
+  evidence:['Mum said she’d meet us at the other end of the line. All we found was a lighthouse.'],
   first:['Dad says I can cross the tracks on my own when I’m nine.','I’m two hundred and eleven.'],
   again:['Mum said she’d meet my train at the other end. That was 203 years ago.','I hope she brought a book.'],
   ready:['Mum hasn’t seen me in 203 years. Do you think she’ll recognise me?','I could do the wave I do. She knows that.'],
   shown:{
    ROSE:['Can I see the other side?','Oh! It’s red on the back too!'],
   }
- },
- vera:{
-  greeting:'Stay back! You’re in colour. How do I know it won’t spread?',
-  loop:['I heard the train leave. Then I heard it pull straight back in.','I made better time on foot.'],
-  first:['I tried walking out of town along the tracks. Came to a strip of white across them.','I followed it for miles to the left. Then miles to the right. No end to it.'],
-  again:['I put one foot over the white line across the tracks east of town.','By the time I put the other one down I was at the west tunnel.']
  },
  nellPhoto:{
   voice:'nell',
@@ -237,6 +236,7 @@ export const passengers={
   greeting:'Oh, magnificent! Even the insides of your ears are in colour!',
   first:['Undertaker by trade. Nobody ages here. Nobody dies.','So I took the lids off the coffins and made all these lovely display cases.'],
   again:['I built the camera over there from the original plans. Even the screws are the right size.'],
+  evidenceWhen:(s,voice)=>s.conversations.portrait?.voice===voice,
   evidence:['I’ve replaced the frame on that school portrait four times in 203 years.','The stationmaster’s son Kit still fits into the coat he wore for it.'],
   ready:['I used to be the town undertaker. I’m in no hurry to get back to work.','I’d hate to bury any of my friends.']
  },
@@ -260,7 +260,7 @@ function nextTopic(s,script,last,voice){
   if(script[s.lastRide])return s.lastRide
   if(script.loop&&s.lastRide==='station')return 'loop'
  }
- if(script.evidence&&s.conversations.portrait?.voice===voice&&!last.evidence)return 'evidence'
+ if(!last.evidence&&script.evidenceWhen?.(s,voice))return 'evidence'
  if(script.freed&&lubricated(s)&&!switched(s)&&last.topic!=='freed')return 'freed'
  if(!s.trips){
   if(script.ready&&last.topic&&running(s)&&!last.ready)return 'ready'

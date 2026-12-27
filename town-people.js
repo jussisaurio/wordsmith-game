@@ -23,7 +23,6 @@ const cast={
  nell:{skin:fair,hair:auburn,coat:teal,width:19,skirt:true},
  ned:{skin:honey,hair:dark,coat:[leather,chestnut,gold],width:17},
  kit:{skin:bronze,hair:dark,coat:teal,width:14},
- vera:{skin:honey,hair:grey,coat:['#482655','#884884','#d586a8'],width:20,skirt:true},
  projectionist:{skin:bronze,hair:grey,coat:[wine,red,peach],width:17},
  graves:{skin:fair,hair:black,coat:black,width:16},
  miller:{skin:honey,hair:grey,coat:[leather,brass,gold],width:18},
@@ -83,7 +82,7 @@ function guest(c,kind,t,talking,costume){
   for(let i=left+3;i<right-2;i+=4)r(i,24,2,3,coat[2])
  }
  // Breathe from the shoulders so boots stay planted.
- c.translate(0,(kind==='kit'?3:kind==='vera'?2:0)-lift)
+ c.translate(0,(kind==='kit'?3:0)-lift)
  if(kind==='pip'){
   puff(5,5,22,21,silver,slate)
   for(const x of [6,24]){r(x,10,2,14,white);d(x,24,blue)}

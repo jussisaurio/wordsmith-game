@@ -324,8 +324,16 @@ function scene(c,s,t,v,room,background){
    box(x+14*i,b+14*j,-2*i,-6*j,'#ff9877')
   }
  }
- const f=Math.min(1,(t-v.last)/.116)
- const [x,y]=center(v.from).map((u,i)=>Math.round(u+(center(s.pos)[i]-u)*f))
+ const wrap=v.wrap!=null
+ const f=wrap&&v.reduceMotion ? 1 : Math.min(1,(t-v.last)/(v.stepDuration??.116))
+ const [x,y]=center(v.from).map((u,i)=>{
+  const end=center(s.pos)[i]
+  if(wrap){
+   const delta=center(v.wrap)[i]-u
+   return Math.round(f<.5?u+delta*3*f:end-delta*3*(1-f))
+  }
+  return Math.round(u+(end-u)*f)
+ })
  v.carriedSprite=null
  if(s.cargo){
   const side=x>360||active(s,s.pos+1)?-1:1

@@ -26,7 +26,7 @@ export const gates={N:at(7,0),E:at(14,5),S:at(7,9),W:at(0,5)}
 export const links={
  boulevard:{N:'station',W:'venice',E:'veniceEast',S:'museum'},
  venice:{E:'boulevard'},veniceEast:{W:'boulevard'},museum:{N:'boulevard'},
- station:{E:'works',S:'boulevard'},works:{W:'station',E:'cinema',S:'freight'},freight:{N:'works'},cinema:{W:'works'},diner:{},
+ station:{E:'works',S:'boulevard'},works:{W:'station',E:'cinema',S:'freight'},freight:{N:'works',W:'freight',E:'freight'},cinema:{W:'works'},diner:{},
  inn:{N:'orchard',E:'square'},square:{W:'inn',N:'mill',E:'bakery'},bakery:{W:'square',N:'quay'},
  orchard:{S:'inn',E:'mill'},mill:{W:'orchard',E:'quay',S:'square'},quay:{W:'mill',S:'bakery',E:'island'},island:{W:'quay'}
 }

@@ -41,6 +41,8 @@ export class World {
  #byId=new Map()
  #next=1
  #byAddress=new Map()
+ #initial
+ get initial(){return this.#initial}
  #created=new Set()
  #collected=new Set()
  constructor(catalog,stock={},bindings){
@@ -50,6 +52,7 @@ export class World {
    for(const [n,word] of Object.entries(items))initial.push([word,square(room,n),null,bindings?.get(square(room,n))?.f.initialSubject])
   }
   if(!this.apply(initial))throw Error('Invalid starting layout')
+  this.#initial=Object.freeze(this.all())
   this.#created.clear()
  }
  get collectedWords(){return [...this.#collected]}

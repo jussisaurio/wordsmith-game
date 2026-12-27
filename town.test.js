@@ -87,7 +87,7 @@ test('every gate, prop and usable floor cell is reachable on foot',()=>{
  for(const room of Object.keys(sites)){
   for(const gate of exits(room)){
    if(room!=='island'){
-    const reverse=exits(gate.to).find(e=>e.to===room)
+    const reverse=exits(gate.to).find(e=>e.to===room&&e.approach===gate.spawn)
     if(gate.d===gate.fixture||gate.door)assert.equal(gate.door??gate.fixture,reverse.door??reverse.fixture)
     else assert.equal(reverse.d,{N:'S',E:'W',S:'N',W:'E'}[gate.d])
     assert.equal(gate.spawn,reverse.approach)

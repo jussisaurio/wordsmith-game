@@ -96,14 +96,6 @@ export const junctionCostume={
   trim(24,12,5,6,oak);r(23,12,7,2,ink);r(24,13,5,1,copper)
   r(10,19,12,2,red);r(11,21,3,4,wine)
  },
- vera({r,puff,trim}){
-  puff(7,3,18,9,'#884884');r(10,4,9,1,'#d586a8')
-  r(8,8,16,2,wine);r(10,8,11,1,'#d586a8')
-  puff(20,5,7,7,white);r(22,7,3,3,brass)
-  r(10,19,12,2,silver);r(11,19,10,1,white)
-  trim(13,20,6,5,brass);trim(10,22,12,6,oak)
-  r(11,23,10,1,copper);r(15,23,2,2,gold)
- },
  projectionist({r,trim,puff}){
   puff(5,3,22,7,wine);r(7,4,18,3,red);r(6,8,20,1,gold)
   trim(14,4,4,4,brass);r(15,5,2,2,white)

@@ -1,25 +1,41 @@
 import {start} from './town-engine.js'
 import {contains,join} from './engine.js'
-import {sources,floor,sites} from './town-map.js'
+import {floor,walkable,distance,passageAt} from './town-map.js'
 import {commute} from './town-rules.js'
 import {pack,towing,square,slot} from './town-world.js'
-import {stationWords} from './gramophone.js'
-import {results} from './town-results.js'
-
-// V1 stores differences from a fresh town. The checksum covers the tables
-// as well as the payload so a changed stock order cannot silently move items.
-const stock=start().world.all()
-const rooms=Object.keys(sources)
-// W1 hashes the original compression table. Append new words after all its
-// indices, including stock words, so existing passwords keep their meaning.
-const additions=['NOTE']
-const originalWords=[...new Set([...results,...stationWords.filter(w=>!additions.includes(w)),...stock.map(item=>item.word)])]
-const words=[...originalWords,...additions]
+// Published compression dictionaries. Their order belongs to the format.
+// New content uses literal identifiers and words without editing these lists.
+const legacySeed=1847160469
+const rooms=["inn","square","orchard","mill","bakery","quay","island","darkroom","station","boulevard","museum","freight","venice","veniceEast","diner","works","rocks","coast","cinema"]
+const baseline=["PAN","TEACUP","WATER","FLOWERBED","HONEYCOMB","BUTTERFLY","ROCK","WHEELBARROW","BOWL","WOOD","FIRECRACKER","PLANTS","TROUSER PRESS","WINEGLASS","OLIVE","CLOAK","SPRING ONION","PLATE","SLIDE"]
+const words=[
+ "BAR","BAR FLY","BARBED","BARROW","BATTER","BED","BEDPAN","BEDROCK",
+ "BOWL","BUTTER","BUTTER CRACKER","BUTTER TEA","BUTTERCUP","BUTTERFLOWER","BUTTERFLY","BUTTERFLY FLOWER",
+ "CAKE","CAKE BAR","CAKE PAN","COMB","CRACKER","CUP","CUPCAKE","CUPFLOWER",
+ "FIRE","FIRE BOWL","FIRE PAN","FIRE-WHEEL","FIRECRACKER","FIRECRACKER FLOWER","FIREFLY","FIREWATER",
+ "FIREWOOD","FLOUR","FLOWER","FLOWER TEA","FLOWER WATER","FLOWERBED","FLY","FLYROCK",
+ "FLYWHEEL","HONEY","HONEY BUTTER","HONEY BUTTER CRACKER","HONEY CAKE","HONEY CRACKER","HONEY TEA","HONEY WATER",
+ "HONEYCOMB","HONEYCOMB CAKE","HONEYFLOWER","PAN","PANCAKE","ROCK","ROCK CAKE","ROCK FLOUR",
+ "ROCK TEA","ROW","TEA","TEA BAR","TEA BOWL","TEA CRACKER","TEA FLOWER","TEACAKE",
+ "TEACUP","WATER","WATER BAR","WATER BED","WATER BOWL","WATER BUTTERCUP","WATER CRACKER","WATERWHEEL",
+ "WHEEL","WHEELBARROW","WOOD","WOOD FIRE","WOOD FLOUR","WOODCRACKER","CLOCK","CLOAK",
+ "PLANTS","PANTS","SPRING ONION","SPRING","ONION","CLOCK SPRING","WINEGLASS","PLATE",
+ "GLASS PLATE","SLIDE","ROSE","DYE","ROSE WINE","ROSE OIL","GLASS","WINE",
+ "PLATE GLASS","TROUSER PRESS","TROUSER","PRESS","OLIVE","OLIVE OIL","OIL","WINEPRESS",
+ "NOTE",
+]
 const subjects=[undefined,'monochrome','lighthouse','rocks','ship']
 const ports=['grain','fuel','ignition','service']
 const rides=['station','sea','rocks']
-const names=[...new Set([...Object.values(sites).flatMap(Object.keys),'first','again','ready','sea','idle','waiting','reception'])]
-const version='W1.'
+// W1 indices belong to the file format. New identifiers use the literal
+// encoding below, so cast and scenery edits cannot renumber old saves.
+const names=`bed keeper hive gardener studio spring oven baker dish counter output
+axle chute miller skipper mate freight boat advert pip groom table lightTable
+millerPrint gardenerPrint kit vera cocktail barTop valet gramophone mike nellPhoto
+nell coatHook nedPhoto ned bedside model cutaway posters graves portrait points
+crate tess porter gull crank shutter back cab chef supper board setting
+projectionist projector master regulator first again ready sea idle waiting reception`.split(/\s+/)
+const version='W2.'
 const maxLength=65536
 function check(ok){
  if(!ok)throw Error('Invalid password')
@@ -32,7 +48,7 @@ function crc(bytes,seed=0xffffffff){
  }
  return n>>>0
 }
-const seed=crc(new TextEncoder().encode(JSON.stringify([version,stock,rooms,originalWords,subjects,ports,rides,names])))
+const seed=crc(new TextEncoder().encode(version))
 
 // Each field has one layout shared by the reader and writer. The reader
 // constructs only these fields, never assigning arbitrary keys to game state.
@@ -62,7 +78,13 @@ const bounded=max=>(io,value)=>{
  return n
 }
 const table=values=>(io,value)=>values[bounded(values.length-1)(io,values.indexOf(value))]
-const bool=table([false,true]),room=table(rooms),tile=bounded(149)
+const bool=table([false,true]),tile=bounded(149)
+function room(io,value){
+ const index=bounded(rooms.length)(io,rooms.includes(value)?rooms.indexOf(value):rooms.length)
+ const name=rooms[index]??identifier(io,value)
+ check(Object.hasOwn(io.state.layout,name))
+ return name
+}
 const real=max=>(io,value)=>{
  if(bool(io,value===1))return 1
  const data=new DataView(new ArrayBuffer(8))
@@ -111,7 +133,13 @@ function address(io,value){
   port?.startsWith('luggage-')?'luggage':port??value?.split(':')[0])
  if(kind===pack||kind===towing)return kind
  if(kind==='inside')return 'inside:'+uint(io,Number(r))
- const place=room(io,r),cell=tile(io,Number(n))
+ const place=room(io,r)
+ let cell
+ if(!io.legacy&&bool(io,io.state.bindings.has(square(r,n)))){
+  const key=identifier(io,io.state.bindings.get(square(r,n))?.id)
+  cell=io.state.sites[place]?.[key]
+  check(Number.isInteger(cell))
+ }else cell=tile(io,Number(n))
  if(kind==='tile')return square(place,cell)
  const name=kind==='luggage'?'luggage-'+uint(io,Number(port?.slice(8))):kind
  return slot(place,cell,name)
@@ -133,7 +161,17 @@ function item(io,value,original){
  const inputs=original?undefined:parts(io,value?.parts,name)
  return {id,word:name,at,...(subject&&{subject}),...(inputs&&{parts:inputs})}
 }
+// A source is identified by its spelling, independent of room and tile.
+// The original roster costs one bit of information. Later builds include
+// their own roster so even an unchanged container can be referenced by ID.
+function roster(io,initial){
+ const same=initial.length===baseline.length&&initial.every((it,i)=>it.word===baseline[i])
+ const saved=io.legacy||bool(io,same)?baseline:list(word)(io,initial.map(it=>it.word))
+ return saved.map((word,i)=>({word,id:i+1}))
+}
 function ownership(io,world){
+ const saved=roster(io,world.initial)
+ const stock=io.writing?world.initial:saved
  const {items,next,created,collected}=world.snapshot()
  const changes=stock.filter(it=>{
   const current=world.byId(it.id)
@@ -151,7 +189,45 @@ function ownership(io,world){
  const restored={next:uint(io,next),created:list(word)(io,created),collected:list(word)(io,collected)}
  if(io.writing)return
  check(restored.next>stock.length&&added.every(it=>it.id>stock.length))
- world.restore({...restored,items:[...initial.filter(Boolean),...added]})
+ restoreStock(world,stock,initial,added,restored)
+}
+// Apply only the player's edits over the current layout. New sources
+// appear, untouched sources move with the level, and spent ones stay spent.
+function restoreStock(world,stock,changes,added,restored){
+ const current=world.initial.slice(),retained=[]
+ const available=new Map()
+ for(const it of current){
+  if(!available.has(it.word))available.set(it.word,[])
+  available.get(it.word).push(it.id)
+ }
+ const ids=new Map()
+ let next=current.length+1
+ for(const old of stock){
+  const id=available.get(old.word)?.shift(),change=changes[old.id-1]
+  if(id){
+   ids.set(old.id,id)
+   if(change!==old)current[id-1]=change
+  }else if(change&&change!==old){
+   // A retired pickup that was already carried is still owned.
+   ids.set(old.id,next++)
+   retained.push(change)
+  }
+ }
+ const offset=next-stock.length-1
+ function remap(id){
+  const mapped=id>stock.length?id+offset:ids.get(id)
+  check(mapped>0)
+  return mapped
+ }
+ function migrate(it){
+  const id=remap(it.id)
+  const at=it.at.replace(/^inside:(\d+)$/,(_,n)=>'inside:'+remap(+n))
+   .replace(/:luggage-(\d+)$/,(_,n)=>':luggage-'+remap(+n))
+  return {...it,id,at}
+ }
+ const items=current.flatMap((it,i)=>!it?[]:[it===world.initial[i]?it:migrate(it)])
+ items.push(...retained.map(migrate),...added.map(migrate))
+ world.restore({...restored,next:restored.next+offset,items})
 }
 const place=record({room,pos:tile})
 const stride=record({room,from:tile,to:tile})
@@ -167,6 +243,16 @@ const story=record({
 const mill=record({angle:real(7),shaft:real(7),speed:real(10),progress:real(1),rotor:word,attempted:bool,latched:bool,tension:real(1)},true)
 const oven=record({baking:real(1),bakeSource:tile,baked:bool},true)
 const fixture=record({drawn:uint,engaged:bool},true)
+// A new actor or prop can occupy a previously valid standing position.
+// Recover locally, never move the player across the map or onto an exit.
+function restorePosition(s,location){
+ const {room,pos}=location
+ if(floor(room,pos))return
+ check(pos%15>0&&pos%15<14&&pos>=15&&pos<135)
+ const nearby=[-15,1,15,-1,-30,-14,16,30,14,-16,2,-2].map(d=>pos+d)
+ location.pos=nearby.find(n=>n>=0&&n<150&&distance(pos,n)<=2&&walkable(s.world,room,n)&&!passageAt(room,n))
+ check(location.pos!==undefined)
+}
 function state(io,s){
  const location=place(io,s)
  const flags=story(io,{...s,awake:s.awake||undefined,ending:s.ending??undefined,
@@ -178,8 +264,8 @@ function state(io,s){
  const fixtures=map(address,fixture)(io,Object.fromEntries([...s.bindings].filter(([,b])=>b.drawn||b.engaged!=null)))
  ownership(io,s.world)
  if(io.writing)return
- check(floor(location.room,location.pos))
- if(flags.returnStop)check(floor(flags.returnStop.room,flags.returnStop.pos))
+ restorePosition(s,location)
+ if(flags.returnStop)restorePosition(s,flags.returnStop)
  if(flags.journey){
   const {delay,elapsed,strides}=flags.journey
   check(!flags.sniff&&delay===commute.sniff)
@@ -203,23 +289,24 @@ function base64(bytes){
 }
 export function encodePassword(s){
  const bytes=[]
- state({bytes,offset:0,writing:true},s)
+ state({bytes,offset:0,writing:true,state:s},s)
  const sum=crc(bytes,seed)
  bytes.push(sum>>>24,(sum>>>16)&255,(sum>>>8)&255,sum&255)
  check(bytes.length<=maxLength*3/4-3)
  return version+base64(bytes)
 }
-export function decodePassword(text){
+export function decodePassword(text,create=start){
  check(typeof text==='string'&&text.length<=maxLength)
  const code=text.replace(/\s/g,'')
- check(code.startsWith(version))
+ const legacy=code.startsWith('W1.')
+ check(legacy||code.startsWith(version))
  const payload=code.slice(version.length)
  const raw=atob(payload.replaceAll('-','+').replaceAll('_','/'))
  const data=Uint8Array.from(raw,c=>c.charCodeAt(0))
  check(data.length>=4&&base64(data)===payload)
  const bytes=data.subarray(0,-4)
- check(crc(bytes,seed)===new DataView(data.buffer).getUint32(bytes.length))
- const s=start(),io={bytes,offset:0}
+ check(crc(bytes,legacy?legacySeed:seed)===new DataView(data.buffer).getUint32(bytes.length))
+ const s=create(),io={bytes,offset:0,legacy,state:s}
  state(io,s)
  check(io.offset===bytes.length)
  return s

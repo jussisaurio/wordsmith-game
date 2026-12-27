@@ -18,7 +18,7 @@ export function itinerary(rooms,start,end,world){
   }
   if(gate){
    const spawn=gate.spawn
-   const entry=exits(next).find(e=>e.to===room)
+   const entry=exits(next).find(e=>e.to===room&&e.approach===gate.spawn)
    strides.push({room:next,from:gates[entry.d],to:spawn})
    start=spawn
   }

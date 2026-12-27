@@ -70,7 +70,7 @@ test('a nested craft, a loaded vessel and separate slides retain their identitie
 test('corrupt, oversized and truncated codes fail without changing the current run',()=>{
  const s=start(),code=encodePassword(s)
  assert.deepEqual(decodePassword(' '+code.slice(0,7)+'\n'+code.slice(7)),s)
- for(const bad of [null,'','W2.'+code.slice(3),'W1.'+'a'.repeat(65536),code.slice(0,-1),code+'A']){
+ for(const bad of [null,'','W3.'+code.slice(3),'W1.'+'a'.repeat(65536),code.slice(0,-1),code+'A']){
   assert.throws(()=>decodePassword(bad))
  }
  for(let i=0;i<code.length;i++){
@@ -90,4 +90,52 @@ test('invalid ownership cannot be installed and leaves the prior indexes intact'
  assert.throws(()=>s.world.restore({...snapshot,items:[first,{...second,at:first.at}]}))
  assert.equal(s.world.at(first.at),first)
  assert.deepEqual(s.world.snapshot(),snapshot)
+})
+
+test('published W1 codes keep their identifier indices across cast edits',()=>{
+ const code='W1.A0MEAQ4DQgAAAAAAABQAAJT43G4'
+ const s=decodePassword(code)
+ assert.equal(s.room,'mill')
+ assert.match(encodePassword(s),/^W2\./)
+})
+
+test('edits follow sources across room reordering, additions, removals and relocated pickups',()=>{
+ const s=start(),layout=structuredClone(s.layout)
+ const find=word=>s.world.initial.find(it=>it.word===word)
+ const bowl=find('BOWL')
+ assert.ok(s.world.apply([[bowl,pack],[find('PAN'),pack],[find('ROCK'),null],['FLOUR',inside(bowl)]]))
+ delete layout.inn[33]
+ delete layout.orchard[81]
+ delete layout.orchard[116]
+ layout.mill={73:'ROCK',77:'WHEELBARROW'}
+ layout.square[97]='APPLE'
+ const create=()=>start(undefined,Object.fromEntries(Object.entries(layout).reverse()))
+ const t=decodePassword(encodePassword(s),create)
+ assert.equal(t.world.at('tile:mill:77').word,'WHEELBARROW')
+ assert.equal(t.world.at('tile:square:97').word,'APPLE')
+ assert.ok(!t.world.all().some(i=>['ROCK','BUTTERFLY'].includes(i.word)))
+ assert.ok(t.world.held('PAN'))
+ assert.notEqual(t.world.held('BOWL').id,bowl.id)
+ assert.equal(t.world.child(t.world.held('BOWL')).word,'FLOUR')
+ const again=decodePassword(encodePassword(t),create)
+ assert.deepEqual(again.world.snapshot(),t.world.snapshot())
+})
+
+test('loads follow an untouched stock owner and fixtures follow their names',()=>{
+ const s=start(),layout=structuredClone(s.layout),sites=structuredClone(s.sites)
+ const bowl=s.world.initial.find(it=>it.word==='BOWL')
+ const tea=s.world.initial.find(it=>it.word==='TEACUP')
+ assert.ok(s.world.apply([['FLOUR',inside(bowl)],[tea,'tile:venice:'+sites.venice.nell]]))
+ layout.inn[34]='APPLE'
+ sites.venice.nell=100
+ const t=decodePassword(encodePassword(s),()=>start(undefined,layout,{sites}))
+ assert.equal(t.world.at('tile:venice:100').word,'TEACUP')
+ assert.equal(t.world.child(t.world.at(bowl.at)).word,'FLOUR')
+})
+
+test('a displaced player resumes beside a newly occupied tile',()=>{
+ const s=decodePassword('W1.C14AAAAAAAAUAAA9vxVl')
+ assert.equal(s.room,'freight')
+ assert.ok([79,95,109,93].includes(s.pos))
+ roundTrip(s)
 })

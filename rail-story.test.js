@@ -47,9 +47,6 @@ test('trip reactions yield to earlier conversations, new testimony and the next 
  const s=ready()
  assert.equal(depart(s).route,'loop')
  assert.doesNotMatch(railwayGoal(s),/Silver Junction/)
- assert.match(speak(s,'vera'),/pull straight back in/)
- assert.doesNotMatch(speak(s,'vera'),/pull straight back in/)
- assert.match(speak(s,'vera'),/west tunnel/)
  assert.match(speak(s,'master'),/give refunds/)
  speak(s,'portrait')
  assert.match(speak(s,'master'),/still eight/)
@@ -109,7 +106,7 @@ test('the reason for neglect is distinct from the current mechanical blockers',(
 
 test('the stationmaster reports observations without announcing the mystery or a green signal too early',()=>{
  const s=start()
- for(const id of ['master','portrait','vera','vera','master']){
+ for(const id of ['master','portrait','master']){
   assert.doesNotMatch(speak(s,id),/trapped|inside the photograph|border of the photograph/i)
  }
  assert.ok(s.world.apply([['CLOCK SPRING',square('station',s.sites.station.regulator)]]))
@@ -145,8 +142,12 @@ test('the stationmaster does not place Kit’s mother at the coast',()=>{
  loadSlide(s)
  depart(s)
  depart(s)
- assert.match(speak(s,'master'),/coast.*salt/)
+ assert.match(speak(s,'master'),/stayed on the train.*mum’s station/)
  assert.match(speak(s,'kit')+' '+speak(s,'kit'),/Mum.*other end/)
+ assert.equal(depart(s).family,false)
+ depart(s)
+ assert.doesNotMatch(speak(s,'master'),/stayed on the train/)
+ assert.doesNotMatch(speak(s,'kit'),/found was a lighthouse/)
 })
 
 test('the stationmaster remembers the sitting without identifying the photographer',()=>{
@@ -160,7 +161,7 @@ test('the stationmaster remembers the sitting without identifying the photograph
 test('first encounters acknowledge the visitors without hiding the local story or repeating',()=>{
  for(const [id,remark,story] of [
   ['master',/cap/,/still eight/],['porter',/signal flags/,/station clock.*switch/],
-  ['kit',/born in colour/,/two hundred and eleven/],['vera',/in colour/,/tracks/],
+  ['kit',/born in colour/,/two hundred and eleven/],
   ['nell',/in colour/,/honeymoon/],['ned',/In colour/,/Original Hotel Venice/],
   ['tess',/rub off/,/oil/],
   ['graves',/ears/,/Undertaker/],['projectionist',/all the way round/,/Lighthouse Pier/]
@@ -215,4 +216,21 @@ test('crew remember a successful crossing even after returning to a grey project
  assert.match(speak(s,'porter'),/sea air/)
  assert.doesNotMatch(speak(s,'porter'),/still going in circles/)
  assert.equal(depart(s).route,'repeat')
+})
+
+test('the first lighthouse service takes the family even without a prior loop, later services do not',()=>{
+ for(const loop of [true,false]){
+  const s=ready()
+  if(loop){
+   assert.equal(depart(s).family,true)
+   assert.equal(depart(s).family,true)
+  }
+  loadSlide(s)
+  assert.equal(depart(s).family,true)
+  assert.equal(depart(s).route,'home')
+  assert.equal(depart(s).family,false)
+  assert.equal(depart(s).route,'home')
+  loadSlide(s,'ship')
+  assert.equal(depart(s).family,false)
+ }
 })

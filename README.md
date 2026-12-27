@@ -37,7 +37,7 @@ The [vocabulary](lexicon/README.md) includes data from Princeton WordNet 3.0. It
 
 Use the key in Wordsmith to copy a password or a link. On the Wordsmith title screen choose **Password** and paste either. For a fresh staged run enter `WEDDING`, `STATION`, `HOTEL` (Ned) or `BAR` (Nell). Swordsmith has no password controls.
 
-Passwords snapshot the world, pack, and conversation history. Finish a conversation before sharing. They don't resume the current speech page, gesture or animation. Use the same game build. Changes to the world or word list can invalidate a code. The link carries the password after the # and needs no server storage.
+Passwords snapshot the world, pack, and conversation history. Finish a conversation before sharing. They don't resume the current speech page, gesture or animation. W2 codes carry player changes forward across additions and rearrangements. Published W1 codes still load. Removing a room in use, changing puzzle rules or creating conflicting item locations can still make a save incompatible. The link carries the password after the # and needs no server storage.
 
 ## Reviewing the adventure
 

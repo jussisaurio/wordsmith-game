@@ -97,7 +97,7 @@ test('a shared password resumes mid-exchange and a typo leaves the pack alone',t
  assert.match(first,/Nell — Leave that press alone/)
  assert.match(run('sender','done','click 480 288','skip','E','N','click 288 544','S','W','PLANTS','click 672 180','E','E','PANTS','click 672 288','skip'),/PANTS → NOTE/)
  assert.match(run('sender','W','W','NOTE','click 160 186','skip'),/NOTE → TROUSER PRESS/)
- const code=run('sender','right TROUSER PRESS','password').match(/Your password (W1\.[\w-]+)/)[1]
+ const code=run('sender','right TROUSER PRESS','password').match(/Your password (W2\.[\w-]+)/)[1]
  assert.match(run('recipient','password','load https://example.org/#password='+code),/Pack: TROUSER \| PRESS/)
  assert.match(run('recipient','E','E','TROUSER','click 672 288'),/Pack: .*TROUSER \| PRESS.*MY TROUSERS/s)
  assert.match(run('recipient','next'),/Pack: CLOAK \| PRESS.*take my cloak/s)

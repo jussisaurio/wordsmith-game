@@ -37,6 +37,7 @@ export function railProbes(branch){
   probe(name,...ride,...go('W'),tap('groom'),tap('mate'),tap('master'))
  }
  probe('lighthouse',...ride,...go('S'),tap('tess'))
+ probe('lighthouse',...ride,...go('WS'),...visit('kit'))
  // An empty projector after a successful journey sends the train in circles again.
  probe('lighthouse',...ride,...go('E'),tap('projector'),...go('W'),...ride,tap('porter'))
 }

@@ -71,7 +71,7 @@ const layouts={
  },
  boulevard:{
   ground:[[1,3,13,8],[7,2]],
-  sites:{kit:actor(10,6),vera:actor(9,3)}
+  sites:{kit:actor(10,6)}
  },
  venice:{
   ground:[[1,4,13,8]],walls:[[4,4,4,5]],
@@ -99,7 +99,7 @@ const layouts={
   sites:{
    points:spot(3,3,{offset:[0,-12],boxes:[[-22,-24,23,24]]}),
    crate:surface(11,3,{offset:[0,-8]}),
-   tess:actor(6,5)
+   tess:actor(4,6)
   }
  },
  rocks:{

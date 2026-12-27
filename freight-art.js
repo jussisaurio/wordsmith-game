@@ -29,6 +29,18 @@ export function freight(c,t,{switched,lubricated},motion,elapsed,reduce){
   r(x,288,31,14,ink);r(x,288,31,9,iron);r(x,288,31,2,steel)
   r(x+2,289,12,3,'#da9a56')
  }
+ // A through track set flush into the planks of the loading apron.
+ r(0,158,480,36,ink)
+ for(let x=0;x<480;x+=8){
+  r(x,159,7,34,wood);r(x,159,1,34,pine)
+  for(const y of [162,188])r(x+3,y,2,2,ink)
+ }
+ for(const y of [165,184]){
+  r(0,y-1,480,5,ink);r(0,y,480,3,steel);r(0,y,480,1,silver)
+ }
+ for(const x of [6,470]){
+  r(x-1,157,6,38,ink);r(x,157,4,38,'#fffdf4')
+ }
  // Arched portal and the steps back to the station.
  for(let y=0;y<40;y+=10)for(let x=-12;x<214;x+=24){
   const a=x+(y%20?12:0)

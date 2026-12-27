@@ -121,7 +121,7 @@ function renderEvent(event){
  if(event.type==='process'&&session.pending)return
  if(event.type==='step'){
   v.voyage=null
-  v.from=event.from;v.last=t
+  v.from=event.from;v.last=t;v.wrap=event.wrap;v.stepDuration=event.duration
   v.face=session.face
   return
  }
@@ -233,7 +233,7 @@ function navigate(){
  else if(wasDark&&!inRailway(room))weddingSound('reset')
  else if(inRailway(room)&&!wasDark&&!wasRail)weddingSound('station')
  canvas.setAttribute('aria-label',names[s.room])
- v.hover=-1;v.talk=null;v.rebuff=null;v.motion=null;v.from=s.pos;v.last=-1;held=''
+ v.hover=-1;v.talk=null;v.rebuff=null;v.motion=null;v.from=s.pos;v.last=-1;v.wrap=null;held=''
  hud()
 }
 const guides={

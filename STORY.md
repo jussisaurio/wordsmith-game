@@ -64,7 +64,7 @@ Nell keeps a trouser press in the laundry corner beside the bar. Nell will retur
 
 Mr Graves came to Silver Junction as an undertaker. Two centuries without a funeral gave him time to pursue his interest in photography. He took the lids off his coffins and turned them into display cases. His museum has a camera he built from the original plans, right down to the screws.
 
-Vera has walked the line out of town. She remembers stepping over a strip of white at the edge of the snow. Keep walking and you come back into Silver Junction.
+The freight yard rails run straight through a strip of white at each edge. Walk off one end and you step back into the same yard from the other side.
 
 The trains used to run perfectly. They’d leave the platform, go through the tunnel and pull straight back into the same station. The stationmaster used to stamp everyone back in. Eventually he started selling returns.
 
@@ -76,13 +76,15 @@ On the side of the excursion carriage is the poster you saw at the quay. You kno
 
 The railway put on a travelling lantern show. When the train entered the dark of the tunnel, passengers watched hand-tinted views of the coast go by on a screen. The glass scenery is still aboard. There’s the sweep of the headland, the pier and the lighthouse. Every last bit of it is grey.
 
-Getting the train running again is a considerable undertaking. It earns you a working train. Take it out with the old grey show playing and you get the same journey the stationmaster remembers. Kit’s dad is still waving goodbye when you get back.
+Getting the train running again is a considerable undertaking. It earns you a working train. Take it out with the old grey show playing and you get the same journey the stationmaster remembers. Kit and his dad are on board. Kit recognises the platform before the train has even stopped.
 
 But now, for the first time in 203 years, there’s colour in Silver Junction.
 
 You find a way to put some of it into the railway’s view of the coast. The carriage goes dark. The lantern comes on. This time, when the train runs out of the tunnel, the sea is still there.
 
 ### The pier
+
+At the first new stop the stationmaster finally presents his tickets. Kit disputes the child fare. The pier isn’t where his mum agreed to meet him, so the two stay on board for the return trip. They wait in Silver Junction for a service to her station. They do not follow the wedding party onto the ship.
 
 The first mate has seen a great many boats tie up at a pier. This is his first train.
 

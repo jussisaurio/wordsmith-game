@@ -187,7 +187,13 @@ export class TownSession {
   const gate=exits(this.state.room).find(e=>e.d===direction)
   if(gate?.fixture)return this.target(gate.n,'use',null)
   if(gate)this.walk(gate.approach,0,()=>{
+   const loop=gate.to===this.state.room
    game.travel(this.state,gate.to,gate.spawn)
+   if(loop){
+    this.face=({E:'right',W:'left',N:'up',S:'down'})[direction]
+    this.delay=.348
+    this.notify({type:'step',from:gate.approach,to:gate.spawn,wrap:gate.n,duration:this.delay})
+   }
    this.finish('',null,'travel')
   })
  }
@@ -245,7 +251,7 @@ export class TownSession {
    const from=s.pos
    s.pos=next;this.delay=.116
    this.face=({1:'right','-1':'left',15:'down','-15':'up'})[next-from]
-   this.notify({type:'step',from,to:next})
+   this.notify({type:'step',from,to:next,duration:this.delay})
   }else if(this.path){
    const {then}=this.path
    this.path=null

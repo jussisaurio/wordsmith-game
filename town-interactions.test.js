@@ -478,3 +478,25 @@ test('action cues use the underlying operation, including refreshed choices',()=
  session.resolve('gift')
  assert.deepEqual(events,[['gift','Mix'],['gift','Transfer']])
 })
+
+test('the through track wraps in either direction by tap and by walking, without taking a train trip',()=>{
+ for(const [direction,edge,landing,face] of [['E',14,1,'right'],['W',0,13,'left']]){
+  for(const tap of [true,false]){
+   const s=start(),events=[],session=new TownSession(s,e=>events.push(e))
+   travel(s,'freight',at(7,5))
+   const before=s.world.snapshot()
+   if(tap)visit(session,at(edge,5))
+   else{
+    session.move(direction)
+    for(let i=0;i<10&&s.pos!==at(landing,5);i++)session.tick(.12)
+   }
+   assert.equal(s.room,'freight')
+   assert.equal(s.pos,at(landing,5))
+   assert.equal(session.face,face)
+   assert.deepEqual(events.filter(e=>e.wrap!=null).map(e=>e.wrap),[at(edge,5)])
+   assert.deepEqual(s.world.snapshot(),before)
+   visit(session,at(7,0))
+   assert.equal(s.room,'works')
+  }
+ }
+})

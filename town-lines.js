@@ -130,7 +130,7 @@ export function joke(word) {
 }
 
 export const titles = {
-  officiant:'Officiant',chef:'Chef',tess:'Tess · Switch operator',mike:'Mike',master:'Stationmaster',porter:'Conductor',kit:'Kit',vera:'Vera',
+  officiant:'Officiant',chef:'Chef',tess:'Tess · Switch operator',mike:'Mike',master:'Stationmaster',porter:'Conductor',kit:'Kit',
   gull:'Gull',projectionist:'Projectionist',graves:'Mr Graves',nellPhoto:'Wedding photograph',nedPhoto:'Wedding photograph',nell:'Nell',ned:'Ned',portrait:'Class portrait',
   baker: 'Baker', keeper: 'Innkeeper', miller: 'Miller',
   photographer:'Photographer', gardener: 'Gardener', skipper: 'Skipper', pip: 'Pip', groom: 'Groom', mate: 'First mate'

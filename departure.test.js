@@ -149,3 +149,26 @@ test('the first mate recognises the projected lighthouse without treating grey a
  assert.equal(line('repeat','lighthouse'),'Hello again, lamp.')
  assert.doesNotMatch(line('loop'),/lighthouse/i)
 })
+
+test('Kit and Dad are fellow passengers until the first visit to the pier',t=>{
+ const c=canvas(t)
+ for(const route of ['loop','repeat','sea']){
+  const film=new Departure({route,family:true,pier:{beam:'rocks'},screen:{reel:route==='sea'?'sea':'station',subject:'lighthouse'}})
+  assert.ok(film.beats.find(b=>b.shot==='tunnel').family)
+  const ticketLines=film.beats.filter(b=>b.shot==='tickets')
+  if(route==='sea'){
+   assert.deepEqual(ticketLines.map(b=>b.id),['porter','kit','master','kit'])
+   assert.match(ticketLines.at(-1).line,/staying on.*Mum/)
+  }else assert.equal(film.beats.some(b=>b.id==='kit'),route==='loop')
+  while(film.beat){
+   for(const reduce of [false,true]){
+    drawDeparture(c,film,1,reduce)
+    if(film.beat.shot==='tickets'){
+     assert.equal(hasColour(c,0,130,480,180),false)
+     assert.equal(hasColour(c,181,46,118,75),true)
+    }
+   }
+   film.next()
+  }
+ }
+})
