@@ -42,7 +42,9 @@ dialog p{font:18px/1.35 Georgia;text-wrap:balance}
 #discoveries canvas{width:42px;height:42px;flex-shrink:0}
 #discoveries strong{font:700 14px/1.26 Georgia;letter-spacing:.3px;overflow-wrap:anywhere}
 #emptyBook{margin:35px auto;font-style:italic;color:#cfbf9f}
-#reminder{width:min(94vw,380px)}
+#reminder{width:min(94vw,380px);max-height:90dvh;overflow:auto}
+#leads{text-align:left;padding:0;list-style:none;font:16px/1.35 Georgia}
+#leads li{border-top:1px solid #ffffff26;padding:.6em 0}
 .tools #goal{min-width:32px;font-weight:bold;color:var(--gold)}
 #reminder button,#journal button{min-width:100px;min-height:40px}
 @media(max-width:680px){

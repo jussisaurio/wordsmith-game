@@ -20,7 +20,7 @@ function element(textContent=''){
   setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
   open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
 }
-for(const k of ['titlePassword','getCode','passwordPanel','codeForm','codeTitle','code','passwordActions','copyCode','copyLink','codeStatus','closeCode','enterCode','loadGame','gameTitle','swing','scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','advance','cut','cast','vows','conversation','speaker','line','outcome','next','skip','accept']){
+for(const k of ['titlePassword','getCode','passwordPanel','codeForm','codeTitle','code','passwordActions','copyCode','copyLink','codeStatus','closeCode','enterCode','loadGame','gameTitle','swing','scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','leads','chapter','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','advance','cut','cast','vows','conversation','speaker','line','outcome','next','skip','accept']){
  controls.set('#'+k,element(k))
 }
 Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})
@@ -244,8 +244,8 @@ function describe(print,caption){
   return
  }
  if($('dialog[open]')){
-  if($('#reminder').open)caption($('#promise').textContent)
-  if($('#journal').open)print($('#found').textContent,$('#remaining').textContent,$('#discoveries').children.map(row=>row.children[1].textContent))
+  if($('#reminder').open){caption($('#promise').textContent);for(const li of $('#leads').children)caption(li.textContent)}
+  if($('#journal').open)print($('#chapter').textContent,$('#found').textContent,$('#remaining').textContent,$('#discoveries').children.map(row=>row.children[1].textContent))
   caption('Controls: Back')
   return
  }

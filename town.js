@@ -13,7 +13,8 @@ import {weddingSound} from './wedding-sound.js'
 import {journal} from './town-journal.js'
 import {createFoley} from './town-foley.js'
 import {TownSession} from './town-interactions.js'
-import {tileItem,premise} from './town-engine.js'
+import {goalReminder} from './town-goals.js'
+import {tileItem} from './town-engine.js'
 import {exits,names,sites,passageAt,siteAt} from './town-map.js'
 import {draw,drawPortrait,active,identify,hit,anchor} from './town-view.js'
 import {drawItem} from './item-art.js'
@@ -304,11 +305,19 @@ const cancelDrag=gestures({canvas,cell,rackAt,
  preview:(word,n,id)=>{v.itemId=id??session.selected;v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
 })
 $('#goal').onclick=()=>{
- $('#promise').textContent=s.ending?storyGoal(s):premise
+ const {goal,notes}=goalReminder(s)
+ $('#promise').textContent=goal
+ $('#leads').replaceChildren(...notes.map(note=>{
+  const li=document.createElement('li')
+  li.textContent=note
+  return li
+ }))
+ $('#leads').hidden=!notes.length
  $('#reminder').showModal()
 }
 $('#words').onclick=()=>{
  if(session.canSwing)return
+ $('#chapter').textContent=book.title
  const {words,total,remaining}=book.read()
  $('#found').textContent=words.length+' of '+total+' found'
  $('#remaining').textContent=remaining?remaining+' left':'Complete'

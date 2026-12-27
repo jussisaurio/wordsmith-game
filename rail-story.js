@@ -13,6 +13,16 @@ const departureChecks=[
  {met:clockRunning,line:'The station clock’s broken. It controls the signal, so we can’t leave.'},
  {met:switched,line:'The switch in the freight yard points to a dead end.'}
 ]
+export function departureReminders(s){
+ const {porter,tess}=s.conversations
+ const notes=[]
+ if(porter&&!clockRunning(s))notes.push('The station clock is broken. It controls the signal.')
+ if(!switched(s)){
+  if(tess)notes.push(lubricated(s)?'The switch in the freight yard still needs turning.':'The switch in the freight yard needs oil.')
+  else if(porter)notes.push('The switch in the freight yard points to a dead end.')
+ }
+ return notes
+}
 export const running=s=>departureChecks.every(check=>check.met(s))
 export const clockState=s=>driveState(s,square('station',s.sites.station?.regulator))
 export function clockRunning(s){
@@ -260,6 +270,13 @@ function nextTopic(s,script,last,voice){
  return script.again&&last.topic==='first'?'again':'first'
 }
 export const shownReaction=(id,word)=>passengers[id]?.shown?.[word]
+export function tradeState(s,id){
+ const {stock,wearing}=passengers[id]
+ const offer=stock??wearing
+ if(!offer)return {}
+ const addr=square(offer.room,s.sites[offer.room]?.[offer.site??id])
+ return {changed:s.world.at(addr)?.word!==offer.word,supplied:!!s.bindings.get(addr)?.drawn}
+}
 export function junctionExchange(s,id,word){
  const script=passengers[id]
  if(!script)return
@@ -271,11 +288,9 @@ export function junctionExchange(s,id,word){
  const topic=blocked?.length?'blocked':nextTopic(s,script,last,voice)
  const entry=topic==='blocked'?['Noon train.',...blocked.map(check=>check.line)]:[...script[topic]]
  if(topic==='first'&&script.rusty&&!lubricated(s))entry.push(script.rusty)
- const stock=script.stock
- if(stock&&['first','again'].includes(topic)&&s.world.at(square(stock.room,s.sites[stock.room][stock.site]))?.word===stock.word)entry.push(stock.line)
+ const {changed,supplied}=tradeState(s,id)
+ if(script.stock&&['first','again'].includes(topic)&&!changed)entry.push(script.stock.line)
  const outfit=script.wearing
- const changed=outfit&&s.world.at(square(outfit.room,s.sites[outfit.room]?.[id]))?.word!==outfit.word
- const supplied=outfit&&s.bindings.get(square(outfit.room,s.sites[outfit.room][id]))?.drawn
  if(topic==='first'&&outfit)entry.push(...(changed?[outfit.exchanged]:supplied?[outfit.supplied]:outfit.request))
  if(topic==='again'&&outfit&&!changed)entry.splice(0,entry.length,supplied?outfit.supplied:outfit.repeat)
  const met=Object.values(s.conversations).some(scene=>scene.voice===voice)

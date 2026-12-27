@@ -21,12 +21,13 @@
 <footer><button id="skip">Skip</button><button id="next" autofocus>Next ▸</button><button id="accept" hidden></button></footer>
 </dialog>
 <dialog id="reminder" aria-labelledby="goalTitle" aria-describedby="promise">
-<small id="goalTitle">Your promise</small>
+<small id="goalTitle">Your goal</small>
 <p id="promise"></p>
+<ul id="leads" hidden></ul>
 <form method="dialog"><button autofocus>Back</button></form>
 </dialog>
 <dialog id="journal" aria-labelledby="bookTitle">
-<small>Marigold Valley</small><h2 id="bookTitle">Words</h2>
+<small id="chapter"></small><h2 id="bookTitle">Words</h2>
 <div class="tally"><strong id="found"></strong><span id="remaining"></span></div>
 <progress id="progress" aria-label="Words discovered"></progress>
 <ul id="discoveries" tabindex="0" aria-label="Words you discovered"></ul>

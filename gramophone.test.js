@@ -92,13 +92,13 @@ test('all record frames leave the canvas transform intact',async t=>{
  }
 })
 
-test('the station adds its discoveries only after arrival',async()=>{
+test('the station has its own discovery total',async()=>{
  const {journal}=await import('./town-journal.js')
- const book=journal(null),original=book.read().total
+ const book=journal(null)
  book.visit('station')
  book.record(['CLOAK'])
  book.record(['CLOCK'])
- assert.equal(book.read().total,original+stationWords.length)
+ assert.equal(book.read().total,stationWords.length)
  assert.deepEqual(book.read().words,['CLOCK','CLOAK'])
 })
 

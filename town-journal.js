@@ -10,7 +10,8 @@ function browserStorage(){
 // Only discoveries persist. The puzzle, inventory and wedding callbacks
 // belong to the current run. Previous editions may contain retired words.
 export function journal(storage=browserStorage()){
- const possible=new Set(results),found=new Set()
+ const village=new Set(results),junction=new Set(stationWords),found=new Set()
+ let possible=village
  const all=new Set([...results,...stationWords])
  function merge(){
   try{
@@ -20,8 +21,9 @@ export function journal(storage=browserStorage()){
  }
  merge()
  return {
+  get title(){return possible===junction?'Silver Junction':'Marigold Valley'},
   visit(room){
-   if(inRailway(room))for(const word of stationWords)possible.add(word)
+   possible=inRailway(room)?junction:village
   },
   observe(s){
    this.visit(s.room)

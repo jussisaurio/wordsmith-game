@@ -1,0 +1,55 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {goalReminder} from './town-goals.js'
+import {journal} from './town-journal.js'
+import {results} from './town-results.js'
+import {stationWords} from './gramophone.js'
+import {checkpoint} from './town-checkpoints.js'
+import {TownSession} from './town-interactions.js'
+import {bindInventory,drive} from './tools/town-replay.js'
+import {pantsRoute} from './tools/town-paths.js'
+import {encodePassword,decodePassword} from './password.js'
+
+test('hotel reminders follow meetings and actual exchanges, including a password resume',()=>{
+ const game=new TownSession(checkpoint('bar')),s=game.state
+ const notes=()=>goalReminder(s).notes.join(' ')
+ const play=(...steps)=>{for(const step of steps)assert.ok(drive(game,bindInventory(s,step)),step.join(' '))}
+ assert.equal(notes(),'')
+ play(['tap','valet'])
+ assert.equal(notes(),'')
+ play(['tap','nell'])
+ assert.match(notes(),/hotel opened first/)
+ assert.doesNotMatch(notes(),/pants|PLANTS/i)
+ play(...pantsRoute(),['go','E'],['go','E'],['tap','ned'])
+ assert.match(notes(),/spare pair of pants/)
+ play(['use','PANTS','ned'])
+ assert.match(notes(),/signed/)
+ assert.doesNotMatch(notes(),/spare/)
+ assert.deepEqual(goalReminder(decodePassword(encodePassword(s))),goalReminder(s))
+ play(['go','W'],['go','W'],['use','NOTE','nell'])
+ assert.match(notes(),/wedding trousers/)
+ play(['split','TROUSER PRESS'],['go','E'],['go','E'],['use','TROUSER','ned'])
+ assert.equal(notes(),'')
+})
+
+test('the conductor reveals current blockers and a completed journey hides them',()=>{
+ const game=new TownSession(checkpoint('works'))
+ assert.ok(drive(game,['tap','porter']))
+ assert.match(goalReminder(game.state).notes.join(' '),/clock|switch/)
+ assert.deepEqual(goalReminder(checkpoint('ship')).notes,[])
+})
+
+test('saved discoveries stay with their chapter when travelling or starting over',()=>{
+ let data='["BAR","CLOCK"]'
+ const store={getItem:()=>data,setItem:(k,v)=>{data=v}}
+ const book=journal(store)
+ assert.equal(book.title,'Marigold Valley')
+ assert.deepEqual(book.read().words,['BAR'])
+ book.visit('station')
+ assert.equal(book.title,'Silver Junction')
+ book.record(['CLOAK'])
+ assert.deepEqual(book.read(),{words:['CLOAK','CLOCK'],total:stationWords.length,remaining:stationWords.length-2})
+ book.visit('inn')
+ assert.equal(book.read().total,results.length)
+ assert.deepEqual(journal(store).read().words,['BAR'])
+})
