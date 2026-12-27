@@ -99,8 +99,7 @@ export function effect(c,w,t=0,catalog=standard){
   dust('#d5b9a2',3.5)
   break
  case 'FLOUR':dust('#fff4d3',4.5);break
- case 'WATER BED':
- case 'WATERBED':{
+ case 'WATER BED':{
   dx=1.5*sin(t*3);dy=1.5*cos(t*3)
   wake(0,11)
   for(const sign of [-1,1]){
@@ -138,7 +137,7 @@ export function effect(c,w,t=0,catalog=standard){
  }
  if(catalog.has(w,'bloom')){
   if(w==='WATER BUTTERCUP')ripple(0,8,cycle(t*.7),14)
-  const honey=w==='HONEYFLOWER',hot=w==='FIRE-WHEEL'||w==='FIREWHEEL'
+  const honey=w==='HONEYFLOWER',hot=w==='FIRE-WHEEL'
   for(let i=0;i<(honey?9:5);i++){
    const f=cycle(t*.35+i*.62)
    const x=sin(i*8.4)*(10+7*f)+2*cos(5*f+i),y=-2-f*16+2*cos(t*2+i)

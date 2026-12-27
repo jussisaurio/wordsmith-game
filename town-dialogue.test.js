@@ -53,13 +53,13 @@ test('the skipper sees stowed cargo and Pip sees the same cake before delivery',
  assert.equal(s.ending,null)
 })
 
-test('item reactions do not skip greetings or ask for another wedding cake after delivery',()=>{
+test('showing an item preserves the greeting and delivery leaves the pack behind',()=>{
  const s=start(undefined,{island:{[at(7,5)]:'CAKE'}})
  travel(s,'island',at(7,4))
  assert.ok(s.world.apply([['FLOWER',pack],['ROCK CAKE',pack]]))
  assert.match(speak(s,'pip','FLOWER'),/ear/)
  assert.match(speak(s,'pip'),/bake it yourself/)
- assert.match(speak(s,'pip','ROCK CAKE'),/More cake/)
+ assert.deepEqual(s.bag,[])
  assert.match(speak(s,'pip'),/broom/)
 })
 
@@ -224,14 +224,14 @@ test('the reception changes local stories without leaking into preparations',()=
 test('dialogue follows the speaker across rooms and word reactions leave the cursor alone',()=>{
  const s=start()
  s.awake=true
- s.ending='CAKE'
  travel(s,'island',at(5,5))
  assert.ok(s.world.apply([['BED',pack]]))
- assert.match(speak(s,'skipper'),/pear/)
  assert.match(speak(s,'skipper','BED'),/berth/)
+ s.ending='CAKE'
+ assert.match(speak(s,'skipper'),/pear/)
  interact(s,sites.island.boat)
  assert.equal(s.room,'quay')
  const reply=interact(s,sites.quay.skipper)
- assert.match(reply.lines[0],/bunk/)
+ assert.match(reply.lines[0],/cutlass you made/)
  assert.equal(reply.offer.direction,'E')
 })

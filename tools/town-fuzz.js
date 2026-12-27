@@ -7,10 +7,12 @@ import {sources,sites,exits,floor,canPlace} from '../town-map.js'
 import {square,pack,towing} from '../town-world.js'
 import {pairChoices,pickupId,choices} from '../town-engine.js'
 import {bindInventory,drive,reference} from './town-replay.js'
-import {routeFor} from './town-paths.js'
+import {routeFor,cinemaRoute} from './town-paths.js'
 
 const letters=words=>words.join('').replace(/[^A-Z]/g,'').split('').sort().join('')
-const stock=Object.values(sources).flatMap(Object.values)
+// A preloaded slide and a later photograph account for the same blank plate.
+const materials=word=>({BATTER:'BUTTERFLOUR',SLIDE:'GLASSPLATE'})[word]??word
+const stock=Object.values(sources).flatMap(Object.values).map(materials)
 const original=letters(stock)
 const pick=(rng,arr)=>arr[Math.floor(rng()*arr.length)]
 function random(seed){
@@ -37,6 +39,8 @@ export function checkTown(s){
  }
  const all=s.world.all()
  const balance=[]
+ const carried=all.filter(i=>i.at===pack).map(i=>JSON.stringify([i.word,i.subject]))
+ if(new Set(carried).size!==carried.length)fail('duplicate-pack',carried.join(', '))
  for(const item of all){
   if(item.at!==pack&&s.world.at(item.at)!==item)fail('alias',item.word)
   if(item.at.startsWith('inside:')&&!all.some(parent=>s.world.child(parent)===item))fail('orphan',item.word)
@@ -44,18 +48,33 @@ export function checkTown(s){
   if(item.at===pack&&item.word==='CAKE')fail('weight','Carried the full cake without a vehicle')
   // Reverse only the irreversible physical transformations. Spelling
   // transitions must conserve the letters even for unfamiliar compounds.
-  balance.push(item.word==='BATTER'?'BUTTERFLOUR':item.word)
+  balance.push(materials(item.word))
  }
  const additions=s.baked?['CAKE']:s.milled?['FLOUR']:[]
+ for(const [addr,source] of s.bindings){
+  if(!source.f.renewable)continue
+  const word=s.layout[source.room][source.n],count=source.drawn??0
+  if(s.world.at(addr)?.word!==word||!Number.isSafeInteger(count)||count<0)fail('supply',addr)
+  if(count)additions.push(word.repeat(count))
+ }
  for(const [input,count] of Object.entries(s.transcriptions??{})){
   const output=homophone(input)
   if(!output||!Number.isSafeInteger(count)||count<=0)fail('transcription',input)
   balance.push(input.repeat(count))
   additions.push(output.repeat(count))
  }
+ for(const [input,count] of Object.entries(s.extractions??{})){
+  const output=s.world.catalog.props(input).extract?.product
+  if(!output||!Number.isSafeInteger(count)||count<=0)fail('extraction',input)
+  balance.push(input.repeat(count))
+  additions.push(output.repeat(count))
+ }
+ const tints=s.tints??0
+ if(!Number.isSafeInteger(tints)||tints<0||tints>(s.extractions?.ROSE??0))fail('tint','Invalid dye consumption')
+ if(tints)balance.push('DYE'.repeat(tints))
  const expected=additions.length?letters([...stock,...additions]):original
  if(s.baked)balance.push('BUTTER')
- if(letters(balance)!==expected)fail('conservation',all.map(i=>i.word+'@'+i.at).join(' '))
+ if(letters(balance)!==expected)fail('conservation',all.map(i=>i.word+(i.subject?'['+i.subject+']':'')+'@'+i.at).join(' '))
 }
 
 function randomAction(g,rng){
@@ -125,7 +144,7 @@ function runner(){
   if(!ending&&s.ending&&room!=='island')fail('remote-win','Delivered from '+room)
   if(ending&&s.ending!==ending)fail('ending','Lost completed delivery')
   if(last?.result===false&&last.effect!=='reject')fail('feedback','Refusal without rejection feedback')
-  for(const k of ['milled','awake','baked','ending'])if(s[k])progress.add(k)
+  for(const k of ['milled','awake','baked','ending','tints'])if(s[k])progress.add(k)
   return true
  }
  return {g,step,trace,effects,rooms,progress}
@@ -157,11 +176,14 @@ export function fuzzTown({seed=12345,runs=120,steps=24}={}){
  const rooms=new Set(),effects=new Set(),failures=new Map()
  for(let i=0;i<30+runs;i++){
   const rng=random(Math.imul(seed+i,0x9e3779b1)),path=routeFor(i)
-  const base=i<30
+  const base=i<30,visitCinema=i%5===0
+  if(visitCinema)path.push(...cinemaRoute())
   const r=execute(r=>{
    if(base){
     for(const action of path)if(!r.step(action))fail('baseline','Unavailable action '+JSON.stringify(action))
     if(!r.g.state.ending)fail('baseline','Known route did not finish')
+    if(visitCinema&&r.g.state.world.at(square('cinema',sites.cinema.projector))?.subject!=='lighthouse')
+     fail('baseline','The projected slide was never tinted')
    }else{
     // Random walks, mutated walkthroughs and deep suffixes. Every prefix
     // starts from the actual spawn, never an edited checkpoint.

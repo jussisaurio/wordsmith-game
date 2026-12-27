@@ -5,14 +5,14 @@ function address(s,key){
  if(Number.isInteger(key))return key>=0&&key<150?key:undefined
  const fixture=sites[s.room][key]
  if(Number.isInteger(fixture))return fixture
- const found=Object.entries(s.objects[s.room]).find(([,word])=>word===key)
- return found?Number(found[0]):undefined
+ const matches=Object.entries(s.objects[s.room]).filter(([,word])=>word===key)
+ return matches.length===1?Number(matches[0][0]):undefined
 }
 // Baseline scripts name inventory items. Freeze their actual identities at
 // execution so replay (including shrinking) never silently substitutes a twin.
 // Only bind inventory arguments. Numeric scene coordinates are not item IDs.
 const inventoryArgs={split:[1],return:[1],pair:[1,2],use:[1],collect:[2]}
-export const reference=({id,word})=>({id,word})
+export const reference=({id,word,subject})=>({id,word,...(subject!=null&&{subject})})
 export function bindInventory(s,input){
  const action=input.slice()
  for(const index of inventoryArgs[input[0]]??[]){
@@ -20,7 +20,7 @@ export function bindInventory(s,input){
   const tagged=ref&&typeof ref==='object'
   if(tagged&&!Number.isSafeInteger(ref.id))return
   const item=s.world.carried(tagged?ref.id:ref)
-  if(!item||tagged&&item.word!==ref.word)return
+  if(!item||tagged&&(item.word!==ref.word||item.subject!==ref.subject))return
   action[index]=reference(item)
  }
  return action
@@ -29,6 +29,7 @@ export function drive(g,[op,a,b,choice]){
  const s=g.state,cell=n=>typeof n==='object'?undefined:address(s,n)
  const x=cell(a),y=cell(b)
  switch(op){
+  case 'accept':if(!g.acceptOffer())return false;break
   case 'go':if(!exits(s.room).some(e=>e.d===a))return false
    g.exit(a);break
   case 'tap':case 'detach':

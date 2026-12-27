@@ -1,6 +1,10 @@
 // Playable senses and additional vocabulary. Entries describe meanings only.
 // Joining and splitting use the same spelling rules for every entry.
 export const extra = {
+  // Null overrides dictionary senses that have no physical form in play.
+  PAIN:null, TING:null,
+ 'GLASS PLATE':['artifact','A flat glass plate for a photographic image.'],
+  'CLOCK SPRING': ['artifact', 'A flat spiral spring that powers a clock.'],
   'BUTTER CRACKER': ['food', 'A rich, flaky cracker.'],
   'WATER CRACKER': ['food', 'A thin, plain biscuit.'],
   'HONEY CRACKER': ['food fragrant', 'A honey-sweetened cracker.'],

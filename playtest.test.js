@@ -54,3 +54,20 @@ test('the skipper offers a crossing and declining leaves the player on deck',t=>
  assert.match(run('stay'),/Bellflower Isle/)
  assert.match(run(skipper,'sail'),/Herring Quay/)
 })
+
+test('the offline pack distinguishes exposures and accepts a unique short name',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'exposures-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const run=(...actions)=>execFileSync(process.execPath,['playtest.js','slides',...actions],
+  {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
+ const both=run('--state=rocks','click 160 352','silver','skip','E','right 532 368','slide')
+ assert.match(both,/Choose a full label from the pack/)
+ assert.match(both,/Pack: SLIDE · Lighthouse \| WINE \| SLIDE · Rocks/)
+ const one=run('slide · rocks','click 532 368','slide')
+ assert.match(one,/Pack: \*SLIDE · Lighthouse \| WINE\n/)
+ const report=JSON.parse(run('--report'))
+ assert.equal(report.peakPack,3)
+ assert.deepEqual(report.events.map(e=>e.pack),[
+  ['SLIDE · Lighthouse','WINE','SLIDE · Rocks'],['SLIDE · Lighthouse','WINE']
+ ])
+})

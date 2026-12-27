@@ -1,6 +1,8 @@
+import {pixelSprite} from './pixel-sprite.js'
 import {replacement} from './wedding-cast.js'
 import {pear,broom,photographer} from './wedding-art.js'
 import {sprite} from './inn-art.js'
+import {junctionCostume} from './junction-people.js'
 
 // The town cast shares the courier's 32px grid, dark edges, and warm upper light.
 // Skin, hair and cloth swatches are ordered from shadow to highlight.
@@ -13,6 +15,16 @@ const honey=['#bd6050','#f3965e','#ffd18b'], bronze=['#853f35','#c46b42','#f2a76
 const grey=[slate,blue,silver], auburn=[leather,chestnut,brass], dark=[ink,plum,'#925653'],
  black=[ink,'#363048','#605173'], linen=[blue,silver,white], teal=[pine,green,mint]
 const cast={
+ tess:{skin:umber,hair:auburn,coat:[slate,blue,silver],width:18},
+ mike:{skin:bronze,hair:black,coat:[pine,green,mint],width:18},
+ master:{skin:bronze,hair:grey,coat:['#182147','#304777','#5077a0'],width:22},
+ porter:{skin:umber,hair:black,coat:[wine,'#ac3949',peach],width:17},
+ nell:{skin:fair,hair:auburn,coat:teal,width:19,skirt:true},
+ ned:{skin:honey,hair:dark,coat:[leather,chestnut,gold],width:17},
+ kit:{skin:bronze,hair:dark,coat:teal,width:14},
+ vera:{skin:honey,hair:grey,coat:['#482655','#884884','#d586a8'],width:20,skirt:true},
+ projectionist:{skin:bronze,hair:grey,coat:[wine,red,peach],width:17},
+ graves:{skin:fair,hair:black,coat:black,width:16},
  miller:{skin:honey,hair:grey,coat:[leather,brass,gold],width:18},
  baker:{skin:umber,hair:dark,coat:[wine,red,peach],width:21,skirt:true},
  skipper:{skin:bronze,hair:grey,coat:[ink,slate,blue],width:19},
@@ -22,7 +34,8 @@ const cast={
  gardener:{skin:honey,hair:auburn,coat:['#36523c','#75913c','#bcce5e'],width:17},
  crowd:{skin:fair,hair:dark,coat:[wine,'#bd5565',peach],width:16}
 }
-export function person(c,kind,t=0,talking=false,after=false){
+export const person=pixelSprite(personPixels)
+function personPixels(c,kind,t=0,talking=false,after=false){
  if(kind==='photographer')return photographer(c,t,talking)
  const prop=replacement(kind,after)
  if(prop==='PEAR')return pear(c)
@@ -69,7 +82,7 @@ function guest(c,kind,t,talking){
   for(let i=left+3;i<right-2;i+=4)r(i,24,2,3,coat[2])
  }
  // Breathe from the shoulders so boots stay planted.
- c.translate(0,-lift)
+ c.translate(0,(kind==='kit'?3:kind==='vera'?2:0)-lift)
  if(kind==='pip'){
   puff(5,5,22,21,silver,slate)
   for(const x of [6,24]){r(x,10,2,14,white);d(x,24,blue)}
@@ -162,6 +175,8 @@ function guest(c,kind,t,talking){
  }else if(kind==='gardener'){
   puff(8,2,16,8,brass);oval(10,3,12,5,gold);r(9,6,14,2,green)
   trim(3,7,26,3,gold);r(7,8,7,1,cream);flower(22,6)
+ }else if(junctionCostume[kind]){
+  junctionCostume[kind]({r,d,trim,puff,oval,wave,skin})
  }else{
   oval(8,4,15,6,hair[1]);r(10,5,7,2,hair[2])
   for(let i=0;i<4;i++)r(9+i,10-i,3,2,hair[1])

@@ -3,15 +3,55 @@ import {kitchen} from '../town-rules.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkTown,fuzzTown,replay} from './town-fuzz.js'
-import {routeFor} from './town-paths.js'
+import {routeFor,cinemaRoute} from './town-paths.js'
+import {bindInventory,drive,reference} from './town-replay.js'
+import {checkpoint} from '../town-checkpoints.js'
+import {TownSession} from '../town-interactions.js'
+
+test('a replay selects a specific exposure and rejects a stale or ambiguous slide',()=>{
+ const s=checkpoint('rocks'),g=new TownSession(s)
+ const original=bindInventory(s,['use','SLIDE','projector'])[1]
+ assert.equal(original.subject,'lighthouse')
+ for(const action of [['tap','porter'],['accept'],['go','E'],['detach','projector']]){
+  assert.ok(drive(g,action))
+  checkTown(s)
+ }
+ const rock=reference(g.inventory.find(i=>i.subject==='rocks'))
+ for(const ref of ['SLIDE',{...original,subject:rock.subject},{id:rock.id,word:rock.word}]){
+  assert.equal(bindInventory(s,['use',ref,'projector']),undefined)
+ }
+ const action=JSON.parse(JSON.stringify(['use',rock,'projector']))
+ assert.deepEqual(bindInventory(s,action),action)
+ assert.ok(drive(g,action))
+ checkTown(s)
+ assert.equal(s.world.at(square('cinema',s.sites.cinema.projector)).id,rock.id)
+ assert.deepEqual(bindInventory(s,['use','SLIDE','projector'])[1],original)
+})
 
 test('every intended route completes and seeded mutations replay deterministically',()=>{
  const options={seed:4187,runs:8,steps:6}
  const report=fuzzTown(options)
  assert.equal(report.baselines,30)
+ assert.ok(report.milestones.tints>=6)
  assert.deepEqual(report.findings,[])
  assert.deepEqual(fuzzTown(options),report)
  assert.ok(report.actions>Array.from({length:30},(_,i)=>routeFor(i).length).reduce((a,b)=>a+b))
+})
+
+test('only tinting accounts for dye disappearing after the press',()=>{
+ const path=[...routeFor(0),...cinemaRoute()]
+ const before=replay(path.slice(0,-1))
+ assert.ifError(before.issue)
+ const s=before.g.state
+ assert.equal(s.world.at(square('cinema',s.sites.cinema.projector)).subject,'monochrome')
+ assert.ok(s.world.apply([[s.world.held('DYE'),null]]))
+ assert.throws(()=>checkTown(s),{code:'conservation'})
+ const after=replay(path)
+ assert.ifError(after.issue)
+ assert.equal(after.g.state.tints,1)
+ assert.equal(after.g.state.world.held('DYE'),undefined)
+ after.g.state.tints=2
+ assert.throws(()=>checkTown(after.g.state),{code:'tint'})
 })
 
 test('an offered pancake cannot finish the route until it is split',()=>{

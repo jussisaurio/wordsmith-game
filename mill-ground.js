@@ -1,3 +1,4 @@
+import {clockTower,distantLight,expressPoster} from './landmark-art.js'
 // Fixed 15 × 10 scenes. Bake the varied leaves, stones and roof tiles once.
 const cache=new Map()
 const ink='#241d31',oak='#713634',bark='#512834',copper='#ac5835',apricot='#e99246',
@@ -127,6 +128,7 @@ function set(c,quay){
    for(let j=0;j<20;j++)r(x-4+rnd(8),41+j,3,2,pick(green.slice(1,5)))
   }
   lantern(115,43);lantern(301,43)
+  expressPoster(c,80,32)
   for(let x=320;x<480;x++){
    const d=x-320
    r(x,0,1,320,d<4?'#192a42':d<12?'#21465f':d<26?'#225968':d<48?'#276b7b':'#28768a')
@@ -216,6 +218,9 @@ export function water(c,t,offset=0){
 // in the same deck coordinates at both landings and in transit.
 export function ferry(c,t,x,offset=x===0?800:0){
  const {r,box,line,disc,glow}=brush(c)
+ const light=Math.round(346-330*offset/800)
+ distantLight(c,light,40)
+ clockTower(c,light+32,44,true)
  c.save();c.translate(x,0)
  const wheel=(a,b,radius,phase)=>{
   disc(a,b,radius+2,ink);disc(a,b,radius,honey);disc(a,b,radius-2,bark)

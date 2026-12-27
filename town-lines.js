@@ -1,6 +1,36 @@
 import {conversation} from './town-conversations.js'
 // The same lines can play in response to a new word or to its physical form.
 const asides = {
+  CLOCK: 'I held it to my ear. For a moment I could hear time passing.',
+  CLOAK: 'I did a little turn. It billowed beautifully.',
+  BALL: 'I can still see the pattern of Kit’s boot.',
+  BELL: 'I rang it once. Six people stood up with their luggage.',
+  'SPRING ONION': 'I can smell it through my pocket.',
+  SPRING: 'I dropped it once. I had to wait for it to come back down.',
+  ONION: 'I miss Pip. And now I’ve got a very good excuse to cry.',
+  'CLOCK SPRING': 'There’s a whole day wound up in there.',
+  WINEGLASS: 'I’m holding it by the stem so people think I know about wine.',
+  PLATE: 'It says “Property of the Dining Car”. I’ll eat quickly.',
+  'GLASS PLATE': 'I can see exactly where I put my thumb.',
+  SLIDE: 'Pip used to take pictures over mine. I lost a whole summer to her cat.',
+  ROSE: 'I brushed against one petal. Now my thumb’s bright red.',
+  DYE: 'I’ll have red fingers in every photograph from now on.',
+  'ROSE WINE': 'I’m saving this for Pip. Well, most of it.',
+  'ROSE OIL': 'One drop and the bees start making plans for the two of us.',
+  GLASS: 'I’ve cleaned both sides. The smudge is on my nose.',
+  WINE: 'A very good year. Apparently they’re still having it.',
+  'PLATE GLASS': 'I walked into a very fine example of this once.',
+  'BELL GLASS': 'Mum kept a clock under one of these. In case it got out.',
+  SNOWBALL: 'There’s a perfectly good hat on the stationmaster’s head.',
+  SNOW: 'I’ve got some in my boots. I don’t remember picking that up.',
+  SNOWBELL: 'I gave it a shake. Not a peep.',
+  'TROUSER PRESS': 'Two hundred years on a train and everybody’s still got a crease.',
+  TROUSER: 'One trouser. Both legs. English is a wonderful language.',
+  PRESS: 'I’m counting my fingers before and after.',
+  OLIVE: 'All dressed up for a drink I can’t afford.',
+  'OLIVE OIL': 'I’ve developed a sudden interest in finding some bread.',
+  OIL: 'I’ve wiped my hands on my trousers. Now I need to wipe my trousers.',
+  WINEPRESS: 'I was rather looking forward to taking my shoes off.',
   'BUTTER CRACKER': 'I dropped it. Butter side down. Both times.',
   'WATER CRACKER': 'They’ve baked all the excitement out of it.',
   'HONEY CRACKER': 'I tried to shake off the crumbs. Now they’re on my other hand.',
@@ -65,11 +95,47 @@ const asides = {
   'WATER BUTTERCUP': 'A tiny frog is using it as an umbrella.',
   'BUTTERFLY FLOWER': 'I’ve been waiting ten minutes for it to fly away.',
 }
+const sceneryAsides={
+  shutter:'It’s old. Belongs in a museum, quite frankly.',
+  back:'The little brass catches have worn smooth.',
+  crank:'Someone’s polished the handle with the palm of their hand.',
+  gull:'We’ve met. He had half my lunch.',
+  regulator:'I’ve never seen so many people check the same clock.',
+  projector:'I can make a very convincing rabbit in that beam.',
+  cab:'I’ve always wanted to lean out of one of those and shout at a cow.',
+  gramophone:'I can hear Mike humming between records.',
+  points:'Imagine having to get out and turn every corner by hand.',
+  crate:'This way up. On two different sides.',
+  wicket:'The wood’s worn away where people rest their elbows.',
+  coatHook:'For a moment I thought someone was standing there.',
+  valet:'It stands up straighter than I do.',
+  bedside:'I checked the drawer. Somebody else has already had the mint.',
+  cocktail:'There’s a little ring for every drink Nell’s served here.',
+  barTop:'My sleeve’s stuck.',
+  board:'The knife marks go right through to the table.',
+  setting:'I can see all the way into the kitchen. Dangerous when you’re hungry.',
+  supper:'I wonder what the soup of the day was.',
+  model:'I bet the little train’s late too.',
+  cutaway:'I hope he took the picture before he sawed it in half.',
+  posters:'I’ve seen this one. The train gets away.',
+  portrait:'I’d know Kit anywhere. He’s wearing the same coat.',
+  nellPhoto:'Nell looks happy here. So does Ned, oddly enough.',
+  nedPhoto:'He kept the wedding picture.',
+}
+const subjects={monochrome:'Grey lighthouse',lighthouse:'Lighthouse',rocks:'Rocks',ship:'Ship'}
+export function itemLabel({word,subject}){
+ return subject?word+' · '+(subjects[subject]??subject):word
+}
+export function inspectionAside({word,fixture}){
+  return joke(word)||sceneryAsides[fixture]||''
+}
 export function joke(word) {
   return asides[word] ?? ''
 }
 
-const titles = {
+export const titles = {
+  officiant:'Officiant',tess:'Tess · Switch operator',mike:'Mike',master:'Stationmaster',porter:'Conductor',kit:'Kit',vera:'Vera',
+  gull:'Gull',projectionist:'Projectionist',graves:'Mr Graves',nellPhoto:'Wedding photograph',nedPhoto:'Wedding photograph',nell:'Nell',ned:'Ned',portrait:'Class portrait',
   baker: 'Baker', keeper: 'Innkeeper', miller: 'Miller',
   photographer:'Photographer', gardener: 'Gardener', skipper: 'Skipper', pip: 'Pip', groom: 'Groom', mate: 'First mate'
 }
@@ -154,8 +220,8 @@ export function reaction(id,word){
  return line?dialogue(id,line):''
 }
 export function resolveTalk(s,id,word){
- const {lines,speaker,silent,cursor}=conversation(s,id,word,replies)
- const result=dialogue(id,...lines)
+ const {lines,speaker,silent,cursor,voice}=conversation(s,id,word,replies)
+ const result=dialogue(voice??id,...lines)
  return {reply:silent?{...result,speaker,silent}:result,cursor}
 }
 export function talk(s,id,word){
@@ -175,6 +241,6 @@ export const opening=dialogue('miller',...promise,
 
 export function discoveryRecap({words,total,remaining}){
  return remaining
-  ?{summary:`You’ve found ${words.length} of ${total} words.`,action:'Keep exploring to find them all'}
-  :{summary:`You found all ${total} words!`,action:'Keep exploring'}
+  ?`You found ${words.length} of ${total} village words.`
+  :`You found all ${total} village words!`
 }

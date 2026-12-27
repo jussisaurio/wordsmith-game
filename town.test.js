@@ -2,7 +2,7 @@ import {pack,square} from './town-world.js'
 import {ready} from './town-process.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {desserts,start as startTown,tile,travel,interact,edit,pair,park,unload,beeTarget,advance,pour,unpack} from './town-engine.js'
+import {desserts,start as startTown,tile,travel,interact,separate,pair,pairOutcomes,park,unload,beeTarget,advance,pour,unpack} from './town-engine.js'
 import {at,distance,floor,sites,sources as stockLayout,route,exits,canPlace} from './town-map.js'
 import {explore} from './reach.js'
 import {splits} from './engine.js'
@@ -72,7 +72,12 @@ function make(s,word){
  const proof=explore(s.bag).proof(word)
  assert.ok(proof,word+' from '+s.bag)
  for(const move of proof){
-  edit(s,move.from)
+  const [a,b]=move.from
+  if(b){
+   const choice=pairOutcomes(s,a,b).find(o=>o.verb==='Join'&&o.word===move.to[0])
+   assert.ok(choice,move.to[0])
+   pair(s,a,b,choice.key)
+  }else separate(s,a)
   check(s)
   assert.deepEqual([...s.bag].sort(),move.tiles)
  }
@@ -206,7 +211,7 @@ for(const order of orders){
    go(s,'square','bakery')
    if(ingredient==='PAN')take(s,'PAN')
    if(ingredient)make(s,ingredient)
-   act(s,sites.bakery.output,ingredient||'WHEELBARROW')
+   act(s,sites.bakery.output,ingredient||'WHEELBARROW',ingredient?'Join':'Load')
    assert.ok(s.cargo||s.bag.includes(delivery))
    go(s,'quay')
    act(s,sites.quay.boat)
@@ -220,7 +225,7 @@ for(const order of orders){
     assert.equal(interact(s,sites.island.pip,'use',delivery).id,'pip')
     assert.equal(s.ending,null)
     assert.ok(s.bag.includes(delivery))
-    edit(s,[delivery])
+    separate(s,delivery)
     check(s)
     assert.ok(s.bag.includes(ingredient))
    }
@@ -264,9 +269,9 @@ test('unloading and splitting a dessert leave the cake reachable even after a fa
  assert.equal(s.room,'quay')
  unload(s)
  check(s)
- act(s,locate(s,'CAKE'),'PAN')
+ act(s,locate(s,'CAKE'),'PAN','Join')
  assert.ok(s.bag.includes('PANCAKE'))
- edit(s,['PANCAKE'])
+ separate(s,'PANCAKE')
  check(s)
  assert.ok(s.bag.includes('PAN')&&!s.bag.includes('CAKE'))
  act(s,locate(s,'CAKE'),'WHEELBARROW')
@@ -291,13 +296,25 @@ test('a different bloom can draw the swarm, and taking it away closes access',()
 test('each reachable word has artwork, an interaction and a reversible spelling',async()=>{
  const {drawWord}=await import('./town-art.js')
  const {combinations,join}=await import('./engine.js')
- const words=new Set([...original,...stock(sources),'CAKE','FLOUR'])
- let count
- do{
-  count=words.size
-  for(const w of words)for(const p of splits(w).flat())words.add(p)
-  for(const c of combinations([...words]))words.add(c.word)
- }while(count<words.size)
+ const {townSources,railwaySources}=await import('./town-map.js')
+ const {stationWords,homophone}=await import('./gramophone.js')
+ function vocabulary(layout,products=[],transform=()=>null){
+  const words=new Set([...stock(layout),...products])
+  let count
+  do{
+   count=words.size
+   for(const w of words){
+    for(const p of splits(w).flat())words.add(p)
+    if(transform(w))words.add(transform(w))
+   }
+   for(const c of combinations([...words]))words.add(c.word)
+  }while(count<words.size)
+  return words
+ }
+ // No inventory can cross the photograph. Combine only within a chapter.
+ const station=vocabulary(railwaySources,['DYE','OIL'],homophone)
+ assert.deepEqual(station,new Set(stationWords))
+ const words=new Set([...vocabulary(townSources,['CAKE','FLOUR']),...station])
  const ctx=new Proxy({},{get:(target,k)=>target[k]??(()=>{})})
  for(const w of words){
   assert.ok(drawWord(ctx,w,1),w)
@@ -322,7 +339,7 @@ function cupTrip(){
  assert.equal(s.contents.CUP.amount,1)
  assert.equal(s.bin.amount,0)
  const bag=s.bag.slice()
- edit(s,['TEA','CUP'])
+ pair(s,'TEA','CUP','Join')
  assert.deepEqual(s.bag,bag)
  check(s)
  return s
@@ -529,7 +546,7 @@ test('physical placement into a vessel is reversible from the counter or the pac
  assert.ok(s.bag.includes('BUTTER'))
  act(s,pan,'BUTTER')
  take(s,'PAN')
- act(s,sites.bakery.counter,'PAN','place')
+ act(s,sites.bakery.counter,'PAN','Swap')
  assert.equal(tile(s,sites.bakery.dish),undefined)
  assert.equal(tile(s,sites.bakery.counter),'PAN')
  assert.equal(s.contents.PAN.material,'BUTTER')
@@ -543,17 +560,22 @@ test('physical placement into a vessel is reversible from the counter or the pac
  assert.ok(s.bag.includes('BUTTER'))
 })
 
-test('placement stores a word while ordinary use still makes a compound',()=>{
+test('ambiguous actions require an explicit choice between storing and joining',()=>{
  const s=start()
  butterfly(s)
  go(s,'square','inn')
  take(s,'TEACUP')
  make(s,'CUP')
  act(s,at(5,5),'CUP','place')
- act(s,at(5,5),'BUTTER','place')
+ const before=s.world.all()
+ for(const verb of ['place','use']){
+  assert.equal(interact(s,at(5,5),verb,'BUTTER'),false)
+  assert.deepEqual(s.world.all(),before)
+ }
+ act(s,at(5,5),'BUTTER','Put in')
  assert.equal(s.contents.CUP.material,'BUTTER')
  act(s,at(5,5),undefined,'empty')
- act(s,at(5,5),'BUTTER')
+ act(s,at(5,5),'BUTTER','Join')
  assert.equal(tile(s,at(5,5)),'BUTTERCUP')
 })
 

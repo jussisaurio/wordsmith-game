@@ -4,16 +4,25 @@ import {mix,foreground} from './town-mix.js'
 const rate=24000
 const tau=2*Math.PI
 const cues={
- // K release followed by an EE vowel for browsers without local speech.
- kee({layer,rub}){
-  rub(.12,.046,.2)
-  rub(.154,.069,.096)
-  layer(.18,.47,(t,u)=>{
-   const phase=tau*(161*t-36*t*t+.004*Math.sin(34*t))
-   const voice=.068*Math.sin(phase)+.077*Math.sin(2*phase)+.026*Math.sin(3*phase)
-   const bright=.047*Math.sin(16*phase)+.038*Math.sin(17*phase)+.022*Math.sin(21*phase)
-   return Math.min(1,38*t)*Math.sin(Math.PI*(.17+.83*u))*(voice+bright)*.77
-  })
+ rustle({rub}){
+  for(const time of [0,.025,.065,.12])rub(time,.058,.17-time*.85)
+ },
+ swing({rub,tap}){
+  rub(.03,.16,.12)
+  rub(.09,.13,.16)
+  tap(.09,925,.16,.045,-.69)
+  tap(.17,1880,.18,.022,-.05)
+ },
+ shutter({rub,tap}){
+  for(const time of [0,.095]){rub(time,.06,.15);tap(time,285,.062,.14,-.33)}
+ },
+
+ boing({tap,rub}){
+  rub(0,.22,.07)
+  tap(0,190,.22,.08,.45)
+  tap(.27,435,.32,.095,-.76)
+  tap(.385,262,.28,.055,.52)
+  tap(.5,335,.25,.035,-.32)
  },
  needle({rub,tap}){
   rub(0,.18,.18);tap(.08,650,.17,.1,-.7);rub(.17,.08,.08)

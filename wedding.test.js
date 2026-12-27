@@ -24,6 +24,8 @@ test('advancing during development reveals the print, skip still ends immediatel
  assert.equal(film.beat.shot,'photo')
  assert.equal(film.exposure,1)
  film.next()
+ assert.equal(film.beat.shot,'startled')
+ film.next()
  assert.equal(film.beat.shot,'changed')
  film.skip()
  assert.equal(film.beat,undefined)
@@ -45,4 +47,12 @@ test('the two substitutions agree across inspection, conversation and gifts',asy
    assert.equal(reply.silent,true)
   }
  }
+})
+
+test('the reception belongs to the Swordsmith until the viewpoint crosses the glass',async()=>{
+ const {playerIdentity}=await import('./wedding-cast.js')
+ const original={sprite:'hero',title:'Wordsmith'}
+ const standIn={sprite:'swordsmith',title:'Swordsmith'}
+ for(const name of ['delivery','studio','station','ship'])assert.deepEqual(playerIdentity(checkpoint(name)),original,name)
+ for(const name of ['after','square','darkroom'])assert.deepEqual(playerIdentity(checkpoint(name)),standIn,name)
 })

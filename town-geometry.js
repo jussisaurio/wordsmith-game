@@ -53,7 +53,7 @@ const layouts={
  },
  quay:{
   ground:[[1,2,9,8],[10,4,10,5]],
-  sites:deck(ferryBerths.quay),
+  sites:{...deck(ferryBerths.quay),advert:spot(2,1,{offset:[0,-16],boxes:[[-21,-27,21,27]]})},
   furniture:{celebration:surface(8,3,{raise:8,boxes:[[-22,-42,22,14]]}),woodshed:surface(4,3,{boxes:[[-21,-29,21,14]]})}
  },
  island:{
@@ -64,17 +64,87 @@ const layouts={
  darkroom:{
   ground:[[1,4,13,8]],
   sites:{
+   lightTable:spot(7,3,{offset:[0,-8],boxes:[[-26,-24,26,21]]}),
    sailorPrint:spot(5,3,{offset:[0,-16],boxes:[[-32,-40,32,36]]}),
    weddingPrint:spot(9,3,{offset:[0,-16],boxes:[[-32,-40,32,36]]})
+  }
+ },
+ boulevard:{
+  ground:[[1,3,13,8],[7,2]],
+  sites:{kit:actor(10,6),vera:actor(9,3)}
+ },
+ venice:{
+  ground:[[1,4,13,8]],
+  sites:{
+   cocktail:surface(3,3,{offset:[0,-10]}),barTop:spot(8,3,{offset:[0,-24],integrated:true,boxes:[[-19,-19,20,13]]}),
+   gramophone:spot(10,3,{offset:[0,-22],boxes:[[-17,-19,17,19]]}),
+   mike:{...actor(11,3,[4,-26]),clipBottom:93},
+   nellPhoto:spot(5,3,{offset:[-48,-66],boxes:[[-52,-32,52,34]]}),nell:actor(4,4)}
+ },
+ veniceEast:{
+  ground:[[1,4,13,8]],
+  sites:{valet:surface(7,3,{offset:[0,-6]}),coatHook:spot(1,3,{offset:[0,-38],boxes:[[-18,-35,19,51]]}),nedPhoto:spot(9,3,{offset:[48,-66],boxes:[[-52,-32,52,34]]}),ned:actor(10,4),bedside:surface(5,3,{offset:[0,-8]})}
+ },
+ museum:{
+  ground:[[1,4,13,8],[7,2,7,3]],
+  sites:{
+   model:spot(4,6,{footprint:[1,5,6,6],offset:[-16,-12],boxes:[[-86,-36,76,32]]}),
+   cutaway:spot(12,6,{footprint:[10,5,13,6],offset:[-7,-11],boxes:[[-53,-32,55,29]]}),
+   posters:spot(11,3,{offset:[-3,-48],boxes:[[-80,-50,81,56]]}),
+   graves:actor(9,5),portrait:spot(4,3,{offset:[-20,-42],boxes:[[-84,-62,84,54]]})}
+ },
+ office:{
+  ground:[[1,4,13,8]],
+  sites:{
+   coatHook:spot(12,3,{offset:[-2,-4],boxes:[[-17,-25,18,17]]}),
+   master:actor(9,4),wicket:surface(6,3,{offset:[0,-6],boxes:[[-22,-16,23,17]]})
+  }
+ },
+ freight:{
+  ground:[[1,4,13,8],[7,2,7,3]],
+  sites:{
+   points:spot(3,3,{offset:[0,-12],boxes:[[-22,-24,23,24]]}),
+   crate:surface(11,3,{offset:[0,-8]}),
+   tess:actor(6,5)
+  }
+ },
+ rocks:{
+  ground:[[1,5,13,8]],
+  sites:{porter:actor(2,5),groom:actor(9,5),gull:spot(10,4,{integrated:true,boxes:[[-20,-30,20,16]]})}
+ },
+ coast:{
+  ground:[[1,5,13,8]],
+  sites:{
+   porter:actor(2,5),
+   crank:spot(5,4,{boxes:[[-18,-22,18,16]]}),
+   shutter:spot(10,4,{boxes:[[-28,-38,16,16]]}),
+   back:spot(11,4,{boxes:[[-16,-22,18,16]],integrated:true})
+  }
+ },
+ works:{
+  ground:[[1,5,13,8]],
+  sites:{
+   porter:actor(4,5),
+   cab:spot(1,4,{offset:[4,-52],boxes:[[-26,-63,38,36]]})
+  }
+ },
+ diner:{
+  ground:[[1,4,13,8]],
+  sites:{supper:surface(11,3,{offset:[0,-8]}),
+   board:surface(7,3,{offset:[0,-8]}),setting:surface(5,3,{offset:[0,-8]})}
+ },
+ cinema:{
+  ground:[[1,5,13,8]],
+  sites:{
+   projectionist:actor(9,6),
+   projector:spot(7,6,{offset:[26,-24],footprint:[6,5,8,6],boxes:[[-74,-33,22,40],[-146,-169,94,-43]]})
   }
  },
  station:{
   ground:[[1,4,13,8]],
   sites:{
-   groom:actor(5,4),mate:actor(9,4),
-   gramophone:spot(2,6,{footprint:[1,5,3,6],boxes:[[-34,-70,35,12]]}),
-   photograph:spot(7,3,{offset:[0,-12],boxes:[[-31,-24,32,24]]}),
-   exitGate:spot(14,5,{walkable:true,threshold:true,offset:[-6,0],boxes:[[-14,-21,22,22]]})
+   groom:actor(5,4),mate:actor(9,4),rose:surface(5,5,{walkable:true}),
+   regulator:spot(11,4,{offset:[0,-45],boxes:[[-34,-93,35,43]],integrated:true}),
   }
  }
 }
@@ -129,5 +199,9 @@ export function sceneryHit(room,x,y,isActive){
   const [a,b]=anchor(room,n)
   if(boxes.some(([l,t,r,d])=>x>=a+l&&x<a+r&&y>=b+t&&y<b+d))return n
  }
+ // A wall-mounted prop's approach tile is only for reach. A missed
+ // silhouette must not turn the furniture underneath into a second target.
+ const shape=shapeAt(room,raw)
+ if(shape?.offset&&shape.boxes&&!floor(room,raw)&&!shape.surface)return -1
  return footprint.get(raw)??raw
 }

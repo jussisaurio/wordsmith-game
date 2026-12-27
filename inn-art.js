@@ -145,7 +145,6 @@ export function sprite(c,kind,t=0,talking=false){
   shade(16,24,12,2);r(4,9,24,6,ink);r(5,10,22,3,tan);r(6,10,20,1,cream)
   for(let x=4;x<27;x+=4){r(x,14,3,9,ink);r(x+1,13,1,9,tan)}
   break
- case 'pillow':c.translate(6,4);c.scale(2,2);linen(0,0);break
  case 'rock':case 'bedrock':{
   shade(16,25,15,3)
   ball(16,19,15,8,'#46516a','#80889a')

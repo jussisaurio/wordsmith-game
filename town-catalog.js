@@ -3,7 +3,17 @@ import {loadSize,vessel} from './vessels.js'
 // Facts belong to the whole word. Combining two spellings does not blindly
 // inherit the capabilities of their parts (e.g. FIREWOOD is fuel).
 const facts={
- KEY:{tags:['key']},
+ 'GLASS PLATE':{tags:['photoPlate']},'PLATE GLASS':{tags:['photoPlate']},
+ SLIDE:{tags:['transparency','photoPlate']},
+ PRESS:{tags:['screwPress']},WINEPRESS:{tags:['screwPress']},
+ ROSE:{extract:{tool:'screwPress',product:'DYE'},tags:['pigmented']},
+ 'ROSE WINE':{tags:['pigmented']},'ROSE OIL':{tags:['pigmented']},
+ DYE:{tags:['pigmented','tint']},
+ OLIVE:{extract:{tool:'screwPress',product:'OIL'}},
+ OIL:{tags:['lubricant']},'OLIVE OIL':{tags:['lubricant']},
+ SPRING:{tags:['spring']},
+ 'CLOCK SPRING':{tags:['spring','mainspring']},
+ CLOAK:{tags:['outerwear']},
  'BUTTER CRACKER':{tags:['food']},
  'WATER CRACKER':{tags:['food']},
  'HONEY CRACKER':{tags:['food', 'fragrant']},
@@ -70,6 +80,7 @@ export function createCatalog(overrides={}){
   if(!cache.has(key)){
    const spec=entries.get(key)
    cache.set(key,Object.freeze({
+    extract:spec?.extract,
     size:spec?.size??loadSize(key)??Infinity,
     capacity:spec?.capacity??vessel(key)?.capacity??0,
     tags:Object.freeze([...(spec?.tags??[])]),

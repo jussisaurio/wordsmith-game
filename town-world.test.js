@@ -15,17 +15,15 @@ function rejected(w,...edits){
  }
 }
 
-test('two instances of the same word retain distinct contents in the pack and after placement',()=>{
+test('only one copy can be carried, even when two vessels have different contents',()=>{
  const w=world(['CUP','CUP','TEA','WATER'])
  const [a,b,tea,water]=w.all()
- assert.notEqual(a.id,b.id)
- assert.ok(w.apply([[a,pack],[b,pack],[tea,inside(a)],[water,inside(b)]]))
- const [first,second]=w.all().filter(item=>item.at===pack)
- assert.equal(w.child(first).word,'TEA')
- assert.equal(w.child(second).word,'WATER')
- assert.ok(w.apply([[second,bench(0)],[first,bench(1)]]))
- assert.equal(w.child(w.at(bench(0))).id,water.id)
- assert.equal(w.child(w.at(bench(1))).id,tea.id)
+ rejected(w,[a,pack],[b,pack])
+ assert.ok(w.apply([[a,pack],[tea,inside(a)],[water,inside(b)]]))
+ rejected(w,[b,pack])
+ assert.ok(w.apply([[w.held(a.id),bench(0)],[b,pack]]))
+ assert.equal(w.child(w.at(bench(0))).word,'TEA')
+ assert.equal(w.child(w.held(b.id)).word,'WATER')
 })
 
 test('multi-object swaps validate final occupancy and never commit half a failed edit',()=>{
@@ -109,16 +107,12 @@ test('all addresses are canonical and cannot bypass single occupancy',()=>{
  rejected(w,['  ',pack])
 })
 
-test('inventory references resolve the requested instance even with repeated spellings',()=>{
- const w=world(['CUP','CUP'])
- const [a,b]=w.all()
- assert.equal(w.held(a.id),undefined)
- assert.ok(w.apply([[a,pack],[b,pack]]))
- assert.equal(w.held(a.id).id,a.id)
- assert.equal(w.held(b.id).id,b.id)
- assert.ok(w.apply([[w.held(b.id),bench(2)]]))
- assert.equal(w.held(b.id),undefined)
- assert.equal(w.held('CUP').id,a.id)
+test('a duplicate output rejects the entire split, preserving the original compound',()=>{
+ const w=world(['TEACUP','CUP'])
+ const [whole,cup]=w.all()
+ assert.ok(w.apply([[whole,pack],[cup,pack]]))
+ rejected(w,[w.held(whole.id),null],['TEA',pack],['CUP',pack])
+ assert.ok(w.held(whole.id))
 })
 
 test('preparing ownership is side effect free and a stale plan cannot overwrite another move',()=>{
@@ -130,4 +124,15 @@ test('preparing ownership is side effect free and a stale plan cannot overwrite 
  assert.equal(commit(),false)
  assert.equal(w.at(bench(1)),tea)
  assert.equal(w.held(cup.id).id,cup.id)
+})
+
+test('distinct subjects can travel together but ambiguous names never select a sibling',()=>{
+ const w=world([])
+ assert.ok(w.apply([['PRINT',pack,null,'harbour'],['PRINT',pack,null,'orchard']]))
+ const [a,b]=w.all()
+ assert.equal(w.carried('PRINT'),undefined)
+ assert.equal(w.carried(b.id),b)
+ rejected(w,['PRINT',pack,null,a.subject])
+ assert.ok(w.apply([[a,bench(5)]]))
+ assert.equal(w.carried('PRINT'),b)
 })

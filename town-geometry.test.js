@@ -24,6 +24,44 @@ test('all floor centers, prop bases and fixture anchors map back to their own ta
  }
 })
 
+test('the entire projector blocks floor drops and the aisle still connects both exits',()=>{
+ const s=start()
+ travel(s,'cinema',at(1,5))
+ for(const [x,y] of [[236,177],[211,181],[240,176],[208,176],[272,176],[212,164]]){
+  assert.equal(hit(s,x,y),sites.cinema.projector)
+  assert.equal(canPlace('cinema',at(x>>5,y>>5)),false)
+ }
+ assert.ok(route('cinema',s.pos,at(13,5)))
+})
+
+test('the wall photos are clickable only at the frames, not on the furnishings below',()=>{
+ const s=start()
+ for(const [room,name,x,y] of [['venice','nellPhoto',176,110],['veniceEast','nedPhoto',304,110]]){
+  travel(s,room,at(7,5))
+  const n=sites[room][name]
+  assert.equal(hit(s,...anchor(room,n)),n)
+  assert.equal(hit(s,x,y),-1)
+ }
+})
+
+test('only taps cross exits, even when the dragged item matches the selection',()=>{
+ for(const n of [at(14,5),at(0,5)])for(const selected of [true,false]){
+  const s=start(),g=new TownSession(s)
+  travel(s,'station',at(7,5))
+  assert.ok(s.world.apply([['WINEGLASS',pack]]))
+  const id=s.world.held('WINEGLASS').id
+  if(selected)g.select(id)
+  g.target(n,'',id)
+  for(let i=0;i<60&&g.path;i++)g.tick(.13)
+  assert.equal(s.room,'station')
+  assert.ok(s.world.held(id))
+  g.select(id)
+  g.target(n)
+  for(let i=0;i<60&&g.path;i++)g.tick(.13)
+  assert.equal(s.room,n===at(14,5)?'works':'office')
+ }
+})
+
 test('fixed furniture stays solid when the item on top is moved',()=>{
  for(const [room,props] of Object.entries(furniture))for(const n of Object.values(props)){
   const s=start()

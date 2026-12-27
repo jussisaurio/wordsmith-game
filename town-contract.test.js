@@ -1,9 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {start,travel,interact,worldOutcomes,beeTarget,pickupWord} from './town-engine.js'
-import {pack,square} from './town-world.js'
+import {pack,square,inside} from './town-world.js'
 import {at,sites,links} from './town-map.js'
-import {atlas} from './town-atlas.js'
 import {fixtures} from './town-rules.js'
 import {hit,anchor} from './town-view.js'
 import {auditOutcomes} from './tools/outcome-audit.js'
@@ -11,7 +10,7 @@ import {auditOutcomes} from './tools/outcome-audit.js'
 test('all offered actions on the starting fixtures and inventory pairs can commit',()=>{
  const report=auditOutcomes()
  assert.deepEqual(report.failures,[])
- assert.ok(report.fixtures>0&&report.inventory>0)
+ assert.ok(report.fixtures>0&&report.inventory>0&&report.pickups>0&&report.ambiguous>0)
 })
 
 test('incompatible targets never advertise a result or consume an attempt',()=>{
@@ -80,12 +79,37 @@ test('ordinary freight can be left before boarding and taken back after return',
  assert.equal(s.world.child(s.world.held(cup.id)).id,tea.id)
 })
 
-test('atlas coordinates match every compass direction, including the return ferry',()=>{
- const grid=atlas()
- assert.equal(new Set(grid.map(p=>[p.column,p.row].join())).size,grid.length)
- const delta={N:[0,-1],E:[1,0],S:[0,1],W:[-1,0]}
- for(const a of grid)for(const [d,to] of Object.entries(links[a.room])){
-  const b=grid.find(p=>p.room===to)
-  assert.deepEqual([b.column-a.column,b.row-a.row],delta[d])
+test('every compass route has a return in its own world',()=>{
+ const opposite={N:'S',S:'N',W:'E',E:'W'}
+ for(const [room,edges] of Object.entries(links)){
+  for(const [d,to] of Object.entries(edges))assert.equal(links[to][opposite[d]],room)
+ }
+})
+
+test('a receiver on a work surface keeps the same actions as on a bare tile',()=>{
+ const {counter,dish}=sites.bakery
+ for(const n of [counter,dish,at(5,3),at(6,5)]){
+  const s=start(undefined,{bakery:{[n]:'CUP'}})
+  travel(s,'bakery',at(6,4))
+  assert.ok(s.world.apply([['TEA',pack]]))
+  assert.deepEqual(worldOutcomes(s,n,'TEA').map(o=>o.key),['Join','Put in'])
+  assert.equal(interact(s,n,'use','TEA'),false)
+  assert.ok(s.world.held('TEA'))
+  assert.ok(interact(s,n,'Join','TEA'))
+  assert.equal(s.world.at(square('bakery',n)).word,'TEACUP')
+ }
+})
+
+test('handoffs preserve the underlying operation and result of a direct transfer',()=>{
+ const {counter,baker}=sites.bakery
+ for(const n of [counter,baker]){
+  const s=start()
+  travel(s,'bakery',at(6,4))
+  const bowl=s.world.at(square('bakery',counter))
+  assert.ok(s.world.apply([['FLOUR',pack],['BUTTER',inside(bowl)]]))
+  const [outcome]=worldOutcomes(s,n,'FLOUR')
+  assert.equal(outcome.operation,'Mix')
+  assert.equal(interact(s,n,outcome.key,'FLOUR'),'BATTER')
+  assert.equal(s.world.child(bowl).word,'BATTER')
  }
 })

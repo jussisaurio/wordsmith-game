@@ -7,7 +7,6 @@ export default defineConfig({
  build:{
   assetsInlineLimit:0,
   rolldownOptions:{
-   input:'town.html',
    output:{
     codeSplitting:{groups:[{name:'wordnet',test:/lexicon\/wordnet\.js$/}]},
     comments:{legal:true}

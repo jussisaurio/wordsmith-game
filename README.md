@@ -6,7 +6,7 @@ Pip gets married today. You promised to bring the cake.
 
 Walk through town, pick up words and change what they mean. Tap to take, drag to combine or place, and hold to split. You can also select a word and tap a target.
 
-Open **Words** with C to see discoveries from joining, splitting, milling and baking. Discoveries stay in this browser across restarts. The puzzle starts fresh.
+Open **Words** with C to see your discoveries. The word list expands when you reach Silver Junction. Discoveries stay in this browser across restarts. The puzzle starts fresh.
 
 ## Development
 
@@ -17,7 +17,7 @@ npm ci
 npm start
 ```
 
-Open [the town](http://127.0.0.1:4187/town.html). The local server disables caching. To test the production build, run `npm run build` then `npm run preview`.
+Open [the town](http://127.0.0.1:4187/). The local server disables caching. To start at [Silver Junction](http://127.0.0.1:4187/?state=station), use `?state=station`. Story checkpoints include `darkroom`, `station`, `cinema`, `colour`, `lighthouse` and `ship`. See [the story treatment](STORY.md) for spoilers and open design questions. Checkpoints replay player actions and leave saved discoveries alone. To test the production build, run `npm run build` then `npm run preview`.
 
 ## Testing and design
 

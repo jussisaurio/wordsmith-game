@@ -1,14 +1,31 @@
+import {titles} from './town-lines.js'
+import {boulevard} from './boulevard-art.js'
+import {museum} from './museum-art.js'
+import {hotel} from './hotel-art.js'
+import {rocks} from './rocks-art.js'
+import {coast} from './coast-art.js'
+import {cameraState,projection} from './railway-photo.js'
+import {carriage} from './carriage-art.js'
+import {freight} from './freight-art.js'
+import {visitor,silverRoom,running,clockRunning,clockState,switched,lubricated} from './rail-story.js'
+import {office} from './office-art.js'
+import {works} from './works-art.js'
+import {monochrome} from './monochrome.js'
+import {cinema,cinemaScreen} from './cinema-art.js'
 import {tent,darkroom} from './darkroom-art.js'
-import {fixtures as platformProps,recordArt} from './station-art.js'
-import {gateOpen} from './wedding-cast.js'
+import {turntable,recordArt} from './record-art.js'
 import {negative} from './negative-art.js'
-import {replacement,substituted} from './wedding-cast.js'
+import {grass} from './sword-grass.js'
+import {itemLabel} from './town-lines.js'
+import {drawSwing,drawGrass,drawClippings} from './sword-art.js'
+import {replacement,substituted,playerIdentity} from './wedding-cast.js'
 import {celebration,woodshed,hearthShelf} from './town-furniture.js'
 import {valley} from './valley-ground.js'
 import {interior} from './town-inside.js'
 import {riverside,ferry,water} from './mill-ground.js'
 import {paint} from './room-art.js'
 import {drawWord} from './town-art.js'
+import {drawItem} from './item-art.js'
 import {person} from './town-people.js'
 import {effect,confetti} from './town-fx.js'
 import {names,exits,sites,siteAt,canPlace,floor,furniture} from './town-map.js'
@@ -18,14 +35,16 @@ import {millArt} from './process-art.js'
 import {bakeryArt} from './bakery-art.js'
 import {active,matePose,pickupWord,outletItem,tileItem,beeTarget,loaded,contents,measure} from './town-engine.js'
 
-const labels={gramophone:'Gramophone',photograph:'Frame',exitGate:'Gate',sailorPrint:'Photograph',weddingPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
+const labels={
+ lightTable:'Double exposure',advert:'Railway poster',
+ crank:'Lighthouse crank',shutter:'Camera',back:'Plate holder',setting:'Counter',supper:'Dining table',points:'Track switch',model:'Model railway',cutaway:'Camera',posters:'Cinema posters',crate:'Crate',cocktail:'Table',barTop:'Bar',valet:'Valet stand',board:'Cutting board',bedside:'Nightstand',regulator:'Signal clock',cab:'Cab',wicket:'Ticket counter',projector:'Projector',coatHook:'Coat rack',gramophone:'Fauxnograph',sailorPrint:'Photograph',weddingPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
 function rect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h)}
 export {active}
 export function identify(s,n,mode){
  const id=siteAt(s.room,n)
  if(!active(s,n))return ''
  const door=exits(s.room).find(e=>e.interior&&e.n===n)
- if(door)return names[door.to]
+ if(door&&!labels[id])return names[door.to]
  const item=tileItem(s,n),word=item?.word
  const prop=replacement(id,substituted(s))
  if(prop)return prop
@@ -33,9 +52,9 @@ export function identify(s,n,mode){
  const part=pickupWord(s,n)
  if(part&&part!==word)return (labels[id]||id)+' · '+part
  if(loaded(s,item))return word+' holds '+measure(contents(s,item))
- if(word)return word
- if(id==='counter'||id==='dish')return ''
- return labels[id]||id?.slice(0,1).toUpperCase()+id?.slice(1)
+ if(word)return itemLabel(item)
+ if(id==='counter'||id==='dish'||id==='rose')return ''
+ return labels[id]||titles[id]||id?.slice(0,1).toUpperCase()+id?.slice(1)
 }
 function cartLoad(s,w,item){
  if(!s.world.catalog.has(w,'cart'))return null
@@ -93,7 +112,7 @@ export function draw(c,s,t,v){
   }
   const player=x+16+64*progress+32*Math.max(0,(progress-.86)/.14)
   c.save();c.translate(player-18,151);c.scale(1.15,1.15)
-  paint(c,'hero',t,voyage.east?'right':'left',false);c.restore()
+  paint(c,playerIdentity(s).sprite,t,voyage.east?'right':'left',false);c.restore()
   if(s.cargo){
    c.save();c.translate(player+9,146);c.scale(1.2,1.2)
    drawWord(c,s.cargo,t);c.translate(6,-6);c.scale(.7,.7);drawWord(c,s.world.child(s.towed).word,t);c.restore()
@@ -102,9 +121,19 @@ export function draw(c,s,t,v){
  }
  scene(c,s,t,v,s.room,false)
 }
-function drawActor(c,id,x,y,t,talking,after){
+export function drawPortrait(c,s,id,t){
+ c.save()
+ c.fillStyle='#284452'
+ c.fillRect(0,0,32,32)
+ person(c,id,t,true,substituted(s))
+ if(silverRoom(s.room)&&!visitor(id))monochrome(c)
+ c.restore()
+}
+function drawActor(c,id,x,y,t,talking,after,clipBottom){
  const flip=id==='mate'?-1:1
- c.save();c.translate(x-flip*20,y-(flip<0?28:25));c.scale(flip*1.25,1.25)
+ c.save()
+ if(clipBottom!=null){c.beginPath();c.rect(0,0,480,clipBottom);c.clip()}
+ c.translate(x-flip*20,y-(flip<0?28:25));c.scale(flip*1.25,1.25)
  person(c,id,t,talking,after);c.restore()
 }
 function crew(c,x,t,after){
@@ -115,25 +144,43 @@ function crew(c,x,t,after){
  }
 }
 function iconPainter(c,s,t){
- function icon(w,x,y,size=32,fx=false,item=null){
+ function icon(w,x,y,size=32,fx=false,item=null,motion){
   c.save();c.translate(Math.round(x),Math.round(y))
   if(fx){const {dx,dy}=effect(c,w,t,s.world.catalog);c.translate(dx,dy)}
   const cargo=cartLoad(s,w,item)
-  c.translate(-size/2,-size/2);c.scale(size/32,size/32);drawWord(c,w,t,cargo?null:contents(s,item));c.restore()
+  c.translate(-size/2,-size/2);c.scale(size/32,size/32);drawItem(c,s,w,t,cargo?null:contents(s,item),motion,item?.subject);c.restore()
   if(cargo)icon(cargo,x,y-size/2,Math.round(size*.85))
  }
  return icon
 }
 function scene(c,s,t,v,room,background){
  const items=s.objects[room],sp=sites[room]
+ const silver=silverRoom(room),colourLayer=[]
  if(['quay','mill'].includes(room))riverside(c,room,t,false,!background)
  else if(['bakery','inn'].includes(room))interior(c,room,t,room==='bakery'&&s.heat)
  else if(room==='darkroom')darkroom(c,t,s.ending)
+ else if(room==='office')office(c,t)
+ else if(room==='boulevard')boulevard(c,t)
+ else if(room==='museum'){
+  const motion=v.motion?.room===room?v.motion:null
+  museum(c,t,motion?.kind,t-motion?.time,v.reduceMotion)
+ }
+ else if(room==='venice'||room==='veniceEast')hotel(c,t,room==='venice')
+ else if(room==='freight'){
+  const motion=v.motion?.room===room?v.motion:null
+  freight(c,t,{switched:switched(s),lubricated:lubricated(s)},motion?.kind,t-motion?.time,v.reduceMotion)
+ }
+ else if(room==='works')works(c,t,0,running(s))
+ else if(room==='diner')carriage(c,t,clockRunning(s))
+ else if(room==='rocks')rocks(c,t)
+ else if(room==='coast'){
+  const motion=v.motion?.room===room&&!v.reduceMotion?v.motion:null
+  coast(c,t,cameraState(s),motion?t-motion.time:Infinity,motion?.kind)
+ }
+ else if(room==='cinema')cinema(c,t,projection(s))
  else if(room==='station'){
-  negative(c,t)
-  const swing=v.reduceMotion||v.unlocked==null?1:Math.min(1,Math.max(0,(t-v.unlocked-.08)/.53))
-  const opened=gateOpen(s)?swing:0
-  platformProps(c,t,items[sp.photograph]==='QUAY',opened,!!s.record)
+  const recoil=!v.reduceMotion&&v.motion?.room===room&&v.motion.kind==='recoil'
+  negative(c,t,clockState(s),running(s),recoil?t-v.motion.time:Infinity)
  }
  else valley(c,room,t,!!items[sp.spring])
  if(room==='island'){
@@ -141,14 +188,18 @@ function scene(c,s,t,v,room,background){
   for(let i=0;i<320;i+=10)rect(c,125,i,5,9,'#744230')
   if(!background)ferry(c,t,ferryBerths[room].left)
  }
+ for(const n of grass[room]??[]){
+  if(!items[n])drawGrass(c,...center(n),n,s.mown?.[room]?.has(n))
+ }
  if(sp.studio!=null)tent(c,...center(sp.studio),t)
  if(room==='mill')millArt(c,s,t)
  const box=(x,y,w,h,color)=>rect(c,x,y,w,h,color)
  const icon=iconPainter(c,s,t)
  function glint(x,y,i){
+  if(substituted(s))return
   const phase=(t*.68+i*.137)%1
   const k=Math.round(Math.max(0,Math.sin(phase*Math.PI*2))*3)
-  box(x-1,y-1,3,3,'#2119349a');box(x-k,y,2*k+1,1,'#ffe593');box(x,y-k,1,2*k+1,'#fffada')
+  box(x-1,y-1,3,3,silver?'#1c1c1c9a':'#2119349a');box(x-k,y,2*k+1,1,silver?'#eee':'#ffe593');box(x,y-k,1,2*k+1,silver?'#fff':'#fffada')
  }
  function stand(n){
   const [x,y]=center(n)
@@ -195,22 +246,33 @@ function scene(c,s,t,v,room,background){
    glint(x+11,top-11,n)
   }
   if(!shapeAt(room,n)?.actor)continue
-  if(background?['mate','skipper'].includes(id):!active(s,n))continue
+  if(background?['mate','skipper'].includes(id):!active(s,n)&&v.talk!==n)continue
   const [x,y]=anchor(room,n)
-  drawActor(c,id,x,y,t,v.talk===n,substituted(s))
+  const drawPerson=()=>drawActor(c,id,x,y,t,v.talk===n,substituted(s),shapeAt(room,n).clipBottom)
+  if(silver&&visitor(id))colourLayer.push(drawPerson)
+  else drawPerson()
+ }
+ if(sp.gramophone!=null)turntable(c,room,t,!!s.record)
+ if(silver){
+  const show=room==='cinema'&&projection(s).reel!=='station'
+  monochrome(c,show?cinemaScreen:null)
+  for(const draw of colourLayer)draw()
  }
  for(const [i,w] of Object.entries(items)){
   const n=+i,[x,y]=anchor(room,n),id=siteAt(room,n)
   if(background&&shapeAt(room,n)?.mobile)continue
   if(room==='bakery'&&s.baking>0&&s.baking<1&&n===s.bakeSource)continue
-  if(id==='photograph'&&w==='QUAY')continue
+  if(shapeAt(room,n)?.integrated)continue
   if(id==='hive')icon(w,x+9,y+6,21,false,tileItem(s,n,room))
   else if(id==='axle'||id==='bed')continue
   else if(id!=='spring'){
    const frame=itemFrame(s,room,n,w)
    const lift=v.lift===n&&!v.reduceMotion?Math.round(3*Math.min(1,(t-v.liftStart)*9)):0
    if(lift)box(x-10,y+9,20,3,'#21193477')
-   icon(w,frame.x,frame.y-lift,frame.size,true,tileItem(s,n,room))
+   const item=tileItem(s,n,room)
+   const motion=!v.reduceMotion&&v.motion?.room===room&&v.motion.n===n&&v.motion.tool===item.id
+    ?{kind:v.motion.kind,elapsed:t-v.motion.time}:null
+   icon(w,frame.x,frame.y-lift,frame.size,true,item,motion)
   }
   glint(x+11,y-18,n)
  }
@@ -232,7 +294,7 @@ function scene(c,s,t,v,room,background){
  if(v.hover>=0&&(floor(room,v.hover)||canPlace(room,v.hover)||active(s,v.hover))){
   const [x,y]=anchor(room,v.hover)
   if(v.mode==='place'&&v.word&&(canPlace(room,v.hover)||shapeAt(room,v.hover)?.mobile)&&!items[v.hover]){
-   c.save();c.globalAlpha=.6;icon(v.word,x,y);c.restore()
+   c.save();c.globalAlpha=.6;icon(v.word,x,y,32,false,s.world.byId(v.itemId));c.restore()
   }
   for(const a of [-1,1])for(const b of [-1,1]){
    const color=v.mode==='take'?'#86ffcc':'#ffe49e'
@@ -257,9 +319,17 @@ function scene(c,s,t,v,room,background){
   v.carriedSprite={id:s.towed.id,x:cx,y}
   icon(s.cargo,cx,y-(v.overSprite&&!v.reduceMotion?3:0),40,false,s.towed)
  }
- c.save();c.translate(x-19,y-23);c.scale(1.1875,1.1875);paint(c,'hero',t,v.face,f<1);c.restore()
+ c.save()
+ // Keep objects on the player's own tile visible and targetable.
+ if(items[s.pos]&&f===1)c.globalAlpha=.38
+ if(v.swing)drawSwing(c,x,y,v.swing.face,t,v.swing.progress,v.reduceMotion)
+ else{
+  c.translate(x-19,y-23);c.scale(1.1875,1.1875);paint(c,playerIdentity(s).sprite,t,v.face,f<1)
+ }
+ c.restore()
+ for(const {n,start} of v.clippings??[])drawClippings(c,...center(n),n,t-start)
  if(s.ending&&room==='island')confetti(c,t)
- if(room==='station')recordArt(c,s.record,t,v.reduceMotion)
+ if(sp.gramophone!=null)recordArt(c,s.record,t,v.reduceMotion,x,y,s)
 }
 
 function drawMate(c,{phase,from,to,source,u},t,still,icon,box){

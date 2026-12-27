@@ -10,6 +10,20 @@ import {drawPhoto} from './wedding-photo.js'
 export function drawWedding(c,film,t,reduce){
  const {shot,id,duration}=film.beat
  const p=Math.min(1,film.time/duration)
+ if(shot==='startled'){
+  c.save()
+  c.translate(240,160);c.scale(9,9);c.translate(-16,-16)
+  c.save();c.translate(-263,-158);valley(c,'island',t,false);c.restore()
+  // The photographer recoils from the viewfinder, eyes wide.
+  if(!reduce)c.translate(0,-Math.round(3*Math.sin(Math.PI*Math.min(1,p*3))))
+  photographer(c,1.3)
+  const r=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
+  for(const x of [11,17]){
+   r(x,11,4,4,'#fff6ca');r(x+1,12,2,2,'#19172f')
+  }
+  r(14,16,4,3,'#19172f');r(15,18,2,1,'#df453e')
+  c.restore();return
+ }
  if(shot==='posing')return drawPhoto(c,1,false)
  if(shot==='photo'){
   drawPhoto(c,reduce?1:film.exposure)
@@ -48,11 +62,11 @@ export function drawWedding(c,film,t,reduce){
   for(const x of [154,326])c.fillRect(x-13,130,26,1)
   c.restore();return
  }
- const changed=shot==='changed',book=shot==='book',group=shot==='group'
+ const changed=shot==='changed',group=shot==='group'
  const wide=shot==='ready'||shot==='cheer'||group
- const zoom=changed?3:book?2.75:wide?1.55:2
+ const zoom=changed?3:wide?1.55:2
  c.save()
- c.translate(240,160);c.scale(zoom,zoom);c.translate(-240,wide?-116:changed?-125:book?-89:-105)
+ c.translate(240,160);c.scale(zoom,zoom);c.translate(-240,wide?-116:changed?-125:-105)
  valley(c,'island',t,false)
  const squeeze=shot==='group'&&!reduce?Math.min(1,p*1.4):1
  function actor(kind,x,y){
@@ -60,8 +74,8 @@ export function drawWedding(c,film,t,reduce){
   const hop=reduce?0:shot==='cheer'?Math.max(0,Math.sin(t*9+x))*4:0
   c.save();c.translate(Math.round(x)-16,Math.round(y-hop)-16)
   c.fillStyle='#3c2b323f';c.fillRect(3,27,26,5)
-  if(kind==='hero')paint(c,'hero',t,'up',false)
-  else if(kind==='officiant')officiant(c,t,talking,book)
+  if(kind==='hero')paint(c,changed?'swordsmith':'hero',t,'up',false)
+  else if(kind==='officiant')officiant(c,t,talking)
   else if(kind==='photographer')photographer(c,t,talking)
   else {
    person(c,kind,t,talking,changed)

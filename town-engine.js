@@ -1,12 +1,15 @@
+import {canWordcraft} from './wedding-cast.js'
+import {rotateBeacon,photograph,untintedViews} from './railway-photo.js'
+import {depart,departureOffer} from './rail-story.js'
 import {transcribe} from './gramophone.js'
 import {plan,result,options,describe,choose} from './town-interaction-plans.js'
 import {join,splits} from './engine.js'
-import {at,exits,names,unlocked,sites,sources,floor,canPlace,distance} from './town-map.js'
+import {at,exits,names,sites,sources,floor,canPlace,distance} from './town-map.js'
 import {dialogue,reaction,failedOffer,talk,resolveTalk,joke,isSpeaker} from './town-lines.js'
 import {World,pack,towing,inside,square,slot} from './town-world.js'
 import * as catalog from './town-catalog.js'
 import {fixtures,commute,wedding} from './town-rules.js'
-import {nearby,beeTarget,deckStations,installedParts,processes,notice,material,transferPlan,millAt,kitchenAt,intoPack,unpack} from './town-process.js'
+import {driveState,nearby,beeTarget,deckStations,installedParts,processes,notice,material,transferPlan,millAt,kitchenAt,intoPack,unpack} from './town-process.js'
 import {crank,advanceMill,fitsAxle} from './mill-power.js'
 export {beeTarget,matePose,advance,loaded,contents,measure,pour,unpack} from './town-process.js'
 export {desserts} from './town-catalog.js'
@@ -21,9 +24,9 @@ export function start(definitions=catalog,layout=sources,scenario={}){
    bindings.set(address,{id,n,room,f})
   }
  }
- return processes({world:new World(definitions,layout),layout,sites:locations,bindings,
+ return processes({world:new World(definitions,layout,bindings),layout,sites:locations,bindings,
   deliveries:scenario.deliveries??[wedding],room:'mill',pos:at(7,6),
-  get made(){return this.world.createdWords},conversations:{},awake:false,ending:null},scenario.production)
+  get made(){return this.world.createdWords},conversations:{},mown:{},awake:false,ending:null},scenario.production)
 }
 export const tileItem=(s,n,room=s.room)=>s.world.at(square(room,n))
 export const tile=(s,n)=>tileItem(s,n)?.word
@@ -66,15 +69,8 @@ function change(s,edits,result=''){
  return settle(s,()=>edits.every(([,dest])=>dest!==undefined)&&s.world.apply(edits)?result:false)
 }
 const aside=word=>joke(word)||word
-function combineItems(s,a,b,to,word=combination(a?.word,b?.word)){
- if(!a||!b||s.world.child(a)||s.world.child(b))return false
- if(!word||!s.world.apply([[a,null],[b,null],composed(word,to,a,b)]))return false
- return aside(word)
-}
-export function edit(s,[first,second]){
- const a=s.world.held(first)
+function split(s,a){
  if(!a||s.world.child(a))return false
- if(second)return combineItems(s,a,s.world.held(second),pack)
  const parts=splitParts(a)
  if(!parts)return false
  const edits=parts.map((word,i)=>[word,s.world.catalog.props(word).portable?pack:free(s),a.parts?.[i].parts])
@@ -104,6 +100,15 @@ function alternativeOffer(ctx,order,gift){
  // Placing an item succeeds independently of the recipient accepting it.
  return (n===order.table&&placement(ctx,decline))||plan(s,'Show',null,decline)
 }
+function stowWeddingLuggage(s,room,table,moves){
+ // The wedding changes who we control. Stow the old pack and clear
+ // portable barriers while setting up, before pickups become unavailable.
+ for(const item of s.world.all()){
+  if(moves.some(([moving])=>moving===item))continue
+  if(item.at===pack||item.at===towing||s.world.catalog.has(item.word,'obstacle')&&item.at.startsWith('tile:'))
+   moves.push([item,slot(room,table,'luggage-'+item.id)])
+ }
+}
 function delivery(ctx){
  const {s,n,f,held}=ctx
  const order=s.deliveries.find(d=>d.room===s.room&&(d.table===n||s.sites[d.room][d.recipient]===n))
@@ -124,6 +129,7 @@ function delivery(ctx){
   if(!parking)return
   moves.push([cart,parking])
  }
+ stowWeddingLuggage(s,room,table,moves)
  return plan(s,'Give',moves,()=>{
   s.ending=gift.word
   if(order.arrival!=null&&floor(room,order.arrival)&&!tile(s,order.arrival))s.pos=order.arrival
@@ -134,47 +140,62 @@ export function outletItem(s,n,room=s.room){
  const outlet=binding(s,n,room)?.f.outlet
  return outlet&&s.world.at(slot(room,n,outlet))
 }
-function sourceAt(s,n){
- const f=ruleAt(s,n)
- const supply=outletItem(s,n)
- if(supply)return supply
- const ports=[...(f.ports||[])].reverse()
- return s.world.at(square(s.room,n))||ports.map(key=>s.world.at(slot(s.room,n,key))).find(Boolean)
+// A bowl is stock, not an issued item. Track actual components through
+// joins and drops. Material committed to a machine is no longer available.
+function inCirculation(s,word){
+ const contains=item=>item.word===word||item.parts?.some(contains)
+ return s.world.all().some(item=>!s.bindings.get(item.at)?.f.renewable&&
+  !item.at.endsWith(':service')&&contains(item))
 }
-export function pickupWord(s,n){
- const {f}=target(s,n)
- if(locked({s,n,f})||f.guard&&!beeTarget(s,n))return
- const item=sourceAt(s,n)
- if(item&&s.world.catalog.props(item.word).portable)return item.word
+// Preview, hold, drag and commit use the same validated ownership move.
+// A guard, a locked machine or a conflicting item in the pack can all veto it.
+function pickupPlan(s,n){
+ const {f,item:top}=target(s,n)
+ if(!canWordcraft(s)||locked({s,n,f})||f.guard&&!beeTarget(s,n))return
+ if(f.renewable&&inCirculation(s,top?.word))return
+ const item=outletItem(s,n)??top??installedParts(s.world,s.room,n,f.ports??[]).at(-1)
+ if(!item)return
+ const dest=heavy(s,s.world.child(item))?towing:pack
+ const edits=[[item,dest]]
+ if(f.renewable)edits.push([item.word,item.at,null,item.subject])
+ const action=plan(s,'take',edits,()=>{
+  if(f.renewable){
+   const source=binding(s,n)
+   source.drawn=(source.drawn??0)+1
+  }
+  if(f.mount)syncRotor(s,n)
+  return dest===pack?item.word:''
+ })
+ if(action)return {item,commit:action.commit}
 }
-export const pickupId=(s,n)=>sourceAt(s,n)?.id
+export const pickup=(s,n)=>pickupPlan(s,n)?.item
+export const pickupWord=(s,n)=>pickup(s,n)?.word
+export const pickupId=(s,n)=>pickup(s,n)?.id
 export function active(s,n){
  const f=ruleAt(s,n)
+ if(f.afterWedding&&!s.ending)return false
+ if(!canWordcraft(s))return !!(isSpeaker(binding(s,n)?.id)||Object.keys(exploration).some(role=>f[role]))
  if(f.requiresCrew&&!s.crewReady||f.output&&!tile(s,n))return false
  return !!(binding(s,n)?.id||tile(s,n))
 }
 export const splitParts=value=>value?.parts?.map(p=>p.word)??splits(value?.word??value)[0]
 export function separate(s,key){
+ if(!canWordcraft(s))return false
  const item=s.world.carried(key)
  if(item?.at===towing)return unload(s)
- return s.world.child(item)?unpack(s,key):edit(s,[key])
+ return s.world.child(item)?unpack(s,key):split(s,item)
 }
 export function defaultAction(s,n,w){
  const f=ruleAt(s,n)
  if(w)return !binding(s,n)?.id&&!tile(s,n)?'place':'use'
- if(f.passage||f.lock&&unlocked(s.world,s.room,n))return 'walk'
+ if(f.passage)return 'walk'
  if(f.operate)return 'use'
  // Mounted parts are detached deliberately. Loose cookware still lifts off.
  if(f.ports&&!tile(s,n))return 'use'
- return sourceAt(s,n)?'take':'use'
+ return pickup(s,n)?'take':'use'
 }
-function take(s,n,f){
- const target=sourceAt(s,n)
- if(!target||f.guard&&!beeTarget(s,n))return false
- if(heavy(s,s.world.child(target)))return change(s,[[target,towing]])
- const result=intoPack(s,target)
- if(f.mount)syncRotor(s,n)
- return result
+function take(s,n){
+ return pickupPlan(s,n)?.commit()??false
 }
 function syncRotor(s,n){
  const machine=millAt(s,n)
@@ -183,18 +204,14 @@ function syncRotor(s,n){
 function mount({s,addr,n,item,held}){
  const machine=millAt(s,n)
  if(!machine)return
- const rotor=item?combination(held.word,item.word):held.word
- if(!fitsAxle(rotor))return
- const edits=item?[[held,null],[item,null],composed(rotor,addr,held,item)]:[[held,addr]]
- return plan(s,'Mount',edits,()=>{
-  syncRotor(s,n)
-  return item?aside(rotor):''
- })
+ if(item)return joins(s,held,item,addr,{accept:fitsAxle,after:()=>syncRotor(s,n)})
+ if(!fitsAxle(held.word))return
+ return plan(s,'Mount',[[held,addr]],()=>{syncRotor(s,n);return ''})
 }
 function transfer(s,from,to,verb){
  const move=transferPlan(s,from,to)
  if(!move)return
- const preview=result(to.word,move.product)
+ const preview={...result(to.word,move.product),operation:move.verb}
  return plan(s,verb??move.verb,move.edits,()=>move.verb==='Mix'?move.product:preview.label,preview)
 }
 function receive(s,n,held,verb){
@@ -209,7 +226,7 @@ function recipient({s,f,held,id}){
  if(n==null)return
  const station=ruleAt(s,n)
  if(!tile(s,n)&&supported(s,station,held))return plan(s,'Give',[[held,square(s.room,n)]])
- if(tile(s,n)||station.accept){
+ if(tile(s,n)){
   const action=receive(s,n,held,'Give')
   if(action)return action
  }
@@ -228,8 +245,10 @@ function dispense({s,n,f,held,addr}){
 }
 function converse(s,id,w){
  const {reply,cursor}=resolveTalk(s,id,w)
+ if(cursor)s.conversations[id]=cursor
  if(!w){
-  if(cursor)s.conversations[id]=cursor
+  const n=s.sites[s.room]?.[id]
+  if(ruleAt(s,n).departure)return {...reply,offer:departureOffer(s,n)}
   const trip=exits(s.room).find(e=>e.fixture&&ruleAt(s,e.n).speaker===id)
   if(trip&&s.crewReady)return {...reply,offer:{label:'Sail to '+names[trip.to],direction:trip.d,decline:'Stay'}}
  }
@@ -240,12 +259,16 @@ function door({s,n}){
  if(gate)return plan(s,'Enter',null,()=>{travel(s,gate.to,gate.spawn);return ''})
 }
 function exposure({s,f}){
+ const subject=s.ending?f.exposure.after:f.exposure.before
+ return plan(s,'Inspect',null,()=>({sequence:'portrait',subject}))
+}
+function crossing({s,n,f}){
+ if(!active(s,n))return
+ const {to,spawn,sequence}=f.crossing
+ const origin=s.pos
  return plan(s,'Inspect',null,()=>{
-  const {before,after,to,spawn}=f.exposure
-  if(!s.ending)return {sequence:'portrait',subject:before}
-  const origin=s.pos
   travel(s,to,spawn)
-  return {sequence:'exposure',subject:after,origin}
+  return {sequence,origin}
  })
 }
 function passage({s,f,n}){
@@ -285,6 +308,7 @@ function target(s,n,w){
  return {s,n,addr,id,f:ruleAt(s,n),item:s.world.at(addr),held:s.world.carried(w)}
 }
 function locked({s,n,f}){
+ if(f.afterWedding&&!s.ending)return true
  if(f.requiresCrew&&!s.crewReady||f.final&&s.ending)return true
  const oven=kitchenAt(s,n)
  return !!(oven?.baking&&!oven.baked&&oven.rule.work===n)
@@ -299,39 +323,72 @@ function operate({s,n,item}){
 }
 function talkOrOperate(ctx){
  const {s,n,id,f,item}=ctx
- if(f.outlet&&!item)return take(s,n,f)
- const action=rolePlans(ctx,activation)?.values().next().value
- if(action)return action.commit()
+ if(f.outlet&&!item)return take(s,n)
+ const actions=rolePlans(ctx,canWordcraft(s)?activation:exploration)
+ if(actions?.size)return choose(actions)
  return isSpeaker(id)?converse(s,id):false
 }
 
 // Pairing two held items is symmetric. Dropping onto a world vessel
 // only transfers into the stationary receiver.
-function joins(s,a,b,where){
- if(s.world.child(a)||s.world.child(b))return []
- const words=possibleJoins(a.word,b.word)
+function joins(s,a,b,where,{accept,after}={}){
+ if(!canWordcraft(s)||s.world.child(a)||s.world.child(b))return []
+ const words=possibleJoins(a.word,b.word).filter(word=>!accept||accept(word))
  const dest=heavy(s,b)?pack:where
  return words.map(word=>plan(s,'Join',
-  [[a,null],[b,null],composed(word,dest,a,b)],()=>aside(word),result(word)))
+  [[a,null],[b,null],composed(word,dest,a,b)],()=>{after?.();return aside(word)},result(word)))
+}
+// Operating a placed tool is directional. The product replaces the held input.
+function extract({s,item:tool,held:input}){
+ const recipe=s.world.catalog.props(input.word).extract
+ if(!recipe||!s.world.catalog.has(tool.word,recipe.tool))return
+ if(s.world.child(tool)||s.world.child(input)||inCirculation(s,recipe.product))return
+ return plan(s,'Press',[[input,null],[recipe.product,input.at]],()=>{
+  const counts=s.extractions??={}
+  counts[input.word]=(counts[input.word]??0)+1
+  return {motion:'press',tool:tool.id}
+ },result(recipe.product))
+}
+function tint(s,slide,pigment){
+ const subject=untintedViews[slide.subject]
+ if(!subject||!s.world.catalog.has(pigment.word,'tint'))return
+ return plan(s,'Tint',[[pigment,null],[slide,slide.at,null,subject]],()=>{
+  s.tints=(s.tints??0)+1
+  return ''
+ },result(slide.word))
 }
 function pairActions(s,a,b,where,allowJoin=true){
  if(a===b)return options()
- return options(...(allowJoin?joins(s,a,b,where):[]),transfer(s,a,b),
+ return options(tint(s,a,b),tint(s,b,a),...(allowJoin?joins(s,a,b,where):[]),transfer(s,a,b),
   where===pack?transfer(s,b,a):null)
 }
-function supply({s,n,f,held}){
- if(material(s,held).word===f.accept)return receive(s,n,held,'Supply')
+function service({s,n,f,held}){
+ const target=slot(s.room,n,'service')
+ if(s.world.at(target)||s.world.child(held)||!s.world.catalog.has(held.word,f.service))return
+ return plan(s,'Service',[[held,target]],()=>({motion:'oil'}))
 }
-function unlock({s,held,f,n}){
- const latch=slot(s.room,n,'lock')
- if(s.world.at(latch)||!s.world.catalog.has(held.word,f.lock)||s.world.child(held))return
- return plan(s,'Unlock',[[held,latch]],()=>({unlocked:true}))
+function pullLever({s,n}){
+ return plan(s,'Pull',null,()=>{
+  if(!s.world.at(slot(s.room,n,'service')))return {motion:'jam'}
+  const lever=binding(s,n)
+  lever.engaged=!lever.engaged
+  return {motion:'throw'}
+ })
 }
-const activation={phonograph:transcribe,door,exposure,passage,operate,receive:delivery}
-const offering={lock:unlock,phonograph:transcribe,mount,accept:supply,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
+function exhibit({s,f}){
+ return plan(s,'Inspect',null,()=>({motion:f.exhibit,...(f.commentary?converse(s,f.commentary):{})}))
+}
+const exploration={crossing,door,exposure,passage}
+const activation={...exploration,exhibit,beacon:rotateBeacon,camera:photograph,service:pullLever,phonograph:transcribe,operate,receive:delivery}
+function replenish({s,n,item,held}){
+ const source=binding(s,n)
+ if(!source.drawn||held.word!==item?.word||s.world.child(held))return
+ return plan(s,'Return',[[held,null]],()=>{source.drawn--;return ''})
+}
+const offering={renewable:replenish,service,phonograph:transcribe,mount,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
 function rolePlans(ctx,handlers){
  const roles=Object.keys(handlers).filter(role=>ctx.f[role])
- if(roles.length)return options(...roles.map(role=>handlers[role](ctx)))
+ if(roles.length)return options(...roles.flatMap(role=>handlers[role](ctx)))
 }
 function fixtureActions(ctx){
  const {s,n,f,held,item,id}=ctx
@@ -350,17 +407,27 @@ function fixtureActions(ctx){
  // Its contents cannot be edited behind the fixture's back.
  return actions
 }
-function directActions({s,item,held,addr,id}){
+function directActions(ctx){
+ const {s,item,held,addr,id,f}=ctx
  if(heavy(s,item)&&s.world.catalog.has(held.word,'cart')){
   return options(plan(s,'Load',[[held,towing],[item,inside(held)]]))
  }
- return pairActions(s,held,item,addr,!id||heavy(s,item))
+ const loose=!id||f.surface&&!f.receive
+ const actions=pairActions(s,held,item,addr,loose||heavy(s,item))
+ const operation=loose&&extract(ctx)
+ if(operation)actions.set(operation.verb,operation)
+ return actions
 }
-function placement({s,item,f,held,addr,id,n},after){
+function installed({s,f,addr}){
+ if(f.stall&&driveState(s,addr)==='stalled')return {motion:f.stall}
+ return ''
+}
+function placement(ctx,after){
+ const {s,item,f,held,addr,id,n}=ctx
  if(f.support&&supported(s,f,held)){
   const edits=[[held,addr]]
   if(item)edits.push([item,pack])
-  return plan(s,item?'Swap':'Place',edits,null,result(held.word,s.world.child(held)?.word))
+  return plan(s,item?'Swap':'Place',edits,()=>installed(ctx),result(held.word,s.world.child(held)?.word))
  }
  if(item||!(f.surface||!id&&canPlace(s.room,n)))return
  const order=s.deliveries.find(d=>d.room===s.room&&d.table===n)
@@ -372,6 +439,7 @@ function worldActions(ctx){
   const parking=f.parking||floor(s.room,n)
   return parking?options(placement(ctx)):options()
  }
+ if(f.input)return options(placement(target(s,s.sites[s.room][f.input],held.id)))
  const fixture=fixtureActions(ctx)
  if(fixture)return fixture
  const actions=options(placement(ctx))
@@ -386,7 +454,7 @@ export function worldOutcomes(s,n,w){
 export const choices=(s,n,w)=>worldOutcomes(s,n,w).map(o=>o.key)
 function inventoryActions(s,a,b){
  const left=s.world.held(a),right=s.world.held(b)
- if(!left||!right)return new Map()
+ if(!canWordcraft(s)||!left||!right)return new Map()
  return left.id<right.id?pairActions(s,left,right,pack):pairActions(s,right,left,pack)
 }
 export const pairOutcomes=(s,a,b)=>describe(inventoryActions(s,a,b))
@@ -397,8 +465,12 @@ export function pair(s,a,b,action){
 export function interact(s,n,verb='use',w){
  const ctx=target(s,n,w)
  if(locked(ctx)||w&&!ctx.held)return false
- if(verb==='take')return take(s,n,ctx.f)
- if(verb==='empty')return intoPack(s,s.world.child(ctx.item))
+ if(verb==='depart'){
+  if(!ctx.f.departure||distance(n,s.pos)>1||ctx.held)return false
+  return depart(s)
+ }
+ if(verb==='take')return take(s,n)
+ if(verb==='empty')return canWordcraft(s)&&intoPack(s,s.world.child(ctx.item))
  if(!ctx.held)return talkOrOperate(ctx)
  return settle(s,()=>choose(worldActions(ctx),verb))
 }

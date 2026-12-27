@@ -1,3 +1,9 @@
+import {pixelSprite} from './pixel-sprite.js'
+import {weddingPortrait} from './developing-tray.js'
+import {paint} from './room-art.js'
+import {person} from './town-people.js'
+import {drawPhoto} from './wedding-photo.js'
+import {stationPrint} from './negative-art.js'
 import {print} from './print-art.js'
 
 const ink='#1c1427',plum='#412138',wine='#82243c',red='#c83a40',coral='#ff7960',
@@ -77,7 +83,8 @@ export function tent(c,x,y,t=0){
 import {prints} from './town-rules.js'
 import {sites} from './town-map.js'
 import {anchor} from './town-geometry.js'
-export function darkroom(c,t=0,after=true,closeup){
+export const darkroom=pixelSprite(darkroomPixels,480,320,0)
+function darkroomPixels(c,t=0,after=true){
  c.save()
  const {r,box,disc,glow}=tools(c)
  r(0,0,480,320,ink)
@@ -147,15 +154,68 @@ export function darkroom(c,t=0,after=true,closeup){
   glow(x,132,142,'#fa351536',480)
  }
  for(let i=0;i<480;i++)r(i,43+Math.round(11*Math.sin(i*Math.PI/480)),1,2,brass)
+ // The print beside the drying tray is still intact.
+ if(after){
+  c.save();c.translate(390,58);c.rotate(-.07)
+  r(-3,-3,54,39,paper)
+  c.imageSmoothingEnabled=false
+  c.drawImage(weddingPortrait(),0,0,48,33)
+  box(19,-7,6,11,brass)
+  c.restore()
+ }
+ // The same old photograph hangs here before the wedding.
+ box(211,82,58,45,plum);box(213,84,54,41,paper)
+ c.imageSmoothingEnabled=false
+ c.drawImage(sitting(t,after),216,87,48,32)
+ box(237,77,6,11,brass)
  for(const [id,portrait] of Object.entries(prints)){
   const [x]=anchor('darkroom',sites.darkroom[id])
   const kind=after?portrait.after:portrait.before
   r(x-30,61,68,74,'#180f22aa')
   r(x-33,56,66,74,paper)
-  print(c,kind,x-30,59,after?t:0,kind==='groom'?closeup:null)
+  print(c,kind,x-30,59,0)
   for(const a of [x-22,x+18]){
    box(a,49,6,14,brass);r(a+1,50,2,11,gold);r(a+1,54,4,2,plum)
   }
  }
  c.restore()
+}
+
+// Keep the old sitting still. Only the wedding guests move.
+let composite,antique,weddingLayer
+export function sitting(t,after=true){
+ if(!antique){
+  antique=new OffscreenCanvas(192,128)
+  const base=antique.getContext('2d')
+  base.filter='grayscale(1)'
+  base.drawImage(stationPrint(),0,0)
+ }
+ if(!after)return antique
+ composite??=new OffscreenCanvas(192,128)
+ const q=composite.getContext('2d')
+ q.imageSmoothingEnabled=false
+ if(!weddingLayer){
+  weddingLayer=new OffscreenCanvas(480,320)
+  drawPhoto(weddingLayer.getContext('2d'),1,true)
+ }
+ q.drawImage(antique,0,0)
+ // Both exposures share the glass. The still wedding fades as the station resolves.
+ q.save()
+ q.globalAlpha=.22+.36*(.5+.5*Math.cos(t*1.6))
+ q.drawImage(weddingLayer,48,24,384,260,0,0,192,128)
+ q.restore()
+ for(const [kind,x,dir] of [['groom',33,1],['mate',158,-1]]){
+  const stride=Math.sin(t*2)*dir
+  q.save()
+  q.translate(x+Math.round(5*stride),62+Math.round(Math.abs(stride)*4))
+  q.scale(2,2);q.translate(-16,0)
+  person(q,kind,t)
+  q.restore()
+ }
+ q.save()
+ q.translate(64,62+Math.round(3*Math.sin(t*3)))
+ q.scale(2,2)
+ paint(q,'hero',t,'down',true)
+ q.restore()
+ return composite
 }

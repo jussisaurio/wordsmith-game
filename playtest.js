@@ -1,5 +1,5 @@
 import {exits,names} from './town-map.js'
-import {center} from './town-geometry.js'
+import {center,anchor} from './town-geometry.js'
 // Offline player adapter. Runs the game's actual controller and canvas, with
 // a small substitute for DOM controls. Only persist player commands, never state.
 import {createCanvas} from '@napi-rs/canvas'
@@ -20,7 +20,7 @@ function element(textContent=''){
   setAttribute(k,v){this[k]=v},append(...a){this.children.push(...a)},replaceChildren(...a){this.children=a},
   open:false,showModal(){this.open=true},close(){this.open=false;this.onclose?.()}}
 }
-for(const k of ['scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','advance','cut','cast','vows','conversation','speaker','line','outcome','next','skip','accept']){
+for(const k of ['gameTitle','swing','scene','pointer','guide','speech','size','rack','effects','choices','goal','reminder','promise','words','reset','journal','discoveries','found','remaining','progress','emptyBook','confirm','wedding','advance','cut','cast','vows','conversation','speaker','line','outcome','next','skip','accept']){
  controls.set('#'+k,element(k))
 }
 Object.assign(world,element(),{getBoundingClientRect:()=>({width:480,height:320,left:0,top:0})})
@@ -34,10 +34,20 @@ globalThis.OffscreenCanvas=function(w,h){return createCanvas(w,h)}
 let frame,ms=0
 Object.assign(globalThis,{onkeydown:null,onkeyup:null,onblur:null,requestAnimationFrame:f=>frame=f})
 await import('./town.js')
-const buttons=()=>['words','goal'].map(k=>$('#'+k)).filter(b=>!b.hidden).concat($('#choices').children)
+const buttons=()=>['words','goal','swing'].map(k=>$('#'+k)).filter(b=>!b.hidden).concat($('#choices').children)
 const words=()=>$('#rack').children
-const text=b=>b.word||b['aria-label']||b.children.find(a=>typeof a==='string')||b.textContent
-const status=b=>!b.word?text(b):(b['aria-pressed']?'*':'')+text(b)+(b.children.find(a=>a?.textContent)?.textContent?' ('+b.children.find(a=>a?.textContent).textContent+')':'')
+const text=b=>b.label||b.word||b['aria-label']||b.children.find(a=>typeof a==='string')||b.textContent
+function status(b){
+ if(!b.word)return text(b)
+ const load=b.children.find(a=>a?.textContent?.startsWith('holds '))?.textContent
+ return (b['aria-pressed']?'*':'')+text(b)+(load?' ('+load+')':'')
+}
+function inventoryButton(name){
+ const key=name.toUpperCase()
+ const matches=words().filter(b=>text(b).toUpperCase()===key||b.word===key)
+ if(matches.length>1)throw Error('Choose a full label from the pack: '+matches.map(text).join(' | '))
+ return matches[0]
+}
 const passages=()=>exits(Object.keys(names).find(room=>names[room]===world['aria-label']))
 function tick(seconds){
  for(let i=0;i<Math.ceil(seconds*10);i++)frame(ms+=100)
@@ -49,12 +59,17 @@ function play(action){
  if(verb==='wait'){tick(Math.max(0,Math.min(10,+x)));return}
  const modal=$('dialog[open]')
  if(modal===$('#wedding')){
+  if(action.toLowerCase()===$('#advance').textContent.toLowerCase()){$('#advance').click();tick(.1);return}
+  if(verb==='skip'&&$('#cut').hidden)throw Error('Skip is unavailable')
   if(!['begin','next','continue','skip','done'].includes(verb))throw Error('Use next or skip')
   $(verb==='skip'?'#cut':'#advance').click();tick(.1);return
  }
  if(modal===$('#conversation')){
-  if(!$('#accept').hidden&&['sail','stay'].includes(verb)){
-   $(verb==='sail'?'#accept':'#next').click();tick(2);return
+  if(!$('#accept').hidden){
+   const yes=$('#accept').textContent.toLowerCase().split(' ')[0]
+   if(verb===yes||verb==='stay'){
+    $(verb===yes?'#accept':'#next').click();tick(2);return
+   }
   }
   if(verb!=='next'&&verb!=='skip'&&verb!=='done')throw Error('Use next or skip')
   $(verb==='done'?'#next':'#'+verb).click()
@@ -65,9 +80,12 @@ function play(action){
   if(verb!=='back')throw Error('Use back to close the dialog')
   modal.close();return
  }
+ // Match inventory labels before interpreting commands.
+ const exact=inventoryButton(action)
+ if(exact){exact.click();tick(.1);return}
  if(verb==='icon'||verb==='right'&&!Number.isFinite(Number(x))){
   const name=action.slice(verb.length).trim().toUpperCase()
-  const b=words().find(b=>text(b)===name)
+  const b=inventoryButton(name)
   if(!b)throw Error('Word unavailable: '+name)
   if(verb==='icon')b.onclick({target:b.children[0]})
   else b.oncontextmenu({preventDefault(){}})
@@ -84,12 +102,12 @@ function play(action){
   return cursor
  }else if(verb==='esc')onkeydown({key:'Escape'})
  else{
-  const gate=passages().find(e=>e.d===action.toUpperCase()||e.to===action.toLowerCase())
+  const gate=passages().find(e=>e.d.toLowerCase()===action.toLowerCase()||e.to===action.toLowerCase())
   if(gate){
-   const [x,y]=center(gate.n)
+   const [x,y]=gate.fixture?anchor(Object.keys(names).find(room=>names[room]===world['aria-label']),gate.n):center(gate.n)
    return play('click '+x*2+' '+y*2)
   }
-  const match=[...buttons(),...words()].find(b=>text(b).toLowerCase()===action.toLowerCase())
+  const match=buttons().find(b=>text(b).toLowerCase()===action.toLowerCase())
   if(!match||match.disabled)throw Error('Control unavailable: '+action)
   match.click();tick(.1)
  }
@@ -97,7 +115,7 @@ function play(action){
 // Review the visible pack after each command, ignoring selection changes.
 // Capture fresh messages so a lingering refusal isn't counted on later clicks.
 function inventoryReport(){
- const pack=()=>new Map(words().map(b=>[text(b),status(b).replace(/^\*/,'')]))
+ const pack=()=>new Map(words().map(b=>[b.key,status(b).replace(/^\*/,'')]))
  let speech=$('#speech').textContent,refused=false
  Object.defineProperty($('#speech'),'textContent',{
   get(){return speech},
@@ -107,7 +125,7 @@ function inventoryReport(){
  for(const [index,action] of history.entries()){
   const step=index+1,before=pack()
   const rightWord=/^right (?![0-9])/i.test(action)
-  const wordClick=before.has(action.toUpperCase())||/^(?:join$|put in$|icon )/i.test(action)
+  const wordClick=!!inventoryButton(action)||/^(?:join$|put in$|icon )/i.test(action)
   refused=false
   const cursor=play(action)
   const after=pack()
@@ -150,9 +168,10 @@ function run(){
  if(rejected)console.log(rejected)
  if($('#wedding').open){
   console.log($('#cast').textContent,$('#vows').textContent)
-  console.log('Controls:', $('#advance').textContent,'| Skip')
+  console.log('Controls:', $('#advance').textContent,$('#cut').hidden?'':'| Skip')
   return
  }
+ console.log($('#gameTitle').textContent)
  console.log('Pack:',words().map(status).join(' | ')||'—')
  if($('#conversation').open){
   console.log($('#speaker').textContent+' — '+$('#line').textContent)
@@ -161,12 +180,15 @@ function run(){
   console.log('Controls: '+next+($('#skip').hidden?'':' | Skip'))
   return
  }
+ if($('dialog[open]')){
+  if($('#reminder').open)console.log($('#promise').textContent)
+  if($('#journal').open)console.log($('#found').textContent,$('#remaining').textContent,$('#discoveries').children.map(row=>row.children[1].textContent))
+  console.log('Controls: Back')
+  return
+ }
  console.log(world['aria-label'],'|',passages().map(e=>e.d).join('   '))
  if(!$('#choices').children.length)console.log($('#speech').textContent)
  console.log($('#guide').textContent)
  console.log('Controls:',buttons().map(b=>status(b)+(b.disabled?' [disabled]':'')).join(' | '))
  if($('#pointer').style.visibility==='visible')console.log('Hover:', $('#pointer').textContent)
- if($('#reminder').open)console.log($('#promise').textContent)
- if($('#journal').open)console.log($('#found').textContent,$('#remaining').textContent,$('#discoveries').children.map(row=>row.children[1].textContent))
-
 }

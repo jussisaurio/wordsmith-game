@@ -1,10 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {TownSession} from './town-interactions.js'
+import {checkpoint} from './town-checkpoints.js'
+import {projection} from './railway-photo.js'
+import {pack as inventory} from './town-world.js'
 import {gestures} from './town-gestures.js'
 
 // Run the actual pointer listeners with a deterministic clock. Keep native
 // clicks separate because browsers dispatch them after pointerup.
-function setup(t, pointerType='mouse'){
+function setup(t, pointerType='mouse',bindings={}){
  const listeners={}, calls=[]
  function node(word){
   return {
@@ -30,8 +34,8 @@ function setup(t, pointerType='mouse'){
  }
  t.mock.timers.enable({apis:['setTimeout']})
  const record=type=>(...args)=>calls.push([type,...args])
- const cancel=gestures({canvas,cell:e=>e.clientX>=32?11:7,source:()=>button.word,sourceId:()=>sceneId,aim:record('aim'),
-  carry:record('carry'),collectInto:record('collectInto'),combine:record('combine'),separate:record('split'),preview(){},stopWalk(){}})
+ const cancel=gestures({canvas,cell:e=>e.clientX>=32?11:7,pickup:()=>({word:button.word,id:sceneId}),aim:record('aim'),
+  carry:record('carry'),collectInto:record('collectInto'),combine:record('combine'),separate:record('split'),preview(){},stopWalk(){},...bindings})
  function fire(name,patch={}){
   const event={
    target:button,pointerId:1,isPrimary:true,pointerType,button:0,detail:1,clientX:0,clientY:0,
@@ -177,3 +181,56 @@ for(const mode of ['hold','collect','carry','take']){
   assert.deepEqual(calls,[])
  })
 }
+
+test('a second primary pointer from another device cannot replace a held source',t=>{
+ const {fire,calls,tick,canvas}=setup(t,'touch')
+ fire('pointerdown',{target:canvas})
+ tick(250)
+ fire('pointerdown',{pointerId:2,pointerType:'mouse'})
+ tick(800)
+ assert.deepEqual(calls,[['aim',7,'take']])
+})
+
+for(const device of ['mouse','touch'])test(device+' holds the projected slide, installs another and drags it back out',t=>{
+ const s=checkpoint('cinema'),session=new TownSession(s)
+ const n=s.sites.cinema.projector,original=session.pickup(n)
+ assert.equal(original.subject,'monochrome')
+ assert.ok(s.world.apply([['SLIDE',inventory,null,'ship']]))
+ const ship=s.world.held('SLIDE')
+ const {fire,tick,canvas,other,pack,hover}=setup(t,device,{
+  cell:()=>n,pickup:n=>session.pickup(n),aim:(...args)=>session.target(...args),stopWalk:()=>session.pause()
+ })
+ function settle(){
+  for(let i=0;i<60&&session.path;i++)session.tick(.12)
+  assert.ok(!session.path)
+ }
+ const scene={target:canvas}
+ fire('pointerdown',scene)
+ tick(489)
+ assert.equal(session.focus,undefined)
+ tick(1)
+ assert.equal(session.focus,n)
+ fire('pointerup',scene)
+ assert.ok(fire('click',scene).prevented)
+ settle()
+ assert.equal(s.world.held(original.id).subject,'monochrome')
+ assert.equal(session.pickup(n),undefined)
+ other.word=ship.word
+ other.key=ship.id
+ function drag(target,destination){
+  hover(destination)
+  fire('pointerdown',{target})
+  fire('pointermove',{target,clientX:32})
+  tick(600)
+  fire('pointerup',{target,clientX:32})
+  assert.ok(fire('click',{target}).prevented)
+  settle()
+ }
+ drag(other,canvas)
+ assert.equal(projection(s).reel,'ship')
+ assert.equal(session.pickup(n).id,ship.id)
+ drag(canvas,pack)
+ assert.equal(projection(s).reel,'station')
+ assert.equal(s.world.held(ship.id).subject,'ship')
+ assert.equal(s.world.held(original.id).subject,'monochrome')
+})

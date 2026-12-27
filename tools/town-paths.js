@@ -1,5 +1,14 @@
 // Inputs are player operations. No teleportation, item injection or stage flags.
 // A baseline is also a source of reachable intermediate states for mutations.
+export function cinemaRoute(){
+ return [
+  ['go','W'],['go','S'],['go','W'],['tap','studio'],['tap','lightTable'],
+  ['tap','rose'],['go','S'],['go','E'],['tap','valet'],['split','TROUSER PRESS'],
+  ['use','PRESS','bedside'],['use','ROSE','bedside'],['go','W'],['go','N'],
+  ['go','E'],['go','E'],['use','DYE','projector']
+ ]
+}
+
 export function routeFor(index,{collectExtras=true}={}){
  const path=[]
  const add=(...args)=>path.push(args)

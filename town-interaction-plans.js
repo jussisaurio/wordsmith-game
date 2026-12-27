@@ -33,7 +33,9 @@ export function describe(actions){
  return [...actions].map(([key,{commit,...outcome}])=>({key,...outcome}))
 }
 export function choose(actions,verb){
- if(verb==='place'&&actions.has('Put in'))verb='Put in'
- const selected=verb&&verb!=='use'&&verb!=='place'?actions.get(verb):actions.values().next().value
+ const implicit=!verb||verb==='use'||verb==='place'
+ // A programmatic command must resolve ambiguity just as a player does.
+ if(implicit&&actions.size!==1)return false
+ const selected=implicit?actions.values().next().value:actions.get(verb)
  return selected?selected.commit():false
 }

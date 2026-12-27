@@ -1,3 +1,4 @@
+import {pixelSprite} from './pixel-sprite.js'
 // Wedding cast and props in the same 32px local space as town-people.
 const ink='#201b31',plum='#493047',wine='#902f42',red='#df453e',peach='#ff9480',
  navy='#193259',blue='#325991',sea='#4b85bd',silver='#acc9d8',snow='#fffcdf',
@@ -120,8 +121,10 @@ function guest(c,t,talking,reading,book){
  c.restore()
 }
 
-export function officiant(c,t=0,talking=false,lookDown=false){guest(c,t,talking,lookDown,true)}
-export function photographer(c,t=0,talking=false){guest(c,t,talking,false,false)}
+export const officiant=pixelSprite(officiantPixels)
+function officiantPixels(c,t=0,talking=false,lookDown=false){guest(c,t,talking,lookDown,true)}
+export const photographer=pixelSprite(photographerPixels)
+function photographerPixels(c,t=0,talking=false){guest(c,t,talking,false,false)}
 
 export function bouquet(c,x,y){
  c.save()

@@ -1,7 +1,11 @@
+import {develop} from './print-art.js'
+import {person} from './town-people.js'
+import {platformClock} from './works-art.js'
 import {railing} from './gramophone-art.js'
-import {anchor,sites} from './town-geometry.js'
+import {center} from './town-geometry.js'
+import {gates} from './town-map.js'
 // A silver print. Work in whole pixels, including the edges of the light.
-export function negative(c,t=0){
+export function negative(c,t=0,clock='empty',clear=false,elapsed=Infinity){
  const ink='#0b102b',night='#182147',blue='#304777',steel='#5077a0',
        ice='#86bfda',silver='#bdf7ff',white='#f3ffff'
  function r(x,y,w,h,color){
@@ -32,7 +36,6 @@ export function negative(c,t=0){
  sky.addColorStop(1,silver)
  r(0,0,480,100,sky)
  glow(368,39,86)
- oval(368,39,27,27,white)
  for(let i=0;i<34;i++)r(i*71%480,6+i*37%55,9+i*23%56,1+i%3,'#9bdeee60')
  // Far rooftops dissolve into mist.
  for(let i=0;i<28;i++){
@@ -141,6 +144,10 @@ export function negative(c,t=0){
    r(x-w/2+i*31%23-11,120+i*3,w,1+i%2,i<17?'#d3ffff42':'#a2edff18')
   }
  }
+ for(const [x,y,w] of [[9,267,19],[38,284,25],[465,278,27],[452,136,18],[24,274,19],[59,281,15]]){
+  oval(x,y,w,5,steel);oval(x,y-2,w-1,5,ice)
+  oval(x-4,y-4,w-6,4,white);oval(x+6,y-3,7,3,silver)
+ }
  function post(x,y,h){
   r(x-3,y,7,h,ink)
   r(x-2,y,1,h,steel)
@@ -150,29 +157,39 @@ export function negative(c,t=0){
   }
   r(x-8,y+h-3,17,5,ink)
  }
- post(57,68,58)
- r(55,24,5,10,ink)
- oval(57,52,22,22,ink)
- oval(57,52,20,20,steel)
- oval(57,52,19,19,night)
- oval(57,52,16,16,silver)
- ring(57,52,14,12,night)
- r(56,41,2,12,ink)
- for(let i=0;i<8;i++)r(56-i,51-i,3,2,ink)
- oval(57,52,2,2,ink)
+ platformClock(c,t,clock,clear,elapsed)
  // Railings at the near edge.
  for(let x=0;x<480;x+=12){
+  if(x>=222&&x<258)continue
   r(x,294,3,26,ink)
   r(x,294,1,26,steel)
   oval(x+1,292,2,3,ink)
  }
- r(0,297,480,5,ink)
- r(0,297,480,1,ice)
- const [edge,level]=anchor('station',sites.station.exitGate)
- railing(c,edge,level,true)
- railing(c,480-edge,level,false)
+ for(const x of [0,258]){
+  r(x,297,222,5,ink)
+  r(x,297,222,1,ice)
+ }
+ for(let y=288;y<320;y+=8){
+  r(224,y,32,8,ink);r(225,y,30,7,steel);r(225,y,30,1,ice)
+ }
+ const [edge,level]=center(gates.E)
+ railing(c,edge-6,level)
+ c.save();c.translate(480,0);c.scale(-1,1)
+ railing(c,edge-6,level)
+ c.restore()
+ // Slatted sills at both exits.
+ for(let x=448;x<480;x+=8){
+  r(x,160,8,32,ink);r(x+1,161,6,30,steel);r(x+1,161,1,29,ice)
+ }
+ r(448,160,2,32,ice)
+ glow(480,176,48,'#a5eaff77')
+ for(let x=0;x<32;x+=8){
+  r(x,160,8,32,'#8e4a32');r(x,162,6,28,'#bb703c')
+ }
+ r(30,160,2,32,'#ffcb71')
+ glow(0,176,48,'#ffbb5277')
  for(const x of [15,465]){
-  for(const y of [134,281]){
+  for(const y of [134,289]){
    post(x,y-62,62)
    r(x-9,y-84,19,22,ink)
    r(x-7,y-82,15,17,white)
@@ -187,4 +204,27 @@ export function negative(c,t=0){
   r(x,y,i%6?1:2,1,i%3?white:'#c5fcff99')
  }
  c.restore()
+}
+
+// The same original sitting appears in the darkroom and on the ship.
+let sitting
+export function stationPrint(){
+ if(!sitting){
+  sitting=new OffscreenCanvas(192,128)
+  const q=sitting.getContext('2d')
+  q.imageSmoothingEnabled=false
+  q.scale(.4,.4)
+  negative(q,0,'running',true)
+  for(const [kind,x,y,size] of [['master',135,83,4],['kit',226,115,3]]){
+   q.save();q.translate(x,y);q.scale(size,size)
+   person(q,kind,0)
+   q.restore()
+  }
+  develop(q)
+  q.resetTransform()
+  q.fillStyle='#ffe7b493'
+  for(let i=0;i<80;i++)q.fillRect(1+i*71%190,1+i*i%125,i%3+1,1)
+  for(let i=0;i<23;i++)q.fillRect(1+i,100+Math.floor(i*.7),2,1)
+ }
+ return sitting
 }

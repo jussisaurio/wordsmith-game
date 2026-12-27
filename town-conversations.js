@@ -1,3 +1,4 @@
+import {junctionExchange} from './rail-story.js'
 import {replacement,storyPhase,substituted} from './wedding-cast.js'
 import {engages} from './mill-power.js'
 import {kitchen,mill,wedding} from './town-rules.js'
@@ -5,7 +6,7 @@ import {square} from './town-world.js'
 import {beeTarget,nearby,deckStations,material,carriedIngredient,supplied,ready} from './town-process.js'
 
 // Conversation state is derived from the world on each visit. Only the cursor
-// for the last topic is remembered. Showing a word never advances that cursor.
+// for the last topic is remembered. A distinct item reaction leaves that cursor alone.
 const reception={
  pip:[
   'I had to take the broom’s tie off to get his ring on.',
@@ -13,7 +14,7 @@ const reception={
  ],
  skipper:[
   'That pear’s been my first mate for twelve years. Still calls me sir.',
-  'He rolls out of his bunk in rough weather. Sleeps right through it.'
+  'That cutlass you made me still holds an edge. Twelve years I’ve had it.'
  ],
  keeper:[
   'The pear left his hat here again. Good thing he owns two.',
@@ -33,25 +34,13 @@ const reception={
  ]
 }
 
-// The phase can replace a greeting or a class of item reactions. Everyday
-// interactions (for instance showing the innkeeper a teacup) stay available.
 const phases={
  preparation:{},
  negative:{
   isolated:true,
-  exchanges:{
-   groom:['Where’s Pip? She was holding my hand.', 'I could see her through the glass. She was dancing with a broom.'],
-   mate:['There’s a pear on my ferry. Wearing my hat.', 'Who did he put in your place?']
-  }
+  exchange:junctionExchange
  },
- reception:{
-  remarks:reception,
-  reactions:{
-   [wedding.recipient]:[
-    {tag:'dessert',line:'More cake? I knew I could count on you.'}
-   ]
-  }
- }
+ reception:{remarks:reception,isolated:true}
 }
 
 const topics={
@@ -169,17 +158,23 @@ function remark(s,id,topic,choices){
 }
 
 export function conversation(s,id,word,replies){
+ const answer=exchange(s,id,word,replies)
+ // Everyday item reactions leave the greeting cycle untouched. In the
+ // Junction an unanswered offer falls back to actual witness testimony.
+ if(word&&!phases[storyPhase(s)].exchange)delete answer.cursor
+ return answer
+}
+function exchange(s,id,word,replies){
  const phase=storyPhase(s)
  const script=phases[phase]
  const speaker=replacement(id,substituted(s))
  if(speaker)return {lines:['…'],speaker,silent:true}
  if(word&&!script.isolated){
-  const match=script.reactions?.[id]?.find(({tag})=>s.world.catalog.has(word,tag))
-  const reply=match?.line??replies[id]?.[word]
+  const reply=replies[id]?.[word]
   if(reply)return {lines:[reply]}
  }
- const lines=script.exchanges?.[id]
- if(lines)return {lines,cursor:{topic:phase,index:0}}
+ const exchange=script.exchange?.(s,id,word)
+ if(exchange)return exchange
  const greeting=script.remarks?.[id]
  if(greeting)return remark(s,id,phase,greeting)
  const topic=topicFor[id]?.(s)??'idle'

@@ -4,7 +4,7 @@ Run `npm run fuzz` for both checks. Run `npm test` for regression tests includin
 
 ## Level routes
 
-`npm run fuzz:town -- --seed 4187 --runs 1000 --steps 32` plays 30 complete routes, then 1,000 variations. The routes combine two drives, three honey scents and five ways to transport the cake. Additional controller tests cover the other joins, including HONEY CAKE as both scent and transport. Mutations skip, repeat, reorder or insert inputs. Random walks start at spawn or after a real route prefix. Steps controls the random walk length. Milestones include the baselines.
+`npm run fuzz:town -- --seed 4187 --runs 1000 --steps 32` plays 30 complete routes, then 1,000 variations. The routes combine two drives, three honey scents and five ways to transport the cake. Six continue through Silver Junction to tint the cinema slide with dye from a press placed on the nightstand. Additional controller tests cover the other joins, including HONEY CAKE as both scent and transport. Mutations skip, repeat, reorder or insert inputs. Random walks start at spawn or after a real route prefix. Steps controls the random walk length. Milestones include the baselines.
 
 The runner uses TownSession, skips dialogue and advances time in 100 ms ticks. It checks inventory conservation, location, production and delivery after actions. An unfinished random walk is expected. This cannot prove every reachable position is solvable or test browser gestures and animation.
 
@@ -17,6 +17,8 @@ node tools/town-fuzz.js --replay trace.json
 ```
 
 Replay accepts partial routes. For a baseline failure also check whether the reported progress includes ending.
+
+Scripts may name an inventory word when it is unique. Recorded traces bind the item ID, spelling and any photographic subject. Replay skips a stale reference even when another item shares its spelling. Use fixture names or tile numbers to distinguish duplicate objects on the ground.
 
 ## Words
 

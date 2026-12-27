@@ -1,3 +1,4 @@
+import {inRailway} from './rail-story.js'
 import {stationWords} from './gramophone.js'
 import {results} from './town-results.js'
 
@@ -20,10 +21,11 @@ export function journal(storage=browserStorage()){
  merge()
  return {
   visit(room){
-   if(room==='station')for(const word of stationWords)possible.add(word)
+   if(inRailway(room))for(const word of stationWords)possible.add(word)
   },
-  hear(word){
-   if(stationWords.includes(word))this.record([word])
+  observe(s){
+   this.visit(s.room)
+   this.record([...s.world.collectedWords.filter(w=>stationWords.includes(w)),...s.made])
   },
   record(words){
    if(!words.some(word=>possible.has(word)&&!found.has(word)))return

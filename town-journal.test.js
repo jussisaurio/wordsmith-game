@@ -48,14 +48,10 @@ test('unavailable browser storage leaves the journal usable',()=>{
  assert.equal(j.read().remaining,0)
 })
 
-test('the wedding counts discoveries across runs and invites a search only while words remain',()=>{
+test('the wedding counts discoveries without inviting the Swordsmith to craft',()=>{
  const j=journal({getItem:()=>JSON.stringify([results[0]])})
  j.record(results.slice(0,3))
- assert.deepEqual(discoveryRecap(j.read()),{
-  summary:`You’ve found 3 of ${results.length} words.`,action:'Keep exploring to find them all'
- })
+ assert.equal(discoveryRecap(j.read()),`You found 3 of ${results.length} village words.`)
  j.record(results)
- assert.deepEqual(discoveryRecap(j.read()),{
-  summary:`You found all ${results.length} words!`,action:'Keep exploring'
- })
+ assert.equal(discoveryRecap(j.read()),`You found all ${results.length} village words!`)
 })

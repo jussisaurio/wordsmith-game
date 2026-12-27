@@ -1,7 +1,9 @@
+import {inRailway} from './rail-story.js'
+import {Departure,drawDeparture} from './departure.js'
 import {announce,stopAnnouncement} from './gramophone-voice.js'
 import {checkpoint} from './town-checkpoints.js'
 import {drawExposure} from './exposure-scene.js'
-import {substituted,storyGoal,previewComplete} from './wedding-cast.js'
+import {storyGoal,playerIdentity,substituted} from './wedding-cast.js'
 import {Wedding,Exposure} from './wedding.js'
 import {drawWedding} from './wedding-scene.js'
 import {weddingSound} from './wedding-sound.js'
@@ -9,11 +11,10 @@ import {journal} from './town-journal.js'
 import {createFoley} from './town-foley.js'
 import {TownSession} from './town-interactions.js'
 import {tileItem,premise} from './town-engine.js'
-import {exits,names,sites,passageAt} from './town-map.js'
-import {draw,active,identify,hit,anchor} from './town-view.js'
-import {drawWord} from './town-art.js'
-import {opening,discoveryRecap,joke} from './town-lines.js'
-import {person} from './town-people.js'
+import {exits,names,sites,passageAt,siteAt} from './town-map.js'
+import {draw,drawPortrait,active,identify,hit,anchor} from './town-view.js'
+import {drawItem} from './item-art.js'
+import {opening,discoveryRecap,inspectionAside,titles,itemLabel} from './town-lines.js'
 import {speak,hush} from './npc-voice.js'
 import {gestures} from './town-gestures.js'
 const $=q=>document.querySelector(q),canvas=$('#world'),ctx=canvas.getContext('2d')
@@ -21,7 +22,6 @@ ctx.imageSmoothingEnabled=false
 const startAt=new URLSearchParams(globalThis.location?.search).get('state')
 const preview=checkpoint(startAt)
 let book=journal(preview?null:undefined)
-if(preview)book.record(preview.made)
 let session=new TownSession(preview??undefined,renderEvent),s=session.state
 let t=0,held='',until=0,film,previous=0,room,ending=s.ending
 let v={reduceMotion:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,mode:'',word:null,from:s.pos,face:'up',last:-1,hover:-1,talk:null,focus:null}
@@ -52,17 +52,17 @@ function showLine(){
  $('#skip').hidden=speech.lines.length===1
  if(audible&&!speech.silent)speak(speech.id,line)
 }
-function endChat(){
+function endChat(accept=false){
+ if(accept!==true)session.declineOffer()
  hush();speech=null;v.talk=null;chat.close()
- if(previewComplete(s))say(storyGoal(s))
 }
 $('#next').onclick=()=>++page<speech.lines.length?showLine():endChat()
 $('#skip').onclick=endChat
 $('#accept').onclick=()=>{
  const offer=speech?.offer
  if(!offer)return
- endChat()
- session.exit(offer.direction)
+ endChat(true)
+ session.acceptOffer()
 }
 chat.oncancel=e=>{e.preventDefault();endChat()}
 chat.onclick=e=>{if(e.target.closest('.chat'))$('#next').click()}
@@ -82,19 +82,20 @@ function say(text){
 }
 function renderEvent(event){
  if(event.effect)foley.play(event.effect)
- if(event.effect==='needle'&&s.record&&audible)announce(s.record.pair[0],foley)
  if(event.heard){
-  if(audible)announce(event.heard,foley)
-  book.hear(event.heard)
+  if(audible)announce(event.heard)
+ }
+ if(event.type==='clippings'){
+  if(!v.reduceMotion)for(const n of event.tiles)v.clippings.push({n,start:t})
+  return
  }
  if(event.type==='sound')return
- if(event.type==='process'||event.type==='result')book.record(s.made)
+ if(event.type==='process'||event.type==='result'||event.type==='selection')book.observe(s)
  if(event.type==='process'&&session.pending)return
  if(event.type==='step'){
-  if(previewComplete(s))say(storyGoal(s))
   v.voyage=null
   v.from=event.from;v.last=t
-  v.face=({1:'right','-1':'left',15:'down','-15':'up'})[event.to-event.from]
+  v.face=session.face
   return
  }
  if(room!==s.room){
@@ -106,18 +107,25 @@ function renderEvent(event){
   ending=s.ending
   playSequence(new Wedding(s.ending))
  }else if(event.result?.sequence){
-  playSequence(new Exposure(event.result.subject,event.result.sequence==='portrait',event.result.origin))
+  playSequence(event.result.sequence==='departure'?new Departure(event.result):new Exposure(event.result.subject,event.result.sequence==='portrait',event.result.origin))
  }else if(event.type==='result'){
+  if(event.result?.motion){
+   v.motion={room:s.room,n:event.n,kind:event.result.motion,tool:event.result.tool,time:t}
+   say(event.result.lines?event.result:'')
+   hud()
+   return
+  }
   if(event.result===false){
    if(event.n!=null)v.rebuff={n:event.n,time:t}
    else recoil()
   }
-  if(event.result?.unlocked)v.unlocked=t
-  say(event.result?.record||event.result?.unlocked||event.result===true?'':event.result)
+  say(event.result?.record||event.result===true?'':event.result)
  }
  hud()
 }
 function hud(){
+ $('#swing').hidden=!session.canSwing
+ $('#words').hidden=session.canSwing
  v.overSprite=null
  const rack=$('#rack')
  const focus=document.activeElement?.key
@@ -126,10 +134,10 @@ function hud(){
  rack.className=items.length>6?'compact':''
  $('#size').textContent=items.length+(items.length===1?' word':' words')
  $('#size').hidden=!items.length
- for(const {word,id,selected,load,parts} of items){
+ for(const {word,id,selected,load,parts,subject} of items){
   const b=document.createElement('button'),icon=document.createElement('canvas')
   b.type='button';b.setAttribute('aria-pressed',selected)
-  icon.width=icon.height=32;drawWord(icon.getContext('2d'),word,0,load)
+  icon.width=icon.height=32;drawItem(icon.getContext('2d'),s,word,0,load,null,subject)
   b.append(icon)
   if(parts){
    const text=document.createElement('strong')
@@ -139,7 +147,8 @@ function hud(){
    }
    b.setAttribute('aria-label',word)
    b.append(text)
-  }else b.append(word)
+  }else b.append(itemLabel({word,subject}))
+  b.label=itemLabel({word,subject})
   if(load?.amount){
    const label=document.createElement('span')
    label.textContent='holds '+load.material
@@ -160,7 +169,7 @@ function hud(){
   if(word){
    const icon=document.createElement('canvas')
    icon.width=icon.height=32
-   drawWord(icon.getContext('2d'),word,0,load)
+   drawItem(icon.getContext('2d'),s,word,0,load)
    b.append(icon)
    b.setAttribute('aria-label',label)
    const name=document.createElement('strong')
@@ -175,23 +184,31 @@ function hud(){
   b.onclick=()=>session.resolve(key)
   choices.append(b)
  }
+ v.itemId=session.selected
  v.word=session.selectedWord
  updatePointer()
 }
+function updateTitle(state=s){
+ const {title}=playerIdentity(state)
+ $('#gameTitle').textContent=title
+ document.title=title+' · For Better or Batter'
+}
 function navigate(){
+ v.clippings=[]
  v.voyage=null
  stopAnnouncement()
- const wasDark=room==='darkroom'
+ const wasDark=room==='darkroom',wasRail=inRailway(room)
  room=s.room
- book.visit(room)
- if(room==='darkroom')weddingSound('darkroom')
- else if(wasDark&&room!=='station')weddingSound('end')
- else if(room==='station'&&!wasDark)weddingSound('station')
+ book.observe(s)
+ if(room==='darkroom'||substituted(s))weddingSound('quiet')
+ else if(wasDark&&!inRailway(room))weddingSound('reset')
+ else if(inRailway(room)&&!wasDark&&!wasRail)weddingSound('station')
  canvas.setAttribute('aria-label',names[s.room])
  v.hover=-1;v.talk=null;v.rebuff=null;v.from=s.pos;v.last=-1;held=''
  hud()
 }
 const guides={
+ sword:'Swing your sword with X or Space',
  explore:'Tap to walk, take or interact',
  carrying:'Drag a word or select it and tap a target · Hold a compound to split it',
  selected:'Tap a target to use or place · Tap the selected word to cancel',
@@ -203,8 +220,8 @@ const guides={
 }
 function updatePointer(){
  const tip=$('#pointer')
- const text=v.overSprite?.word||(v.hover<0?'':identify(s,v.hover,v.mode))
- tip.style.visibility=text?'visible':'hidden'
+ const text=v.overSprite?.label||(v.hover<0?'':identify(s,v.hover,v.mode))
+ tip.style.visibility=text&&!s.record?'visible':'hidden'
  const movable=!v.mode&&!session.selected&&v.hover>=0&&session.source(v.hover)
  const mode=v.mode?'drag':movable&&session.detachable(v.hover)?'detach':session.controlMode
  if(v.guide!==mode){v.guide=mode;$('#guide').textContent=guides[mode]}
@@ -255,14 +272,15 @@ const cancelDrag=gestures({canvas,cell,rackAt,
  aim:(...args)=>session.target(...args),carry:(a,b)=>session.carry(a,b),
  collectInto:(n,key)=>session.collectInto(n,key),
  combine:(a,b)=>session.combine(a,b),separate:key=>session.separate(key),
- stopWalk:()=>session.pause(),source:n=>session.source(n),sourceId:n=>session.sourceId(n),
- preview:(word,n)=>{v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
+ stopWalk:()=>session.pause(),pickup:n=>session.pickup(n),
+ preview:(word,n,id)=>{v.itemId=id??session.selected;v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
 })
 $('#goal').onclick=()=>{
  $('#promise').textContent=s.ending?storyGoal(s):premise
  $('#reminder').showModal()
 }
 $('#words').onclick=()=>{
+ if(session.canSwing)return
  const {words,total,remaining}=book.read()
  $('#found').textContent=words.length+' of '+total+' found'
  $('#remaining').textContent=remaining?remaining+' left':'Complete'
@@ -275,7 +293,7 @@ $('#words').onclick=()=>{
  for(const word of words){
   const row=document.createElement('li'),icon=document.createElement('canvas')
   icon.width=icon.height=32
-  drawWord(icon.getContext('2d'),word,0)
+  drawItem(icon.getContext('2d'),s,word,0)
   const name=document.createElement('strong')
   name.textContent=word
   row.append(icon,name)
@@ -287,51 +305,66 @@ $('#words').onclick=()=>{
 $('#reset').onclick=()=>{$('#confirm').returnValue='';$('#confirm').showModal()}
 $('#confirm').onclose=()=>{
  if($('#confirm').returnValue!=='restart')return
- session=new TownSession(undefined,renderEvent);s=session.state;book=journal();ending=null;weddingSound('reset');navigate();say(opening)
+ session=new TownSession(undefined,renderEvent);s=session.state;book=journal();ending=null;weddingSound('reset');updateTitle();navigate();say(opening)
 }
 const wedding=$('#wedding'),screen=$('#film').getContext('2d')
 screen.imageSmoothingEnabled=false
 function playSequence(sequence){
  held='';session.stop();say('')
  film=sequence
- wedding.setAttribute('aria-label',film instanceof Exposure?'The darkroom':'Pip’s wedding')
+ wedding.setAttribute('aria-label',film instanceof Departure?'Train journey':film instanceof Exposure?'The darkroom':'Pip’s wedding')
  wedding.showModal()
  showBeat()
 }
 function drawSequence(){
- const render=film instanceof Exposure?drawExposure:drawWedding
- render(screen,film,t,v.reduceMotion)
+ const render=film instanceof Departure?drawDeparture:film instanceof Exposure?drawExposure:drawWedding
+ render(screen,film,t,v.reduceMotion,s)
 }
 function showBeat(){
  hush()
  const beat=film.beat
  if(!beat){
-  const captured=film instanceof Exposure
-  film=null;wedding.close()
+  const captured=film instanceof Exposure,departing=film instanceof Departure
+  film=null;wedding.close();updateTitle()
+  if(departing){
+   if(s.departed){session.returnToPlatform();weddingSound('station');say('Back before departure.')}
+   return
+  }
   if(captured){if(room==='station')weddingSound('station');return}
-  weddingSound('end')
-  const {summary,action}=discoveryRecap(book.read())
-  say(summary+' '+action+'.')
+  weddingSound('quiet')
+  say(discoveryRecap(book.read()))
   return
  }
- const {id,line,cue,shot}=beat
+ const {id,line,cue,shot,card}=beat
+ wedding.setAttribute('data-card',card?'true':'false')
+ $('#cut').hidden=!!card
+ if(beat.revealIdentity)updateTitle()
  if(cue)weddingSound(cue)
  if(audible&&line)speak(id,line)
- $('#cast').textContent=id==='mate'?'First mate':id?id[0].toUpperCase()+id.slice(1):''
- $('#vows').textContent=line||(shot==='ready'?'For Better or Batter':'')
- $('#advance').textContent=shot==='ready'?'Begin ▸':shot==='chapter'?'Continue ▸':'Next ▸'
+ $('#cast').textContent=titles[id]??id??''
+ $('#vows').textContent=card||line||(shot==='ready'?'For Better or Batter':'')
+ $('#advance').textContent=card?'Return to Silver Junction':shot==='ready'?'Begin ▸':shot==='chapter'?'Continue ▸':'Next ▸'
  drawSequence()
 }
 $('#advance').onclick=()=>{if(film){film.next();showBeat()}}
 $('#cut').onclick=()=>{if(film){film.skip();showBeat()}}
 wedding.oncancel=e=>{e.preventDefault();$('#cut').click()}
-wedding.onclick=e=>{if(e.target===wedding||e.target.closest?.('button'))return;$('#advance').click()}
+wedding.onclick=e=>{if(film?.beat?.card||e.target===wedding||e.target.closest?.('button'))return;$('#advance').click()}
 const keys={a:'W',d:'E',w:'N',s:'S',arrowleft:'W',arrowright:'E',arrowup:'N',arrowdown:'S'}
+function swing(){
+ if(!film&&!v.mode&&!$('dialog[open]'))session.swing()
+}
+$('#swing').onclick=swing
 onkeydown=e=>{
  if($('dialog[open]')||e.repeat&&v.voyage)return
  const k=e.key.toLowerCase()
  if(e.ctrlKey||e.metaKey||e.altKey)return
  if(keys[k]){e.preventDefault();held=k;session.move(keys[k])}
+ if(session.canSwing&&(k===' '||k==='x')){
+  e.preventDefault()
+  if(!e.repeat)swing()
+  return
+ }
  if(e.repeat)return
  if(k==='escape'){cancelDrag();session.cancel();hud()}
  if(k==='x')session.separate()
@@ -358,7 +391,12 @@ function inspected(){
  if(input==='touch')return session.selected&&s.world.carried(session.selected)
  const button=input==='keyboard'?document.activeElement:$('#rack button:hover')||v.overSprite
  if(button?.key!=null&&(!session.selected||session.selected===button.key))return s.world.carried(button.key)
- if(input!=='keyboard'&&!session.selected&&v.hover>=0)return tileItem(s,v.hover)
+ if(input!=='keyboard'&&!session.selected&&v.hover>=0){
+  const item=tileItem(s,v.hover)
+  if(item)return item
+  const fixture=siteAt(s.room,v.hover)
+  if(fixture&&active(s,v.hover))return {id:s.room+':'+fixture,fixture}
+ }
 }
 function updateAside(modal){
  const item=!modal&&!until&&inspected()
@@ -366,7 +404,7 @@ function updateAside(modal){
   if(glance?.shown)$('#speech').textContent=''
   glance=item?{id:item.id,at:t+.85}:null
  }else if(!glance.shown&&t>=glance.at){
-  const line=joke(item.word)
+  const line=inspectionAside(item)
   if(line)$('#speech').textContent=line
   glance.shown=true
  }
@@ -376,7 +414,9 @@ function frame(ms){
  if(v.voyage&&t-v.voyage.time>=2.1)v.voyage=null
  const modal=$('dialog[open]')
  if(!modal){
+  const playing=!!s.record
   session.tick(dt)
+  if(playing!==!!s.record)updatePointer()
   v.focus=session.focus
   if(until&&t>until){v.talk=null;say('')}
 
@@ -384,20 +424,23 @@ function frame(ms){
  updateAside(modal||speech)
  if(speech)session.updateProcesses(dt)
  if(speech&&$('#portrait')){
-  const face=$('#portrait').getContext('2d')
-  face.clearRect(0,0,32,32)
-  person(face,speech.id,t,true,substituted(s))
+  drawPortrait($('#portrait').getContext('2d'),s,speech.id,t)
  }
  if(film){
   if(!document.hidden&&film.tick(dt))showBeat()
   else drawSequence()
  }
+ if(v.clippings.length)v.clippings=v.clippings.filter(p=>t-p.start<.43)
+ v.swing=session.swingPose
+ if(session.face)v.face=session.face
  if(!film)draw(ctx,s,t,v)
  requestAnimationFrame(frame)
 }
 for(const type of ['pointerdown','keydown'])document.addEventListener?.(type,e=>{if(!e.repeat)v.voyage=null},true)
+updateTitle(startAt==='wedding'?{}:s)
 navigate()
 if(!preview)say(opening)
+else if(s.departed)playSequence(new Departure())
+else if(inRailway(s.room))say(storyGoal(s))
 else if(startAt==='wedding')playSequence(new Wedding(s.ending,true))
-else if(s.ending&&!['darkroom','station'].includes(s.room))weddingSound('end')
 requestAnimationFrame(frame)

@@ -62,6 +62,11 @@ test('same-name vessels show the correct load on the ground and in the rack',()=
  const session=new TownSession(s)
  visit(session,70)
  visit(session,71)
+ assert.equal(s.world.held('CUP').id,a.id)
+ assert.equal(identify(s,71),'CUP holds WATER')
+ session.select(a.id)
+ visit(session,70)
+ visit(session,71)
  session.separate(b.id)
  assert.equal(s.world.child(a).word,'TEA')
  assert.ok(s.world.held('WATER'))
@@ -440,4 +445,36 @@ test('alternate joins in the world use the same join cue as the rack',()=>{
  g.resolve(choice.key)
  assert.equal(events.at(-1).effect,'join')
  assert.equal(s.world.at(square(s.room,n)).word,'WOOD FIRE')
+})
+
+for(const action of ['tap','take','carry','collectInto'])test(action+' rejects a replacement item during the walk',()=>{
+ const n=at(10,5),addr=square('mill',n)
+ const s=start(undefined,{mill:{[n]:'WHEEL'}})
+ assert.ok(s.world.apply([['FLY',pack]]))
+ const events=[],session=new TownSession(s,e=>{if(e.type==='result')events.push(e.result)})
+ const original=session.pickup(n)
+ if(action==='carry')session.carry(n,at(8,5))
+ else if(action==='collectInto')session.collectInto(n,s.world.held('FLY').id)
+ else session.target(n,action==='take'?'take':undefined)
+ assert.equal(session.focus,n)
+ assert.ok(s.world.apply([[original,null],['WHEEL',addr]]))
+ for(let i=0;i<60&&session.path;i++)session.tick(.12)
+ assert.deepEqual(events,[false])
+ assert.equal(session.source(n),'WHEEL')
+ assert.notEqual(session.sourceId(n),original.id)
+ assert.deepEqual(s.bag,['FLY'])
+})
+
+test('action cues use the underlying operation, including refreshed choices',()=>{
+ const session=new TownSession(),events=[]
+ const give={key:'gift',label:'Give',verb:'Give',operation:'Mix'}
+ const perform=(key,action)=>events.push([key,action])
+ session.decide(()=>[give],perform)
+ let options=[give,{key:'talk',verb:'Talk'}]
+ session.decide(()=>options,perform)
+ options=[{...give,operation:'Transfer'},options[1]]
+ session.resolve('gift')
+ assert.deepEqual(events,[['gift','Mix']])
+ session.resolve('gift')
+ assert.deepEqual(events,[['gift','Mix'],['gift','Transfer']])
 })

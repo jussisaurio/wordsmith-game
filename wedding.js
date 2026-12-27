@@ -7,28 +7,24 @@ export const ceremony=[
  {duration:2,id:'pip',line:'Considerable.'},
  {duration:4,id:'officiant',line:'Pip, do you take this man to be your husband?'},
  {duration:1.6,id:'pip',line:'I do.'},
- {duration:3.6,id:'officiant',line:'And do you promise to love him, in sickness and in…'},
- {duration:2.2,shot:'book',cue:'pause'},
- {duration:2.4,shot:'book',id:'officiant',line:'…wealth.'},
- {duration:1.6,id:'pip',line:'I do.'},
  {duration:2.4,shot:'cheer',cue:'applause'},
  {duration:2.5,shot:'group',id:'photographer',line:'A little closer together.'},
  {duration:2.4,shot:'ears',id:'mate',line:'Can you see both my ears?'},
  {duration:2.4,shot:'posing',id:'photographer',line:'Hold still.'},
- {duration:5,shot:'photo',cue:'flash'},
+ {duration:5,shot:'photo',revealIdentity:true,cue:'flash',stops:[2]},
+ {duration:1.9,shot:'startled'},
  {duration:2.7,shot:'changed',id:'pip',line:'Oh, that’s a lovely one of him.'},
+ {duration:3,shot:'changed',id:'pip',line:'Will you pick up the pictures? I want to send one to Mum.'},
  {duration:3.2,shot:'deck',id:'skipper',line:'Come on, lad. Give us a hand with the ropes.'},
  {duration:2.7,shot:'close'},
  {duration:3.3,shot:'chapter'}
 ]
 export const exposure=[
- {duration:2.7,shot:'prints'},
- {duration:3.1,shot:'knock',cue:'knock'},
- {duration:2,shot:'wind',cue:'wind'},
- {duration:2.1,shot:'camera',id:'photographer',line:'Hold still.'},
- {duration:2.2,shot:'caught',cue:'flash'},
- {duration:3.9,shot:'tunnel',cue:'rush'},
- {duration:.8,shot:'arrive'}
+ {duration:1.6,shot:'inspect'},
+ {duration:3.1,shot:'moving'},
+ {duration:3.9,shot:'tunnel',revealIdentity:true,cue:'rush'},
+ {duration:3.2,shot:'arrive',id:'groom',line:'Pip? Where’s Pip?'},
+ {duration:3.4,shot:'arrive',id:'mate',line:'Let’s get out of here. We’ve got a wedding to get back to.'}
 ]
 export class Sequence {
  constructor(beats,preview=false){
@@ -40,7 +36,8 @@ export class Sequence {
  get exposure(){return Math.min(1,this.time/2)}
  skip(){this.index=this.beats.length}
  next(){
-  if(this.beat?.shot==='photo'&&this.exposure<1)this.time=2
+  const stop=this.beat?.stops?.find(seconds=>seconds>this.time)
+  if(stop!==undefined)this.time=stop
   else this.advance()
  }
  advance(){

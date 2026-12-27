@@ -1,6 +1,6 @@
 // One pointer owns a gesture. A tap remains a native click until the pointer
 // crosses the drag threshold or a deliberate long press completes.
-export function gestures({canvas,cell,rackAt,aim,carry,collectInto,combine,separate,stopWalk,source,sourceId,preview}){
+export function gestures({canvas,cell,rackAt,aim,carry,collectInto,combine,separate,stopWalk,pickup,preview}){
  if(!document.addEventListener)return ()=>{}
  const pack=document.querySelector('.inventory')
  function dropTarget(hit,fromRack){
@@ -14,6 +14,10 @@ export function gestures({canvas,cell,rackAt,aim,carry,collectInto,combine,separ
   drag.b?.classList.remove('holding')
  }
  let drag=null,swallow=false,over=null
+ function current({n,sceneId,word}){
+  const item=pickup(n)
+  return item?.id===sceneId&&item.word===word
+ }
  function clear(){
   if(!drag)return
   stopHold()
@@ -23,24 +27,24 @@ export function gestures({canvas,cell,rackAt,aim,carry,collectInto,combine,separ
   drag=null
  }
  document.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary)return
+  if(!e.isPrimary||drag)return
   swallow=false
   if(e.button!==0)return
   const b=e.target.closest('#rack button')||(e.target===canvas&&rackAt?.(e))
   if(!b&&e.target!==canvas)return
-  const n=b?null:cell(e),word=b?.word||source(n)
-  if(!word)return
-  const sceneId=b?null:sourceId(n)
-  if(!b&&sceneId==null)return
+  const n=b?null:cell(e),item=b||pickup(n)
+  if(!item)return
+  const {word}=item,sceneId=b?null:item.id
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,word,n,b,sceneId,handle:e.target===canvas?canvas:b}
   if(b){
    b.style.setProperty?.('--hold',holdMs+'ms')
    b.classList.add('holding')
   }
   drag.timer=setTimeout(()=>{
+    const held=drag
     swallow=true;clear()
     if(b)separate(b.key??word)
-    else if(sourceId(n)===sceneId&&source(n)===word)aim(n,'take')
+    else if(current(held))aim(n,'take')
   },holdMs)
  })
  document.addEventListener('pointermove',e=>{
@@ -59,11 +63,12 @@ export function gestures({canvas,cell,rackAt,aim,carry,collectInto,combine,separ
   over?.classList.remove('over')
   over=dropTarget(hit,drag.b)
   over?.classList.add('over')
-  preview(drag.word,hit===canvas?cell(e):-1)
+  preview(drag.word,hit===canvas?cell(e):-1,drag.b?.key??drag.sceneId)
  })
  document.addEventListener('pointerup',e=>{
   if(!drag||drag.id!==e.pointerId)return
-  const {word,n,b,moved,sceneId}=drag
+  const held=drag
+  const {word,n,b,moved}=held
   clear()
   if(!moved)return
   swallow=true
@@ -72,7 +77,7 @@ export function gestures({canvas,cell,rackAt,aim,carry,collectInto,combine,separ
   const to=other?.key??other?.word
   const target=hit===canvas?cell(e):null
   if(!b){
-   if(sourceId(n)!==sceneId||source(n)!==word)return
+   if(!current(held))return
    if(to!=null)collectInto(n,to)
    else if(other===pack)aim(n,'take')
    else if(target!=null&&target!==n)carry(n,target)

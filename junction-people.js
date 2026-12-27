@@ -1,0 +1,116 @@
+// Costumes share the town faces and animation. Railway caps carry the same
+// brass wings, and the two hoteliers still wear matching rose pins.
+const ink='#201b31',night='#182147',blue='#304777',steel='#5077a0',
+ ice='#86bfda',silver='#c4d6db',white='#fffbec',oak='#793637',
+ copper='#d87740',brass='#ed9b47',gold='#ffd276',red='#df453e',wine='#902f42'
+
+function uniform({r,puff,trim},color,light,width){
+ puff(16-width/2,2,width,8,color)
+ r(19-width/2,3,width-8,1,light)
+ r(9,7,14,2,brass);r(10,7,12,1,gold)
+ r(10,9,12,1,ink)
+ r(12,5,8,1,gold);trim(14,4,4,4,gold,oak)
+ r(15,5,1,1,white)
+ for(const x of [11,19])for(const y of [21,24])r(x,y,2,1,gold)
+}
+function rose({r,d},x,y){
+ r(x,y,4,4,wine);r(x,y,3,3,red);r(x+1,y+1,2,1,'#ffb29c')
+ d(x+2,y+4,'#50c599')
+}
+
+export const junctionCostume={
+ tess({puff,r,trim}){
+  puff(5,1,22,9,copper);r(9,3,14,2,gold)
+  trim(5,7,22,4,oak)
+  for(const x of [8,16]){trim(x,5,8,6,brass);r(x+1,6,6,4,blue);r(x+2,6,3,2,ice)}
+  for(const x of [10,19]){r(x,18,3,7,oak);r(x+1,21,1,2,gold)}
+ },
+ mike({r,trim,puff,wave}){
+  // Brass cans, sprung headband and a waxed moustache.
+  puff(6,0,20,11,brass)
+  puff(8,3,16,8,night)
+  r(11,4,9,1,steel)
+  for(const x of [3,23]){
+   trim(x+2,5,3,8,gold)
+   puff(x,9,6,9,copper)
+   r(x+2,11,2,4,gold)
+  }
+  for(const x of [10,16])r(x,15,6,2,ink)
+  for(const x of [9,21])r(x,14,2,2,ink)
+  trim(5,20-wave,7,5,brass)
+  trim(1,20-wave,6,5,gold)
+ },
+
+ master(p){
+  const {r}=p
+  uniform(p,blue,steel,24)
+  for(const x of [5,22]){r(x,18,5,2,brass);r(x,18,4,1,gold)}
+  for(const x of [9,17]){
+   r(x,15,6,2,silver);r(x+1,15,4,1,white)
+   r(x===9?8:22,14,2,2,white)
+  }
+ },
+ porter(p){
+  const {r,trim,wave}=p
+  uniform(p,wine,red,16)
+  for(let i=0;i<8;i++)r(9+i,18+i,3,1,oak)
+  trim(14,22,9,6,copper);r(15,24,7,1,oak);r(18,24,2,2,gold)
+  // Two jaws of the punch ride with the hand.
+  const y=17-wave
+  trim(23,y,4,8,steel);trim(23,y-2,7,3,silver)
+  trim(24,y+2,6,3,ice);r(24,y,2,4,silver)
+ },
+ nell(p){
+  const {puff,r,trim}=p
+  puff(5,6,6,12,copper);puff(21,6,6,12,copper)
+  puff(8,2,15,7,gold);r(9,6,14,2,'#137064')
+  trim(3,7,26,3,gold);r(5,8,12,1,white)
+  rose(p,22,5);rose(p,19,19)
+  r(10,23,12,2,'#153c43');trim(14,22,4,4,gold,oak)
+ },
+ ned(p){
+  const {r,trim,puff}=p
+  puff(8,2,16,7,gold);r(10,3,9,1,white)
+  r(9,6,14,2,wine);trim(5,7,22,3,gold)
+  for(const x of [11,17])r(x,15,4,1,oak)
+  for(const x of [11,14,17,20])r(x,21,1,5,white)
+  rose(p,19,19)
+ },
+ kit({r,puff,trim,d}){
+  puff(6,5,18,7,wine);r(8,6,13,3,red);r(7,8,16,2,oak)
+  trim(4,8,11,3,red)
+  for(const x of [11,19]){d(x,14,oak);d(x+1,15,oak)}
+  r(17,16,7,1,ink);r(22,17,5,1,ink)
+  trim(24,12,5,6,oak);r(23,12,7,2,ink);r(24,13,5,1,copper)
+  r(10,19,12,2,red);r(11,21,3,4,wine)
+ },
+ vera({r,puff,trim}){
+  puff(7,3,18,9,'#884884');r(10,4,9,1,'#d586a8')
+  r(8,8,16,2,wine);r(10,8,11,1,'#d586a8')
+  puff(20,5,7,7,white);r(22,7,3,3,brass)
+  r(10,19,12,2,silver);r(11,19,10,1,white)
+  trim(13,20,6,5,brass);trim(10,22,12,6,oak)
+  r(11,23,10,1,copper);r(15,23,2,2,gold)
+ },
+ projectionist({r,trim,puff}){
+  puff(5,3,22,7,wine);r(7,4,18,3,red);r(6,8,20,1,gold)
+  trim(14,4,4,4,brass);r(15,5,2,2,white)
+  for(const x of [8,17]){
+   trim(x,11,7,5,steel);r(x+1,12,4,2,ice);r(x+1,12,1,1,white)
+  }
+  r(15,12,2,1,ink)
+  r(12,19,8,6,white);r(13,20,6,2,ink)
+  r(20,19,6,10,ink)
+  for(const y of [20,23,26]){r(21,y,1,1,gold);r(24,y,1,1,gold)}
+ },
+ graves({r,trim}){
+  trim(9,1,14,9,'#363048');r(11,2,2,5,'#605173')
+  r(10,7,12,2,silver);trim(5,8,22,3,'#363048')
+  for(const x of [9,20])r(x,13,3,5,'#363048')
+  r(14,17,4,3,ink)
+  for(const x of [11,19])r(x,18,2,6,oak)
+  trim(10,21,12,6,copper);r(12,24,8,2,oak)
+  r(17,20,2,5,gold);r(17,19,2,1,ink)
+  trim(22,17,4,10,oak);trim(20,16,9,5,steel);r(21,17,6,1,silver)
+ }
+}

@@ -1,11 +1,14 @@
 import {pack} from './town-world.js'
 import {plan,result} from './town-interaction-plans.js'
 
-// Each record can play in either direction. Only props on the platform are
-// owned words. The three illustrations on the demonstration disc are not.
-export const demonstration=[['HARE','HAIR'],['LEEK','LEAK'],['KNIGHT','NIGHT']]
-export const stationWords=['QUAY','KEY']
-const pairs=[...demonstration,stationWords,['FLOWER','FLOUR']]
+const platform=[['CLOCK','CLOAK'],['BALL','BELL']]
+export const stationWords=[...platform.flat(),'SPRING ONION','SPRING','ONION','CLOCK SPRING',
+ 'WINEGLASS','PLATE','GLASS PLATE','SLIDE','ROSE','DYE','ROSE WINE','ROSE OIL',
+ 'GLASS','WINE','PLATE GLASS','BELL GLASS',
+ 'SNOWBALL','SNOW','SNOWBELL',
+ 'TROUSER PRESS','TROUSER','PRESS','OLIVE','OLIVE OIL','OIL','WINEPRESS']
+export const pairs=[['FLOWER','FLOUR'],['BUTTER','BATTER'],...platform]
+export const flipTime=.46,flightTime=.62,recordLength=flipTime+flightTime
 const reverse=new Map(pairs.flatMap(([a,b])=>[[a,b],[b,a]]))
 export const homophone=word=>reverse.get(word)
 function playRecord(s,pair){
@@ -13,9 +16,7 @@ function playRecord(s,pair){
 }
 export function transcribe({s,held}){
  if(!held)return plan(s,'Play',null,()=>{
-  const index=s.recordIndex??0
-  playRecord(s,demonstration[index])
-  s.recordIndex=(index+1)%demonstration.length
+  playRecord(s,[])
   return {record:true}
  })
  const next=homophone(held.word)
@@ -31,9 +32,9 @@ export function advanceRecord(s,dt,emit=()=>{}){
  const disc=s.record
  if(!disc)return
  disc.time+=dt
- if(!disc.side&&disc.time>=1.15){
+ if(!disc.side&&disc.time>=flipTime){
   disc.side=1
   emit({type:'sound',effect:'honk'})
  }
- if(disc.time>=2.45)s.record=null
+ if(disc.time>=recordLength)s.record=null
 }

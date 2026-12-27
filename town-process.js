@@ -4,6 +4,14 @@ import {itinerary} from './town-journey.js'
 import {production,mixtures,commute} from './town-rules.js'
 import {sites,obstructed,distance} from './town-map.js'
 
+// Mounting a part and driving the mechanism are separate capabilities.
+export function driveState(s,addr){
+ const part=s.world.at(addr)
+ if(!part)return 'empty'
+ const drive=s.bindings.get(addr)?.f.drive
+ return drive&&s.world.catalog.has(part.word,drive)?'running':'stalled'
+}
+
 export function nearby(s,room,n,tag,radius,before){
  const tags=Array.isArray(tag)?tag:[tag]
  return Object.keys(s.objects[room]).find(key=>{

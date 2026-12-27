@@ -3,19 +3,23 @@
 // against the same starting items.
 import {pathToFileURL} from 'node:url'
 import {runWordFuzz} from './word-fuzz.js'
-import {start,worldOutcomes,interact,travel,pairOutcomes,pair} from '../town-engine.js'
+import {start,pickup,worldOutcomes,interact,travel,pairOutcomes,pair} from '../town-engine.js'
 import {pack} from '../town-world.js'
 import {sites} from '../town-map.js'
+import {stationWords} from '../gramophone.js'
 import {props} from '../town-catalog.js'
 
-export function auditOutcomes(words=runWordFuzz({dict:[]}).words){
- const report={fixtures:0,inventory:0,failures:[]}
+export function auditOutcomes(words=[...new Set([...runWordFuzz({dict:[]}).words,...stationWords])]){
+ const report={fixtures:0,inventory:0,pickups:0,ambiguous:0,failures:[]}
  const portable=words.filter(w=>props(w).portable)
  function probe(group,location,inputs,preview,commit){
   const fresh=()=>{
    const s=start()
    if(location)travel(s,location.room,s.pos)
-   if(!s.world.apply(inputs.map(w=>[w,pack])))throw Error('Invalid audit setup '+inputs)
+   // Preserve the starting exposure when probing a slide held in the pack.
+   const stock=s.world.all()
+   const edits=inputs.map(w=>[w,pack,null,stock.find(item=>item.word===w)?.subject])
+   if(!s.world.apply(edits))throw Error('Invalid audit setup '+inputs)
    return s
   }
   const s=fresh()
@@ -23,6 +27,22 @@ export function auditOutcomes(words=runWordFuzz({dict:[]}).words){
   const choices=preview(s)
   if(before.length!==s.world.all().length||s.world.all().some((it,i)=>it!==before[i]))
    report.failures.push({location,inputs,reason:'preview mutated ownership'})
+  if(choices.length>1){
+   report.ambiguous++
+   const trial=fresh(),snapshot=trial.world.all()
+   if(commit(trial,undefined)!==false||trial.world.all().some((it,i)=>snapshot[i]!==it)||trial.world.all().length!==snapshot.length)
+    report.failures.push({location,inputs,reason:'implicit choice changed state'})
+  }
+  if(group==='inventory'&&JSON.stringify(choices)!==JSON.stringify(pairOutcomes(s,...inputs.slice().reverse())))
+   report.failures.push({location,inputs,reason:'inventory order changed the possible results'})
+  if(location){
+   const n=sites[location.room][location.fixture],item=pickup(s,n)
+   if(item){
+    report.pickups++
+    if(interact(s,n,'take')===false||!s.world.carried(item.id))
+     report.failures.push({location,inputs,reason:'advertised pickup did not deliver the same instance'})
+   }
+  }
   for(const {key} of choices){
    report[group]++
    if(commit(fresh(),key)===false)report.failures.push({location,inputs,key,reason:'rejected after preview'})
@@ -42,7 +62,7 @@ export function auditOutcomes(words=runWordFuzz({dict:[]}).words){
  return report
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
- const {fixtures,inventory,failures}=auditOutcomes()
- console.log('Checked',fixtures,'fixture actions and',inventory,'inventory actions.',failures.length,'failures.')
+ const {fixtures,inventory,pickups,ambiguous,failures}=auditOutcomes()
+ console.log('Checked',fixtures,'fixture actions and',inventory,'inventory actions,',pickups,'pickups and',ambiguous,'ambiguous choices.',failures.length,'failures.')
  if(failures.length){console.error(failures.slice(0,20));process.exitCode=1}
 }

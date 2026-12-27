@@ -1,0 +1,144 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createCanvas} from '@napi-rs/canvas'
+import {Departure,drawDeparture} from './departure.js'
+import {checkpoint} from './town-checkpoints.js'
+import {TownSession} from './town-interactions.js'
+
+test('Ship replay leaves the player at a working platform after the film',()=>{
+ const s=checkpoint('ship')
+ assert.ok(s.departed)
+ new TownSession(s).returnToPlatform()
+ assert.equal(s.room,'works')
+ assert.equal(s.departed,false)
+})
+
+function canvas(t){
+ const old=globalThis.OffscreenCanvas
+ globalThis.OffscreenCanvas=createCanvas
+ t.after(()=>{if(old)globalThis.OffscreenCanvas=old;else delete globalThis.OffscreenCanvas})
+ return createCanvas(480,320).getContext('2d')
+}
+
+function hasColour(c,x,y,width,height){
+ const pixels=c.getImageData(x,y,width,height).data
+ for(let i=0;i<pixels.length;i+=4){
+  if(pixels[i]!==pixels[i+1]||pixels[i]!==pixels[i+2])return true
+ }
+ return false
+}
+
+test('the ferry reaches the intact clock tower and holds there until Next or Skip',t=>{
+ const c=canvas(t)
+ for(const reduce of [false,true]){
+  const film=new Departure()
+  for(const shot of ['leave','tunnel','sea','deck','crossing','tower','end']){
+   assert.equal(film.beat.shot,shot)
+   drawDeparture(c,film,1,reduce)
+   if(shot==='tower'){
+    assert.equal(film.beat.id,'mate')
+    assert.equal(film.beat.line,'That tower came down before I was born.')
+   }
+   if(shot==='tower'||shot==='end'){
+    // The brass finial above the copper spire is missing in the present day.
+    assert.deepEqual([...c.getImageData(366,20,1,1).data],[255,193,95,255])
+   }
+   if(shot==='end')assert.equal(film.tick(60),false)
+   if(reduce&&shot==='end')film.skip()
+   else film.next()
+  }
+  assert.equal(film.beat,undefined)
+ }
+})
+
+test('skipping the final journey lands on the playtest card',()=>{
+ const film=new Departure()
+ film.skip()
+ assert.equal(film.beat.card,'End of the current playtest')
+ assert.equal(film.tick(90),false)
+ film.next()
+ assert.equal(film.beat,undefined)
+ const ordinary=new Departure({route:'loop'})
+ ordinary.skip()
+ assert.equal(ordinary.beat,undefined)
+})
+
+test('the same lighthouse appears grey on a loop and in colour on a crossing',t=>{
+ const c=canvas(t)
+ const views=[]
+ for(const [route,reel,subject] of [['loop','station'],['repeat','station','lighthouse'],['sea','sea','lighthouse']]){
+  const film=new Departure({route,screen:{reel,subject}})
+  drawDeparture(c,film,1,false)
+  assert.ok(hasColour(c,36,65,32,32))
+  assert.ok(!hasColour(c,80,0,400,320))
+  film.next()
+  if(film.beat.shot==='night')film.next()
+  drawDeparture(c,film,1,false)
+  views.push(c.getImageData(181,46,118,82).data)
+  assert.equal(hasColour(c,181,46,118,82),route==='sea')
+  assert.ok(!hasColour(c,0,0,170,130))
+  for(const x of [32,190,348])assert.ok(hasColour(c,x,132,100,100))
+  if(route==='sea'){
+   film.next()
+   drawDeparture(c,film,1,false)
+   assert.ok(hasColour(c,23,21,118,100))
+   assert.ok(!hasColour(c,0,265,480,55))
+  }
+ }
+ assert.notDeepEqual(views[0],views[1])
+})
+
+test('every outbound journey shows its projected destination before arrival',t=>{
+ const old=globalThis.OffscreenCanvas
+ globalThis.OffscreenCanvas=createCanvas
+ t.after(()=>{if(old)globalThis.OffscreenCanvas=old;else delete globalThis.OffscreenCanvas})
+ const screens=new Set()
+ for(const route of ['loop','sea','rocks','ship']){
+  const screen={reel:route==='loop'?'station':route,subject:route==='loop'?undefined:route==='sea'?'lighthouse':route}
+  const film=new Departure({route,pier:{beam:'rocks'},screen})
+  const c=createCanvas(480,320).getContext('2d')
+  film.next()
+  if(film.beat.shot==='night')film.next()
+  assert.equal(film.beat.shot,'tunnel')
+  drawDeparture(c,film,1,false)
+  screens.add(c.canvas.toBuffer('image/png').toString('base64'))
+  if(route==='ship'){
+   film.next();film.next()
+   assert.equal(film.beat.shot,'deck')
+   drawDeparture(c,film,1,false)
+   film.next()
+   assert.equal(film.beat.shot,'crossing')
+   for(const reduce of [false,true])drawDeparture(c,film,1,reduce)
+  }
+ }
+ assert.equal(screens.size,4)
+})
+
+test('the moving photograph draws the player into the station',async t=>{
+ const {Exposure}=await import('./wedding.js')
+ const {drawExposure}=await import('./exposure-scene.js')
+ const old=globalThis.OffscreenCanvas
+ globalThis.OffscreenCanvas=createCanvas
+ t.after(()=>{if(old)globalThis.OffscreenCanvas=old;else delete globalThis.OffscreenCanvas})
+ for(const reduce of [false,true]){
+  const film=new Exposure(undefined,false,67),state=checkpoint('station')
+  const c=createCanvas(480,320).getContext('2d')
+  const seen=new Set()
+  while(film.beat){
+   seen.add(film.beat.shot)
+   for(const f of [.15,.88]){
+    film.time=f*film.beat.duration
+    drawExposure(c,film,1,reduce,state)
+    if(film.beat.shot==='arrive'){
+     const grey=c.getImageData(0,0,480,112).data
+     assert.ok(grey.every((v,i)=>i%4>1||v===grey[i+1]))
+     const crew=c.getImageData(153,115,48,75).data
+     assert.ok(crew.some((v,i)=>i%4===0&&v>crew[i+1]+35))
+    }
+    assert.equal(c.getTransform().a,1)
+   }
+   film.next()
+  }
+  assert.deepEqual([...seen],['inspect','moving','tunnel','arrive'])
+ }
+})

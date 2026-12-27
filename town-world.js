@@ -18,11 +18,19 @@ function validLocation({at,word},draft,catalog){
  return catalog.fits(owner.word,word)
 }
 
+// The spelling is the craft input. The subject distinguishes photographs
+// with different contents. IDs still identify physical instances in commands.
+export const inventoryKey=({word,subject})=>JSON.stringify([word,subject])
 function indexLocations(draft,catalog){
- const slots=new Map()
+ const slots=new Map(),carried=new Set()
  for(const item of draft.values()){
   if(!validLocation(item,draft,catalog))return null
-  if(item.at===pack)continue
+  if(item.at===pack){
+   const key=inventoryKey(item)
+   if(carried.has(key))return null
+   carried.add(key)
+   continue
+  }
   if(slots.has(item.at))return null
   slots.set(item.at,item)
  }
@@ -34,17 +42,20 @@ export class World {
  #next=1
  #byAddress=new Map()
  #created=new Set()
- constructor(catalog,stock={}){
+ #collected=new Set()
+ constructor(catalog,stock={},bindings){
   this.catalog=catalog
   const initial=[]
   for(const [room,items] of Object.entries(stock)){
-   for(const [n,word] of Object.entries(items))initial.push([word,square(room,n)])
+   for(const [n,word] of Object.entries(items))initial.push([word,square(room,n),null,bindings?.get(square(room,n))?.f.initialSubject])
   }
   if(!this.apply(initial))throw Error('Invalid starting layout')
   this.#created.clear()
  }
+ get collectedWords(){return [...this.#collected]}
  get createdWords(){return [...this.#created]}
  all(){return [...this.#byId.values()]}
+ byId(id){return this.#byId.get(id)}
  at(address){return this.#byAddress.get(address)}
  child(item){return item&&this.at(inside(item))}
  carried(key){
@@ -56,7 +67,8 @@ export class World {
    const item=this.#byId.get(key)
    return item?.at===pack?item:undefined
   }
-  return this.all().find(it=>it.at===pack&&it.word===key)
+  const matches=this.all().filter(it=>it.at===pack&&it.word===key)
+  return matches.length===1?matches[0]:undefined
  }
  // Each edit is [existing instance or new spelling, destination or null].
  // Validate the final layout before publishing, so a failed multi-object
@@ -71,15 +83,16 @@ export class World {
   const base=this.#byId
   let next=this.#next
   const draft=new Map(this.#byId),touched=new Set()
-  for(const [ref,at,inputs] of edits){
+  for(const [ref,at,inputs,exposure] of edits){
    const create=typeof ref==='string'
    if(!create&&(!ref||draft.get(ref.id)!==ref||touched.has(ref.id)))return false
    if(create&&(!ref.trim()||!at))return false
    const id=create?next++:ref.id,word=create?ref:ref.word
    const parts=create?inputs:ref.parts
+   const subject=create?exposure:exposure??ref.subject
    touched.add(id)
    if(at===null)draft.delete(id)
-   else if(typeof at==='string'&&at.length)draft.set(id,Object.freeze(parts?{id,word,at,parts}:{id,word,at}))
+   else if(typeof at==='string'&&at.length)draft.set(id,Object.freeze({id,word,at,...(parts&&{parts}),...(subject&&{subject})}))
    else return false
   }
   const slots=indexLocations(draft,this.catalog)
@@ -90,6 +103,11 @@ export class World {
    this.#byAddress=slots
    // Only committed creations count. A transfer or preview never creates a word.
    for(let id=this.#next;id<next;id++)this.#created.add(draft.get(id).word)
+   // A drag may put something in the pack and use it in the same gesture.
+   for(const id of touched){
+    const item=draft.get(id)
+    if(item?.at===pack)this.#collected.add(item.word)
+   }
    this.#next=next
    return true
   }

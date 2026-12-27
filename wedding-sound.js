@@ -131,11 +131,6 @@ const cues={
    layer(2.4,1.56,(t,u)=>.029*Math.sin(Math.PI*u)**2*Math.sin(6.283*(hz*t-4*t*t)))
   }
  }),
- knock:()=>synth(2.4,(note,snap)=>{
-  for(const t of [.38,.83,1.66]){
-   snap(t,.22,.07);note(t,115,.26,.27);note(t,513,.35,.08);note(t+.11,115,.26,.04)
-  }
- }),
  wind:()=>synth(1.7,(note,snap)=>{
   for(let i=0;i<18;i++){
    const t=.1+.026*i+.0017*i*i
@@ -161,10 +156,9 @@ const cues={
 }
 export function weddingSound(cue){
  if(cue==='station'){silence();setScore(stationScore());return}
- if(cue==='darkroom'){setScore(()=>{});return}
- if(cue==='end'||cue==='reset'){
+ if(cue==='quiet'||cue==='reset'){
   silence()
-  setScore(null)
+  setScore(cue==='quiet'?()=>{}:null)
   return
  }
  if(cue==='start'){

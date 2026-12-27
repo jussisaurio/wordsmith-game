@@ -1,11 +1,15 @@
 // Device-independent play session. Commands, walking, timing and selection
 // have the same behavior for the browser, replay and headless tests.
 import {advanceRecord,homophone} from './gramophone.js'
+import {sweep,swingDuration,sweepEnd} from './sword-grass.js'
+import {canWordcraft} from './wedding-cast.js'
 import * as game from './town-engine.js'
 import {pack,towing} from './town-world.js'
 import {route,exits,passageAt,walkable} from './town-map.js'
 
-const actions={Play:'needle',Unlock:'unlock',Show:'select',Talk:'select',Join:'join',Mix:'mix',take:'take',Pour:'unload',Transfer:'place',use:'crank'}
+const motionSounds={model:'crank',cutaway:'place',posters:'needle',throw:'unlock',shutter:'shutter',latch:'reject',recoil:'boing'}
+const operation=outcome=>outcome?.operation??outcome?.verb
+const actions={Press:'crank',Service:'unload',Pull:'crank',Play:'needle',Show:'select',Talk:'select',Join:'join',Mix:'mix',take:'take',Pour:'unload',Transfer:'place',use:'crank'}
 export class TownSession {
  constructor(state=game.start(),notify=()=>{}){
   this.state=state
@@ -13,25 +17,44 @@ export class TownSession {
   this.cancel()
   this.delay=0
  }
+ returnToPlatform(){
+  this.cancel()
+  this.state.departed=false
+ }
+ get canSwing(){return !canWordcraft(this.state)}
+ swing(){
+  if(!this.canSwing||this.slash||this.pending||this.offer)return false
+  this.path=null
+  this.selected=null
+  this.slash={room:this.state.room,elapsed:0,face:this.face??'up'}
+  this.notify({type:'swing',effect:'swing'})
+  return true
+ }
+ get swingPose(){
+  if(this.slash?.room===this.state.room&&this.canSwing)return {face:this.slash.face,progress:this.slash.elapsed/swingDuration}
+ }
  get inventory(){
+  if(this.canSwing)return []
   const s=this.state
   return s.world.all().filter(it=>it.at===pack||it.at===towing).map(item=>({
-   id:item.id,word:item.word,parts:s.world.child(item)?null:game.splitParts(item),load:game.contents(s,item),selected:this.selected===item.id
+   id:item.id,word:item.word,subject:item.subject,parts:s.world.child(item)?null:game.splitParts(item),load:game.contents(s,item),selected:this.selected===item.id
   }))
  }
  get selectedWord(){return this.state.world.carried(this.selected)?.word}
  get outcomes(){return this.pending?.outcomes||[]}
  get options(){return this.outcomes.map(o=>o.key)}
  get focus(){return this.path?.target}
- sourceId(n){return game.pickupId(this.state,n)}
- source(n){return game.pickupWord(this.state,n)}
+ pickup(n){return game.pickup(this.state,n)}
+ sourceId(n){return this.pickup(n)?.id}
+ source(n){return this.pickup(n)?.word}
  get controlMode(){
   if(this.pending)return 'choose'
   const item=this.state.world.carried(this.selected)
   if(item){
    if(this.state.world.child(item))return 'unpack'
-   return game.splitParts(item)?'split':'selected'
+   return !this.canSwing&&game.splitParts(item)?'split':'selected'
   }
+  if(this.canSwing)return 'sword'
   if(this.inventory.length)return 'carrying'
   return 'explore'
  }
@@ -46,9 +69,19 @@ export class TownSession {
    this.notify({type:'cancelChoice'})
   }
  }
- cancel(){this.stop();this.selected=null}
+ cancel(){this.stop();this.selected=null;this.offer=null}
+ declineOffer(){this.offer=null}
+ acceptOffer(){
+  const offer=this.offer
+  this.offer=null
+  if(!offer)return false
+  if(offer.direction)this.exit(offer.direction)
+  else this.perform(offer.n,offer.verb)
+  return true
+ }
  finish(result,n,action){
   this.cancel()
+  this.offer=result?.offer
   const effect=result===false?'reject':action
   const heard=effect==='take'&&homophone(result)?result:undefined
   this.notify({type:'result',result,n,effect,heard})
@@ -56,9 +89,8 @@ export class TownSession {
  perform(n,choice,key,verb=choice){
   const s=this.state,{ending,room}=s
   const result=game.interact(s,n,choice,key)
-  let effect=actions[verb]||'place'
+  let effect=motionSounds[result?.motion]||actions[verb]||'place'
   if(result?.record)effect='needle'
-  if(result?.unlocked)effect='unlock'
   if(room!==s.room)effect='travel'
   if(!ending&&s.ending)effect='finish'
   if(result?.lines&&ending===s.ending)effect=null
@@ -66,14 +98,14 @@ export class TownSession {
  }
  decide(read,perform){
   const outcomes=read()
-  if(outcomes.length<=1)return perform(outcomes[0]?.key,outcomes[0]?.verb)
+  if(outcomes.length<=1)return perform(outcomes[0]?.key,operation(outcomes[0]))
   this.pending={outcomes,read,perform}
   this.notify({type:'choice'})
  }
  refreshChoice(){
   if(!this.pending)return false
   const next=this.pending.read()
-  if(next.length===this.outcomes.length&&next.every((o,i)=>o.key===this.outcomes[i].key&&o.label===this.outcomes[i].label))return false
+  if(next.length===this.outcomes.length&&next.every((o,i)=>o.key===this.outcomes[i].key&&o.label===this.outcomes[i].label&&operation(o)===operation(this.outcomes[i])))return false
   // A changing target must never silently choose the remaining option.
   if(!next.length)this.cancel()
   else{
@@ -88,7 +120,7 @@ export class TownSession {
   if(!outcome)return
   const {perform}=this.pending
   this.pending=null
-  perform(action,outcome.verb)
+  perform(action,operation(outcome))
  }
  select(id){
   this.stop()
@@ -101,7 +133,7 @@ export class TownSession {
   this.decide(()=>game.pairOutcomes(this.state,a,b),(key,verb)=>this.finish(game.pair(this.state,a,b,key),null,actions[verb]||'place'))
  }
  separate(id=this.selected){
-  if(!id)return
+  if(!id||this.canSwing)return
   const s=this.state
   const effect=s.world.child(s.world.carried(id))?'unload':'split'
   this.finish(game.separate(s,id),null,effect)
@@ -112,39 +144,43 @@ export class TownSession {
   if(steps)this.path={steps,target:then?n:null,then}
   else this.finish(false,n)
  }
- target(n,verb,key=this.selected){
+ target(n,verb,key){
   const s=this.state
   const path=passageAt(s.room,n)
-  if(path&&!verb&&key===this.selected&&!game.active(s,n))return this.exit(path.d)
+  // A tap walks through an exit. An explicit drop always targets the
+  // world, even if the dragged item was already selected.
+  if(path&&!verb&&key===undefined){
+   if(!game.active(s,n))return this.exit(path.d)
+  }
+  if(key===undefined)key=this.selected
   if(verb==='take')key=null
   verb=verb||game.defaultAction(s,n,key)
-  const pickup=verb==='take'?this.sourceId(n):null
   if(verb==='walk'||!game.active(s,n)&&!key)return this.walk(n,0)
+  if(verb==='take')return this.take(n)
   this.walk(n,1,()=>{
-   if(verb==='take'&&pickup!==this.sourceId(n))return this.finish(false,n)
    const options=()=>key?game.worldOutcomes(s,n,key):[]
    this.decide(options,(choice,action)=>this.perform(n,choice||verb,key,action))
   })
  }
- collectInto(from,key){
-  const s=this.state,id=game.pickupId(s,from)
+ collectInto(from,key){this.take(from,{combineWith:key})}
+ carry(from,to){this.take(from,{destination:to})}
+ // A world drag starts as the same pickup as a tap or hold. Only continue
+ // if the exact item reached the inventory or tow slot.
+ take(from,{combineWith,destination}={}){
+  const s=this.state,id=this.sourceId(from)
   this.cancel()
   this.walk(from,1,()=>{
-   if(!id||game.pickupId(s,from)!==id||!s.world.held(key))return this.finish(false,from)
+   if(id==null||this.sourceId(from)!==id)return this.finish(false,from)
+   if(combineWith!=null&&!s.world.held(combineWith))return this.finish(false,from)
    const result=game.interact(s,from,'take')
-   if(!s.world.held(id))return this.finish(result,from)
-   this.combine(id,key)
-  })
- }
- carry(from,to){
-  const s=this.state,id=game.pickupId(s,from)
-  this.cancel()
-  this.walk(from,1,()=>{
-   if(!id||game.pickupId(s,from)!==id)return this.finish(false,from)
-   const result=game.interact(s,from,'take')
-   if(!s.world.carried(id))return this.finish(result,from)
-   this.notify({type:'selection'})
-   this.target(to,null,id)
+   if(result!==false&&!result?.sequence){
+    if(combineWith!=null&&s.world.held(id))return this.combine(id,combineWith)
+    if(destination!=null&&s.world.carried(id)){
+     this.notify({type:'selection'})
+     return this.target(destination,null,id)
+    }
+   }
+   this.finish(result,from,'take')
   })
  }
  exit(direction){
@@ -162,6 +198,7 @@ export class TownSession {
  move(direction){
   if(!direction){this.direction=null;return}
   this.stop();this.direction=direction
+  this.face=({N:'up',S:'down',W:'left',E:'right'})[direction]
  }
  step(){
   const s=this.state
@@ -183,17 +220,31 @@ export class TownSession {
   })
   if(!awake&&s.awake)this.notify({type:'process',effect:'wake'})
  }
+ advanceSwing(dt){
+  if(this.slash){
+   const cutting=this.slash.elapsed<swingDuration*sweepEnd
+   this.slash.elapsed+=dt
+   const pose=this.swingPose
+   if(pose&&cutting){
+    const tiles=sweep(this.state,pose.face,pose.progress)
+    if(tiles.length)this.notify({type:'clippings',tiles,effect:'rustle'})
+   }
+   if(!pose||pose.progress>=1)this.slash=null
+  }
+ }
  tick(dt){
+  this.advanceSwing(dt)
   advanceRecord(this.state,dt,this.notify)
   this.updateProcesses(dt)
   if(this.pending)return
   const s=this.state
   this.delay-=dt
-  if(this.delay>0)return
+  if(this.delay>0||this.swingPose?.progress<sweepEnd)return
   const next=this.step()
   if(next!==undefined){
    const from=s.pos
    s.pos=next;this.delay=.116
+   this.face=({1:'right','-1':'left',15:'down','-15':'up'})[next-from]
    this.notify({type:'step',from,to:next})
   }else if(this.path){
    const {then}=this.path

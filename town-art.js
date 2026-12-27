@@ -1,3 +1,4 @@
+import {pixelSprite} from './pixel-sprite.js'
 import {botany} from './town-botany.js'
 import {snacks,drawDrink} from './town-snacks.js'
 import {utensils} from './town-utensils.js'
@@ -7,8 +8,7 @@ import {sprite} from './inn-art.js'
 import {paint} from './room-art.js'
 
 const objects=new Set('WHEELBARROW|WHEEL|BARROW|WATERWHEEL|FLYWHEEL|WATER|ROCK|FIREWOOD|FIRE|WOOD|HIVE|FLY|FIREFLY|BUTTERFLY|BAR FLY'.split('|'))
-const inn=new Set('FLOWERBED|FLOWER|BED|HONEYCOMB|HONEY|COMB|WATER BED|WATERBED|BEDROCK|PILLOW|BEAR|AWAKE'.split('|'))
-const fittings=new Set('BAR|BARBELL|HANDLE|DOORHANDLE|BIKE|FRAME|BELL|DOORBELL|HANDLEBAR'.split('|'))
+const inn=new Set('FLOWERBED|FLOWER|BED|HONEYCOMB|HONEY|COMB|WATER BED|BEDROCK|BEAR|AWAKE'.split('|'))
 
 // Interior centre and usable half-width in each 32px vessel sprite.
 const rims={
@@ -72,9 +72,10 @@ function drawLoad(c,[x,y,radius],load,t){
 // Draw into one transparent 32x32 cell. Resolve the whole spelling before
 // drawing so a fire-wheel blooms rather than behaving like a wheel on fire.
 import {token} from './gramophone-art.js'
-export function drawWord(c,word,t=0,load=null){
+export const drawWord=pixelSprite(drawWordPixels)
+function drawWordPixels(c,word,t=0,load=null,motion,subject){
  const name=word.toUpperCase()
- const drawn=drawSprite(c,name,t,load)
+ const drawn=drawSprite(c,name,t,load,motion,subject)
  const rim=rims[name]
  if(!rim||!load?.amount)return drawn
  if(name==='BOWL'&&['WATER','FLOUR'].includes(load.material))return drawn
@@ -83,12 +84,12 @@ export function drawWord(c,word,t=0,load=null){
  c.restore()
  return drawn
 }
-function drawSprite(c,name,t,load){
- if(token(c,name,t))return true
+function drawSprite(c,name,t,load,motion,subject){
+ if(token(c,name,t,motion,subject))return true
  if(botany(c,name,t)||snacks(c,name,t)||utensils(c,name,t))return true
  if(objects.has(name)){prop(c,name,t);return true}
  if(inn.has(name)){sprite(c,name,t);return true}
- if(fittings.has(name)){paint(c,name.toLowerCase(),t);return true}
+ if(name==='BAR'){paint(c,'bar',t);return true}
  if(food(c,name,t))return true
 
  c.save()
@@ -207,7 +208,6 @@ function drawSprite(c,name,t,load){
   break
  }
  case 'FIRE-WHEEL':
- case 'FIREWHEEL':
   stem(x,13)
   for(let i=0;i<12;i++){
    const a=i*Math.PI/6,dx=Math.round(8*Math.cos(a)),dy=Math.round(8*Math.sin(a))
@@ -303,7 +303,6 @@ function drawSprite(c,name,t,load){
   sparkle(5,14)
   break
  case 'ROCK CAKE':
- case 'ROCKCAKE':
   ball(16,24,14,4,blue,white)
   ball(16,20,12,6,nut,rust)
   for(const [u,v,a] of [[9,16,5],[21,15,6],[15,11,5],[15,18,5]]){

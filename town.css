@@ -15,8 +15,8 @@ button:disabled{opacity:.42;cursor:default}
 #scene{position:relative;box-shadow:0 12px 50px #0005,0 0 0 2px var(--edge),0 0 0 4px #0f141f;isolation:isolate}
 canvas{image-rendering:pixelated;display:block}
 #world{width:100%;touch-action:manipulation}
-#pointer{position:absolute;padding:4px 9px;border-radius:5px;border:1px solid #e6b867a6;background:#131422e8;color:var(--cream);font:600 clamp(11px,1.8vw,14px) Georgia;box-shadow:0 2px 6px #100e1a66}
-#pointer{pointer-events:none;transform:translate(-50%,-100%);font:600 12px system-ui;color:var(--mint);visibility:hidden}
+.world-label{position:absolute;padding:4px 9px;border-radius:5px;border:1px solid #e6b867a6;background:#131422e8;color:var(--cream);font:600 clamp(11px,1.8vw,14px) Georgia;box-shadow:0 2px 6px #100e1a66}
+.world-label{pointer-events:none;transform:translate(-50%,-100%);font:600 12px system-ui;color:var(--mint);visibility:hidden}
 section{position:relative;text-align:center;padding:0 0 5px}
 #speech{min-height:45px;padding:5px 0;display:grid;place-items:center;font:clamp(15px,1.7vw,18px)/1.18 Georgia;color:#fff4d8;text-wrap:balance}
 .inventory{min-height:47px;margin:0 auto 4px}
@@ -46,7 +46,7 @@ dialog p{font:18px/1.35 Georgia;text-wrap:balance}
 .tools #goal{min-width:32px;font-weight:bold;color:var(--gold)}
 #reminder button,#journal button{min-width:100px;min-height:40px}
 @media(max-width:680px){
- .brand{font-size:0}.tools{gap:4px}.tools button{padding:4px 6px}
+ .brand{font-size:clamp(13px,3.8vw,18px);gap:3px}.brand svg{width:23px}.tools{gap:4px}.tools button{padding:4px 6px}
  #rack button{font-size:12px;padding:4px 5px;min-height:28px}#rack canvas{display:none}
  #actions button{font-size:13px;padding:7px 10px}
  #guide{font-size:11px}
@@ -126,7 +126,7 @@ section:has(#choices:not(:empty)) #speech{display:none}
  #rack .holding i,#rack .holding span{animation:none;color:#963619;text-decoration:underline}
 }
 
-#pointer{white-space:nowrap;max-width:95%}
+.world-label{white-space:nowrap;max-width:95%}
 #rack.compact{gap:5px}
 #rack.compact button{padding:3px 6px;font-size:12px}
 #rack.compact canvas{width:21px;height:21px}
@@ -134,7 +134,7 @@ section:has(#choices:not(:empty)) #speech{display:none}
  #rack.compact canvas{display:none}
  #rack.compact button{padding:3px 5px}
  #rack span{max-width:none}
- #pointer{font-size:11px}
+ .world-label{font-size:11px}
 }
 .tools #effects{padding:5px 7px}
 #effects svg{display:block}
@@ -168,3 +168,26 @@ section:has(#choices:not(:empty)) #speech{display:none}
 .transport button{height:40px;padding:4px 11px}
 #cut{color:#bdcad3;background:transparent;border-color:transparent}
 #wedding{-webkit-tap-highlight-color:transparent}
+
+@media(max-width:440px){.brand svg{display:none}}
+@media(max-width:359px){header .tools{gap:2px}.tools button{padding-inline:3px}.brand{font-size:12px}}
+
+#swing:not([hidden]){display:inline-flex;align-items:center;gap:6px;min-height:44px;background:#643443;border-color:#ffc878;color:#ffe4a8;box-shadow:0 2px #351f29}
+#swing:active{transform:translateY(2px);box-shadow:none}
+
+.inventory:has(#swing:not([hidden])){min-height:0;border:none;background:none;justify-content:center;align-content:center}
+#swing:not([hidden])~#rack{display:none}
+
+#wedding[data-card=true] #film{cursor:default}
+#wedding[data-card=true] #subtitles{justify-content:center;text-align:center;flex-direction:column;gap:12px;background:#141e30}
+#wedding[data-card=true] #vows{font:bold clamp(18px,3vw,30px) Georgia;color:var(--gold)}
+#wedding[data-card=true] #cast,#wedding[data-card=true] #cut{display:none}
+#wedding[data-card=true] #advance{white-space:nowrap;min-height:40px}
+
+#dev{display:grid;place-items:center;min-height:27px;anchor-name:--wrench}
+#developer{padding:4px;background:#152633;border:1px solid #a17248;border-radius:9px;box-shadow:0 6px 24px #0008}
+#developer button{min-height:42px;color:var(--gold);border:0}
+@supports(top:anchor(bottom)){
+ #developer{position-anchor:--wrench;inset:auto;top:calc(anchor(bottom) + 6px);right:anchor(right);margin:0}
+}
+@media(max-width:390px){.brand svg{display:none}.tools{gap:3px}.tools button{padding-inline:5px}}

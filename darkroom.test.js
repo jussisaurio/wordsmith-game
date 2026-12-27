@@ -30,25 +30,55 @@ test('ordinary portraits before the wedding and reversible studio travel',()=>{
 })
 
 for(const [x,subject] of [[176,'mate'],[304,'groom']]){
- test('inspecting the '+subject+' print captures the player and restores both speakers',()=>{
+ test('inspecting the '+subject+' print is optional and the composite starts the crossing',()=>{
   const s=checkpoint('square'),click=visit(s)
   assert.equal(identify(s,hit(s,368,120)),'Darkroom')
   const before=s.world.all()
   click(368,120)
   assert.equal(s.room,'darkroom')
-  const capture=click(x,96)
+  const portrait=click(x,96)
+  assert.equal(portrait.sequence,'portrait')
+  assert.equal(portrait.subject,subject)
+  assert.equal(s.room,'darkroom')
+  assert.equal(identify(s,sites.darkroom.lightTable),'Double exposure')
+  const capture=click(240,103)
   assert.equal(capture.sequence,'exposure')
-  assert.equal(capture.subject,subject)
+  assert.equal(capture.subject,undefined)
   assert.ok(floor('darkroom',capture.origin))
   assert.equal(s.room,'station')
   assert.ok(floor(s.room,s.pos))
-  assert.equal(exits(s.room).length,0)
-  assert.deepEqual(before,s.world.all())
+  assert.deepEqual(exits(s.room).map(e=>e.to),['office','works','boulevard'])
+  assert.ok(before.every(item=>item.at!=='pack'))
+  assert.deepEqual(s.bag,[])
+  assert.deepEqual(s.world.all().map(i=>[i.id,i.word]),before.map(i=>[i.id,i.word]))
   assert.equal(identify(s,sites.station.groom),'Groom')
   for(const n of Object.values(sites.station))assert.ok(route(s.room,s.pos,n,1,s.world))
   assert.equal(click(176,144).lines.length,2)
   assert.ok(!previewComplete(s))
-  assert.match(click(304,144).lines[1],/your place/)
+  assert.match(click(304,144).lines[1],/groom/)
   assert.ok(!previewComplete(s))
  })
 }
+
+test('the composite cannot be dragged onto a tile in the next chapter',()=>{
+ const s=checkpoint('darkroom'),session=new TownSession(s)
+ session.carry(sites.darkroom.lightTable,sites.station.regulator)
+ for(let i=0;i<80&&session.path;i++)session.tick(.13)
+ assert.equal(s.room,'darkroom')
+ assert.equal(session.source(sites.darkroom.lightTable),undefined)
+})
+
+test('the quay advert can be inspected before the wedding',()=>{
+ const s=checkpoint('studio')
+ s.room='quay'
+ s.pos=sites.quay.advert+15
+ const shot=visit(s)(80,32)
+ assert.equal(shot.subject,'advert')
+ assert.equal(s.room,'quay')
+})
+
+test('there is no lighthouse slide to take before the wedding',()=>{
+ const s=checkpoint('studio')
+ assert.equal(identify(s,sites.darkroom.lightTable),'')
+ assert.equal(new TownSession(s).source(sites.darkroom.lightTable),undefined)
+})

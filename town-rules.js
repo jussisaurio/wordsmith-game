@@ -2,13 +2,25 @@ import {sites,at,stationEntry} from './town-map.js'
 
 // Scenario data. A fixture exposes only the operations and slots declared here.
 export const prints={
- sailorPrint:{before:'miller',after:'mate',to:'station',spawn:stationEntry},
- weddingPrint:{before:'gardener',after:'groom',to:'station',spawn:stationEntry}
+ sailorPrint:{before:'miller',after:'mate'},
+ weddingPrint:{before:'gardener',after:'groom'}
 }
 export const fixtures={
+ model:{exhibit:'model'},cutaway:{exhibit:'cutaway',commentary:'cutaway'},posters:{exhibit:'posters'},
+ rose:{surface:true},crate:{surface:true},valet:{surface:true},barTop:{renewable:true},cocktail:{surface:true},
+ points:{service:'lubricant'},
+ board:{surface:true},bedside:{surface:true},
+ regulator:{support:'spring',drive:'mainspring',stall:'recoil'},
+ coatHook:{support:'outerwear'},
+ wicket:{surface:true},
+ back:{support:'photoPlate'},
+ crank:{beacon:['rocks','ship']},shutter:{camera:true,input:'back'},setting:{surface:true},
+ supper:{surface:true},
+ projector:{support:'transparency',initialSubject:'monochrome'},
+ cab:{door:true},
+ porter:{departure:true},
  gramophone:{phonograph:true},
- photograph:{surface:true},
- exitGate:{lock:'key'},
+
  axle:{mount:'rotor',operate:true},
  chute:{material:'FLOUR',outlet:'grain',support:'container'},
  spring:{reservoir:'WATER'},
@@ -20,6 +32,8 @@ export const fixtures={
  bed:{lure:'fragrant',sniff:['food','dessert'],radius:3,wake:true},
  hive:{lure:'bloom',radius:6,guard:true},
  studio:{door:true},
+ advert:{exposure:{before:'advert',after:'advert'}},
+ lightTable:{afterWedding:true,crossing:{to:'station',spawn:stationEntry,sequence:'exposure'}},
  sailorPrint:{exposure:prints.sailorPrint},
  weddingPrint:{exposure:prints.weddingPrint},
  boat:{passage:true,speaker:'skipper',deck:['freight']},

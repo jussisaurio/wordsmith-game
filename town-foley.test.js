@@ -15,7 +15,7 @@ test('action sounds generate finite distinct waveforms, respect mute and work wi
  }
  const f=createFoley()
  f.unlock()
- const names='reject split join take place select unload travel mix crank mill bake wake finish honk needle unlock kee'.split(' ')
+ const names='reject split join swing rustle shutter boing take place select unload travel mix crank mill bake wake finish honk needle unlock'.split(' ')
  for(const name of names)f.play(name)
  assert.equal(played.length,names.length)
  for(const data of played){
