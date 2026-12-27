@@ -1,6 +1,9 @@
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {createCanvas,loadImage} from '@napi-rs/canvas'
+import {firstContacts,evidenceComplete} from './review-contact.js'
+import {decodePassword} from '../password.js'
+import {profileFor,reviewStatus} from './review-cast.js'
 
 const [command='status',arg='',...rest]=process.argv.slice(2)
 const root='.local-audit/dialogue'
@@ -9,21 +12,42 @@ if(!existsSync(root+'/queue.json'))throw Error('Run npm run review:dialogue -- b
 const {queue,missed}=JSON.parse(readFileSync(root+'/queue.json'))
 const file=c=>root+'/verdicts/'+c.key+'.json'
 const verdict=c=>existsSync(file(c))?JSON.parse(readFileSync(file(c))):null
+const history=new Map()
+function readHistory(code){
+ if(!history.has(code))history.set(code,{conversations:decodePassword(code).conversations})
+ return history.get(code)
+}
+for(const c of queue){
+ c.profile=profileFor(c)
+ c.contacts=firstContacts(c,readHistory)
+}
+// Preserve pre-brief verdicts once without rewriting review history.
+const legacy=root+'/initial-profiles.json'
+if(command==='build'&&!existsSync(legacy))
+ writeFileSync(legacy,JSON.stringify(Object.fromEntries(queue.filter(c=>existsSync(file(c))).map(c=>[c.key,c.profile]))))
+const baseline=existsSync(legacy)?JSON.parse(readFileSync(legacy)):{}
 const status=c=>{
- const result=verdict(c)
- return !result?'pending':result.revision!==c.revision?'stale':result.verdict
+ const result=verdict(c),state=reviewStatus(c,result,baseline[c.key])
+ return state==='pass'&&!evidenceComplete(c,result.contacts)?'contact':state
 }
 const cards=queue.filter(c=>!arg||arg.split(',').includes(c.id)||arg===status(c)||c.key.startsWith(arg))
 if(!cards.length)throw Error('No matching cards')
-const save=(card,verdict,reviewer,note)=>{
+const save=(card,verdict,reviewer,note,contacts={})=>{
+ if(verdict==='pass'&&!evidenceComplete(card,contacts))throw Error('Missing contact evidence for '+card.key+' '+JSON.stringify(card.contacts))
  if(!['pass','issue','blocked'].includes(verdict)||!reviewer||!note?.trim())throw Error('Need pass/issue/blocked, reviewer and evidence')
  if(card.source&&verdict==='pass')throw Error('Unobserved branch')
  mkdirSync(root+'/verdicts',{recursive:true})
- writeFileSync(file(card),JSON.stringify({revision:card.revision,reviewer,verdict,note,date:new Date().toISOString()}))
+ writeFileSync(file(card),JSON.stringify({revision:card.revision,profile:card.profile,contacts,reviewer,verdict,note,date:new Date().toISOString()}))
 }
-if(command==='mark'){
+if(command==='batch'){
+ for(const [key,row] of Object.entries(JSON.parse(readFileSync(0,'utf8')))){
+  const matches=cards.filter(c=>c.key.startsWith(key))
+  if(matches.length!==1)throw Error('Invalid card '+key)
+  save(matches[0],row.verdict,row.reviewer,row.note,row.contacts)
+ }
+}else if(command==='mark'){
  if(cards.length!==1)throw Error('Use one unique key')
- save(cards[0],...rest)
+ save(cards[0],...rest.slice(0,3),rest[3]?JSON.parse(rest[3]):{})
 }else if(command==='sheet'){
  const cols=4,w=240,h=185
  const canvas=createCanvas(w*cols,Math.ceil(cards.length/cols)*h),ctx=canvas.getContext('2d')
@@ -39,7 +63,7 @@ if(command==='mark'){
  console.log(path)
 }else if(command==='list'||command==='show'){
  for(const c of cards){
-  console.log(c.key.slice(0,8),status(c),c.room,c.id,c.examples[0].route.split(' → ').at(-1),c.lines.join(' / '),c.choices?.join('|')??'')
+  console.log(c.key.slice(0,8),status(c),c.room,c.id,c.examples[0].route.split(' → ').at(-1),c.lines.join(' / '),c.choices?.join('|')??'',c.exchange??'',c.contacts.map(r=>r.action).join('|'))
   if(command==='show')console.log(JSON.stringify({card:c,review:verdict(c)},null,2))
  }
 }else if(!['status','build','report'].includes(command))throw Error('Unknown command')

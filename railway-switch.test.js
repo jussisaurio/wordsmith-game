@@ -1,3 +1,4 @@
+import {pressRoute} from './tools/town-paths.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkpoint} from './town-checkpoints.js'
@@ -15,7 +16,7 @@ test('press, show the chef, split, service the switch and press again',()=>{
    assert.ok(drive(game,bindInventory(s,step)))
    checkTown(s)
   })
-  play(['go','W'],['go','S'],['go','W'],['tap','barTop'],['tap','valet'])
+  play(['go','W'],['go','S'],['go','W'],['tap','barTop'],...pressRoute())
   assert.deepEqual(pairOutcomes(s,'TROUSER PRESS','OLIVE'),[])
   play(['split','TROUSER PRESS'])
   const press=s.world.held('PRESS')
@@ -61,7 +62,7 @@ test('a placed winepress cannot produce a second oil while one exists',()=>{
  const s=checkpoint('bar'),game=new TownSession(s)
  const steps=[
   ['tap','cocktail'],['split','WINEGLASS'],
-  ['tap','valet'],['split','TROUSER PRESS'],['pair','PRESS','WINE'],
+  ...pressRoute(),['split','TROUSER PRESS'],['pair','PRESS','WINE'],
   ['go','E'],['go','E'],['use','GLASS','bedside'],
   ['go','W'],['go','W']
  ]
@@ -95,7 +96,7 @@ test('dragging a garnish onto a placed press animates only that machine',async t
  globalThis.OffscreenCanvas=createCanvas
  t.after(()=>{delete globalThis.OffscreenCanvas})
  const s=checkpoint('bar'),events=[],game=new TownSession(s,e=>events.push(e))
- for(const step of [['tap','valet'],['split','TROUSER PRESS'],['use','PRESS',96],['drag','barTop',96]]){
+ for(const step of [...pressRoute(),['split','TROUSER PRESS'],['use','PRESS',96],['drag','barTop',96]]){
   assert.ok(drive(game,bindInventory(s,step)))
   checkTown(s)
  }
@@ -143,7 +144,9 @@ test('the groom replaces a pressed rose without duplicating loose or compounded 
  const fresh=checkpoint('station')
  assert.ok(!fresh.world.all().some(i=>i.word==='ROSE'))
  const meet=()=>interact(fresh,fresh.sites.station.groom)
- assert.match(meet().lines.join(' '),/Pip.*rose/)
+ const gift=meet()
+ assert.equal(gift.exchange.received,'ROSE')
+ assert.match(gift.lines.join(' '),/Pip.*rose/)
  assert.ok(fresh.world.held('ROSE'))
  assert.doesNotMatch(meet().lines.join(' '),/rose/)
  checkTown(fresh)
@@ -176,7 +179,7 @@ test('the chef distinguishes a trouser press from both working presses without t
   assert.ok(drive(game,bindInventory(s,step)))
   checkTown(s)
  })
- play(['tap','cocktail'],['split','WINEGLASS'],['tap','valet'],
+ play(['tap','cocktail'],['split','WINEGLASS'],...pressRoute(),
   ['go','E'],['go','N'],['go','E'],['tap','cab'])
  const reply=interact(s,s.sites.diner.chef,'use','TROUSER PRESS')
  assert.match(reply.lines.join(' '),/trousers/)

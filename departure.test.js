@@ -142,3 +142,10 @@ test('the moving photograph draws the player into the station',async t=>{
   assert.deepEqual([...seen],['inspect','moving','tunnel','arrive'])
  }
 })
+
+test('the first mate recognises the projected lighthouse without treating grey as a surprise',()=>{
+ const line=(route,subject)=>new Departure({route,screen:{reel:'station',subject}}).beats.at(-1).line
+ assert.equal(line('loop','lighthouse'),'That was our lighthouse!')
+ assert.equal(line('repeat','lighthouse'),'Hello again, lamp.')
+ assert.doesNotMatch(line('loop'),/lighthouse/i)
+})

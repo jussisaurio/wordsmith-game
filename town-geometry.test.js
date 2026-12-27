@@ -34,9 +34,16 @@ test('the entire projector blocks floor drops and the aisle still connects both 
  assert.ok(route('cinema',s.pos,at(13,5)))
 })
 
+test('the laundry is reached around the end of the partition',()=>{
+ const path=route('venice',at(5,4),sites.venice.valet,1)
+ assert.ok(path.includes(at(4,6)))
+ assert.equal(floor('venice',at(4,5)),false)
+ assert.equal(canPlace('venice',at(4,5)),false)
+})
+
 test('the wall photos are clickable only at the frames, not on the furnishings below',()=>{
  const s=start()
- for(const [room,name,x,y] of [['venice','nellPhoto',176,110],['veniceEast','nedPhoto',304,110]]){
+ for(const [room,name,x,y] of [['venice','nellPhoto',208,110],['veniceEast','nedPhoto',304,110]]){
   travel(s,room,at(7,5))
   const n=sites[room][name]
   assert.equal(hit(s,...anchor(room,n)),n)

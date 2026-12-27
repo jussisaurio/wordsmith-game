@@ -3,6 +3,9 @@
 export const extra = {
   // Null overrides dictionary senses that have no physical form in play.
   PAIN:null, TING:null,
+  NOTE: ['artifact', 'A short message written on a slip of paper.'],
+  PLANTS: ['living plant', 'Several leafy plants growing in pots.'],
+  PANTS: ['artifact', 'A garment with a waistband and two long legs.'],
  'GLASS PLATE':['artifact','A flat glass plate for a photographic image.'],
   'CLOCK SPRING': ['artifact', 'A flat spiral spring that powers a clock.'],
   'BUTTER CRACKER': ['food', 'A rich, flaky cracker.'],

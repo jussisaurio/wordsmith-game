@@ -74,13 +74,13 @@ const layouts={
   sites:{kit:actor(10,6),vera:actor(9,3)}
  },
  venice:{
-  ground:[[1,4,13,8]],
+  ground:[[1,4,13,8]],walls:[[4,4,4,5]],
   sites:{
-   cocktail:surface(3,3,{offset:[0,-10]}),barTop:surface(8,3,{offset:[0,-20]}),
-   valet:spot(6,3,{offset:[8,-29],boxes:[[-20,-34,21,24]],integrated:true}),
+   cocktail:surface(5,3,{offset:[0,-10]}),barTop:surface(8,3,{offset:[0,-20]}),
+   valet:spot(2,3,{offset:[0,-19],boxes:[[-20,-21,21,21]],integrated:true}),
    gramophone:spot(10,3,{offset:[0,-22],boxes:[[-17,-19,17,19]]}),
    mike:{...actor(11,3,[4,-26]),clipBottom:93},
-   nellPhoto:spot(5,3,{offset:[-48,-66],boxes:[[-52,-32,52,34]]}),nell:actor(4,4)}
+   nellPhoto:spot(6,3,{offset:[8,-66],boxes:[[-52,-32,52,34]]}),nell:actor(7,4)}
  },
  veniceEast:{
   ground:[[1,4,13,8]],
@@ -136,6 +136,8 @@ const layouts={
  },
  station:{
   ground:[[1,4,13,8]],
+  walls:[[2,8,3,8]],
+  furniture:{plantStand:surface(4,8,{raise:7})},
   sites:{
    master:actor(3,4),groom:actor(5,4),mate:actor(9,4),
    regulator:spot(11,4,{offset:[0,-45],boxes:[[-34,-93,35,43]],integrated:true}),

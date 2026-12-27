@@ -41,6 +41,10 @@ function composed(word,at,a,b){
 }
 export function travel(s,to,pos){s.room=to;s.pos=pos}
 const binding=(s,n,room=s.room)=>s.bindings.get(square(room,n))
+export const suppliedItem=(s,n,room)=>{
+ const source=binding(s,n,room)
+ return source?.drawn?source.f.gift?.price:undefined
+}
 const ruleAt=(s,n)=>binding(s,n)?.f||{}
 // World edits replace immutable instances. React only to a newly placed
 // item or newly added contents, not to everything still sitting nearby.
@@ -234,16 +238,28 @@ function dispense({s,n,f,held,addr}){
  if(offered.word===(f.reservoir||f.material))return plan(s,'Transfer',[[offered,storage]])
  if(f.outlet&&!millAt(s,n)?.milled&&supported(s,f,held)&&!s.world.child(held))return plan(s,'Transfer',[[held,addr]])
 }
+// Gifts and commissioned items share the same one-shot ownership plan.
+// A price is satisfied only by an explicit offer, never by talking.
+function giftPlan({s,n,held,id},reply=dialogue(id)){
+ const source=binding(s,n),gift=source?.f.gift
+ if(gift?.room!==s.room||source.drawn&&!gift.again)return
+ if(gift.price!==held?.word||s.world.child(held)||inCirculation(s,gift.word))return
+ const moves=[[gift.word,pack]]
+ if(held)moves.unshift([held,null])
+ return plan(s,held?'Give':'Talk',moves,()=>{
+  source.drawn=(source.drawn??0)+1
+  const lines=[...reply.lines,...(gift.before??[])]
+  const line=source.drawn===1?gift.first:gift.again
+  return withExchange({...reply,lines},gift.word,line,gift.after,gift.price)
+ })
+}
 function converse(s,id,w){
  const {reply,cursor}=resolveTalk(s,id,w)
  if(cursor)s.conversations[id]=cursor
  if(!w||cursor){
   const n=s.sites[s.room]?.[id]
-  const source=binding(s,n),gift=source?.f.gift
-  if(!w&&gift?.room===s.room&&!inCirculation(s,gift.word)&&change(s,[[gift.word,pack]],true)){
-   source.drawn=(source.drawn??0)+1
-   reply.lines=[...reply.lines,source.drawn===1?gift.first:gift.again]
-  }
+  const gift=!w&&giftPlan({s,n,id},reply)
+  if(gift)return gift.commit()
   if(ruleAt(s,n).departure)return {...reply,offer:departureOffer(s,n)}
   const trip=exits(s.room).find(e=>e.fixture&&ruleAt(s,e.n).speaker===id)
   if(trip&&s.crewReady)return {...reply,offer:{label:'Sail to '+names[trip.to],direction:trip.d,decline:'Stay'}}
@@ -380,18 +396,34 @@ function pullLever({s,n}){
 function exhibit({s,f}){
  return plan(s,'Inspect',null,()=>({motion:f.exhibit,...(f.commentary?converse(s,f.commentary):{})}))
 }
+// The exchange commits once. Its cue controls when the player sees it.
+function withExchange(reply,received,line,after=[],given){
+ return {...reply,lines:[...reply.lines,line,...after],exchange:{page:reply.lines.length,received,given}}
+}
 // An owner releases the actual stock on their tile. An exchange leaves the
 // payment there, so revisiting or reassembling the gift cannot renew stock.
-function handover({s,f,item,held,addr}){
- const {owner,stock,price,line,motion}=f.handover
+function handover(shop){
+ const {s,f,item,held,addr}=shop
+ const {owner,stock,price,line,motion,before=[],after,keepPayment=true}=f.handover
+ if(!held&&item?.word===stock&&f.handover.refusal)return plan(s,'Talk',null,()=>{
+  // Handling property is contact with its owner, not a negotiation.
+  s.conversations[shop.id]??={topic:'refused',voice:owner,trip:s.trips}
+  return dialogue(owner,f.handover.refusal)
+ })
  if(item?.word!==stock||held?.word!==price||s.world.child(held))return
  const moves=[[item,pack]]
- if(held)moves.push([held,addr])
- return plan(s,held?'Give':'Take',moves,()=>({...dialogue(owner,line),motion}))
+ if(held)moves.push([held,keepPayment?addr:null])
+ return plan(s,held?'Give':'Take',moves,()=>{
+  s.conversations[shop.id]={topic:'exchanged',voice:owner,trip:s.trips}
+  return {...withExchange(dialogue(owner,...before),stock,line,after,price),motion}
+ })
 }
 const exploration={crossing,door,exposure,passage}
 const activation={...exploration,handover,exhibit,beacon:rotateBeacon,camera:photograph,service:pullLever,phonograph:transcribe,operate,receive:delivery}
-const offering={handover,service,phonograph:transcribe,mount,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
+function counter({s,f,held}){
+ return handover(target(s,s.sites[s.room][f.counter],held.id))
+}
+const offering={gift:giftPlan,handover,counter,service,phonograph:transcribe,mount,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
 function rolePlans(ctx,handlers){
  const roles=Object.keys(handlers).filter(role=>ctx.f[role])
  if(roles.length)return options(...roles.flatMap(role=>handlers[role](ctx)))

@@ -10,7 +10,11 @@ import {results} from './town-results.js'
 // as well as the payload so a changed stock order cannot silently move items.
 const stock=start().world.all()
 const rooms=Object.keys(sources)
-const words=[...new Set([...results,...stationWords,...stock.map(item=>item.word)])]
+// W1 hashes the original compression table. Append new words after all its
+// indices, including stock words, so existing passwords keep their meaning.
+const additions=['NOTE']
+const originalWords=[...new Set([...results,...stationWords.filter(w=>!additions.includes(w)),...stock.map(item=>item.word)])]
+const words=[...originalWords,...additions]
 const subjects=[undefined,'monochrome','lighthouse','rocks','ship']
 const ports=['grain','fuel','ignition','service']
 const rides=['station','sea','rocks']
@@ -28,7 +32,7 @@ function crc(bytes,seed=0xffffffff){
  }
  return n>>>0
 }
-const seed=crc(new TextEncoder().encode(JSON.stringify([version,stock,rooms,words,subjects,ports,rides,names])))
+const seed=crc(new TextEncoder().encode(JSON.stringify([version,stock,rooms,originalWords,subjects,ports,rides,names])))
 
 // Each field has one layout shared by the reader and writer. The reader
 // constructs only these fields, never assigning arbitrary keys to game state.

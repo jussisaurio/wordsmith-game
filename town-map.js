@@ -12,7 +12,7 @@ export const townSources={
  quay:{[furniture.quay.woodshed]:'WOOD',[furniture.quay.celebration]:'FIRECRACKER'},island:{},darkroom:{}
 }
 export const railwaySources={
- station:{},
+ station:{[furniture.station.plantStand]:'PLANTS'},
  boulevard:{},museum:{},
  freight:{},
  venice:{[sites.venice.cocktail]:'WINEGLASS',[sites.venice.barTop]:'OLIVE',[sites.venice.valet]:'TROUSER PRESS'},

@@ -1,3 +1,4 @@
+import {pantsRoute,pressRoute} from './town-paths.js'
 import {checkpoint} from '../town-checkpoints.js'
 import {encodePassword} from '../password.js'
 
@@ -9,11 +10,20 @@ const diner=[...go('ENE'),tap('cab')]
 
 export function railProbes(branch){
  const probe=(name,...actions)=>branch(name,encodePassword(checkpoint(name)),actions,true)
+ probe('bar',tap('valet'),...go('EE'),tap('ned'),...go('WW'),tap('nell'),tap('valet'),...go('EE'),tap('ned'))
+ probe('bar',...pressRoute(),['split','TROUSER PRESS'],...go('EE'),['use','TROUSER','ned'],...visit('ned'))
+ probe('freight',['pair','OLIVE','OIL'],['use','OLIVE OIL','points'],tap('tess'))
+ const give=['use','PANTS','ned']
+ probe('bar',tap('nell'),...pantsRoute(),...go('EE'),tap('ned'),give,tap('ned'),...go('WW'),['use','NOTE','nell'],...visit('nell'))
+ probe('bar',...pantsRoute(),...go('EE'),give,...visit('ned'),...go('WW'),['use','NOTE','nell'],...visit('nell'))
+ probe('bar',...pantsRoute(),['use','PANTS','nell'],['use','PANTS','gramophone'],
+  ['use','PLANTS','nell'],...go('EE'),['use','PLANTS','ned'],...go('WW'),
+  ['use','PLANTS','gramophone'],...go('EE'),give,['use','NOTE','ned'],...go('WW'),['use','NOTE','valet'],tap('nell'))
  probe('diner',tap('board'),['split','SPRING ONION'],...go('WWSW'),['use','ONION','nell'])
- probe('bar',tap('valet'),tap('cocktail'),['split','WINEGLASS'],...diner,
+ probe('bar',...pressRoute(),tap('cocktail'),['split','WINEGLASS'],...diner,
   ['use','TROUSER PRESS','chef'],['split','TROUSER PRESS'],['use','PRESS','chef'],
   ['pair','PRESS','WINE'],['use','WINEPRESS','chef'],tap('chef'))
- probe('bar',tap('valet'),['split','TROUSER PRESS'],['use','PRESS',96],tap('barTop'),
+ probe('bar',...pressRoute(),['split','TROUSER PRESS'],['use','PRESS',96],tap('barTop'),
   ['use','OLIVE',96],...diner,['use','OLIVE OIL','chef'],['split','OLIVE OIL'],['use','OIL','chef'])
  probe('freight',['pair','OLIVE','OIL'],['use','OLIVE OIL','tess'],['split','OLIVE OIL'],
   ...go('NW'),tap('groom'),['pair','ROSE','OIL'],...go('ES'),['use','ROSE OIL','tess'])

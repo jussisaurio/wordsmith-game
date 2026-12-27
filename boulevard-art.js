@@ -1,3 +1,4 @@
+import {type} from './serif-type.js'
 // The hotels bought their signs from the same foundry.
 export function boulevard(c,t=0){
  const ink='#16172f',shade='#292641',iron='#39405c',lead='#686786',
@@ -110,6 +111,28 @@ export function boulevard(c,t=0){
  c.save();c.translate(480,0);c.scale(-1,1)
  side('#1c374a','#28646c','#68a19a')
  c.restore()
+ // Lettering faces the street on both sides, even on the mirrored facade.
+ function plaque(x,y,text,added=false){
+  const glyphs=[...text].map(ch=>type[ch]??['....'])
+  const w=glyphs.reduce((width,g)=>width+g[0].length+2,-2)
+  const left=x-Math.floor(w/2)
+  const bg=added?gold:ink,fg=added?ink:light
+  r(left-10,y-5,w+20,21,ink)
+  r(left-9,y-4,w+18,18,brass)
+  r(left-8,y-3,w+16,16,bg)
+  for(const end of [left-6,left+w+4]){
+   r(end,y+3,2,2,fg)
+  }
+  let pen=left
+  for(const glyph of glyphs){
+   glyph.forEach((row,j)=>[...row].forEach((pixel,i)=>{
+    if(pixel==='#')r(pen+i,y+j,1,1,fg)
+   }))
+   pen+=glyph[0].length+2
+  }
+ }
+ for(const x of [136,344])plaque(x,73,'HOTEL VENICE')
+ plaque(344,54,'ORIGINAL',true)
  for(let y=288;y<320;y+=8){
   r(224,y,32,3,iron);r(224,y,32,1,'#b69082')
  }

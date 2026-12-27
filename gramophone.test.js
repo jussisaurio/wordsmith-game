@@ -8,6 +8,7 @@ import {hit} from './town-view.js'
 import {pack} from './town-world.js'
 import {stationWords,homophone,pairs,flipTime,flightTime} from './gramophone.js'
 import {checkTown} from './tools/town-fuzz.js'
+import {drive} from './tools/town-replay.js'
 
 function setup(name='station'){
  const s=checkpoint(name),events=[]
@@ -20,6 +21,27 @@ function setup(name='station'){
  }
  return {s,g,events,tap,play:word=>tap(336,90,word)}
 }
+
+test('the potted plants on the station platform play in both directions',()=>{
+ const {s,g,tap,play}=setup()
+ for(const x of [2,3]){
+  assert.ok(!floor('station',at(x,8))&&!supportsPlacement('station',at(x,8)))
+ }
+ assert.equal(hit(s,140,251),at(4,8))
+ assert.equal(hit(s,144,240),at(4,7))
+ tap(144,272)
+ assert.ok(s.world.held('PLANTS'))
+ assert.ok(!floor('station',at(4,8))&&supportsPlacement('station',at(4,8)))
+ assert.ok(drive(g,['go','S']))
+ assert.ok(drive(g,['go','W']))
+ play('PLANTS')
+ assert.ok(s.world.held('PANTS'))
+ assert.ok(!s.world.held('PLANTS'))
+ play('PANTS')
+ assert.ok(s.world.held('PLANTS'))
+ assert.ok(!s.world.held('PANTS'))
+ checkTown(s)
+})
 
 test('empty play is instrumental and never previews a transformation',()=>{
  const {s,g,play,events}=setup('bar'),before=s.world.all()
@@ -128,14 +150,14 @@ test('talking to Mike and playing the horn are independent',()=>{
   return reply.lines
  }
  const greeting=talk()
- assert.match(greeting[0],/just in thyme/)
+ assert.match(greeting[0],/just in THYME/)
  assert.doesNotMatch(greeting.join(' '),/colour|collar/i)
  assert.match(greeting.join(' '),/Fauxnograph/)
  assert.equal(s.record,undefined)
  play()
  assert.deepEqual(s.record.pair,[])
  const second=talk()
- assert.match(second.join(' '),/one knight/)
+ assert.match(second.join(' '),/one KNIGHT/)
  assert.notDeepEqual(second,greeting)
  assert.deepEqual(s.bag,[])
 })

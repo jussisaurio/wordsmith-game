@@ -52,7 +52,18 @@ effects.onclick=()=>{
  else hush()
 }
 let speech=null,page=0
+function revealExchange(){
+ const cue=v.pendingExchange
+ if(!cue)return
+ v.pendingExchange=null
+ if(speech.motion)v.motion={room:s.room,n:v.talk,kind:speech.motion,time:t}
+ hud()
+ return cue.given?cue.given+' → '+cue.received:'+'+cue.received
+}
 function showLine(){
+ const caption=page===speech.exchange?.page?revealExchange():speech.outcome?.text
+ $('#outcome').textContent=caption??''
+ $('#outcome').hidden=!caption
  const line=speech.lines[page]
  $('#speaker').textContent=speech.speaker
  $('#line').textContent=line
@@ -67,7 +78,9 @@ function showLine(){
 }
 function endChat(accept=false){
  if(accept!==true)session.declineOffer()
+ const skipped=revealExchange()
  hush();speech=null;v.talk=null;chat.close()
+ if(skipped)say(skipped)
 }
 $('#next').onclick=()=>++page<speech.lines.length?showLine():endChat()
 $('#skip').onclick=endChat
@@ -86,8 +99,8 @@ function say(text){
  until=!conversation&&text?t+6:0
  if(conversation){
   held='';session.stop()
-  $('#outcome').textContent=text.outcome?.text??''
-  $('#outcome').hidden=!text.outcome
+  v.pendingExchange=text.exchange
+  if(text.exchange)v.motion=null
   speech=text;page=0;v.talk=sites[s.room][text.id]
   if(!chat.open)chat.showModal()
   showLine()
@@ -122,7 +135,7 @@ function renderEvent(event){
  }else if(event.result?.sequence){
   playSequence(event.result.sequence==='departure'?new Departure(event.result):new Exposure(event.result.subject,event.result.sequence==='portrait',event.result.origin))
  }else if(event.type==='result'){
-  if(event.result?.motion){
+  if(event.result?.motion&&!event.result.exchange){
    v.motion={room:s.room,n:event.n,kind:event.result.motion,tool:event.result.tool,time:t}
    say(event.result.lines?event.result:'')
    hud()
@@ -137,6 +150,7 @@ function renderEvent(event){
  hud()
 }
 function hud(){
+ if(v.pendingExchange)return
  $('#swing').hidden=!session.canSwing
  $('#words').hidden=session.canSwing
  $('#getCode').hidden=session.canSwing
@@ -444,7 +458,7 @@ function frame(ms){
  updateAside(modal||speech)
  if(speech)session.updateProcesses(dt)
  if(speech&&$('#portrait')){
-  drawPortrait($('#portrait').getContext('2d'),s,speech.id,t)
+  drawPortrait($('#portrait').getContext('2d'),s,speech.id,t,v.pendingExchange)
  }
  if(film){
   if(!document.hidden&&film.tick(dt))showBeat()

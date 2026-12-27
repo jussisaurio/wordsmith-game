@@ -1,9 +1,9 @@
-import {square} from '../town-world.js'
+import {square,pack} from '../town-world.js'
 import {kitchen} from '../town-rules.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkTown,fuzzTown,replay} from './town-fuzz.js'
-import {routeFor,cinemaRoute} from './town-paths.js'
+import {routeFor,cinemaRoute,pantsRoute,pressRoute} from './town-paths.js'
 import {bindInventory,drive,reference} from './town-replay.js'
 import {checkpoint} from '../town-checkpoints.js'
 import {TownSession} from '../town-interactions.js'
@@ -36,6 +36,32 @@ test('every intended route completes and seeded mutations replay deterministical
  assert.deepEqual(report.findings,[])
  assert.deepEqual(fuzzTown(options),report)
  assert.ok(report.actions>Array.from({length:30},(_,i)=>routeFor(i).length).reduce((a,b)=>a+b))
+})
+
+test('the signed note accounts for exactly one payment after reversing the record',()=>{
+ const s=checkpoint('bar'),g=new TownSession(s)
+ for(const input of [...pantsRoute(),['use','PANTS','gramophone'],['use','PLANTS','gramophone'],
+  ['go','E'],['go','E'],['use','PANTS','ned'],['tap','ned']]){
+  assert.ok(drive(g,bindInventory(s,input)))
+  checkTown(s)
+ }
+ assert.ok(s.world.held('NOTE'))
+ assert.ok(s.world.apply([['PANTS',pack]]))
+ assert.throws(()=>checkTown(s),{code:'conservation'})
+})
+
+test('only an emptied counter accounts for the spent note',()=>{
+ const s=checkpoint('bar'),g=new TownSession(s)
+ const path=pressRoute(),trade=path.pop()
+ for(const step of path)assert.ok(drive(g,bindInventory(s,step)))
+ checkTown(s)
+ assert.ok(s.world.apply([[s.world.held('NOTE'),null]]))
+ assert.throws(()=>checkTown(s),{code:'conservation'})
+ assert.ok(s.world.apply([['NOTE',pack]]))
+ assert.ok(drive(g,bindInventory(s,trade)))
+ checkTown(s)
+ assert.ok(s.world.apply([['NOTE',pack]]))
+ assert.throws(()=>checkTown(s),{code:'conservation'})
 })
 
 test('only tinting accounts for dye disappearing after the press',()=>{

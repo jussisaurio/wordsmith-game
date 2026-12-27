@@ -174,6 +174,21 @@ export function token(c,word,t=0,motion,subject){
   }
   r(-7,-15,6,3,gold);r(-7,-15,6,1,cream)
   c.restore()
+ }else if(word==='NOTE'){
+  const {r,oval}=brush(c,0,0)
+  // Folded corner, inked signature and red wax seal.
+  for(let y=2;y<30;y++){
+   const edge=Math.min(26,17+y)
+   r(5,y,edge-4,1,ink)
+   if(y>2&&y<29)r(6,y,edge-6,1,y===28?gold:cream)
+   if(y<10)r(19,y,y-1,1,amber)
+  }
+  r(9,8,7,2,blue)
+  for(const [y,w] of [[13,14],[16,12],[19,8]])r(9,y,w,1,blue)
+  for(let x=0;x<10;x++)r(9+x,24-2*Math.sin(x*1.6),1,2,blue)
+  oval(23,25,5,5,wine);oval(23,24,4,4,'#c73650')
+  r(21,22,3,1,'#ff9b9e')
+  c.restore()
  }else if(word==='CLOAK'){
   const {oval,r}=brush(c,16,0)
   for(let y=9;y<29;y++){
@@ -196,7 +211,22 @@ export function token(c,word,t=0,motion,subject){
   oval(0,19,9,8,ink);oval(-2,18,6,6,night)
   r(-6,16,2,5,gold);r(-5,14,3,3,cream);r(3,24,3,2,gold)
   c.restore()
- }else if(word==='TROUSER PRESS'||word==='TROUSER'){
+ }else if(word==='PLANTS'){
+  const {r,box,oval}=brush(c,0,0)
+  for(const [x,y] of [[9,25],[22,30]]){
+   r(x-1,y-17,3,10,ink)
+   for(const [d,h] of [[0,20],[-1,16],[1,13]]){
+    const a=x+d*4,b=y-h
+    oval(a,b,3,4,ink,d*-.5)
+    oval(a,b,2,3,'#40a075',d*-.5)
+    r(a-1,b-2,2,2,'#bdf28d')
+   }
+   box(x-5,y-9,11,10,gold,rust)
+   r(x-4,y-6,5,5,amber);r(x-3,y-6,1,4,cream)
+   box(x-7,y-11,15,5,cream,amber)
+  }
+  c.restore()
+ }else if(word==='TROUSER PRESS'||word==='TROUSER'||word==='PANTS'){
   const {r,box,oval}=brush(c,0,0)
   const pressed=word==='TROUSER PRESS',x=pressed?11:16,w=pressed?7:10
   if(pressed){
@@ -207,6 +237,10 @@ export function token(c,word,t=0,motion,subject){
    box(a,8,w-1,pressed?19:22,ice,blue)
    r(a+1,9,w-4,pressed?16:19,steel)
    r(a+2,11,1,pressed?13:16,ice)
+   if(word==='PANTS'){
+    r(a+5,11,1,16,ice)
+    for(let y=14;y<27;y+=4)r(a+1,y,w-3,1,ice)
+   }
    r(a+1,pressed?24:27,w-3,1,silver)
   }
   box(x-w,2,2*w,10,ice,steel)

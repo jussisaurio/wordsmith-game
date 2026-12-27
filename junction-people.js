@@ -78,11 +78,6 @@ export const junctionCostume={
   trim(3,7,26,3,gold);r(5,8,12,1,white)
   rose(p,22,5);rose(p,19,19)
   r(10,23,12,2,'#153c43');trim(14,22,4,4,gold,oak)
-  if(p.costume?.trayY!=null){
-   const hand=19+Math.round(p.costume.trayY/1.25)
-   for(let i=0;i<=10;i++)trim(21+i,18+Math.round((hand-18)*i/10),5,5,'#137064')
-   trim(30,hand,5,5,p.skin[2])
-  }
  },
  ned(p){
   if(p.costume?.word==='CLOAK')return wrapped(p)
@@ -134,11 +129,16 @@ export const junctionCostume={
 
 // The travelling cloak hides his boater. Keep the same dark lining,
 // double folds and brass clasp as the loose cloak, even in silver.
-function wrapped({r,d,trim,skin,lift}){
+function wrapped({r,d,trim,skin,lift,costume}){
  const lining='#512335',fold='#c73650',light='#ff7461'
  for(const x of [10,17]){
   trim(x,21,5,10+lift,skin[1]);r(x+1,23,2,3,skin[2])
   r(x+1,26+lift,3,3,white);r(x+1,27+lift,3,1,wine)
+  if(costume.plaid){
+   r(x,21,5,8+lift,oak)
+   r(x+2,21,1,8+lift,white)
+   for(const y of [23,26])r(x,y,5,1,gold)
+  }
   trim(x===10?9:17,28+lift,6,3,white)
  }
  // A deep hood frames his face. Only his eyebrows and moustache peek out.

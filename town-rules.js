@@ -9,16 +9,26 @@ export const fixtures={
  model:{exhibit:'model'},cutaway:{exhibit:'cutaway',commentary:'cutaway'},posters:{exhibit:'posters'},
  groom:{gift:{
   room:'station',word:'ROSE',
-  first:'Pip picked out these roses. Here, take one. I bought a dozen in case I crushed mine.',
+  first:'Pip picked out this rose. Here, take it. I bought a dozen in case I crushed mine.',
   again:'Here, have another rose.'
  }},crate:{surface:true},barTop:{surface:true},cocktail:{surface:true},
+ nell:{counter:'valet'},
  valet:{handover:{
-  owner:'nell',stock:'TROUSER PRESS',motion:'shelve',
-  line:'You can have the trouser press. I only use it as a shelf.'
+  owner:'nell',stock:'TROUSER PRESS',motion:'handoff',price:'NOTE',keepPayment:false,
+  refusal:'Leave that press alone. I’ve got my ex-husband’s trousers in there.',
+  before:['“Nell opened the first Hotel Venice.” Signed, Ned.','I’m framing this.'],
+  line:'The press has rusted shut. Take the whole thing. His trousers are in there.'
  }},
- ned:{handover:{
+ ned:{gift:{
+  room:'veniceEast',word:'NOTE',price:'PANTS',
+  before:['Pants! Oh, thank heavens.','My ex-wife Nell wants this in writing before she’ll return my wedding trousers.'],
+  first:'“Nell opened the first Hotel Venice.” Signed, Ned.',
+  after:['I’d still like my wedding trousers back. I’ll trade you my cloak for them.']
+ },handover:{
   owner:'ned',stock:'CLOAK',price:'TROUSER',motion:'dress',
-  line:'A perfect fit! Here, take my cloak.'
+  before:['MY TROUSERS! After two hundred years!'],
+  line:'Here, take my cloak. I won’t be needing it anymore.',
+  after:['…Did Nell remember to iron them?']
  }},
  points:{service:'lubricant',attendant:'tess'},
  board:{surface:true},bedside:{surface:true},

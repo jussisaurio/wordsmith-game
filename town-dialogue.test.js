@@ -252,3 +252,16 @@ test('a fallback conversation still offers travel while a specific joke stays an
  assert.equal(show('BED').offer,undefined)
  assert.equal(show('WATER').offer.direction,'W')
 })
+
+test('the groom can joke about a prop between vows and nerves, until the flash',()=>{
+ const s=start(undefined,{})
+ travel(s,'island',at(7,4))
+ assert.ok(s.world.apply([['COMB',pack]]))
+ assert.match(speak(s,'groom','COMB'),/fork/)
+ assert.match(speak(s,'groom'),/gull/)
+ assert.match(speak(s,'groom','COMB'),/fork/)
+ assert.match(speak(s,'groom'),/Pip/)
+ assert.match(speak(s,'groom'),/gull/)
+ s.ending='CAKE'
+ assert.equal(speak(s,'groom','COMB'),'…')
+})

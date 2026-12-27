@@ -66,7 +66,7 @@ export function hotel(c,t=0,west=true){
  for(const y of [151,192])panel(445,y,35,9,ink,brass,oak)
  for(let x=32;x<448;x+=32)heart(x+16,300,brass)
  // Twin sconces flank the portrait.
- for(const x of west?[76]:[76,212]){
+ for(const x of west?[283]:[76,212]){
   oval(x,60,7,9,ink);oval(x,59,5,7,brass)
   r(x-2,41,5,19,ink);r(x-1,41,2,18,gold)
   for(let i=0;i<16;i++){
@@ -78,6 +78,8 @@ export function hotel(c,t=0,west=true){
   glow.addColorStop(0,'#ffdd7977');glow.addColorStop(1,'#ffdd7900')
   r(x-38,0,76,74,glow)
  }
+ c.save()
+ if(west)c.translate(72,0)
  panel(92,14,104,66,ink,oak,brass,gold,oak,ink,wood)
  {
   // The room is mirrored, but the original photograph isn't.
@@ -86,10 +88,83 @@ export function hotel(c,t=0,west=true){
   hotelPhoto(c,west?96:288,21,96)
   c.restore()
  }
+ c.restore()
  if(west){
+  // Laundry alcove with tiled floor and a projecting timber partition.
+  for(let y=128;y<192;y+=16)for(let x=32;x<128;x+=16){
+   r(x,y,16,16,wood)
+   r(x+1,y+1,15,15,((x+y)/16)%2?'#af9082':'#846c70')
+   r(x+1,y+1,15,1,'#dec698')
+   r(x+1,y+1,1,14,'#5b5255')
+  }
+  panel(32,191,96,3,wood,brass)
+  panel(128,0,32,192,ink,wood,oak,wood)
+  for(let y=4;y<186;y+=32)panel(132,y,24,24,oak,ink,wood)
+  for(const x of [128,156])panel(x,0,4,188,ink,brass)
+  panel(126,167,36,25,ink,wood,tan,oak)
+  panel(130,170,28,12,wood,brass,oak)
+  // Recessed wardrobe and a workbench beneath the shirts.
+  c.save();c.translate(-166,0)
+  c.beginPath();c.rect(198,0,96,96);c.clip()
+  panel(197,9,103,87,ink,oak,brass,wood,ink)
+  for(let x=202;x<295;x+=8)r(x,14,7,76,'#512b3c')
+  panel(254,14,4,73,oak,tan)
+  r(201,18,53,3,wood);r(201,18,53,1,gold)
+  for(const [x,cloth,fold] of [[238,'#93b7c3','#567293'],[215,ivory,'#ce996e']]){
+   // Hook, sloped shoulders, cuffs and a turned-down collar.
+   r(x-1,16,4,1,gold);r(x-2,17,1,2,gold);r(x+2,17,1,5,gold)
+   r(x,21,3,1,gold);r(x,22,1,3,gold)
+   for(let j=0;j<5;j++)r(x-2*j,23+j,4*j+1,1,brass)
+   r(x-10,28,21,32,ink)
+   for(let d of [-1,1]){
+    for(let j=0;j<14;j++){
+     const a=x+d*(11+Math.floor(j/4))
+     r(a-4,29+j,9,1,ink);r(a-3,30+j,7,1,fold)
+    }
+    r(x+d*14-3,41,7,2,cloth)
+   }
+   for(let j=0;j<4;j++)r(x-4-j*3,26+j,9+j*6,1,cloth)
+   r(x-9,29,19,29,cloth);r(x-9,36,2,22,fold);r(x+8,35,2,23,fold)
+   r(x-4,26,9,3,wood)
+   for(let j=0;j<5;j++){
+    r(x-6+j,26+j,3,3,fold);r(x+4-j,26+j,3,3,fold)
+   }
+   r(x,33,1,25,fold)
+   for(let y=34;y<57;y+=5)r(x,y,1,2,wood)
+  }
+  for(const y of [42,68]){
+   for(let i=0;i<3;i++){
+    const x=261+(i%2)*2,h=y-7*(i+1)
+    panel(x,h,29,7,wood,i===1?'#82a1a5':'#e3ac78')
+    r(x+1,h+1,26,3,i===1?'#c5ded1':ivory)
+    r(x+5,h+1,2,5,brass);r(x+25,h+3,4,1,wood)
+   }
+   panel(258,y,38,4,wood,brass)
+  }
+  // Woven hamper of loose linen.
+  c.translate(-25,0)
+  for(const [x,y] of [[241,74],[264,75],[252,71]]){
+   oval(x,y,10,6,wood);oval(x,y,9,5,ivory)
+  }
+  for(let i=0;i<14;i++){
+   const x=230+(i>>2),w=46-2*(i>>2)
+   r(x,76+i,w,1,ink);r(x+1,76+i,w-2,1,oak)
+   if(i%3!==2)for(let j=0;j<w-6;j+=7)r(x+1+j,76+i,5,1,i%3?tan:gold)
+  }
+  panel(229,75,48,4,wood,brass)
+  r(241,72,12,11,ivory);r(244,75,2,8,'#ce996e');r(241,80,12,1,brass)
+  c.restore()
+  panel(32,92,96,36,ink,wood,oak)
+  for(const x of [35,81]){
+   panel(x,110,44,15,ink,tan,wood,oak)
+   r(x+18,115,9,4,ink);r(x+19,115,7,2,gold)
+  }
+  panel(32,97,96,14,ink,tan,oak)
+  r(34,99,92,4,'#c08959')
+  r(34,108,92,1,brass)
   // Fitted back bar with amber glass shelves and a brass beer engine.
-  panel(233,9,208,91,ink,oak,brass,wood,oak,ink)
-  for(const x of [241,306,371]){
+  panel(298,9,143,91,ink,oak,brass,wood,oak,ink)
+  for(const x of [306,371]){
    panel(x,17,62,70,wood,tan,wood,'#442034')
    for(let i=0;i<50;i+=5)r(x+5+i,20,2,64,'#582a34')
    for(const y of [44,70]){
@@ -105,14 +180,14 @@ export function hotel(c,t=0,west=true){
     panel(x+2,y,58,4,wood,brass)
    }
   }
-  for(const x of [236,301,366,431]){
+  for(const x of [301,366,431]){
    r(x,16,5,74,oak);r(x,16,1,74,brass)
    for(const y of [17,75])panel(x-2,y,9,6,ink,tan,brass)
   }
-  panel(229,86,216,42,ink,wood,tan,oak)
-  for(let x=234;x<438;x+=41)panel(x,106,38,19,wood,brass,oak,wood)
-  panel(227,93,220,13,ink,brass,tan,oak)
-  r(230,96,214,3,'#ce8653');r(230,103,214,1,gold)
+  panel(259,86,186,42,ink,wood,tan,oak)
+  for(let x=263;x<435;x+=45)panel(x,106,42,19,wood,brass,oak,wood)
+  panel(258,93,189,13,ink,brass,tan,oak)
+  r(262,96,182,3,'#ce8653');r(262,103,182,1,gold)
   for(const x of [399,415]){
    panel(x,78,6,17,ink,brass)
    r(x-5,79,9,4,brass);r(x-5,82,3,4,gold)
@@ -137,24 +212,26 @@ export function hotel(c,t=0,west=true){
  }
  if(west){
   // A candlelit table for two with a woven runner.
-  for(const x of [76,154]){
+  for(const x of [170,223]){
    panel(x,81,30,46,ink,tan,wood,oak,dark)
    heart(x+15,86,brass)
   }
-  panel(60,98,177,29,ink,wood,brass)
-  r(61,99,175,14,ivory)
-  for(let x=62;x<235;x+=8){
+  panel(160,98,100,29,ink,wood,brass)
+  r(161,99,98,14,ivory)
+  for(let x=162;x<259;x+=8){
    r(x,113,5,12,'#e4b481');r(x,113,2,11,ivory)
   }
-  r(63,101,161,9,dark);r(63,102,161,7,bright)
-  for(let x=66;x<223;x+=8){
+  r(163,101,94,9,dark);r(163,102,94,7,bright)
+  for(let x=166;x<255;x+=8){
    r(x,105,5,1,brass);r(x+1,104,3,3,brass);r(x+2,105,1,1,ivory)
   }
+  c.save();c.translate(66,0)
   oval(144,105,10,2,oak);r(142,94,5,11,brass);r(135,95,19,3,brass)
   for(const x of [136,152]){
    r(x-2,85,5,10,wood);r(x-1,86,3,9,ivory)
    oval(x,82,2,3,brass);oval(x,82+Math.round(Math.sin(x+t*6)),1,2,ivory)
   }
+  c.restore()
  }else{
   // Brass bedstead, two pillows and a quilt.
   panel(49,82,164,45,ink,tan,wood,oak)
@@ -192,32 +269,11 @@ export function hotel(c,t=0,west=true){
 }
 
 const press=pixelSprite(c=>token(c,'TROUSER PRESS'))
-// Nell carries the whole tray over to the back bar before passing down the press.
-export function clearBar(c,stocked,elapsed,drawNell){
- const u=stocked?0:elapsed
- const step=(a,b)=>Math.max(0,Math.min(1,(u-a)/(b-a)))
- const approach=step(0,.35),lift=step(.35,.55),carry=step(.55,1),returning=step(1,1.52)
- const x=216+Math.round(87*carry),y=68-Math.round(8*lift)+Math.round(36*carry*carry)
- const handoff=step(1.52,1.94)
- if(handoff<1){
-  const scale=1.25*(1-handoff)
-  c.save()
-  c.translate(216-Math.round(16*scale+34*handoff),106-Math.round(31*scale)+Math.round(32*handoff))
-  c.scale(scale,scale);press(c);c.restore()
- }
- const reach=approach-returning
- // Hop up, shuffle along the counter with a high tray, then hop back down.
- const bounce=Math.sin(Math.PI*reach)
- const dy=Math.round(-(53+8*carry)*reach-19*bounce)
- drawNell(Math.round((x-28-144)*reach),dy,reach===1?{trayY:y-144-dy}:undefined)
- const ink='#20182c',light='#fff9dc'
- function r(a,b,w,h,color){c.fillStyle=color;c.fillRect(x+a,y+b,w,h)}
- r(-20,-3,40,4,ink);r(-19,-2,38,2,'#efb34d');r(-18,-2,36,1,light)
- for(const a of [-12,0,12]){
-  r(a-1,-11,3,8,ink);r(a,-10,1,6,light)
-  r(a-4,-5,9,2,ink);r(a-3,-4,7,1,light)
-  r(a-5,-18,11,7,ink);r(a-4,-17,9,5,'#87b6c4')
-  r(a-4,-17,9,1,light);r(a-3,-16,2,4,light)
-  r(a-3,-12,7,2,ink);r(a-2,-12,5,1,light)
- }
+export function handOffPress(c,x,y,stocked,elapsed){
+ const u=stocked?0:Math.min(1,elapsed/.42)
+ if(u===1)return
+ const scale=1.25*(1-u*u)
+ c.save()
+ c.translate(x-Math.round(16*scale),y-Math.round(16*scale+12*Math.sin(Math.PI*u)))
+ c.scale(scale,scale);press(c);c.restore()
 }

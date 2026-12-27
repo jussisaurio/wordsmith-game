@@ -26,11 +26,11 @@ export const reception={
  ],
  baker:[
   'I made the broom’s first birthday cake. His mother wouldn’t let me light the candle.',
-  'How did Pip like the cake?'
+  'Did Pip like your cake? I’ve been dying to ask.'
  ],
  miller:[
   'The broom worked here before he met Pip. You could eat off that floor.',
-  'Pip used to come here for flour with a bucket bigger than she was.'
+  'Pip used to come for flour with a bucket bigger than she was. I’d carry it home. With her in it.'
  ]
 }
 
@@ -46,51 +46,52 @@ const phases={
 export const topics={
  baker:{
   hauling:['My first wedding cake went by mule. The mule ate the roses.'],
-  here:['You baked that yourself. I’m almost out of a job.'],
-  baked:['I’m still finding icing in my shoes.'],
-  baking:['Smells like a wedding.']
+  here:['I’d have done the top a little… Oh, leave it. It’s lovely.'],
+  baked:['I’d give a week’s takings to see Pip’s face at the first bite.'],
+  baking:['Oh, that smell. I wish I could take the credit.']
  },
  keeper:{
   awake:['The first mate’s up! I can finally hear the mice arguing over the bill.'],
-  stirring:['There goes his nose. The rest of him usually takes a little longer.'],
+  stirring:['His nose is awake. That’s a start.'],
   refused:['One sniff and straight back to sleep. Even in his dreams he’s a picky eater.'],
-  sleeping:['The ferry’s first mate asked me to wake him. I’ve been shouting since dawn.',
-   'The first mate slept through a thunderstorm last night.']
+  sleeping:['The ferry’s first mate asked me to wake him at dawn. I’ve shouted myself hoarse.',
+   'We had a thunderstorm last night. The first mate snored right back at it.']
  },
  miller:{
-  milled:['Give Pip my best.'],
+  milled:['If Pip asks about the delay, it was my fault.'],
   latched:['Ah, there’s that lovely racket!'],
   slack:['I’ve never run the mill with a wheel like that.'],
   slipping:['Lovely spin. The belt’s still slack, so the millstones aren’t turning.'],
-  waiting:['Pip’s flour? I’m behind on that order.']
+  waiting:['I promised the baker Pip’s flour by breakfast. Yesterday’s breakfast.']
  },
  gardener:{
-  distracted:['The bees haven’t noticed the missing honeycomb yet.'],
+  distracted:['The bees haven’t noticed the missing honeycomb yet. I’m going to get the blame.'],
   missing:['The bees are counting the empty cells. This could take a while.'],
-  busy:['There goes the entire guard. Not one bee left at the hive.'],
+  busy:['The bees have left the hive unguarded. First break they’ve had all day.'],
   idle:['I’ve been invited to the wedding. The bees haven’t.',
-   'The bees have taken over the orchard. I just pick the apples.']
+   'I used to run this orchard. These days the bees let me pick the apples.']
  },
  skipper:{
-  absent:['We can’t leave. My first mate hasn’t shown up.'],
+  absent:['We can’t leave without my first mate. He’s late. He’s never late.'],
   arrived:['The cake made it to the island in better shape than I did.'],
   island:['Here we are. I’ll be here if you need a ride back.'],
   aboard:['That cake takes up four seats.', 'Nobody sneeze till we make land.'],
   ashore:['Is that cake waiting for another ferry?'],
-  ready:['My crew’s aboard. Beautiful day for a wedding.', 'I married at sea. We still wave at the spot.']
+  ready:['My crew’s aboard. I knew my first mate would make it.', 'I married at sea. We still wave at the spot.']
  },
  mate:{idle:['I was awake. I heard myself snoring.', 'I love weddings. They always save me a slice.']},
- groom:{idle:['I practised my vows on a gull. It accepted.']},
+ groom:{idle:['I practised my vows on a gull. It accepted.',
+  'My knees are knocking. Then Pip looks at me and I’m all right for a bit.']},
  pip:{
-  arrived:['There’s my cake! It’s beautiful.'],
-  waiting:['There you are! Where’s the wedding cake?', 'Forty guests. Forty forks. No wedding cake.']
+  arrived:['There’s my cake! Oh, I wish Mum could see it.'],
+  waiting:['Oh, I’m glad you’re here. Where’s the wedding cake?', 'Forty guests. Forty forks. No wedding cake. I’ve counted the forks three times.']
  }
 }
 
 function kitchenWelcome(s){
  const greeting=presentIngredient(s,kitchen.input)
-  ?'Nice batter.'
-  :'Pip says you’re baking the cake yourself. Brave woman.'
+  ?'That’s a lovely batter. I’d have sworn it was mine.'
+  :'Pip says you’re baking the cake yourself. I’ve promised her I won’t interfere.'
  const oven=s.heat?'The oven’s hot.':s.ignition?'The oven’s still cold.':'Haven’t lit the oven yet.'
  const flour=presentIngredient(s,mill.product)
  const butter=presentIngredient(s,kitchen.supply)

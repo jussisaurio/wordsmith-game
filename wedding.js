@@ -15,7 +15,7 @@ export const ceremony=[
  {duration:2.4,shot:'posing',id:'photographer',line:'Hold still.'},
  {duration:5,shot:'photo',revealIdentity:true,cue:'flash',stops:[2]},
  {duration:1.9,shot:'startled'},
- {duration:2.7,shot:'changed',id:'pip',line:'Oh, that’s a lovely one of him.'},
+ {duration:2.7,shot:'changed',id:'pip',line:'Oh, look at him. Isn’t he handsome?'},
  {duration:3,shot:'changed',id:'pip',line:'Will you pick up the pictures? I want to send one to Mum.'},
  {duration:3.2,shot:'deck',id:'skipper',line:'Come on, lad. Give us a hand with the ropes.'},
  {duration:2.7,shot:'close'}

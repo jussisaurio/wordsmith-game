@@ -1,8 +1,22 @@
 // Inputs are player operations. No teleportation, item injection or stage flags.
 // A baseline is also a source of reachable intermediate states for mutations.
+export function pantsRoute(){
+ return [
+  ['go','E'],['go','N'],['tap',124],['go','S'],['go','W'],
+  ['use','PLANTS','gramophone']
+ ]
+}
+
+export function pressRoute(){
+ return [
+  ...pantsRoute(),['go','E'],['go','E'],['use','PANTS','ned'],
+  ['go','W'],['go','W'],['use','NOTE','valet']
+ ]
+}
+
 export function cloakRoute(){
  return [
-  ['tap','valet'],['split','TROUSER PRESS'],['go','E'],['go','E'],
+  ...pressRoute(),['split','TROUSER PRESS'],['go','E'],['go','E'],
   ['use','TROUSER','ned'],['go','W'],['go','W']
  ]
 }

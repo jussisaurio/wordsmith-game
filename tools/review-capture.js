@@ -43,15 +43,16 @@ export function capture(){
   if(!cards.has(key))cards.set(key,{...data,key,examples:[]})
   cards.get(key).examples.push(example)
  }
- function collect(s,before,reply,route,previous){
+ function collect(s,before,reply,route,previous,changes){
   if(s.ending&&!decodePassword(before).ending)return // replaced by the wedding sequence
   const {id,speaker,lines,offer,motion,outcome}=reply
   const after=encodePassword(s)
   const frames=[frame(after,id)]
-  if(motion){
-   frames.unshift(frame(before,''),frame(after,id,motion))
+  if(motion||changes?.summary){
+   if(motion)frames.unshift(frame(after,id,motion))
+   frames.unshift(frame(before,''))
   }
-  add({room:s.room,id,speaker,lines,choices:offer?[offer.label,offer.decline]:[],motion,outcome:outcome?.text},
+  add({room:s.room,id,speaker,lines,choices:offer?[offer.label,offer.decline]:[],motion,cue:reply.exchange?.page,outcome:outcome?.text,exchange:changes?.summary||undefined},
    {route,previous,before,after,pack:s.bag,frames})
  }
  function film(name,sequence,render,state){

@@ -52,11 +52,17 @@ export function checkTown(s){
  }
  const additions=s.baked?['CAKE']:s.milled?['FLOUR']:[]
  for(const [addr,source] of s.bindings){
+  // An emptied counter records a spent payment even after the player
+  // has split or transformed the stock they received.
+  const trade=source.f.handover
+  if(trade?.keepPayment===false&&sources[source.room]?.[source.n]===trade.stock&&!s.world.at(addr))
+   balance.push(trade.price)
   const gift=source.f.gift
   if(gift?.room!==source.room)continue
   const word=gift.word,count=source.drawn??0
   if(!Number.isSafeInteger(count)||count<0)fail('supply',addr)
   if(count)additions.push(word.repeat(count))
+  if(count&&gift.price)balance.push(gift.price.repeat(count))
  }
  for(const [input,count] of Object.entries(s.transcriptions??{})){
   const output=homophone(input)

@@ -3,6 +3,9 @@ import {conversation} from './town-conversations.js'
 const asides = {
   CLOCK: 'I held it to my ear. For a moment I could hear time passing.',
   CLOAK: 'I did a little turn. It billowed beautifully.',
+  PLANTS: 'They’re all leaning towards the same lamp.',
+  PANTS: 'The pockets go all the way down to the knees.',
+  NOTE: '“Nell opened the Hotel Venice first. Signed, Ned.”',
   'SPRING ONION': 'I can smell it through my pocket.',
   SPRING: 'I dropped it once. I had to wait for it to come back down.',
   ONION: 'I miss Pip. And now I’ve got a very good excuse to cry.',
@@ -147,16 +150,16 @@ export const replies = {
   },
   keeper: {
     BEDPAN: 'Our most popular room service.',
-    'WATER BED': 'I’m still paying off the last shipwreck upstairs.',
+    'WATER BED': 'The last water bed leaked. We had to swim downstairs.',
     BEDROCK: 'Deluxe. Comes with a blanket and a little chisel.',
     BED: 'That’s the first time I’ve seen a guest bring their own bed.',
     'BAR FLY': 'Evening, Len. The usual?',
     FIREWATER: 'I use that to strip paint off the tables.',
-    TEACUP: 'The saucer left us for a better class of cup.'
+    TEACUP: 'That’s the last cup in the inn with a handle.'
   },
   miller: {
     FLOUR: 'I wear more of that than I sell.',
-    WHEELBARROW: 'She pulls a little to the left. Come to think of it, so do I.',
+    WHEELBARROW: 'That wheelbarrow always turns left. Even when I don’t.',
     FLY: 'I remember when he was a maggot. They grow up so fast.',
     'FIRE-WHEEL': 'Pretty. My wife grows those in my old boots.'
   },
@@ -168,10 +171,10 @@ export const replies = {
     FIRE: 'Those trees took twenty years to grow. Back up.'
   },
   skipper: {
-    ROW: 'Those three can swim.',
+    ROW: 'Those ducks can swim. They still want a lift.',
     BED: 'We call that a berth and charge double.',
-    'WATER BED': 'Had one of those once. Lost the ship.',
-    FIREWATER: 'We strip the paint off the hull with that.',
+    'WATER BED': 'A water bed? I spend all day trying to keep water OUT of the boat.',
+    FIREWATER: 'One tot of that and I proposed. We’re still married.',
     'BAR FLY': 'That fly’s barred. He never pays.'
   },
   mate: {
@@ -186,7 +189,7 @@ export const replies = {
     FIREWATER: 'No thanks. I’ve only got two words to say and I’ve been practising all week.'
   },
   pip: {
-    FLOWER: 'I used to tuck flowers behind your ear.',
+    FLOWER: 'I used to tuck flowers behind your ear. You still check for bees, don’t you?',
     BUTTERCUP: 'You always did know my favourite.',
     'CAKE BAR': 'I’ve seen bigger crumbs.',
     'HONEYCOMB CAKE': 'It’s mostly holes. How am I meant to feed forty people?',
@@ -229,4 +232,4 @@ const promise=[
 ]
 export const premise=promise.join(' ')
 export const opening=dialogue('miller',...promise,
- 'The baker’s still waiting for her flour. My mill’s broken.')
+ 'My mill’s broken. I owe the baker your flour. I’m sorry.')

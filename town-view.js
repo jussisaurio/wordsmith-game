@@ -1,7 +1,7 @@
 import {titles} from './town-lines.js'
 import {boulevard} from './boulevard-art.js'
 import {museum} from './museum-art.js'
-import {hotel,clearBar} from './hotel-art.js'
+import {hotel,handOffPress} from './hotel-art.js'
 import {rocks} from './rocks-art.js'
 import {coast} from './coast-art.js'
 import {cameraState,projection} from './railway-photo.js'
@@ -32,7 +32,7 @@ import {anchor,center,shapeAt,sceneryHit,ferryBerths} from './town-geometry.js'
 export {anchor,center}
 import {millArt} from './process-art.js'
 import {bakeryArt} from './bakery-art.js'
-import {active,matePose,pickupWord,outletItem,tileItem,beeTarget,loaded,contents,measure} from './town-engine.js'
+import {suppliedItem,active,matePose,pickupWord,outletItem,tileItem,beeTarget,loaded,contents,measure} from './town-engine.js'
 
 const labels={
  lightTable:'Double exposure',advert:'Railway poster',
@@ -121,11 +121,17 @@ export function draw(c,s,t,v){
  }
  scene(c,s,t,v,s.room,false)
 }
-export function drawPortrait(c,s,id,t){
+function hotelCostume(s,pending,dressing=false){
+ const n=sites.veniceEast.ned,room='veniceEast'
+ const wearing=dressing||pending?.received==='CLOAK'?{word:'CLOAK'}:tileItem(s,n,room)
+ const changed=suppliedItem(s,n,room)==='PANTS'&&pending?.given!=='PANTS'
+ return changed?{...wearing,plaid:true}:wearing
+}
+export function drawPortrait(c,s,id,t,pending){
  c.save()
  c.fillStyle='#284452'
  c.fillRect(0,0,32,32)
- person(c,id,t,true,substituted(s),id==='ned'?tileItem(s,sites.veniceEast.ned,'veniceEast'):undefined)
+ person(c,id,t,true,substituted(s),id==='ned'?hotelCostume(s,pending):undefined)
  if(silverRoom(s.room)&&!visitor(id))monochrome(c)
  c.restore()
 }
@@ -250,10 +256,10 @@ function scene(c,s,t,v,room,background){
   const actor=(dx=0,dy=0,costume)=>drawActor(c,id,x+dx,y+dy,t,v.talk===n,substituted(s),shapeAt(room,n).clipBottom,costume)
   const drawPerson=()=>{
    const elapsed=kind=>!v.reduceMotion&&v.motion?.room===room&&v.motion.kind===kind?t-v.motion.time:Infinity
-   if(id==='nell')return clearBar(c,!!items[sp.valet],elapsed('shelve'),actor)
+   if(id==='nell')handOffPress(c,...anchor(room,sp.valet),!!items[sp.valet]||!!(v.pendingExchange&&v.talk===n),elapsed('handoff'))
    if(id==='ned'){
     const u=Math.min(1,elapsed('dress')/.56)
-    return actor(0,-Math.round(9*Math.sin(Math.PI*u)),u<.5?{word:'CLOAK'}:tileItem(s,n,room))
+    return actor(0,-Math.round(9*Math.sin(Math.PI*u)),hotelCostume(s,v.talk===n?v.pendingExchange:null,u<.5))
    }
    actor()
   }

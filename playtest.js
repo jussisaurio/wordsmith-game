@@ -13,7 +13,7 @@ if(!/^[a-z0-9_-]+$/i.test(id))throw Error('Use a short alphanumeric session name
 const prefix=join(tmpdir(),'wordsmith-'+id),log=prefix+'.json'
 if(report&&(!existsSync(log)||actions.length))throw Error('Use --report with an existing session and no new actions')
 const history=existsSync(log)?JSON.parse(readFileSync(log,'utf8')):[]
-const world=createCanvas(480,320),out=createCanvas(960,640)
+const world=createCanvas(480,320)
 const controls=new Map()
 function element(textContent=''){
  return {textContent,style:{},children:[],classList:{add(){}},animate(){},click(){this.onclick?.()},
@@ -175,40 +175,83 @@ function run(){
   try{play(a);history.push(a)}catch(e){rejected=e.message;break}
  }
  writeFileSync(log,JSON.stringify(history))
- const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage($('#wedding').open?$('#film'):world,0,0,960,640)
- const image=prefix+'.png';writeFileSync(image,out.toBuffer('image/png'))
+ const transcript=[],captions=[]
+ const print=(...args)=>transcript.push(args)
+ function caption(...args){
+  print(...args)
+  captions.push(args.join(' '))
+ }
+ describe(print,caption)
+ const image=prefix+'.png'
+ writeFileSync(image,snapshot(captions))
  console.log(image)
  if(rejected)console.log(rejected)
+ for(const args of transcript)console.log(...args)
+}
+
+// Keep the scene at the original scale and origin for pointer commands.
+function snapshot(captions){
+ const font='22px sans-serif',measure=world.getContext('2d')
+ measure.save()
+ measure.font=font
+ const rows=[]
+ for(const text of captions){
+  let row=''
+  for(const word of text.trim().split(/\s+/)){
+   const next=row?row+' '+word:word
+   if(measure.measureText(next).width>912&&row){
+    rows.push(row)
+    row=word
+   }else row=next
+  }
+  if(row)rows.push(row)
+ }
+ measure.restore()
+ const out=createCanvas(960,640+24+32*rows.length)
+ const ctx=out.getContext('2d')
+ ctx.imageSmoothingEnabled=false
+ ctx.drawImage($('#wedding').open?$('#film'):world,0,0,960,640)
+ ctx.fillStyle='#192532'
+ ctx.fillRect(0,640,960,out.height-640)
+ ctx.font=font
+ rows.forEach((row,i)=>{
+  ctx.fillStyle=row.startsWith('Controls:')?'#ffd282':'#fff7dd'
+  ctx.fillText(row,24,676+32*i,912)
+ })
+ return out.toBuffer('image/png')
+}
+
+function describe(print,caption){
  if($('#passwordPanel').open){
-  console.log($('#codeTitle').textContent,$('#code').value)
-  if($('#codeStatus').textContent)console.log($('#codeStatus').textContent)
-  console.log('Controls: load PASSWORD | Back')
+  print($('#codeTitle').textContent,$('#code').value)
+  if($('#codeStatus').textContent)print($('#codeStatus').textContent)
+  caption('Controls: load PASSWORD | Back')
   return
  }
  if($('#wedding').open){
-  if($('#advance').textContent==='Play')console.log($('#wedding')['aria-label'])
-  else console.log($('#cast').textContent,$('#vows').textContent)
-  console.log('Controls:', $('#advance').textContent,!$('#titlePassword').hidden?'| Password':$('#cut').hidden?'':'| Skip')
+  if($('#advance').textContent==='Play')caption($('#wedding')['aria-label'])
+  else caption($('#cast').textContent,$('#vows').textContent)
+  caption('Controls:', $('#advance').textContent,!$('#titlePassword').hidden?'| Password':$('#cut').hidden?'':'| Skip')
   return
  }
- console.log($('#gameTitle').textContent)
- console.log('Pack:',words().map(status).join(' | ')||'—')
+ print($('#gameTitle').textContent)
+ print('Pack:',words().map(status).join(' | ')||'—')
  if($('#conversation').open){
-  console.log($('#speaker').textContent+' — '+$('#line').textContent)
-  if(!$('#outcome').hidden)console.log($('#outcome').textContent)
+  caption($('#speaker').textContent+' — '+$('#line').textContent)
+  if(!$('#outcome').hidden)caption($('#outcome').textContent)
   const next=$('#next').textContent.replace(' ▸','')+($('#accept').hidden?'':' | '+$('#accept').textContent)
-  console.log('Controls: '+next+($('#skip').hidden?'':' | Skip'))
+  caption('Controls: '+next+($('#skip').hidden?'':' | Skip'))
   return
  }
  if($('dialog[open]')){
-  if($('#reminder').open)console.log($('#promise').textContent)
-  if($('#journal').open)console.log($('#found').textContent,$('#remaining').textContent,$('#discoveries').children.map(row=>row.children[1].textContent))
-  console.log('Controls: Back')
+  if($('#reminder').open)caption($('#promise').textContent)
+  if($('#journal').open)print($('#found').textContent,$('#remaining').textContent,$('#discoveries').children.map(row=>row.children[1].textContent))
+  caption('Controls: Back')
   return
  }
- console.log(world['aria-label'],'|',passages().map(e=>e.d).join('   '))
- if(!$('#choices').children.length)console.log($('#speech').textContent)
- console.log($('#guide').textContent)
- console.log('Controls:',buttons().map(b=>status(b)+(b.disabled?' [disabled]':'')).join(' | '))
- if($('#pointer').style.visibility==='visible')console.log('Hover:', $('#pointer').textContent)
+ print(world['aria-label'],'|',passages().map(e=>e.d).join('   '))
+ if(!$('#choices').children.length)caption($('#speech').textContent)
+ caption($('#guide').textContent)
+ caption('Controls:',buttons().map(b=>status(b)+(b.disabled?' [disabled]':'')).join(' | '))
+ if($('#pointer').style.visibility==='visible')print('Hover:', $('#pointer').textContent)
 }

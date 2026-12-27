@@ -5,7 +5,7 @@ import {start,travel,interact,separate} from './town-engine.js'
 import {at,sites} from './town-map.js'
 import {draw,drawPortrait,hit,identify} from './town-view.js'
 
-test('the tray lifts before the press leaves, and Ned wears the same outfit in dialogue and in the room',t=>{
+test('the press lifts without disturbing the laundry, and Ned wears the same outfit in dialogue and in the room',t=>{
  const old=globalThis.OffscreenCanvas
  globalThis.OffscreenCanvas=createCanvas
  t.after(()=>{if(old)globalThis.OffscreenCanvas=old;else delete globalThis.OffscreenCanvas})
@@ -20,15 +20,30 @@ test('the tray lifts before the press leaves, and Ned wears the same outfit in d
  }
  const {valet}=sites.venice,{ned}=sites.veniceEast
  travel(s,'venice',at(7,6))
- for(const [x,y] of [[204,55],[216,81],[230,98]])assert.equal(hit(s,x,y),valet)
+ for(const [x,y] of [[68,77],[80,93],[94,105]])assert.equal(hit(s,x,y),valet)
  assert.equal(identify(s,valet),'TROUSER PRESS')
+ assert.notEqual(hit(s,216,83),valet)
  paint()
- const press=()=>pixels(203,72,23,30),glasses=()=>pixels(200,50,32,16)
- const before=press(),tray=glasses()
- const take=interact(s,valet)
- paint(take.motion,1.05)
+ const press=()=>pixels(67,79,23,30),laundry=()=>pixels(36,18,90,35)
+ const before=press(),linen=laundry()
+ interact(s,sites.venice.nell)
+ const request=interact(s,valet)
+ paint(request.motion,.25)
  assert.deepEqual(press(),before)
- assert.notDeepEqual(glasses(),tray)
+ travel(s,'station',at(7,6))
+ assert.ok(interact(s,at(4,8),'take'))
+ travel(s,'venice',at(7,6))
+ assert.ok(interact(s,sites.venice.gramophone,'use','PLANTS'))
+ travel(s,'veniceEast',at(7,6))
+ assert.ok(interact(s,ned,'use','PANTS'))
+ travel(s,'venice',at(7,6))
+ const take=interact(s,valet,'use','NOTE')
+ assert.equal(take.motion,'handoff')
+ paint(take.motion,0)
+ assert.deepEqual(press(),before)
+ paint(take.motion,.25)
+ assert.notDeepEqual(press(),before)
+ assert.deepEqual(laundry(),linen)
  paint(take.motion,2)
  const cleared=press()
  assert.notDeepEqual(cleared,before)

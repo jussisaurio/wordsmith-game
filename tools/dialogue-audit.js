@@ -1,5 +1,6 @@
 // Branch real inputs from reachable positions. Keep the route and speaker order
 // alongside the exchange, so a reviewer can reproduce what the player knew.
+import {dialogueChanges} from './dialogue-changes.js'
 import {railProbes} from "./rail-probes.js"
 import {villageProbes} from "./village-probes.js"
 import {checkpoint,checkpoints,checkpointRoute} from '../town-checkpoints.js'
@@ -28,6 +29,7 @@ function branch(name,code,actions,required=false){
   input=action
   if(input[0]!=='accept')g.declineOffer()
   reply=null
+  const packBefore=g.state.bag.slice()
   const before=reviewer&&encodePassword(g.state)
   const bound=bindInventory(g.state,input)
   if(!bound||!drive(g,bound)){
@@ -37,7 +39,10 @@ function branch(name,code,actions,required=false){
    return
   }
   if(!reply)continue
-  reviewer?.collect(g.state,before,reply,name+' → '+path(actions.slice(0,index+1)),[...transcript])
+  const route=name+' → '+path(actions.slice(0,index+1))
+  const changes=dialogueChanges(packBefore,g.state.bag,reply)
+  if(changes.invalid)issues.add(route+' — '+reply.id+' mismatched handoff '+changes.summary)
+  reviewer?.collect(g.state,before,reply,route,[...transcript],changes)
   count++
   voices.add(reply.id)
   const {id,lines,offer}=reply
@@ -49,7 +54,7 @@ function branch(name,code,actions,required=false){
   if(prior&&prior.choice!==!!offer)issues.add(prior.route+' vs '+name+' '+path(actions)+' inconsistent choices')
   responses.set(key,{choice:!!offer,route:name+' '+path(actions)})
   const buttons=offer?' ['+offer.label+' / '+offer.decline+']':''
-  transcript.push(id+'  '+lines.join(' / ')+buttons)
+  transcript.push(id+'  '+lines.join(' / ')+buttons+(changes.summary?' ['+changes.summary+']':''))
  }
  if(!transcript.length)return
  const body=transcript.join('\n  ')
@@ -126,7 +131,7 @@ function coverage(value,key){
   if(!heard.has(value))unvisited.push(key+' — '+value)
  }else if(value&&typeof value==='object'){
   for(const [field,child] of Object.entries(value)){
-   if(!['voice','room','word'].includes(field))coverage(child,key+'.'+field)
+   if(!['voice','room','word','site'].includes(field))coverage(child,key+'.'+field)
   }
  }
 }

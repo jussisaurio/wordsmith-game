@@ -160,7 +160,7 @@ test('the stationmaster remembers the sitting without identifying the photograph
 test('first encounters acknowledge the visitors without hiding the local story or repeating',()=>{
  for(const [id,remark,story] of [
   ['master',/cap/,/still eight/],['porter',/signal flags/,/station clock.*switch/],
-  ['kit',/people of colour/,/two hundred and eleven/],['vera',/in colour/,/tracks/],
+  ['kit',/born in colour/,/two hundred and eleven/],['vera',/in colour/,/tracks/],
   ['nell',/in colour/,/honeymoon/],['ned',/In colour/,/Original Hotel Venice/],
   ['tess',/rub off/,/oil/],
   ['graves',/ears/,/Undertaker/],['projectionist',/all the way round/,/Lighthouse Pier/]

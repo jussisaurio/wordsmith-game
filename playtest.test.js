@@ -15,7 +15,8 @@ test('cold reader sees the scene and resumes through player inputs', t=>{
  const start=run('Play')
  assert.match(start,/Pack: —/)
  const png=readFileSync(start.split('\n')[0])
- assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[960,640])
+ assert.equal(png.readUInt32BE(16),960)
+ assert.ok(png.readUInt32BE(20)>640)
  assert.match(start,/Miller — Your sister Pip is getting married on the island today\./)
  assert.match(start,/Controls: Next \| Skip/)
  const second=run('next')
@@ -92,11 +93,15 @@ test('a shared password resumes mid-exchange and a typo leaves the pack alone',t
  t.after(()=>rmSync(dir,{recursive:true,force:true}))
  const run=(id,...actions)=>execFileSync(process.execPath,['playtest.js',id,...actions],
   {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
- const first=run('sender','--state=bar','click 432 166')
- assert.match(first,/Nell — You can have the trouser press/)
- const code=run('sender','done','right TROUSER PRESS','password').match(/Your password (W1\.[\w-]+)/)[1]
+ const first=run('sender','--state=bar','click 160 186')
+ assert.match(first,/Nell — Leave that press alone/)
+ assert.match(run('sender','done','click 480 288','skip','E','N','click 288 544','S','W','PLANTS','click 672 180','E','E','PANTS','click 672 288','skip'),/PANTS → NOTE/)
+ assert.match(run('sender','W','W','NOTE','click 160 186','skip'),/NOTE → TROUSER PRESS/)
+ const code=run('sender','right TROUSER PRESS','password').match(/Your password (W1\.[\w-]+)/)[1]
  assert.match(run('recipient','password','load https://example.org/#password='+code),/Pack: TROUSER \| PRESS/)
- assert.match(run('recipient','E','E','TROUSER','click 672 288'),/Pack: CLOAK \| PRESS/)
+ assert.match(run('recipient','E','E','TROUSER','click 672 288'),/Pack: .*TROUSER \| PRESS.*MY TROUSERS/s)
+ assert.match(run('recipient','next'),/Pack: CLOAK \| PRESS.*take my cloak/s)
+ assert.match(run('recipient','next'),/iron them/)
  assert.match(run('recipient','done','password','load W1.bad'),/didn’t work/)
  assert.match(run('recipient','back'),/Pack: CLOAK \| PRESS/)
 })
@@ -106,5 +111,5 @@ test('skip on the first visible page still lets Ned explain his trade on the nex
  t.after(()=>rmSync(dir,{recursive:true,force:true}))
  const result=execFileSync(process.execPath,['playtest.js','ned','--state=hotel','click 672 288','skip','click 672 288'],
   {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
- assert.match(result,/Ned — .*cloak.*trousers/)
+ assert.match(result,/Ned — .*trousers.*pants/)
 })
