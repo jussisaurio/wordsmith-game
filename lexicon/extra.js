@@ -1,11 +1,25 @@
+import {pantsSenses} from '../junction-pants.js'
 // Playable senses and additional vocabulary. Entries describe meanings only.
 // Joining and splitting use the same spelling rules for every entry.
 export const extra = {
   // Null overrides dictionary senses that have no physical form in play.
   PAIN:null, TING:null,
   NOTE: ['artifact', 'A short message written on a slip of paper.'],
+  EGGPLANTS: ['vegetable', 'A crop of glossy purple aubergines.'],
   PLANTS: ['living plant', 'Several leafy plants growing in pots.'],
   PANTS: ['artifact', 'A garment with a waistband and two long legs.'],
+  ...pantsSenses,
+  'GLASS EGG':['artifact','A hollow glass egg.'],
+  'GLASS CLOCK':['artifact','A clock with a transparent case.'],
+  'WINE NOTE':['artifact','A tasting note on a wine-stained slip of paper.'],
+  'GOOSE EGG':['food','A large white egg laid by a goose, stamped with a zero.'],
+  'ONION JUICE':['drink','Freshly squeezed onion juice.'],
+  'JUICE GLASS':['artifact','A tumbler full of juice.'],
+  'ONION WINE':['drink','A bottle of wine made from onions.'],
+  'OLIVE OMELETTE':['food','An omelette garnished with an olive.'],
+  'OIL PRESS':['artifact','A screw press used to extract oil.'],
+  EYE:['body part','An eye that watches its surroundings.'],
+  'GLASS ONION':['artifact','A hollow glass ornament shaped like an onion.'],
  'GLASS PLATE':['artifact','A flat glass plate for a photographic image.'],
   'CLOCK SPRING': ['artifact', 'A flat spiral spring that powers a clock.'],
   'BUTTER CRACKER': ['food', 'A rich, flaky cracker.'],

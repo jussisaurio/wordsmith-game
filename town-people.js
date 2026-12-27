@@ -15,14 +15,15 @@ const honey=['#bd6050','#f3965e','#ffd18b'], bronze=['#853f35','#c46b42','#f2a76
 const grey=[slate,blue,silver], auburn=[leather,chestnut,brass], dark=[ink,plum,'#925653'],
  black=[ink,'#363048','#605173'], linen=[blue,silver,white], teal=[pine,green,mint]
 const cast={
+ bartender:{skin:umber,hair:black,coat:linen,width:20},
+ grower:{skin:bronze,hair:grey,coat:teal,width:19,skirt:true},
  chef:{skin:honey,hair:black,coat:linen,width:22},
  tess:{skin:umber,hair:auburn,coat:[slate,blue,silver],width:18},
  mike:{skin:bronze,hair:black,coat:[pine,green,mint],width:18},
- master:{skin:bronze,hair:grey,coat:['#182147','#304777','#5077a0'],width:22},
  porter:{skin:umber,hair:black,coat:[wine,'#ac3949',peach],width:17},
  nell:{skin:fair,hair:auburn,coat:teal,width:19,skirt:true},
  ned:{skin:honey,hair:dark,coat:[leather,chestnut,gold],width:17},
- kit:{skin:bronze,hair:dark,coat:teal,width:14},
+ kit:{skin:umber,hair:black,coat:teal,width:14},
  projectionist:{skin:bronze,hair:grey,coat:[wine,red,peach],width:17},
  graves:{skin:fair,hair:black,coat:black,width:16},
  miller:{skin:honey,hair:grey,coat:[leather,brass,gold],width:18},
@@ -91,6 +92,7 @@ function guest(c,kind,t,talking,costume){
  oval(left+2,17,width-4,8,coat[1])
  r(left+3,18,width-6,2,coat[2])
  for(const sign of [-1,1]){
+  if(sign<0&&costume?.ticket)continue
   const x=sign<0?left-1:right-5,y=17-(sign>0?wave:0)
   trim(x+1,y+4,5,5,skin[1]);r(x+2,y+5,2,2,skin[2])
   puff(x,y,7,7,coat[1]);r(x+2,y+1,3,2,coat[2]);r(x+1,y+5,5,1,coat[0])
@@ -141,7 +143,10 @@ function guest(c,kind,t,talking,costume){
  for(const x of [12,18]){
   r(x-1,10-(talking?1:0),3,1,hair[0])
   if(blink)r(x,13,2,1,ink)
-  else{r(x,11,2,3,ink);d(x,11,white)}
+  else{
+   const eye=x+(costume?.look??0)
+   r(eye,11,2,3,ink);d(eye,11,white)
+  }
   r(x===12?10:20,14,2,1,skin[0])
  }
  r(15,14,2,1,skin[1])

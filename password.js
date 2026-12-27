@@ -1,6 +1,7 @@
 import {start} from './town-engine.js'
 import {contains,join} from './engine.js'
-import {floor,walkable,distance,passageAt} from './town-map.js'
+import {shapeAt} from './town-geometry.js'
+import {floor,walkable,distance,passageAt,canPlace} from './town-map.js'
 import {commute} from './town-rules.js'
 import {pack,towing,square,slot} from './town-world.js'
 // Published compression dictionaries. Their order belongs to the format.
@@ -139,7 +140,13 @@ function address(io,value){
   const key=identifier(io,io.state.bindings.get(square(r,n))?.id)
   cell=io.state.sites[place]?.[key]
   check(Number.isInteger(cell))
- }else cell=tile(io,Number(n))
+ }else{
+  cell=tile(io,Number(n))
+  // Only W2 distinguishes loose drops from named fixtures. Older
+  // coordinates can also refer to valid installed parts and trades.
+  if(!io.writing&&kind==='tile'&&!canPlace(place,cell)&&
+     (!io.legacy||shapeAt(place,cell)?.seat))io.displaced.add(square(place,cell))
+ }
  if(kind==='tile')return square(place,cell)
  const name=kind==='luggage'?'luggage-'+uint(io,Number(port?.slice(8))):kind
  return slot(place,cell,name)
@@ -189,11 +196,11 @@ function ownership(io,world){
  const restored={next:uint(io,next),created:list(word)(io,created),collected:list(word)(io,collected)}
  if(io.writing)return
  check(restored.next>stock.length&&added.every(it=>it.id>stock.length))
- restoreStock(world,stock,initial,added,restored)
+ restoreStock(world,stock,initial,added,restored,io.displaced)
 }
 // Apply only the player's edits over the current layout. New sources
 // appear, untouched sources move with the level, and spent ones stay spent.
-function restoreStock(world,stock,changes,added,restored){
+function restoreStock(world,stock,changes,added,restored,displaced){
  const current=world.initial.slice(),retained=[]
  const available=new Map()
  for(const it of current){
@@ -213,6 +220,17 @@ function restoreStock(world,stock,changes,added,restored){
    retained.push(change)
   }
  }
+ // A previous release supplied PLANTS directly. If already taken or
+ // spent, only the new half of EGGPLANTS is still available to harvest.
+ const extras=[]
+ for(const [prior,replacement,remainder] of [['PLANTS','EGGPLANTS','EGG']]){
+  const source=stock.find(it=>it.word===prior)
+  const crop=current.find(it=>it?.word===replacement)
+  if(source&&changes[source.id-1]!==source&&crop&&!stock.some(it=>it.word===replacement)){
+   current[crop.id-1]=null
+   extras.push({id:next++,word:remainder,at:crop.at})
+  }
+ }
  const offset=next-stock.length-1
  function remap(id){
   const mapped=id>stock.length?id+offset:ids.get(id)
@@ -226,7 +244,17 @@ function restoreStock(world,stock,changes,added,restored){
   return {...it,id,at}
  }
  const items=current.flatMap((it,i)=>!it?[]:[it===world.initial[i]?it:migrate(it)])
- items.push(...retained.map(migrate),...added.map(migrate))
+ items.push(...extras,...retained.map(migrate),...added.map(migrate))
+ if(displaced.size){
+  const occupied=new Set(items.map(it=>it.at))
+  for(const it of items){
+   if(!displaced.has(it.at)||world.initial.includes(it))continue
+   const [,room,n]=it.at.split(':')
+   const dest=nearbyFloor(room,Number(n),cell=>canPlace(room,cell)&&!occupied.has(square(room,cell)))
+   it.at=square(room,dest)
+   occupied.add(it.at)
+  }
+ }
  world.restore({...restored,next:restored.next+offset,items})
 }
 const place=record({room,pos:tile})
@@ -238,7 +266,7 @@ const story=record({
  sniff:nullable(record(sniff)),journey:nullable(record({...sniff,strides:nullable(list(stride))})),
  record:nullable(record({pair:list(word,2),side:bounded(1),time:real(2)})),
  transcriptions:map(word,uint),extractions:map(word,uint),tints:uint,beam:bounded(1),
- trips:uint,departed:bool,lastRide:table(rides),visitedStops:set(table(rides)),returnStop:place
+ trips:uint,departed:bool,lastRide:table(rides),visitedStops:set(table(rides)),returnStop:place,meals:map(word,uint)
 },true)
 const mill=record({angle:real(7),shaft:real(7),speed:real(10),progress:real(1),rotor:word,attempted:bool,latched:bool,tension:real(1)},true)
 const oven=record({baking:real(1),bakeSource:tile,baked:bool},true)
@@ -249,9 +277,13 @@ function restorePosition(s,location){
  const {room,pos}=location
  if(floor(room,pos))return
  check(pos%15>0&&pos%15<14&&pos>=15&&pos<135)
+ location.pos=nearbyFloor(room,pos,n=>walkable(s.world,room,n))
+}
+function nearbyFloor(room,pos,available){
  const nearby=[-15,1,15,-1,-30,-14,16,30,14,-16,2,-2].map(d=>pos+d)
- location.pos=nearby.find(n=>n>=0&&n<150&&distance(pos,n)<=2&&walkable(s.world,room,n)&&!passageAt(room,n))
- check(location.pos!==undefined)
+ const target=nearby.find(n=>n>=0&&n<150&&distance(pos,n)<=2&&floor(room,n)&&!passageAt(room,n)&&available(n))
+ check(target!==undefined)
+ return target
 }
 function state(io,s){
  const location=place(io,s)
@@ -306,7 +338,7 @@ export function decodePassword(text,create=start){
  check(data.length>=4&&base64(data)===payload)
  const bytes=data.subarray(0,-4)
  check(crc(bytes,legacy?legacySeed:seed)===new DataView(data.buffer).getUint32(bytes.length))
- const s=create(),io={bytes,offset:0,legacy,state:s}
+ const s=create(),io={bytes,offset:0,legacy,state:s,displaced:new Set()}
  state(io,s)
  check(io.offset===bytes.length)
  return s

@@ -51,6 +51,28 @@ export function botany(c,name,t=0){
  const x=16+round(Math.sin(t*2))
  c.save()
  switch(name){
+ case 'EGGPLANTS':
+  for(const [x,y] of [[11,1],[25,5]]){
+   // The narrow neck bends out into the weight of the fruit.
+   for(let i=0;i<20;i++){
+    const u=x-round(4*Math.sin(i*.088)**2),v=y+5+i
+    const a=round((4+i*.22)*Math.sqrt(1-((i-10)/10.2)**2))
+    r(u-a,v,2*a+1,1,ink)
+    if(i===0||i===19)continue
+    r(u-a+1,v,2*a-1,1,'#4e286d')
+    if(i<17)r(u-a+1,v,2*a-3,1,'#9855bc')
+    if(i<15)r(u-a+2,v,a-1,1,'#bc80e0')
+    if(i>=6&&i<=12)r(u-a+2,v,i<10?1:2,1,i===10?white:'#ffe0ff')
+   }
+   line(x-2,y+5,x,y,4,ink)
+   line(x-1,y+5,x+1,y+1,2,lime)
+   for(let i=-6;i<=6;i++){
+    const top=y+4+round(i*i/10),h=[5,4,3,4,3,2,1][Math.abs(i)]
+    r(x+i,top,1,h+1,ink)
+    if(Math.abs(i)<6)r(x+i,top+1,1,h-1,i<2?lime:leaf)
+   }
+  }
+  break
  case 'TEA FLOWER':
   oval(16,28,8,2,'#24122866')
   stem(x,12)

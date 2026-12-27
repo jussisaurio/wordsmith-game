@@ -22,16 +22,15 @@ function setup(name='station'){
  return {s,g,events,tap,play:word=>tap(336,90,word)}
 }
 
-test('the potted plants on the station platform play in both directions',()=>{
+test('plants split from the allotment harvest play in both directions',()=>{
  const {s,g,tap,play}=setup()
- for(const x of [2,3]){
-  assert.ok(!floor('station',at(x,8))&&!supportsPlacement('station',at(x,8)))
- }
- assert.equal(hit(s,140,251),at(4,8))
- assert.equal(hit(s,144,240),at(4,7))
- tap(144,272)
- assert.ok(s.world.held('PLANTS'))
- assert.ok(!floor('station',at(4,8))&&supportsPlacement('station',at(4,8)))
+ assert.ok(drive(g,['go','W']))
+ assert.equal(s.room,'allotment')
+ tap(112,208)
+ g.separate(s.world.held('EGGPLANTS').id)
+ assert.deepEqual(g.inventory.map(i=>i.word).sort(),['EGG','PLANTS'])
+ assert.ok(drive(g,['go','E']))
+ assert.equal(s.room,'station')
  assert.ok(drive(g,['go','S']))
  assert.ok(drive(g,['go','W']))
  play('PLANTS')
@@ -40,6 +39,23 @@ test('the potted plants on the station platform play in both directions',()=>{
  play('PANTS')
  assert.ok(s.world.held('PLANTS'))
  assert.ok(!s.world.held('PANTS'))
+ checkTown(s)
+})
+
+test('the whole harvest plays backwards and splits just like hand-made egg pants',()=>{
+ const {s,g,tap,play}=setup('allotment')
+ tap(112,208)
+ for(const dir of 'ESW')assert.ok(drive(g,['go',dir]))
+ for(const word of ['EGGPLANTS','EGG PANTS','EGGPLANTS']){
+  play(word)
+  assert.deepEqual(s.record.pair,[word,homophone(word)])
+  assert.deepEqual(s.bag,[homophone(word)])
+  checkTown(s)
+ }
+ g.separate(s.world.held('EGG PANTS').id)
+ assert.deepEqual([...s.bag].sort(),['EGG','PANTS'])
+ play('PANTS')
+ assert.deepEqual([...s.bag].sort(),['EGG','PLANTS'])
  checkTown(s)
 })
 
@@ -84,7 +100,7 @@ test('all record frames leave the canvas transform intact',async t=>{
     recordArt(ctx,{pair:tracks,time:side*flipTime+.25,side},1,reduce,336,144,s)
     const pixels=ctx.getImageData(275,0,128,172).data
     assert.ok(pixels.some(Boolean))
-    assert.ok(pixels.every((v,i)=>i%4>1||v===pixels[i+1]),tracks[side])
+    assert.equal(pixels.some((v,i)=>i%4<2&&v!==pixels[i+1]),s.world.catalog.has(tracks[side],'pigmented'),tracks[side])
    }
    const {a,b,c,d,e,f}=ctx.getTransform()
    assert.deepEqual([a,b,c,d,e,f],[1,0,0,1,0,0])
@@ -120,10 +136,10 @@ test('the borrowed cloak fits the hotel rack and plays both ways with no audio l
  checkTown(s)
 })
 
-test('the buffet cutting board supplies a separable spring onion',()=>{
- const {s,tap,g}=setup('diner')
+test('the allotment supplies a separable spring onion',()=>{
+ const {s,tap,g}=setup('allotment')
  assert.deepEqual(g.inventory.map(i=>i.word),[])
- tap(240,100)
+ tap(368,208)
  g.separate(s.world.held('SPRING ONION').id)
  assert.deepEqual(g.inventory.map(i=>i.word).sort(),['ONION','SPRING'])
  checkTown(s)

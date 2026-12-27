@@ -11,7 +11,7 @@ import {routeFor,cinemaRoute} from './town-paths.js'
 
 const letters=words=>words.join('').replace(/[^A-Z]/g,'').split('').sort().join('')
 // A preloaded slide and a later photograph account for the same blank plate.
-const materials=word=>({BATTER:'BUTTERFLOUR',SLIDE:'GLASSPLATE'})[word]??word
+const materials=word=>({BATTER:'BUTTERFLOUR',SLIDE:'GLASSPLATE'})[word]??word.replace('OMELETTE','EGGONION')
 const stock=Object.values(sources).flatMap(Object.values).map(materials)
 const original=letters(stock)
 const pick=(rng,arr)=>arr[Math.floor(rng()*arr.length)]
@@ -79,6 +79,12 @@ export function checkTown(s){
  const tints=s.tints??0
  if(!Number.isSafeInteger(tints)||tints<0||tints>(s.extractions?.ROSE??0))fail('tint','Invalid dye consumption')
  if(tints)balance.push('DYE'.repeat(tints))
+ for(const [word,count] of Object.entries(s.meals??{})){
+  if(!s.world.catalog.has(word,'meal')||!Number.isSafeInteger(count)||count<=0)fail('meal',word)
+  balance.push(materials(word).repeat(count))
+  const garnish=s.world.catalog.props(word).garnish
+  if(garnish)additions.push(garnish.repeat(count))
+ }
  const expected=additions.length?letters([...stock,...additions]):original
  if(s.baked)balance.push('BUTTER')
  if(letters(balance)!==expected)fail('conservation',all.map(i=>i.word+(i.subject?'['+i.subject+']':'')+'@'+i.at).join(' '))

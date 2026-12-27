@@ -70,6 +70,38 @@ export function food(c,word,t=0){
  }
  const name=word.toUpperCase().replaceAll(' ','')
  switch(name){
+ case 'EGG':
+  for(let i=-13;i<=13;i++){
+   const a=Math.round((10+i*.18)*Math.sqrt(1-(i/13.15)**2))
+   r(16-a,16+i,2*a+1,1,ink)
+   if(Math.abs(i)===13)continue
+   r(17-a,16+i,2*a-1,1,tan)
+   if(i<10)r(17-a,16+i,2*a-3,1,cream)
+   if(i<6)r(17-a,16+i,2*a-6,1,white)
+  }
+  break
+ case 'OLIVEOMELETTE':
+ case 'OMELETTE':
+  plate(23)
+  // Two folded edges with a little filling peeking through.
+  for(let i=-13;i<=13;i++){
+   const top=10+Math.round(i*i*.053-i*.18),fold=20-Math.round(i*.18)
+   const bottom=24-Math.round(i*i*.02+i*.18)
+   r(16+i,top,1,bottom-top+1,ink)
+   if(Math.abs(i)===13)continue
+   r(16+i,top+1,1,bottom-top-1,oak)
+   r(16+i,fold+2,1,Math.max(0,bottom-fold-2),gold)
+   r(16+i,top+1,1,fold-top,gold)
+   r(16+i,top+1,1,fold-top-2,sun)
+  }
+  r(11,13,5,1,white);r(8,15,3,1,cream)
+  r(10,22,3,1,red);r(20,20,3,1,red);r(14,21,5,1,cream)
+  for(const [x,y] of [[15,16],[18,13],[21,15],[9,22],[17,21],[24,20]])r(x,y,2,1,'#318249')
+  if(name==='OLIVEOMELETTE'){
+   ball(19,11,6,5,'#638033','#a5c046')
+   o(21,10,2,2,ink);r(21,9,2,2,red);r(15,9,2,1,white)
+  }
+  break
  case 'CAKE':
   plate(27)
   layer(19,13,pink,plum)

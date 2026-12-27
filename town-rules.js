@@ -5,7 +5,9 @@ export const prints={
  millerPrint:'miller',
  gardenerPrint:'gardener'
 }
+const dining={surface:true,dining:{owner:'chef',leftover:'I see you’ve picked the olive off.',line:'You’ve eaten the lot. I usually get most of it back.'}}
 export const fixtures={
+ kit:{relocation:{from:'station',after:'sea',to:'freight'}},
  model:{exhibit:'model'},cutaway:{exhibit:'cutaway',commentary:'cutaway'},posters:{exhibit:'posters'},
  groom:{gift:{
   room:'station',word:'ROSE',
@@ -31,12 +33,20 @@ export const fixtures={
   after:['…Did Nell remember to iron them?']
  }},
  points:{service:'lubricant',attendant:'tess'},
- board:{surface:true},bedside:{surface:true},
+ aubergines:{surface:true},onions:{surface:true},
+ chef:{counter:'board'},
+ board:{surface:true,recipe:{
+  owner:'chef',inputs:['EGG','ONION'],product:'OMELETTE',
+  line:'An onion omelette. Our first hot breakfast in two hundred years.'
+ }},
+ drinks:{surface:true},
+ bartender:{serve:{source:'drinks',stock:'WINEGLASS',line:'A complimentary glass of wine. Welcome to the Original Hotel Venice.'}},
+ bedside:{surface:true},
  regulator:{support:'spring',drive:'mainspring',stall:'recoil'},
  coatHook:{support:'outerwear'},
  back:{support:'photoPlate'},
- crank:{beacon:['rocks','ship']},shutter:{camera:true,input:'back'},setting:{surface:true},
- supper:{surface:true},
+ crank:{beacon:['rocks','ship']},shutter:{camera:true,input:'back'},setting:dining,
+ supper:dining,
  projector:{support:'transparency',initialSubject:'monochrome'},
  cab:{door:true},
  porter:{departure:true},

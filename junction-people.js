@@ -1,12 +1,12 @@
-// Costumes share the town faces and animation. Railway caps carry the same
-// brass wings, and the two hoteliers still wear matching rose pins.
+// Costumes share the town faces and animation. The two hoteliers
+// wear matching rose pins.
 const ink='#201b31',night='#182147',blue='#304777',steel='#5077a0',
  ice='#86bfda',silver='#c4d6db',white='#fffbec',oak='#793637',
  copper='#d87740',brass='#ed9b47',gold='#ffd276',red='#df453e',wine='#902f42'
 
-function uniform({r,puff,trim},color,light,width){
- puff(16-width/2,2,width,8,color)
- r(19-width/2,3,width-8,1,light)
+function uniform({r,puff,trim}){
+ puff(8,2,16,8,wine)
+ r(11,3,8,1,red)
  r(9,7,14,2,brass);r(10,7,12,1,gold)
  r(10,9,12,1,ink)
  r(12,5,8,1,gold);trim(14,4,4,4,gold,oak)
@@ -19,6 +19,29 @@ function rose({r,d},x,y){
 }
 
 export const junctionCostume={
+ bartender({r,puff,trim,wave}){
+  // Swept pompadour with a silver streak, dinner jacket and folded towel.
+  puff(5,2,21,7,ink);puff(10,1,16,6,ink)
+  r(11,2,12,1,steel);r(7,4,9,1,steel)
+  for(let i=0;i<5;i++)r(22-i,3+i,3,1,silver)
+  for(const x of [7,22])r(x,7,3,5,ink)
+  r(14,7,5,1,ink);r(15,8,2,1,ink)
+  for(const x of [10,18]){
+   r(x,19,4,8,ink);r(x,19,4,3,wine);r(x+1,19,2,2,red)
+  }
+  r(14,20,4,2,ink);r(15,20,2,1,gold)
+  r(11,24,10,3,ink);r(15,24,2,1,gold)
+  trim(22,21-wave,7,9,white);r(23,27-wave,5,1,brass)
+  r(24,22-wave,1,5,silver)
+ },
+ grower({r,puff,trim}){
+  puff(7,1,18,8,brass);r(9,2,13,2,gold)
+  r(7,6,18,2,wine);trim(1,8,30,3,gold)
+  puff(21,4,6,5,white);r(23,5,2,2,copper)
+  for(const x of [10,20])r(x,18,2,7,oak)
+  r(10,21,12,7,oak);r(11,21,10,1,copper)
+  r(13,23,6,3,brass);r(13,23,6,1,gold)
+ },
  chef({puff,r,oval}){
   puff(7,1,18,8,silver)
   for(const x of [6,12,18])puff(x,x===12?0:1,8,7,white)
@@ -52,18 +75,9 @@ export const junctionCostume={
   trim(1,20-wave,6,5,gold)
  },
 
- master(p){
-  const {r}=p
-  uniform(p,blue,steel,24)
-  for(const x of [5,22]){r(x,18,5,2,brass);r(x,18,4,1,gold)}
-  for(const x of [9,17]){
-   r(x,15,6,2,silver);r(x+1,15,4,1,white)
-   r(x===9?8:22,14,2,2,white)
-  }
- },
  porter(p){
   const {r,trim,wave}=p
-  uniform(p,wine,red,16)
+  uniform(p)
   for(let i=0;i<8;i++)r(9+i,18+i,3,1,oak)
   trim(14,22,9,6,copper);r(15,24,7,1,oak);r(18,24,2,2,gold)
   // Two jaws of the punch ride with the hand.
@@ -88,13 +102,19 @@ export const junctionCostume={
   for(const x of [11,14,17,20])r(x,21,1,5,white)
   rose(p,19,19)
  },
- kit({r,puff,trim,d}){
+ kit({r,puff,trim,d,costume,skin}){
   puff(6,5,18,7,wine);r(8,6,13,3,red);r(7,8,16,2,oak)
   trim(4,8,11,3,red)
   for(const x of [11,19]){d(x,14,oak);d(x+1,15,oak)}
   r(17,16,7,1,ink);r(22,17,5,1,ink)
   trim(24,12,5,6,oak);r(23,12,7,2,ink);r(24,13,5,1,copper)
   r(10,19,12,2,red);r(11,21,3,4,wine)
+  if(costume?.ticket){
+   puff(5,16,8,7,'#137064');r(7,17,4,1,'#50c599')
+   trim(-6,10,13,7,white)
+   r(-4,11,1,5,ink);r(-2,12,7,1,ink);r(-2,14,4,1,ink)
+   trim(3,14,5,5,skin[1]);r(4,15,2,2,skin[2])
+  }
  },
  projectionist({r,trim,puff}){
   puff(5,3,22,7,wine);r(7,4,18,3,red);r(6,8,20,1,gold)

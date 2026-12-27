@@ -22,6 +22,7 @@ const milestones={
  boulevard:s=>s.room==='boulevard',
  museum:s=>s.room==='museum',
  station:s=>s.room==='station',
+ allotment:s=>s.room==='allotment',
  spring:s=>s.room==='station'&&!!s.world.held('SPRING')&&!!s.world.held('CLOCK'),
  freight:s=>s.room==='freight',
  colour:s=>s.room==='works'&&running(s)&&!!s.world.held('DYE'),
@@ -44,14 +45,14 @@ export function checkpointRoute(name){
  if(name==='bar'||name==='hotel')route.push(['go','S'],['go',name==='bar'?'W':'E'])
  else if(name==='cloak')route.push(['go','S'],['go','W'],...cloakRoute())
  else if(name==='museum'||name==='boulevard')route.push(['go','S'],['go','S'])
- else route.push(['go','E'])
- if(name==='cinema')route.push(['go','E'])
- else if(name==='diner')route.push(['tap','cab'])
- else route.push(['tap','cab'],['tap','board'],['split','SPRING ONION'],
-  ['use','ONION','board'],['go','W'],['go','W'],['tap','master'],
+ else if(name==='cinema')route.push(['go','E'],['go','E'])
+ else if(name==='diner')route.push(['go','E'],['tap','cab'])
+ else if(name==='works')route.push(['go','E'])
+ else route.push(['go','W'],['tap','onions'],['split','SPRING ONION'],
+  ['use','ONION','onions'],['go','E'],['tap','kit'],
   ['go','S'],['go','S'],['tap','portrait'],['go','N'],['go','W'],...cloakRoute(),['use','CLOAK','gramophone'],['go','E'],['go','N'],['pair','CLOCK','SPRING'],
   ['use','CLOCK SPRING','regulator'],...(colour?[['tap','groom']]:[]),['go','S'],['go','W'],
-  ['tap','barTop'],...(photograph?[['tap','cocktail']]:[]),['go','E'],['go','E'],
+  ['tap','barTop'],['go','E'],['go','E'],...(photograph?[['tap','drinks']]:[]),
   ['use','PRESS','bedside'],...(colour?[['use','ROSE','bedside']]:[]),['use','OLIVE','bedside'],['split','OLIVE OIL'],['go','W'],['go','N'],['go','E'],['go','S'],['use','OIL','points'],['tap','points'],
   ['go','N'],
   ...(photograph?[

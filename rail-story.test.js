@@ -28,7 +28,7 @@ function ready(){
 
 test('the crew want to get home regardless of which witnesses they meet',()=>{
  const s=start()
- for(const id of ['master','tess','portrait','groom','mate','kit','nellPhoto','nedPhoto']){
+ for(const id of ['tess','portrait','groom','mate','kit','nellPhoto','nedPhoto']){
   speak(s,id)
   assert.equal(railwayGoal(s),'Get out of this place, wherever it is. Get back to Pip.')
  }
@@ -47,15 +47,15 @@ test('trip reactions yield to earlier conversations, new testimony and the next 
  const s=ready()
  assert.equal(depart(s).route,'loop')
  assert.doesNotMatch(railwayGoal(s),/Silver Junction/)
- assert.match(speak(s,'master'),/give refunds/)
+ assert.match(speak(s,'kit'),/Mum/)
  speak(s,'portrait')
- assert.match(speak(s,'master'),/still eight/)
- assert.doesNotMatch(speak(s,'master'),/give refunds|still eight/)
+ assert.match(speak(s,'kit'),/still eight/)
+ assert.doesNotMatch(speak(s,'kit'),/Mum’s station this time|still eight/)
  loadSlide(s)
  assert.equal(depart(s).route,'sea')
  assert.equal(depart(s).route,'home')
- assert.match(speak(s,'tess'),/bet the conductor.*coast/)
- for(let i=0;i<3;i++)assert.doesNotMatch(speak(s,'tess'),/owe the conductor|heard you come straight back/)
+ assert.match(speak(s,'tess'),/bet my brother.*coast/)
+ for(let i=0;i<3;i++)assert.doesNotMatch(speak(s,'tess'),/bet my brother|heard you come straight back/)
  assert.ok(s.world.apply([[s.world.at(square('cinema',s.sites.cinema.projector)),null]]))
  assert.equal(depart(s).route,'loop')
  assert.match(speak(s,'tess'),/heard you come straight back/)
@@ -98,32 +98,32 @@ test('the crew still want to go home after returning from the coast',()=>{
 
 test('the reason for neglect is distinct from the current mechanical blockers',()=>{
  const s=start()
- assert.match(speak(s,'master'),/203 years.*still eight/)
- assert.match(speak(s,'master'),/train.*back.*clock broke/)
+ assert.match(speak(s,'kit'),/203 years.*still eight/)
  assert.match(speak(s,'tess'),/back.*rust.*oil/)
+ assert.match(speak(s,'tess'),/brother.*Kit.*signal post/)
  assert.match(speak(s,'porter'),/station clock.*switch/)
 })
 
-test('the stationmaster reports observations without announcing the mystery or a green signal too early',()=>{
+test('Kit reports observations without announcing the mystery or a green signal too early',()=>{
  const s=start()
- for(const id of ['master','portrait','master']){
+ for(const id of ['kit','portrait','kit']){
   assert.doesNotMatch(speak(s,id),/trapped|inside the photograph|border of the photograph/i)
  }
  assert.ok(s.world.apply([['CLOCK SPRING',square('station',s.sites.station.regulator)]]))
- assert.doesNotMatch(speak(s,'master'),/green/)
+ assert.doesNotMatch(speak(s,'kit'),/green/)
 })
 
 test('only the museum witness reacts to examining the portrait across town',()=>{
  const visited=start(),unvisited=start()
  speak(visited,'portrait')
- for(let i=0;i<3;i++)assert.equal(speak(visited,'master'),speak(unvisited,'master'))
+ for(let i=0;i<3;i++)assert.equal(speak(visited,'kit'),speak(unvisited,'kit'))
  assert.match(speak(visited,'graves'),/frame/)
  assert.match(speak(unvisited,'graves'),/Undertaker/)
 })
 
 test('repairing the train preserves introductions and does not imply departure or boarding',()=>{
  const s=ready(),initial=start()
- for(const id of ['mike','kit','master','mate','groom','nell','ned']){
+ for(const id of ['mike','kit','mate','groom','nell','ned']){
   assert.equal(speak(s,id),speak(initial,id))
   assert.doesNotMatch(speak(s,id),/whistle|getting on|that pear|that broom|who she married/i)
  }
@@ -137,31 +137,34 @@ test('the wedding party remember the flash, not the substitutions that followed 
  }
 })
 
-test('the stationmaster does not place Kit’s mother at the coast',()=>{
+test('Kit distinguishes the pier from the last stop and remembers the first trip',()=>{
  const s=ready()
  loadSlide(s)
  depart(s)
  depart(s)
- assert.match(speak(s,'master'),/stayed on the train.*mum’s station/)
- assert.match(speak(s,'kit')+' '+speak(s,'kit'),/Mum.*other end/)
+ assert.match(speak(s,'kit'),/looking for Mum’s station.*Aunt Tess/)
  assert.equal(depart(s).family,false)
  depart(s)
- assert.doesNotMatch(speak(s,'master'),/stayed on the train/)
- assert.doesNotMatch(speak(s,'kit'),/found was a lighthouse/)
+ assert.match(speak(s,'kit'),/Aunt Tess/)
+ const addr=square('cinema',s.sites.cinema.projector)
+ assert.ok(s.world.apply([[s.world.at(addr),null]]))
+ assert.equal(depart(s).route,'loop')
+ assert.match(speak(s,'kit'),/Aunt Tess/)
 })
 
-test('the stationmaster remembers the sitting without identifying the photographer',()=>{
+test('Kit remembers the sitting without identifying the photographer',()=>{
  const s=start()
- const memory=speak(s,'master')
- assert.match(memory,/our picture.*noon/)
+ const memory=speak(s,'kit')
+ assert.match(memory,/dad’s the conductor.*our picture.*203 years.*Mum.*last station/)
  assert.doesNotMatch(memory,/the photographer|wedding/i)
- assert.match(speak(s,'portrait'),/teacher painted/)
+ assert.match(speak(s,'portrait'),/conductor’s son Kit.*teacher painted/)
+ assert.match(speak(s,'kit'),/nine.*two hundred and eleven/)
 })
 
 test('first encounters acknowledge the visitors without hiding the local story or repeating',()=>{
  for(const [id,remark,story] of [
-  ['master',/cap/,/still eight/],['porter',/signal flags/,/station clock.*switch/],
-  ['kit',/born in colour/,/two hundred and eleven/],
+  ['porter',/signal flags/,/station clock.*switch/],
+  ['kit',/born in colour/,/still eight/],
   ['nell',/in colour/,/honeymoon/],['ned',/In colour/,/Original Hotel Venice/],
   ['tess',/rub off/,/oil/],
   ['graves',/ears/,/Undertaker/],['projectionist',/all the way round/,/Lighthouse Pier/]
@@ -200,6 +203,7 @@ test('repairing the switch first keeps the history without a stale request for o
   s.bindings.get(square('freight',s.sites.freight.points)).engaged=engaged
   const lines=Array.from({length:4},()=>speak(s,'tess')).join(' ')
   assert.match(lines,/Six times.*straight back/)
+  if(engaged)assert.match(lines,/brother’s the conductor.*Kit/)
   assert.doesNotMatch(lines,/needs a little oil/)
  }
 })

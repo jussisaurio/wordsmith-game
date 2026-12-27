@@ -1,3 +1,6 @@
+import {drawPants} from './pants-art.js'
+import {pantsStyles} from './junction-pants.js'
+import {curiosity} from './curiosity-art.js'
 import {thumbnail} from './slide-art.js'
 const ink='#0b102b',night='#182147',blue='#304777',steel='#5077a0',
  ice='#86bfda',silver='#bdf7ff',white='#f3ffff',wine='#512335',rust='#a34d30',
@@ -84,6 +87,41 @@ export function railing(c,x,y,open){
 }
 
 export function token(c,word,t=0,motion,subject){
+ if(['EGG YOLK','YOLK','JUICE','ONION JUICE','JUICE GLASS'].includes(word)){
+  const {oval,r,box}=brush(c,0,0)
+  if(word.endsWith('YOLK')){
+   if(word==='EGG YOLK'){
+    oval(16,18,14,12,ink);oval(16,18,13,11,silver);oval(15,17,12,10,white)
+    for(let i=0;i<5;i++)r(5+i*5,12+(i%2)*2,3,3,ink)
+   }
+   oval(16,17,10,9,ink);oval(16,17,9,8,rust);oval(16,15,8,6,amber)
+   oval(14,14,6,5,gold);r(10,12,4,2,white);r(14,10,2,2,cream)
+   if(word==='EGG YOLK')for(let i=0;i<7;i++){
+    const y=19+(i%2)*3
+    r(6+i*3,y,3,5,ink);r(6+i*3,y+1,3,4,white)
+   }
+  }else if(word==='JUICE GLASS'){
+   for(let y=8;y<30;y++){
+    const w=10-Math.floor((y-8)/7)
+    r(16-w,y,2*w,1,ink);r(17-w,y,2*w-2,1,y<13?ice:y<26?amber:silver)
+   }
+   r(8,9,16,2,white);r(11,14,2,9,cream)
+   for(let y=3;y<19;y++)r(23-Math.floor(y/3),y,2,1,wine)
+   for(let i=0;i<5;i++)r(23-i,2+i,2*i+1,1,rust)
+  }else{
+   box(11,2,10,10,cream,ice);box(10,1,12,5,gold,rust)
+   box(5,9,22,22,silver,ice);r(7,13,18,15,amber);r(7,13,18,2,gold)
+   r(8,11,2,15,white);r(22,16,2,11,rust)
+   if(word==='ONION JUICE'){
+    oval(16,21,6,6,wine);oval(16,21,5,5,white)
+    oval(16,21,3,4,rust);oval(16,21,2,3,cream);r(15,13,2,5,blue)
+   }
+  }
+  c.restore()
+  return true
+ }
+ if(pantsStyles[word]){drawPants(c,pantsStyles[word],t);return true}
+ if(curiosity(c,word,t,brush))return true
  if(word==='CLOCK'){
   const {oval,r}=brush(c,16,16)
   for(const [w,color] of [[15,ink],[14,gold],[13,rust],[12,cream]])oval(0,0,w,w,color)
@@ -126,7 +164,7 @@ export function token(c,word,t=0,motion,subject){
   for(let i=0;i<4;i++)r(-i,18+i*2,1+2*i,2,'#bb1633')
   oval(0,23,2,2,'#e42c41');r(-1,22,1,2,white)
   c.restore()
- }else if(word==='SPRING ONION'||word==='ONION'){
+ }else if(word==='SPRING ONION'||word==='ONION'||word==='GLASS ONION'){
   const {oval,r}=brush(c,0,0)
   if(word==='SPRING ONION'){
    for(const slope of [.27,.63,1.08]){
@@ -140,17 +178,25 @@ export function token(c,word,t=0,motion,subject){
    r(2,27,5,1,amber);r(5,27,1,4,amber)
    oval(8,24,5,5,ink);oval(8,24,4,4,ice);oval(8,23,3,4,white)
   }else{
-   r(12,28,8,2,amber);r(16,28,1,3,gold)
+   const glass=word==='GLASS ONION'
+   const [body,shadow,light,shine]=glass?[steel,blue,ice,white]:['#ba5371',wine,'#ff9b9e',cream]
+   r(12,28,8,2,glass?ice:amber);r(16,28,1,3,glass?silver:gold)
    oval(16,18,12,10,ink)
    for(let i=0;i<10;i++){
     r(13-i,2+i,6+i*2,4,ink)
-    r(14-i,2+i,4+i*2,3,'#ba5371')
+    r(14-i,2+i,4+i*2,3,body)
    }
-   oval(16,18,11,9,wine);oval(15,17,10,9,'#ba5371')
+   oval(16,18,11,9,shadow);oval(15,17,10,9,body)
    for(const d of [-1,1])for(let i=0;i<20;i++){
-    r(15+d*6*Math.sin(i*.165),7+i,2,1,d<0?'#ff9b9e':wine)
+    r(15+d*6*Math.sin(i*.165),7+i,2,1,d<0?light:shadow)
    }
-   r(7,14,2,4,cream);r(9,12,2,2,cream)
+   r(7,14,2,4,shine);r(9,12,2,2,shine)
+   if(glass){
+    for(let i=0;i<8;i++)r(9+i,22-i,3,1,ice)
+    r(12,5,2,4,silver);r(14,3,3,2,white)
+    r(21,23,4,1,silver);r(24,18,2,5,ice)
+    r(20,9,9,1,white);r(24,5,1,9,white);r(23,8,3,3,white)
+   }
   }
   c.restore()
  }else if(word==='SPRING'){
@@ -174,7 +220,7 @@ export function token(c,word,t=0,motion,subject){
   }
   r(-7,-15,6,3,gold);r(-7,-15,6,1,cream)
   c.restore()
- }else if(word==='NOTE'){
+ }else if(word==='NOTE'||word==='WINE NOTE'){
   const {r,oval}=brush(c,0,0)
   // Folded corner, inked signature and red wax seal.
   for(let y=2;y<30;y++){
@@ -186,6 +232,11 @@ export function token(c,word,t=0,motion,subject){
   r(9,8,7,2,blue)
   for(const [y,w] of [[13,14],[16,12],[19,8]])r(9,y,w,1,blue)
   for(let x=0;x<10;x++)r(9+x,24-2*Math.sin(x*1.6),1,2,blue)
+  if(word==='WINE NOTE'){
+   oval(20,12,6,6,rust);oval(20,12,5,5,cream)
+   r(17,12,6,1,wine);r(17,10,6,3,wine);r(19,13,2,3,wine);r(17,15,6,1,wine)
+   r(7,18,4,3,wine);r(12,21,2,2,rust)
+  }
   oval(23,25,5,5,wine);oval(23,24,4,4,'#c73650')
   r(21,22,3,1,'#ff9b9e')
   c.restore()
@@ -260,7 +311,7 @@ export function token(c,word,t=0,motion,subject){
    box(4,25,19,4,gold,rust)
   }
   c.restore()
- }else if(word==='PRESS'||word==='WINEPRESS'){
+ }else if(word==='PRESS'||word==='WINEPRESS'||word==='OIL PRESS'){
   const {r,box,oval}=brush(c,0,0)
   for(const x of [3,24]){
    box(x,7,5,24,gold,rust);r(x+1,9,1,16,amber)
@@ -276,12 +327,17 @@ export function token(c,word,t=0,motion,subject){
   for(const x of [16-arm,16+arm]){oval(x,3+down,2,2,ink);oval(x,3+down,1,1,gold)}
   box(1,7,30,6,gold,rust);r(3,9,26,1,amber)
   for(const x of [5,26])r(x,9,2,2,cream)
-  if(working&&age<.46){
+  if(working&&!motion.operation&&age<.46){
    const h=Math.max(1,3-Math.floor(down/2))
    oval(16,24-h,5+Math.floor(down/2),h,ink)
    oval(16,24-h,4+Math.floor(down/2),h-1,'#adbd37')
   }
   box(8,16+down,16,4,silver,blue)
+  if(!working&&word==='OIL PRESS'){
+   for(let y=0;y<6;y++)r(16-Math.floor(y/2),17+y,1+2*Math.floor(y/2),1,ink)
+   oval(16,23,4,3,ink);oval(16,23,3,2,gold);r(14,22,1,2,white)
+   r(5,9,2,18,silver);r(25,9,2,18,silver)
+  }
   if(!working&&word==='WINEPRESS'){
    for(const x of [10,15,20]){
     oval(x,20,3,3,ink);oval(x,20,2,2,'#9b4dbb');r(x-1,19,1,1,'#ffd7fd')
@@ -291,7 +347,7 @@ export function token(c,word,t=0,motion,subject){
   }
   box(1,25,30,4,silver,steel)
   r(1,23,2,3,ink);r(29,23,2,3,ink)
-  if(working&&age>.3){
+  if(working&&age>.3&&!motion.operation?.pieces&&!motion.operation?.bounce){
    const pool=Math.round(12*Math.min(1,(age-.3)/.27,(1.15-age)/.18))
    oval(16,25,pool,2,ink);r(16-pool,24,2*pool,1,gold)
    for(const side of [-1,1]){
@@ -355,13 +411,19 @@ export function token(c,word,t=0,motion,subject){
    r(6,4,1,22,silver);r(6,26,19,1,ice)
   }
   c.restore()
- }else if(word==='WINE'){
+ }else if(word==='WINE'||word==='ONION WINE'){
   const {box,r,oval}=brush(c,16,0)
   box(-3,1,7,13,gold,wine);box(-4,2,9,4,cream,amber)
   oval(0,16,7,7,ink);r(-7,16,15,15,ink)
   oval(0,16,6,6,wine);r(-6,16,13,14,wine)
   r(-4,13,2,15,'#bf4058');r(-4,13,1,4,cream)
   r(-6,18,13,8,gold);r(-5,19,10,6,cream);oval(0,22,3,2,wine)
+  if(word==='ONION WINE'){
+   oval(0,22,5,5,ink);oval(0,22,4,4,'#bc5274')
+   r(-1,17,2,7,white);r(-3,20,1,4,cream)
+   for(let i=0;i<6;i++)r(5+i,8-i,3,2,'#90cb57')
+   r(4,1,2,8,'#518330')
+  }
   c.restore()
  }else if(word==='WINEGLASS'||word==='GLASS'){
   const {r,oval}=brush(c,16,0)

@@ -4,6 +4,7 @@ export const at=(x,y)=>x+15*y,xy=n=>[n%15,Math.floor(n/15)]
 export const center=n=>xy(n).map(v=>v*32+16)
 const spot=(x,y,options={})=>({n:at(x,y),...options})
 const actor=(x,y,offset)=>spot(x,y,{actor:true,offset,boxes:[[-20,-28,20,15]]})
+const seat=(x,y)=>({...actor(x,y),seat:true})
 const surface=(x,y,options)=>spot(x,y,{surface:true,...options})
 // Tile rectangles include both corners. Pixel boxes are offsets from the
 // drawing anchor and exclude the right and bottom edges.
@@ -71,7 +72,7 @@ const layouts={
  },
  boulevard:{
   ground:[[1,3,13,8],[7,2]],
-  sites:{kit:actor(10,6)}
+  sites:{}
  },
  venice:{
   ground:[[1,4,13,8]],walls:[[4,4,4,5]],
@@ -84,7 +85,9 @@ const layouts={
  },
  veniceEast:{
   ground:[[1,4,13,8]],
-  sites:{coatHook:spot(1,3,{offset:[0,-38],boxes:[[-18,-35,19,51]]}),nedPhoto:spot(9,3,{offset:[48,-66],boxes:[[-52,-32,52,34]]}),ned:{...actor(10,4),integrated:true},bedside:surface(5,3,{offset:[0,-8]})}
+  sites:{bartender:{...actor(4,6,[0,-14]),footprint:[4,5,4,6],boxes:[[-16,-25,16,10]]},
+   drinks:surface(4,7,{raise:19,boxes:[[-19,-35,20,16]]}),
+   coatHook:spot(1,3,{offset:[0,-38],boxes:[[-18,-35,19,51]]}),nedPhoto:spot(9,3,{offset:[48,-66],boxes:[[-52,-32,52,34]]}),ned:{...actor(10,4),integrated:true},bedside:surface(5,3,{offset:[0,-8]})}
  },
  museum:{
   ground:[[1,4,13,8],[7,2,7,3]],
@@ -94,12 +97,21 @@ const layouts={
    posters:spot(11,3,{offset:[-3,-48],boxes:[[-80,-50,81,56]]}),
    graves:actor(9,5),portrait:spot(4,3,{offset:[-20,-42],boxes:[[-84,-62,84,54]]})}
  },
+ allotment:{
+  ground:[[1,4,13,8]],
+  sites:{
+   grower:actor(7,4),
+   pumpkin:spot(10,3,{boxes:[[-29,-56,30,13]]}),
+   tomato:spot(4,3,{boxes:[[-29,-24,30,13]]}),
+   aubergines:surface(3,6,{raise:7}),onions:surface(11,6,{raise:7})
+  }
+ },
  freight:{
   ground:[[1,4,13,8],[7,2,7,3]],
   sites:{
    points:spot(3,3,{offset:[0,-12],boxes:[[-22,-24,23,24]]}),
    crate:surface(11,3,{offset:[0,-8]}),
-   tess:actor(4,6)
+   tess:actor(4,6),kit:seat(5,6)
   }
  },
  rocks:{
@@ -137,9 +149,8 @@ const layouts={
  station:{
   ground:[[1,4,13,8]],
   walls:[[2,8,3,8]],
-  furniture:{plantStand:surface(4,8,{raise:7})},
   sites:{
-   master:actor(3,4),groom:actor(5,4),mate:actor(9,4),
+   kit:seat(3,4),groom:actor(5,4),mate:actor(9,4),
    regulator:spot(11,4,{offset:[0,-45],boxes:[[-34,-93,35,43]],integrated:true}),
   }
  }

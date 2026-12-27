@@ -95,7 +95,7 @@ test('a shared password resumes mid-exchange and a typo leaves the pack alone',t
   {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
  const first=run('sender','--state=bar','click 160 186')
  assert.match(first,/Nell — Leave that press alone/)
- assert.match(run('sender','done','click 480 288','skip','E','N','click 288 544','S','W','PLANTS','click 672 180','E','E','PANTS','click 672 288','skip'),/PANTS → NOTE/)
+ assert.match(run('sender','done','click 480 288','skip','E','N','W','click 224 416','right EGGPLANTS','EGG','click 224 416','E','S','W','PLANTS','click 672 180','E','E','PANTS','click 672 288','skip'),/PANTS → NOTE/)
  assert.match(run('sender','W','W','NOTE','click 160 186','skip'),/NOTE → TROUSER PRESS/)
  const code=run('sender','right TROUSER PRESS','password').match(/Your password (W2\.[\w-]+)/)[1]
  assert.match(run('recipient','password','load https://example.org/#password='+code),/Pack: TROUSER \| PRESS/)
@@ -112,4 +112,14 @@ test('skip on the first visible page still lets Ned explain his trade on the nex
  const result=execFileSync(process.execPath,['playtest.js','ned','--state=hotel','click 672 288','skip','click 672 288'],
   {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
  assert.match(result,/Ned — .*trousers.*pants/)
+})
+
+test('one sustained direction crosses one threshold, even with keyboard repeat',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'town-keys-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const run=(...actions)=>execFileSync(process.execPath,['playtest.js','cab',...actions],
+  {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
+ assert.match(run('--state=diner','holdkey ArrowLeft'),/Engine Shed \|/)
+ assert.match(run('holdkey ArrowLeft'),/Silver Junction \|/)
+ assert.match(run('holdkey a'),/Station Allotment \|/)
 })

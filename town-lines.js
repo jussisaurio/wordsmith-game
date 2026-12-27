@@ -1,9 +1,20 @@
+import {pantsAsides} from './junction-pants.js'
 import {conversation} from './town-conversations.js'
 // The same lines can play in response to a new word or to its physical form.
 const asides = {
   CLOCK: 'I held it to my ear. For a moment I could hear time passing.',
   CLOAK: 'I did a little turn. It billowed beautifully.',
-  PLANTS: 'They’re all leaning towards the same lamp.',
+  EGGPLANTS: 'Aubergines, if you’re travelling first class.',
+  'EGG YOLK': 'Sunny side out.',
+  YOLK: 'I’m trying to keep it in one piece.',
+  'ONION JUICE': 'Freshly squeezed. I cried the whole time.',
+  GOOSE: 'I’m keeping it for the eggs. It’s keeping me for the bread.',
+  'GOOSE EGG': 'Worth absolutely nothing.',
+  JUICE: 'I’m afraid to ask what kind.',
+  'JUICE GLASS': 'It came with a tiny umbrella. I ate that first.',
+  EGG: 'I owe a chicken an apology.',
+  OMELETTE: 'Breakfast. At last.',
+  PLANTS: 'I hope these don’t mind travelling.',
   PANTS: 'The pockets go all the way down to the knees.',
   NOTE: '“Nell opened the Hotel Venice first. Signed, Ned.”',
   'SPRING ONION': 'I can smell it through my pocket.',
@@ -12,6 +23,18 @@ const asides = {
   'CLOCK SPRING': 'There’s a whole day wound up in there.',
   WINEGLASS: 'I’m holding it by the stem so people think I know about wine.',
   PLATE: 'It says “Property of the Dining Car”. I’ll eat quickly.',
+  ...pantsAsides,
+  'GLASS CLOCK': 'I can see exactly why it’s late.',
+  'GLASS EGG': 'I wouldn’t recommend scrambling this.',
+  'WINE NOTE': 'Hints of oak, blackberry and financial irresponsibility.',
+  'ONION WINE': 'Everyone cries at the tasting.',
+  'OLIVE OMELETTE': 'One olive. That’s an extra three shillings.',
+  'OIL PRESS': 'Where were you when I needed oil?',
+  SWINE: 'I preferred him by the glass.',
+  EYE: 'I winked. It winked back.',
+  'GLASS EYE': 'I put it in my pocket. It’s looking at my change.',
+  EYEGLASS: 'Suddenly I have very strong opinions about the opera.',
+  'GLASS ONION': 'It came wrapped in a cease-and-desist letter.',
   'GLASS PLATE': 'I can see exactly where I put my thumb.',
   SLIDE: 'Pip used to take pictures over mine. I lost a whole summer to her cat.',
   ROSE: 'I brushed against one petal. Now my thumb’s bright red.',
@@ -130,7 +153,7 @@ export function joke(word) {
 }
 
 export const titles = {
-  officiant:'Officiant',chef:'Chef',tess:'Tess · Switch operator',mike:'Mike',master:'Stationmaster',porter:'Conductor',kit:'Kit',
+  bartender:'Bartender',grower:'Iris · Gardener',pumpkin:'Prize pumpkin',tomato:'Tomato',officiant:'Officiant',chef:'Chef',tess:'Tess · Switch operator',mike:'Mike',porter:'Conductor',kit:'Kit',
   gull:'Gull',projectionist:'Projectionist',graves:'Mr Graves',nellPhoto:'Wedding photograph',nedPhoto:'Wedding photograph',nell:'Nell',ned:'Ned',portrait:'Class portrait',
   baker: 'Baker', keeper: 'Innkeeper', miller: 'Miller',
   photographer:'Photographer', gardener: 'Gardener', skipper: 'Skipper', pip: 'Pip', groom: 'Groom', mate: 'First mate'

@@ -1,3 +1,4 @@
+import {fittings} from './junction-pants.js'
 import {cameraState,projection,untintedViews} from './railway-photo.js'
 import {railwaySources,at} from './town-map.js'
 import {driveState} from './town-process.js'
@@ -79,8 +80,22 @@ export function railwayGoal(s){
 const declineOil=['Keep it. That oil’s far too good for two-hundred-year-old bread.']
 const admirePress=['Now that’s a lovely press. Mine used to put more oil on the ceiling than in the bottle.']
 export const passengers={
+ grower:{
+  first:['I’ve been waiting 203 years for that tomato to ripen.','Should be ripe by Thursday.'],
+  again:['I’ve won the pumpkin competition 203 times. I’m also the judge.']
+ },
+ pumpkin:{
+  voice:'grower',
+  first:['First prize for the biggest pumpkin. 203 years running.','Same pumpkin.']
+ },
+ tomato:{
+  voice:'grower',
+  first:['Second prize in the pumpkin competition.','We only had one pumpkin.']
+ },
  chef:{
   shown:{
+   EGG:['A fresh egg! I haven’t seen a chicken in 203 years.'],
+   OMELETTE:['You want me to cut it up for you, too?'],
    OIL:declineOil,'OLIVE OIL':declineOil,PRESS:admirePress,WINEPRESS:admirePress,
    'TROUSER PRESS':['I press olives. My trousers can stay wrinkled.']
   },
@@ -120,16 +135,6 @@ export const passengers={
   first:['Did the skipper get everyone home?','I was standing next to the groom when the flash went off.'],
   ready:['Do they let you put your head out of the window on a train?']
  },
- master:{
-  greeting:'Good God. Even the hair under your cap is in colour!',
-  loop:['Silver Junction again. I used to give refunds for that.'],
-  evidenceWhen:s=>s.visitedStops?.has('sea'),
-  evidence:['Kit and I stayed on the train at the pier. We’ll wait here for a train to his mum’s station.'],
-  diverted:['I can hear the clock ticking from here.','We gave up running trains years before the clock broke.'],
-  first:['Someone took our picture on the station platform just before noon.','That was 203 years ago. My son Kit was eight.','He’s still eight.'],
-  again:['Every train we sent out came right back to this platform.','By the time the clock broke, we’d stopped selling tickets.'],
-  ready:['I’ve carried these tickets for 203 years. One adult, one child.','My son Kit keeps asking for an adult ticket.','I’d give anything to charge him full price.']
- },
  tess:{
   shown:{
    OIL:['My dad used to come home smelling of that oil.'],
@@ -142,9 +147,9 @@ export const passengers={
   rusty:'A drop of oil would do it. Then what? A seventh trip round the block?',
   again:['My brother used to measure his son Kit against the signal post. Same mark every year.','Once I caught Kit standing on my spanner.'],
   freed:['That pivot hasn’t been this clean in years.'],
-  sea:['I bet the conductor a drink the train would never reach the coast.','Best pint I ever lost.'],
+  sea:['I bet my brother a drink he’d never get that train to the coast.','Best pint I ever lost.'],
   aligned:['You’re on the main line now. Good luck.'],
-  ready:['My brother’s the stationmaster. He’s been packed for 203 years.']
+  ready:['My brother’s the conductor. His boy Kit’s been waiting 203 years to see his mum.']
  },
  porter:{
   greeting:'Is that RED? I’ve spent 203 years telling my signal flags apart by the holes!',
@@ -168,10 +173,10 @@ export const passengers={
  kit:{
   greeting:'Were you born in colour or does it come in when you get older?',
   loop:['I thought the train would get to Mum’s station this time.'],
-  evidenceWhen:s=>s.visitedStops?.has('sea'),
-  evidence:['Mum said she’d meet us at the other end of the line. All we found was a lighthouse.'],
-  first:['Dad says I can cross the tracks on my own when I’m nine.','I’m two hundred and eleven.'],
-  again:['Mum said she’d meet my train at the other end. That was 203 years ago.','I hope she brought a book.'],
+  settledWhen:s=>s.visitedStops?.has('sea'),
+  settled:['Dad’s still looking for Mum’s station. I’m staying here with Aunt Tess.'],
+  first:['My dad’s the conductor. Someone took our picture here 203 years ago.','I was eight. Dad says I’m still eight.','Mum said she’d meet us at the last station. I hope she brought a book.'],
+  again:['Dad says I can cross the tracks on my own when I’m nine.','I’m two hundred and eleven.'],
   ready:['Mum hasn’t seen me in 203 years. Do you think she’ll recognise me?','I could do the wave I do. She knows that.'],
   shown:{
    ROSE:['Can I see the other side?','Oh! It’s red on the back too!'],
@@ -200,7 +205,11 @@ export const passengers={
   ready:['My ex-husband Ned and I never made it to Venice. I use our honeymoon tickets as bookmarks.'],
   shown:{ONION:['I was chopping onions when my husband asked for a divorce. He thought I was heartbroken.']}
  },
+ bartender:{
+  first:['I work both hotels. I have to change my tie halfway across the street.']
+ },
  ned:{
+  shown:fittings,
   greeting:'In colour! One moment. Let me straighten my collar.',
   loop:['My ex-wife Nell waved from her hotel when the train came back. I nearly fell out of the window.'],
   first:[
@@ -237,17 +246,18 @@ export const passengers={
   first:['Undertaker by trade. Nobody ages here. Nobody dies.','So I took the lids off the coffins and made all these lovely display cases.'],
   again:['I built the camera over there from the original plans. Even the screws are the right size.'],
   evidenceWhen:(s,voice)=>s.conversations.portrait?.voice===voice,
-  evidence:['I’ve replaced the frame on that school portrait four times in 203 years.','The stationmaster’s son Kit still fits into the coat he wore for it.'],
+  evidence:['I’ve replaced the frame on that school portrait four times in 203 years.','The conductor’s son Kit still fits into the coat he wore for it.'],
   ready:['I used to be the town undertaker. I’m in no hurry to get back to work.','I’d hate to bury any of my friends.']
  },
  portrait:{
   voice:'graves',
-  first:['The stationmaster’s son Kit is in the front row, on the right. His teacher painted the whole class.','She gave it to him the day before he was supposed to leave.']
+  first:['The conductor’s son Kit is in the front row, on the right. His teacher painted the whole class.','She gave it to him the day before he was supposed to leave.']
  }
 }
 // Trip reactions play once per ride. A new ride replaces any unheard
 // reaction, so a sailor never recounts two incompatible journeys.
 function nextTopic(s,script,last,voice){
+ if(script.settledWhen?.(s))return 'settled'
  if(script.away&&s.returnStop)return 'away'
  if(script.screening&&projection(s).reel!=='station'&&last.topic!=='screening')return 'screening'
  if(script.blockers){
@@ -264,7 +274,6 @@ function nextTopic(s,script,last,voice){
  if(script.freed&&lubricated(s)&&!switched(s)&&last.topic!=='freed')return 'freed'
  if(!s.trips){
   if(script.ready&&last.topic&&running(s)&&!last.ready)return 'ready'
-  if(script.diverted&&last.topic&&clockRunning(s)&&!switched(s))return 'diverted'
  }
  if(script.aligned&&switched(s)&&last.topic!=='aligned')return 'aligned'
  return script.again&&last.topic==='first'?'again':'first'

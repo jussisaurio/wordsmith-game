@@ -50,13 +50,17 @@ The groom remembers Pip saying “I do.” He wants to know where she is. The fi
 
 All three of you are in colour. Every other person on the platform, every brick of the station and every advertisement on the walls is in shades of grey.
 
-The stationmaster remembers somebody taking a picture on this platform just before noon. That was 203 years ago. He still carries two tickets in his pocket, one for himself and one for his son Kit. Kit’s mother said she’d be waiting at the other end.
+Kit remembers somebody taking a picture of him and his dad, the conductor, on the platform 203 years ago. He still has his child ticket. His mother said she’d be waiting at the last station.
 
 Kit was eight when the photograph was taken. His father used to measure him against the signal post. Same mark every year.
 
 > Dad says I can cross the tracks on my own when I’m nine. I’m two hundred and eleven.
 
 ### While they waited
+
+West of the station, Iris still judges the annual pumpkin competition. The same pumpkin has won 203 years running. A tomato came second. The plants, like the passengers, have stayed the age they were at the exposure. The gardener still expects the tomato to ripen by Thursday.
+
+The allotment supplies the eggplants and spring onion. Between them there’s an egg and an onion for the buffet car. For the first time in two centuries the chef can serve a hot breakfast.
 
 Nell and Ned were on their way to Venice for their honeymoon. They spent their wedding night on a station bench. By the time they divorced, Nell had opened the Hotel Venice. Ned got the name in the settlement. Nell kept using it. There are now two rival Hotels Venice. Ned demanded Nell take down her sign. She took his only trousers down from the washing line instead. Two hundred years later, he’s still wearing a cloak and waiting for his trousers back.
 
@@ -66,7 +70,7 @@ Mr Graves came to Silver Junction as an undertaker. Two centuries without a fune
 
 The freight yard rails run straight through a strip of white at each edge. Walk off one end and you step back into the same yard from the other side.
 
-The trains used to run perfectly. They’d leave the platform, go through the tunnel and pull straight back into the same station. The stationmaster used to stamp everyone back in. Eventually he started selling returns.
+The trains used to run perfectly. They’d leave the platform, go through the tunnel and pull straight back into the same station. The conductor used to stamp everyone back in. Eventually he started selling returns.
 
 In time the crew gave up. The locomotive stands abandoned, the station clock has stopped and the switch has rusted in place. The people here remember which happened first.
 
@@ -76,7 +80,7 @@ On the side of the excursion carriage is the poster you saw at the quay. You kno
 
 The railway put on a travelling lantern show. When the train entered the dark of the tunnel, passengers watched hand-tinted views of the coast go by on a screen. The glass scenery is still aboard. There’s the sweep of the headland, the pier and the lighthouse. Every last bit of it is grey.
 
-Getting the train running again is a considerable undertaking. It earns you a working train. Take it out with the old grey show playing and you get the same journey the stationmaster remembers. Kit and his dad are on board. Kit recognises the platform before the train has even stopped.
+Getting the train running again is a considerable undertaking. It earns you a working train. Take it out with the old grey show playing and you get the same journey the conductor remembers. Kit and his dad are on board. Kit recognises the platform before the train has even stopped.
 
 But now, for the first time in 203 years, there’s colour in Silver Junction.
 
@@ -84,7 +88,7 @@ You find a way to put some of it into the railway’s view of the coast. The car
 
 ### The pier
 
-At the first new stop the stationmaster finally presents his tickets. Kit disputes the child fare. The pier isn’t where his mum agreed to meet him, so the two stay on board for the return trip. They wait in Silver Junction for a service to her station. They do not follow the wedding party onto the ship.
+Before the tunnel, Kit insists he’s old enough for an adult ticket. His dad finally gets to call a different stop. Kit wants to know if it’s where Mum is waiting. The train has to turn back. Kit stays with his aunt Tess in the freight yard while his dad keeps looking. The camera follows the wedding party onto the ship. The Express returns to Silver Junction offscreen.
 
 The first mate has seen a great many boats tie up at a pier. This is his first train.
 

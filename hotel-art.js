@@ -264,6 +264,23 @@ export function hotel(c,t=0,west=true){
   panel(284,114,40,10,wood,tan,oak)
   r(300,117,8,3,wood);r(301,117,6,2,gold)
   panel(276,98,56,15,ink,tan,wood)
+  // The bedroom is mirrored. The trolley stands at screen x144.
+  oval(336,252,19,3,'#20182c88')
+  for(const x of [324,348]){
+   oval(x,251,4,4,ink);oval(x,251,2,2,brass);r(x-1,250,2,2,gold)
+   panel(x-2,229,5,21,ink,brass);r(x-1,230,1,18,gold)
+  }
+  panel(320,243,33,6,ink,brass,wood)
+  for(const x of [319,353]){
+   panel(x-2,222,5,15,ink,brass)
+   oval(x,222,3,3,ink);oval(x,222,2,2,gold);r(x,221,2,1,ivory)
+  }
+  panel(317,226,39,11,ink,brass,oak)
+  r(320,228,33,5,tan);r(319,233,35,1,gold)
+  oval(336,230,13,3,wood);oval(336,230,12,2,gold);oval(336,230,10,1,ivory)
+  panel(322,235,29,9,ink,brass,dark)
+  for(const x of [325,329,342,346])r(x,237,2,4,trim)
+  heart(336,236,gold)
  }
  c.restore()
 }

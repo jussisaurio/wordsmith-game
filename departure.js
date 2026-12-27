@@ -32,14 +32,18 @@ export class Departure extends Sequence {
    {shot:'tower',duration:4,id:'mate',line:'That tower came down before I was born.'},
    {shot:'end',duration:Infinity,card:'End of the current playtest'}
   ]:[
+   ...family&&route==='sea'?[
+    {shot:'tickets',night:true,duration:2.4,id:'porter',presenting:true,line:'Let’s punch that child ticket, Kit.'},
+    {shot:'tickets',night:true,duration:3.4,id:'kit',line:'Adult, Dad. I’m two hundred and eleven.'},
+   ]:[],
    tunnel,
    {shot:'sea',duration:2.6,subject:tunnel.subject,family},
    {shot:route==='rocks'?'rocks':'pier',duration:2.1,pier,...firstLook},
    ...family&&route==='sea'?[
-    {shot:'tickets',duration:3,id:'porter',line:'One adult, one child?'},
-    {shot:'tickets',duration:2.7,id:'kit',line:'I’m two hundred and eleven.'},
-    {shot:'tickets',duration:2.2,id:'master',line:'He’s eight.'},
-    {shot:'tickets',duration:4,id:'kit',line:'We’re staying on. Mum’s meeting us at the last station.'}
+    {shot:'tickets',duration:3.5,id:'porter',line:'Lighthouse Pier! Kit, I finally got to say it!'},
+    {shot:'tickets',duration:3.8,id:'kit',line:'Is this the last station? Mum said she’d be there.'},
+    {shot:'tickets',duration:3.4,id:'porter',line:'No, love. We have to turn back here.'},
+    {shot:'tickets',duration:5,id:'kit',line:'I’ll wait with Aunt Tess back home. Come get me when you find Mum’s station.'}
    ]:[]
   ]
   super([launch,...ride])
@@ -52,28 +56,15 @@ export class Departure extends Sequence {
  }
 }
 let reel
-function passenger(c,id,x,y,scale,t,speaker){
+function passenger(c,id,x,y,scale,t,speaker,costume){
  c.save()
  c.translate(x,y)
  c.scale(scale,scale)
  if(id==='hero')paint(c,id,t,'right')
- else person(c,id,t,id===speaker)
+ else person(c,id,t,id===speaker,false,costume)
  c.restore()
 }
 
-function tickets(c,r,beat,u,reduce){
- // Two punched corners and a dark stripe keep the fares legible in grey.
- const move=beat.id==='porter'&&!reduce?Math.min(1,u*2):1
- const x=222-Math.round(46*move),y=202-Math.round(10*Math.sin(move*Math.PI))
- for(const [dx,dy] of [[6,-10],[0,0]]){
-  r(x+dx,y+dy,32,18,'#181818')
-  r(x+dx+2,y+dy+2,28,14,'#eeeeee')
-  r(x+dx+6,y+dy+2,3,14,'#565656')
-  r(x+dx+13,y+dy+5,13,2,'#303030')
-  r(x+dx+13,y+dy+9,9,2,'#535353')
-  r(x+dx+30,y+dy+7,2,4,'#181818')
- }
-}
 export function drawDeparture(c,film,t,reduce){
  const {shot,duration}=film.beat,u=shot==='end'?1:Math.min(1,film.time/duration)
  c.save()
@@ -89,14 +80,15 @@ export function drawDeparture(c,film,t,reduce){
  }else if(shot==='pier'){
   coast(c,t,film.beat.pier,Infinity,null,reduce?0:enterStation(u)*.4)
  }else if(['night','tunnel','sea','tickets'].includes(shot)){
-  const outside=shot==='sea'||shot==='tickets'
+  const night=shot==='night'||film.beat.night
+  const outside=shot==='sea'||shot==='tickets'&&!night
   r(0,0,480,320,'#160f24')
   for(let i=0;i<3;i++){
    const x=18+158*i
    r(x,16,128,172,'#864131');r(x+5,21,118,162,'#213d65')
    if(shot==='tunnel'){
     r(x+5,21,118,162,'#090d21')
-   }else if(shot==='night'){
+   }else if(night){
     for(let j=0;j<35;j++)r(x+7+(j*33+i*9)%114,30+j*19%109,2,2,'#b4e9ff')
     for(let j=0;j<116;j++){
      const a=j+x+(reduce?0:t*100)
@@ -134,20 +126,19 @@ export function drawDeparture(c,film,t,reduce){
    r(0,0,480,320,light)
   }
   // The train stays in the station photograph. Only the image in the windows
-  // and the three passengers can carry colour through the tunnel.
+  // and the passengers can carry colour through the tunnel.
   if(shot==='tunnel'&&film.beat.reel!=='station'){
    monochrome(c,{x:181,y:46,w:118,h:82})
   }else if(!outside)monochrome(c)
   const bob=reduce?0:Math.round(Math.sin(14*t)*2)
   if(shot==='tickets'){
-   passenger(c,'porter',90,125,4,t,film.beat.id)
-   passenger(c,'master',200,125,4,t,film.beat.id)
-   passenger(c,'kit',302,151,3,t,film.beat.id)
-   tickets(c,r,film.beat,u,reduce)
+   const approach=film.beat.presenting&&!reduce?Math.min(1,u*2):1
+   const x=250+Math.round(46*(1-approach))
+   passenger(c,'kit',x,151,3,t,film.beat.id,{look:-1,ticket:true})
+   passenger(c,'porter',120,125,4,t,film.beat.id,{look:1})
    monochrome(c,{x:0,y:0,w:480,h:123})
   }else{
    if(film.beat.family){
-    passenger(c,'master',111,131+bob,2.6,t)
     passenger(c,'kit',279,145+bob,2.1,t)
     monochrome(c,{x:0,y:0,w:480,h:130})
    }

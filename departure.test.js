@@ -88,6 +88,13 @@ test('the same lighthouse appears grey on a loop and in colour on a crossing',t=
  assert.notDeepEqual(views[0],views[1])
 })
 
+test('only round trips and the ride home show the station arrival',()=>{
+ for(const route of ['loop','repeat','home','sea','rocks','ship']){
+  const shots=new Departure({route}).beats.map(b=>b.shot)
+  assert.equal(shots.includes('return'),['loop','repeat','home'].includes(route),route)
+ }
+})
+
 test('every outbound journey shows its projected destination before arrival',t=>{
  const old=globalThis.OffscreenCanvas
  globalThis.OffscreenCanvas=createCanvas
@@ -103,7 +110,9 @@ test('every outbound journey shows its projected destination before arrival',t=>
   drawDeparture(c,film,1,false)
   screens.add(c.canvas.toBuffer('image/png').toString('base64'))
   if(route==='ship'){
-   film.next();film.next()
+   film.next()
+   assert.equal(film.beat.shot,'sea')
+   film.next()
    assert.equal(film.beat.shot,'deck')
    drawDeparture(c,film,1,false)
    film.next()
@@ -150,22 +159,28 @@ test('the first mate recognises the projected lighthouse without treating grey a
  assert.doesNotMatch(line('loop'),/lighthouse/i)
 })
 
-test('Kit and Dad are fellow passengers until the first visit to the pier',t=>{
+test('Kit rides with his father the conductor until the first visit to the pier',t=>{
  const c=canvas(t)
  for(const route of ['loop','repeat','sea']){
-  const film=new Departure({route,family:true,pier:{beam:'rocks'},screen:{reel:route==='sea'?'sea':'station',subject:'lighthouse'}})
+  const firstLook={id:'porter',line:'BLOODY HELL!'}
+  const film=new Departure({route,family:true,firstLook,pier:{beam:'rocks'},screen:{reel:route==='sea'?'sea':'station',subject:'lighthouse'}})
   assert.ok(film.beats.find(b=>b.shot==='tunnel').family)
   const ticketLines=film.beats.filter(b=>b.shot==='tickets')
   if(route==='sea'){
-   assert.deepEqual(ticketLines.map(b=>b.id),['porter','kit','master','kit'])
-   assert.match(ticketLines.at(-1).line,/staying on.*Mum/)
+   const lines=film.beats.map(b=>b.line).filter(Boolean)
+   assert.match(lines[1],/punch/)
+   assert.match(lines[2],/Adult, Dad/)
+   assert.equal(lines[3],firstLook.line)
+   assert.match(lines[4],/Lighthouse Pier/)
+   assert.deepEqual(ticketLines.map(b=>b.id),['porter','kit','porter','kit','porter','kit'])
+   assert.match(ticketLines.map(b=>b.line).join(' '),/Dad.*last station.*Mum.*Aunt Tess/)
   }else assert.equal(film.beats.some(b=>b.id==='kit'),route==='loop')
   while(film.beat){
    for(const reduce of [false,true]){
     drawDeparture(c,film,1,reduce)
     if(film.beat.shot==='tickets'){
      assert.equal(hasColour(c,0,130,480,180),false)
-     assert.equal(hasColour(c,181,46,118,75),true)
+     assert.equal(hasColour(c,181,46,118,75),ticketLines.indexOf(film.beat)>=2)
     }
    }
    film.next()

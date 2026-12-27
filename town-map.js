@@ -2,7 +2,7 @@ import {square} from './town-world.js'
 import {at,sites,furniture,floor,supportsPlacement,ferryBerths} from './town-geometry.js'
 export {at,xy,sites,furniture,floor,siteAt} from './town-geometry.js'
 export const distance=(a,b)=>Math.abs(a%15-b%15)+Math.abs(Math.floor(a/15)-Math.floor(b/15))
-export const names={rocks:'Gull Rock',coast:'Lighthouse Pier',diner:'Buffet Car',freight:'Freight Yard',boulevard:'Honeymoon Row',venice:'Hotel Venice',veniceEast:'The Original Hotel Venice',museum:'Museum of the Delay',bakery:'Bun & Daughters',square:'Marigold Square',inn:'The Woodland Inn',mill:'The Old Mill',orchard:'Bumble Orchard',quay:'Herring Quay',island:'Bellflower Isle',darkroom:'Darkroom',station:'Silver Junction',works:'Engine Shed',cinema:'Lantern Car'}
+export const names={allotment:'Station Allotment',rocks:'Gull Rock',coast:'Lighthouse Pier',diner:'Buffet Car',freight:'Freight Yard',boulevard:'Honeymoon Row',venice:'Hotel Venice',veniceEast:'The Original Hotel Venice',museum:'Museum of the Delay',bakery:'Bun & Daughters',square:'Marigold Square',inn:'The Woodland Inn',mill:'The Old Mill',orchard:'Bumble Orchard',quay:'Herring Quay',island:'Bellflower Isle',darkroom:'Darkroom',station:'Silver Junction',works:'Engine Shed',cinema:'Lantern Car'}
 export const townSources={
  inn:{[furniture.inn.teaTable]:'TEACUP',[furniture.inn.shelf]:'PAN'},
  square:{[at(4,6)]:'FLOWERBED',[sites.square.spring]:'WATER'},
@@ -12,12 +12,13 @@ export const townSources={
  quay:{[furniture.quay.woodshed]:'WOOD',[furniture.quay.celebration]:'FIRECRACKER'},island:{},darkroom:{}
 }
 export const railwaySources={
- station:{[furniture.station.plantStand]:'PLANTS'},
+ station:{},
+ allotment:{[sites.allotment.aubergines]:'EGGPLANTS',[sites.allotment.onions]:'SPRING ONION'},
  boulevard:{},museum:{},
  freight:{},
- venice:{[sites.venice.cocktail]:'WINEGLASS',[sites.venice.barTop]:'OLIVE',[sites.venice.valet]:'TROUSER PRESS'},
- veniceEast:{[sites.veniceEast.ned]:'CLOAK'},
- diner:{[sites.diner.board]:'SPRING ONION',[sites.diner.supper]:'PLATE'},
+ venice:{[sites.venice.barTop]:'OLIVE',[sites.venice.valet]:'TROUSER PRESS'},
+ veniceEast:{[sites.veniceEast.drinks]:'WINEGLASS',[sites.veniceEast.ned]:'CLOAK'},
+ diner:{[sites.diner.supper]:'PLATE'},
  works:{},rocks:{},coast:{},
  cinema:{[sites.cinema.projector]:'SLIDE'}
 }
@@ -26,7 +27,7 @@ export const gates={N:at(7,0),E:at(14,5),S:at(7,9),W:at(0,5)}
 export const links={
  boulevard:{N:'station',W:'venice',E:'veniceEast',S:'museum'},
  venice:{E:'boulevard'},veniceEast:{W:'boulevard'},museum:{N:'boulevard'},
- station:{E:'works',S:'boulevard'},works:{W:'station',E:'cinema',S:'freight'},freight:{N:'works',W:'freight',E:'freight'},cinema:{W:'works'},diner:{},
+ station:{W:'allotment',E:'works',S:'boulevard'},allotment:{E:'station'},works:{W:'station',E:'cinema',S:'freight'},freight:{N:'works',W:'freight',E:'freight'},cinema:{W:'works'},diner:{},
  inn:{N:'orchard',E:'square'},square:{W:'inn',N:'mill',E:'bakery'},bakery:{W:'square',N:'quay'},
  orchard:{S:'inn',E:'mill'},mill:{W:'orchard',E:'quay',S:'square'},quay:{W:'mill',S:'bakery',E:'island'},island:{W:'quay'}
 }

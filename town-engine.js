@@ -1,7 +1,7 @@
 import {canWordcraft} from './wedding-cast.js'
 import {rotateBeacon,photograph,untintedViews} from './railway-photo.js'
 import {depart,departureOffer,shownReaction} from './rail-story.js'
-import {transcribe} from './gramophone.js'
+import {transcribe,homophone} from './gramophone.js'
 import {plan,result,options,describe,choose} from './town-interaction-plans.js'
 import {join,splits} from './engine.js'
 import {at,exits,names,sites,sources,floor,canPlace,distance} from './town-map.js'
@@ -73,13 +73,17 @@ function change(s,edits,result=''){
  return settle(s,()=>edits.every(([,dest])=>dest!==undefined)&&s.world.apply(edits)?result:false)
 }
 const aside=word=>joke(word)||word
-function split(s,a){
+function splitEdits(s,a){
  if(!a||s.world.child(a))return false
  const parts=splitParts(a)
  if(!parts)return false
  const edits=parts.map((word,i)=>[word,s.world.catalog.props(word).portable?pack:free(s),a.parts?.[i].parts])
  if(edits.some(([,dest])=>!dest))return false
- return change(s,[[a,null],...edits],parts.join('  +  '))
+ return [[a,null],...edits]
+}
+function split(s,a){
+ const edits=splitEdits(s,a)
+ return edits&&change(s,edits,splitParts(a).join('  +  '))
 }
 function heavy(s,item){
  return item&&!s.world.catalog.props(item.word).portable
@@ -166,9 +170,14 @@ function pickupPlan(s,n){
 export const pickup=(s,n)=>pickupPlan(s,n)?.item
 export const pickupWord=(s,n)=>pickup(s,n)?.word
 export const pickupId=(s,n)=>pickup(s,n)?.id
+function absent(s,{relocation}){
+ if(!relocation)return false
+ const {from,after,to}=relocation
+ return s.room!==(s.visitedStops?.has(after)?to:from)
+}
 export function active(s,n){
  const f=ruleAt(s,n)
- if(f.afterWedding&&!s.ending)return false
+ if(absent(s,f)||f.afterWedding&&!s.ending)return false
  if(!canWordcraft(s))return !!(isSpeaker(binding(s,n)?.id)||Object.keys(exploration).some(role=>f[role]))
  if(f.requiresCrew&&!s.crewReady||f.output&&!tile(s,n))return false
  return !!(binding(s,n)?.id||tile(s,n))
@@ -320,7 +329,7 @@ function target(s,n,w){
  return {s,n,addr,id,f:ruleAt(s,n),item:s.world.at(addr),held:s.world.carried(w)}
 }
 function locked({s,n,f}){
- if(f.afterWedding&&!s.ending)return true
+ if(absent(s,f)||f.afterWedding&&!s.ending)return true
  if(f.requiresCrew&&!s.crewReady||f.final&&s.ending)return true
  const oven=kitchenAt(s,n)
  return !!(oven?.baking&&!oven.baked&&oven.rule.work===n)
@@ -351,20 +360,33 @@ function joins(s,a,b,where,{accept,after}={}){
   [[a,null],[b,null],composed(word,dest,a,b)],()=>{after?.();return aside(word)},result(word)))
 }
 // Operating a placed tool is directional. The product replaces the held input.
-function extract({s,item:tool,held:input}){
- const recipe=s.world.catalog.props(input.word).extract
- if(!recipe||!s.world.catalog.has(tool.word,recipe.tool))return
- if(s.world.child(tool)||s.world.child(input)||inCirculation(s,recipe.product))return
+function press({s,item:tool,held:input}){
+ if(!s.world.catalog.has(tool.word,'screwPress')||s.world.child(tool)||s.world.child(input))return
+ const {extract:recipe,recoil}=s.world.catalog.props(input.word)
+ const motion={motion:'press',tool:tool.id,input:input.word}
+ if(recipe)return extract(s,input,recipe,motion)
+ if(recoil)return plan(s,'Press',null,()=>({...motion,bounce:true,...recoil}),result(input.word))
+ // Compression breaks an ordinary compound at its existing seam, including
+ // nested words. Use the same ownership checks as a manual split.
+ const edits=splitEdits(s,input)
+ if(!edits)return
+ const pieces=splitParts(input),text=pieces.join('  +  ')
+ return plan(s,'Press',edits,()=>({...motion,pieces,text}),{label:text})
+}
+function extract(s,input,recipe,motion){
+ // A Fauxnograph swap changes the spelling, not the available supply.
+ const present=word=>inCirculation(s,word)||inCirculation(s,homophone(word))
+ if(present(recipe.product))return
  // A compound that returns its input on splitting must not mint another
  // copy of the other component while that component is still available.
  const parts=splitParts(recipe.product)
  const yieldWord=parts?.includes(input.word)&&parts.find(w=>w!==input.word)
- if(yieldWord&&inCirculation(s,yieldWord))return
+ if(yieldWord&&present(yieldWord))return
  const output=yieldWord?composed(recipe.product,input.at,input,{word:yieldWord}):[recipe.product,input.at]
  return plan(s,'Press',[[input,null],output],()=>{
   const counts=s.extractions??={}
   counts[input.word]=(counts[input.word]??0)+1
-  return {motion:'press',tool:tool.id}
+  return {...motion,text:recipe.product}
  },result(recipe.product))
 }
 function tint(s,slide,pigment){
@@ -402,13 +424,18 @@ function withExchange(reply,received,line,after=[],given){
 }
 // An owner releases the actual stock on their tile. An exchange leaves the
 // payment there, so revisiting or reassembling the gift cannot renew stock.
-function handover(shop){
- const {s,f,item,held,addr}=shop
- const {owner,stock,price,line,motion,before=[],after,keepPayment=true}=f.handover
- if(!held&&item?.word===stock&&f.handover.refusal)return plan(s,'Talk',null,()=>{
+function serve({s,id,f}){
+ const {source,...offer}=f.serve
+ const counter=target(s,s.sites[s.room][source])
+ return handover(counter,{...offer,owner:id})
+}
+function handover(shop,terms=shop.f.handover){
+ const {s,item,held,addr}=shop
+ const {owner,stock,price,line,motion,before=[],after,keepPayment=true}=terms
+ if(!held&&item?.word===stock&&terms.refusal)return plan(s,'Talk',null,()=>{
   // Handling property is contact with its owner, not a negotiation.
   s.conversations[shop.id]??={topic:'refused',voice:owner,trip:s.trips}
-  return dialogue(owner,f.handover.refusal)
+  return dialogue(owner,terms.refusal)
  })
  if(item?.word!==stock||held?.word!==price||s.world.child(held))return
  const moves=[[item,pack]]
@@ -419,11 +446,35 @@ function handover(shop){
  })
 }
 const exploration={crossing,door,exposure,passage}
-const activation={...exploration,handover,exhibit,beacon:rotateBeacon,camera:photograph,service:pullLever,phonograph:transcribe,operate,receive:delivery}
-function counter({s,f,held}){
- return handover(target(s,s.sites[s.room][f.counter],held.id))
+const activation={...exploration,handover,serve,exhibit,beacon:rotateBeacon,camera:photograph,service:pullLever,phonograph:transcribe,operate,receive:delivery}
+// A cook uses the same visible worktop as the player. A partial order
+// remains a normal pickup, even after leaving and coming back.
+function recipe({s,f,item,held,addr}){
+ const {owner,inputs,product,line}=f.recipe
+ if(!inputs.includes(held.word)||s.world.child(held))return
+ if(!item)return plan(s,'Place',[[held,addr]],()=>shownReaction(owner,held.word)?converse(s,owner,held.word):'')
+ if(item.word===held.word||!inputs.includes(item.word)||s.world.child(item))return
+ return plan(s,'Mix',[[held,null],[item,null],[product,addr]],()=>dialogue(owner,line),result(product))
 }
-const offering={gift:giftPlan,handover,counter,service,phonograph:transcribe,mount,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
+function counter({s,f,held}){
+ const worktop=target(s,s.sites[s.room][f.counter],held.id)
+ return worktop.f.recipe?recipe(worktop):handover(worktop)
+}
+function dining(ctx){
+ const {s,f,item,held}=ctx
+ if(!s.world.catalog.has(held.word,'meal')||s.world.child(held))return
+ if(item&&!s.world.catalog.has(item.word,'dinnerware'))return
+ const {owner,line}=f.dining
+ const garnish=s.world.catalog.props(held.word).garnish
+ const edits=[[held,null]]
+ if(garnish)edits.push([garnish,pack])
+ return [plan(s,'Eat',edits,()=>{
+  const meals=s.meals??={}
+  meals[held.word]=(meals[held.word]??0)+1
+  return garnish?withExchange(dialogue(owner),garnish,f.dining.leftover,[],held.word):dialogue(owner,line)
+ }),placement(ctx)]
+}
+const offering={gift:giftPlan,handover,counter,recipe,dining,service,phonograph:transcribe,mount,reservoir:dispense,lure:offerLure,receive:delivery,recipient,passage:stow}
 function rolePlans(ctx,handlers){
  const roles=Object.keys(handlers).filter(role=>ctx.f[role])
  if(roles.length)return options(...roles.flatMap(role=>handlers[role](ctx)))
@@ -453,7 +504,7 @@ function directActions(ctx){
  }
  const loose=!id||f.surface&&!f.receive
  const actions=pairActions(s,held,item,addr,loose||heavy(s,item))
- const operation=loose&&extract(ctx)
+ const operation=loose&&press(ctx)
  if(operation)actions.set(operation.verb,operation)
  return actions
 }

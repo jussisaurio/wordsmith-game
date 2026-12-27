@@ -31,7 +31,7 @@ function setup(name='station'){
   return item.id
  }
  function go(to){
-  const west=['station','works','cinema']
+  const west=['allotment','station','works','cinema']
   tap(west.indexOf(to)>west.indexOf(s.room)?472:6,176)
   assert.equal(s.room,to)
  }
@@ -49,19 +49,20 @@ function setup(name='station'){
 test('the signal clock drives departure and its spring can be recovered',()=>{
  const {s,tap,go,play,game,leave}=setup()
  assert.doesNotMatch(railwayGoal(s),/train/)
- assert.equal(tap(112,144).id,'master')
+ assert.equal(tap(112,144).id,'kit')
  assert.match(railwayGoal(s),/Pip/)
  go('works')
  const blocked=tap(144,176)
  assert.equal(blocked.offer,undefined)
  assert.match(blocked.lines.join(' '),/station clock.*dead end/)
  assert.ok(!running(s))
- tap(52,70)
- tap(240,100)
- game.separate(s.world.held('SPRING ONION').id)
- tap(8,176)
  go('station')
- tap(144,272)
+ go('allotment')
+ tap(368,208)
+ game.separate(s.world.held('SPRING ONION').id)
+ tap(112,208)
+ game.separate(s.world.held('EGGPLANTS').id)
+ go('station')
  tap(240,312);tap(8,176);tap(80,93);tap(240,144)
  play('PLANTS')
  tap(472,176);tap(472,176);tap(336,144,'PANTS')
@@ -247,14 +248,59 @@ test('the museum witness remembers the painting and town conversations do not in
  assert.equal(s.room,'boulevard')
 })
 
+test('Kit waits on the platform after a loop and with Tess after returning from the pier',()=>{
+ const {s,tap,go,leave,game}=setup('colour')
+ assert.equal(leave().route,'loop')
+ go('station')
+ assert.equal(tap(112,144).id,'kit')
+ go('works')
+ tap(240,308)
+ assert.equal(s.room,'freight')
+ assert.equal(identify(s,s.sites.freight.kit),'')
+ tap(240,8)
+ go('cinema')
+ tap(225,164,'DYE')
+ go('works')
+ assert.equal(leave().route,'sea')
+ assert.equal(tap(80,176).offer.label,'Silver Junction')
+ assert.ok(game.acceptOffer())
+ go('station')
+ assert.equal(identify(s,s.sites.station.kit),'')
+ go('works')
+ tap(240,308)
+ assert.equal(s.room,'freight')
+ assert.equal(tap(144,208).id,'tess')
+ const reply=tap(176,208)
+ assert.equal(reply.id,'kit')
+ assert.doesNotMatch(reply.lines.join(' '),/born in colour/)
+})
+
+test('the bartender and the trolley share a single wineglass',()=>{
+ for(const direct of [false,true]){
+  const {s,tap,game}=setup('hotel')
+  const {drinks,bartender}=s.sites.veniceEast
+  assert.equal(hit(s,144,240),drinks)
+  for(const y of [170,181,194])assert.equal(hit(s,144,y),bartender)
+  assert.equal(s.objects.veniceEast[drinks],'WINEGLASS')
+  if(direct)tap(144,240)
+  assert.equal(tap(144,194).id,'bartender')
+  assert.equal(s.objects.veniceEast[drinks],undefined)
+  assert.deepEqual(s.bag,['WINEGLASS'])
+  game.separate(s.world.held('WINEGLASS').id)
+  tap(8,176);tap(470,176)
+  assert.equal(tap(144,194).id,'bartender')
+  assert.deepEqual([...s.bag].sort(),['GLASS','WINE'])
+ }
+})
+
 test('a loop can lead to the pier and the ship, and swapping slides restores the sea projection',()=>{
  const {s,tap,game,leave,go}=setup('colour')
  assert.equal(leave().route,'loop')
  assert.equal(s.trips,1)
  assert.equal(leave().route,'repeat')
- go('station');tap(240,305);tap(8,176);tap(176,97)
+ go('station');tap(240,305);tap(470,176);tap(144,240)
  assert.ok(s.world.held('WINEGLASS')&&!s.world.held('PLATE'))
- tap(470,176);tap(240,8);go('works')
+ tap(8,176);tap(240,8);go('works')
  tap(52,70);tap(368,100)
  game.separate(s.world.held('WINEGLASS').id)
  game.combine(s.world.held('GLASS').id,s.world.held('PLATE').id)
@@ -415,8 +461,8 @@ test('hand tinting works in either order and preserves the plate through install
 test('dialogue portraits use the same exposure as the people on the platform',()=>{
  const c=createCanvas(32,32).getContext('2d')
  for(const [room,id,colour] of [
-  ['station','master',false],['station','groom',true],['station','mate',true],
-  ['cinema','projectionist',false],['boulevard','kit',false],['inn','keeper',true]
+  ['station','kit',false],['station','groom',true],['station','mate',true],
+  ['cinema','projectionist',false],['freight','kit',false],['inn','keeper',true]
  ]){
   drawPortrait(c,{room},id,1)
   const pixels=c.getImageData(5,5,22,22).data
@@ -434,8 +480,9 @@ test('buffet car conversation leaves the meal and route alone',()=>{
  assert.equal(reply.offer,undefined)
  assert.deepEqual(s.world.all(),before)
  tap(240,99)
+ assert.deepEqual(s.bag,[])
  tap(368,100)
  tap(8,176)
  assert.equal(s.room,'works')
- assert.ok(s.world.held('SPRING ONION')&&s.world.held('PLATE'))
+ assert.ok(s.world.held('PLATE'))
 })

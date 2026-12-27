@@ -94,6 +94,7 @@ $('#accept').onclick=()=>{
 chat.oncancel=e=>{e.preventDefault();endChat()}
 chat.onclick=e=>{if(e.target.closest('.chat'))$('#next').click()}
 function say(text){
+ frozen=false
  glance=null
  const conversation=text?.lines
  $('#speech').textContent=conversation?'':text||''
@@ -137,8 +138,8 @@ function renderEvent(event){
   playSequence(event.result.sequence==='departure'?new Departure(event.result):new Exposure(event.result.subject,event.result.sequence==='portrait',event.result.origin))
  }else if(event.type==='result'){
   if(event.result?.motion&&!event.result.exchange){
-   v.motion={room:s.room,n:event.n,kind:event.result.motion,tool:event.result.tool,time:t}
-   say(event.result.lines?event.result:'')
+   v.motion={room:s.room,n:event.n,kind:event.result.motion,tool:event.result.tool,operation:event.result,time:t}
+   say(event.result.lines?event.result:event.result.text??'')
    hud()
    return
   }
@@ -278,6 +279,7 @@ function rackAt(e){
  return [...$('#rack').children].find(b=>b.key===sprite.id)
 }
 function hover(e){
+ if(!shortcut(e)&&!e.shiftKey&&document.hasFocus?.()!==false)frozen=false
  v.hover=cell(e);v.overSprite=rackAt(e);updatePointer()
 }
 canvas.onpointerdown=e=>{if(e.pointerType==='touch')hover(e)}
@@ -398,11 +400,24 @@ function swing(){
  if(!film&&!v.mode&&!$('dialog[open]'))session.swing()
 }
 $('#swing').onclick=swing
+function shortcut(e){
+ return e.ctrlKey||e.metaKey||e.altKey||['Shift','Control','Alt','Meta'].includes(e.key)
+}
 onkeydown=e=>{
+ if(shortcut(e)){freezeCaption();return}
+ frozen=false
+ input='keyboard'
  if($('dialog[open]')||e.repeat&&v.voyage)return
  const k=e.key.toLowerCase()
- if(e.ctrlKey||e.metaKey||e.altKey)return
- if(keys[k]){e.preventDefault();held=k;session.move(keys[k])}
+ if(keys[k]){
+  e.preventDefault()
+  // The session walks continuously until release or travel. OS repeats
+  // must not restart movement after an exit has stopped it.
+  if(e.repeat)return
+  held=k
+  session.move(keys[k])
+  return
+ }
  if(session.canSwing&&(k===' '||k==='x')){
   e.preventDefault()
   if(!e.repeat)swing()
@@ -418,23 +433,31 @@ onkeydown=e=>{
  }
 }
 onkeyup=e=>{if(held===e.key.toLowerCase()){held='';session.move(null)}}
-onblur=()=>{held='';pressing=false;cancelDrag();session.pause()}
+onblur=()=>{freezeCaption();held='';pressing=false;cancelDrag();session.pause()}
 // Asides borrow an idle strip. Never queue a timer that could replace a
 // result, outlive its item, or fire after the player changes rooms.
-let glance=null,input='mouse',pressing=false
-for(const name of ['pointermove','pointerdown','pointerup','pointercancel','keydown']){
+let glance=null,input='mouse',pressing=false,frozen=false
+// System shortcuts can steal focus and the pointer. Keep the current
+// caption until ordinary game input resumes, even after modifier keyup.
+function freezeCaption(){
+ if(glance?.shown||until)frozen=true
+}
+for(const name of ['pointermove','pointerdown','pointerup','pointercancel']){
  document.addEventListener?.(name,e=>{
-  input=e.pointerType||'keyboard'
+  if(name==='pointermove'&&(shortcut(e)||e.shiftKey||document.hasFocus?.()===false))return
+  if(name==='pointermove'||name==='pointerdown')frozen=false
+  input=e.pointerType||'mouse'
   if(name==='pointerdown')pressing=true
   if(name==='pointerup'||name==='pointercancel')pressing=false
  },true)
 }
 function inspected(){
  if(pressing||v.mode||session.pending||session.path||held||v.voyage||film||document.hidden||document.hasFocus?.()===false)return
- if(input==='touch')return session.selected&&s.world.carried(session.selected)
+ if(session.selected)return s.world.carried(session.selected)
+ if(input==='touch')return
  const button=input==='keyboard'?document.activeElement:$('#rack button:hover')||v.overSprite
- if(button?.key!=null&&(!session.selected||session.selected===button.key))return s.world.carried(button.key)
- if(input!=='keyboard'&&!session.selected&&v.hover>=0){
+ if(button?.key!=null)return s.world.carried(button.key)
+ if(input!=='keyboard'&&v.hover>=0){
   const item=tileItem(s,v.hover)
   if(item)return item
   const fixture=siteAt(s.room,v.hover)
@@ -442,6 +465,7 @@ function inspected(){
  }
 }
 function updateAside(modal){
+ if(frozen&&!modal)return
  const item=!modal&&!until&&inspected()
  if(!item||item.id!==glance?.id){
   if(glance?.shown)$('#speech').textContent=''
@@ -461,7 +485,7 @@ function frame(ms){
   session.tick(dt)
   if(playing!==!!s.record)updatePointer()
   v.focus=session.focus
-  if(until&&t>until){v.talk=null;say('')}
+  if(!frozen&&until&&t>until){v.talk=null;say('')}
 
  }
  updateAside(modal||speech)

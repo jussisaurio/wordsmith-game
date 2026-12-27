@@ -3,7 +3,7 @@ import {person} from './town-people.js'
 import {platformClock} from './works-art.js'
 import {railing} from './gramophone-art.js'
 import {center} from './town-geometry.js'
-import {exits,gates,furniture} from './town-map.js'
+import {exits,gates,at} from './town-map.js'
 // A silver print. Work in whole pixels, including the edges of the light.
 export function negative(c,t=0,clock='empty',clear=false,elapsed=Infinity){
  const ink='#0b102b',night='#182147',blue='#304777',steel='#5077a0',
@@ -158,14 +158,13 @@ export function negative(c,t=0,clock='empty',clear=false,elapsed=Infinity){
   r(x-8,y+h-3,17,5,ink)
  }
  platformClock(c,t,clock,clear,elapsed)
- // Slatted waiting bench and matching cast-iron plant stand.
- const [standX,standY]=center(furniture.station.plantStand)
+ // Slatted waiting bench.
+ const [standX,standY]=center(at(4,8))
  c.save()
  c.translate(standX,standY)
  oval(-48,13,32,3,'#0b102b80')
- oval(0,13,15,2,'#0b102b80')
  // The seat opens north onto the platform. From here we see its back.
- for(const x of [-72,-24,-10,10]){
+ for(const x of [-72,-24]){
   r(x-2,4,5,10,ink);r(x-1,5,1,7,steel)
   r(x-4,12,9,2,ink)
  }
@@ -186,8 +185,6 @@ export function negative(c,t=0,clock='empty',clear=false,elapsed=Infinity){
   oval(x,-5,3,3,ink);oval(x-1,-6,1,1,silver)
   for(const y of [0,6])r(x,y,1,1,white)
  }
- r(-16,-3,32,11,ink);r(-15,-2,30,4,blue)
- r(-15,2,30,3,steel);r(-15,2,30,1,silver);r(-15,5,30,1,blue)
  c.restore()
  // Railings at the near edge.
  for(let x=0;x<480;x+=12){
@@ -246,9 +243,9 @@ export function stationPrint(){
   q.imageSmoothingEnabled=false
   q.scale(.4,.4)
   negative(q,0,'running',true)
-  for(const [kind,x,y,size] of [['master',135,83,4],['kit',226,115,3]]){
+  for(const [kind,x,y,size] of [['porter',135,83,4],['kit',229,113,3]]){
    q.save();q.translate(x,y);q.scale(size,size)
-   person(q,kind,0)
+   person(q,kind,0,false,false,{look:kind==='kit'?-1:1})
    q.restore()
   }
   develop(q)

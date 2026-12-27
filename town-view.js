@@ -6,6 +6,7 @@ import {rocks} from './rocks-art.js'
 import {coast} from './coast-art.js'
 import {cameraState,projection} from './railway-photo.js'
 import {carriage} from './carriage-art.js'
+import {allotment} from './allotment-art.js'
 import {freight} from './freight-art.js'
 import {visitor,silverRoom,running,clockRunning,clockState,switched,lubricated} from './rail-story.js'
 import {works} from './works-art.js'
@@ -35,8 +36,9 @@ import {bakeryArt} from './bakery-art.js'
 import {suppliedItem,active,matePose,pickupWord,outletItem,tileItem,beeTarget,loaded,contents,measure} from './town-engine.js'
 
 const labels={
+ pumpkin:'Prize pumpkin',tomato:'Tomato',aubergines:'Soil',onions:'Soil',
  lightTable:'Double exposure',advert:'Railway poster',
- crank:'Lighthouse crank',shutter:'Camera',back:'Plate holder',setting:'Counter',supper:'Dining table',points:'Track switch',model:'Model railway',cutaway:'Camera',posters:'Cinema posters',crate:'Crate',cocktail:'Table',barTop:'Bar',valet:'Table',board:'Cutting board',bedside:'Nightstand',regulator:'Signal clock',cab:'Cab',projector:'Projector',coatHook:'Coat rack',gramophone:'Fauxnograph',millerPrint:'Photograph',gardenerPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
+ crank:'Lighthouse crank',shutter:'Camera',back:'Plate holder',setting:'Counter',supper:'Dining table',points:'Track switch',model:'Model railway',cutaway:'Camera',posters:'Cinema posters',crate:'Crate',drinks:'Drinks trolley',cocktail:'Table',barTop:'Bar',valet:'Table',board:'Cutting board',bedside:'Nightstand',regulator:'Signal clock',cab:'Cab',projector:'Projector',coatHook:'Coat rack',gramophone:'Fauxnograph',millerPrint:'Photograph',gardenerPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
 function rect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h)}
 export {active}
 export function identify(s,n,mode){
@@ -155,6 +157,22 @@ function iconPainter(c,s,t){
   if(fx){const {dx,dy}=effect(c,w,t,s.world.catalog);c.translate(dx,dy)}
   const cargo=cartLoad(s,w,item)
   c.translate(-size/2,-size/2);c.scale(size/32,size/32);drawItem(c,s,w,t,cargo?null:contents(s,item),motion,item?.subject);c.restore()
+  if(motion?.kind==='press'&&motion.operation&&motion.elapsed<1.15){
+   const {input,bounce,pieces,escape}=motion.operation
+   const age=motion.elapsed
+   if(escape){
+    const p=age/1.15
+    icon(input,x+Math.round(44*p),y-6-Math.abs(Math.sin(p*Math.PI*4))*6,Math.round(22*(1-p*p)))
+   }else if(age<.4)icon(input,x,y+5,Math.round(15-18*age))
+   else if(bounce||pieces){
+    const p=(age-.4)/.75
+    const arc=Math.abs(Math.sin(Math.PI*p*(bounce?2:1)))
+    for(const [i,part] of (pieces??[input]).entries()){
+     const dx=pieces?(i?1:-1)*p*30:0
+     icon(part,x+dx,y+4-arc*(bounce?48:26),Math.round(9+15*arc))
+    }
+   }
+  }
   if(cargo)icon(cargo,x,y-size/2,Math.round(size*.85))
  }
  return icon
@@ -165,6 +183,7 @@ function scene(c,s,t,v,room,background){
  if(['quay','mill'].includes(room))riverside(c,room,t,false,!background)
  else if(['bakery','inn'].includes(room))interior(c,room,t,room==='bakery'&&s.heat)
  else if(room==='darkroom')darkroom(c,t,s.ending)
+ else if(room==='allotment')allotment(c,t)
  else if(room==='boulevard')boulevard(c,t)
  else if(room==='museum'){
   const motion=v.motion?.room===room?v.motion:null
@@ -251,8 +270,13 @@ function scene(c,s,t,v,room,background){
    glint(x+11,top-11,n)
   }
   if(!shapeAt(room,n)?.actor)continue
-  if(background?['mate','skipper'].includes(id):!active(s,n)&&v.talk!==n)continue
   const [x,y]=anchor(room,n)
+  if(shapeAt(room,n).seat){
+   for(const a of [-10,7])box(x+a,y,3,12,'#201e2e')
+   box(x-13,y-5,26,10,'#201e2e')
+   box(x-12,y-4,24,5,'#aa7854');box(x-12,y-4,24,1,'#e8c89f')
+  }
+  if(background?['mate','skipper'].includes(id):!active(s,n)&&v.talk!==n)continue
   const actor=(dx=0,dy=0,costume)=>drawActor(c,id,x+dx,y+dy,t,v.talk===n,substituted(s),shapeAt(room,n).clipBottom,costume)
   const drawPerson=()=>{
    const elapsed=kind=>!v.reduceMotion&&v.motion?.room===room&&v.motion.kind===kind?t-v.motion.time:Infinity
@@ -285,7 +309,7 @@ function scene(c,s,t,v,room,background){
    if(lift)box(x-10,y+9,20,3,'#21193477')
    const item=tileItem(s,n,room)
    const motion=!v.reduceMotion&&v.motion?.room===room&&v.motion.n===n&&v.motion.tool===item.id
-    ?{kind:v.motion.kind,elapsed:t-v.motion.time}:null
+    ?{kind:v.motion.kind,elapsed:t-v.motion.time,operation:v.motion.operation}:null
    icon(w,frame.x,frame.y-lift,frame.size,true,item,motion)
   }
   glint(x+11,y-18,n)

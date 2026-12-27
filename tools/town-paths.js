@@ -2,7 +2,8 @@
 // A baseline is also a source of reachable intermediate states for mutations.
 export function pantsRoute(){
  return [
-  ['go','E'],['go','N'],['tap',124],['go','S'],['go','W'],
+  ['go','E'],['go','N'],['go','W'],['tap','aubergines'],['split','EGGPLANTS'],
+  ['use','EGG','aubergines'],['go','E'],['go','S'],['go','W'],
   ['use','PLANTS','gramophone']
  ]
 }

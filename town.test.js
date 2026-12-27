@@ -303,6 +303,7 @@ test('each reachable word has artwork, an interaction and a reversible spelling'
  function vocabulary(layout,products=[],transform=()=>null){
   const gifts=Object.values(fixtures).flatMap(({gift})=>gift&&Object.hasOwn(layout,gift.room)?[gift.word]:[])
   const words=new Set([...stock(layout),...gifts,...products])
+  const recipes=Object.keys(layout).flatMap(room=>Object.keys(sites[room]).map(id=>fixtures[id]?.recipe)).filter(Boolean)
   let count
   do{
    count=words.size
@@ -311,6 +312,7 @@ test('each reachable word has artwork, an interaction and a reversible spelling'
     if(transform(w))words.add(transform(w))
    }
    for(const c of combinations([...words]))words.add(c.word)
+   for(const {inputs,product} of recipes)if(inputs.every(w=>words.has(w)))words.add(product)
   }while(count<words.size)
   return words
  }

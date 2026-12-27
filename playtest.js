@@ -113,6 +113,19 @@ function play(action){
   else world.oncontextmenu(e)
   tick(3.8)
   return cursor
+ }else if(verb==='holdkey'){
+  const press=repeat=>onkeydown({key:x,repeat,preventDefault(){}})
+  press(false)
+  tick(.4)
+  for(let i=0;i<30;i++){press(true);tick(.05)}
+  onkeyup({key:x})
+  tick(.3)
+ }else if(verb==='shortcut'){
+  onkeydown({key:'Meta',metaKey:true})
+  onkeydown({key:'Shift',metaKey:true,shiftKey:true})
+  onkeydown({key:'4',metaKey:true,shiftKey:true})
+  world.onpointerleave()
+  onblur()
  }else if(verb==='esc')onkeydown({key:'Escape'})
  else{
   const gate=passages().find(e=>e.d.toLowerCase()===action.toLowerCase()||e.to===action.toLowerCase())

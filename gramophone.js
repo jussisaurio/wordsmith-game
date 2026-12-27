@@ -1,12 +1,14 @@
+import {pantsStyles} from './junction-pants.js'
 import {pack} from './town-world.js'
 import {plan,result} from './town-interaction-plans.js'
 
-const platform=[['CLOCK','CLOAK'],['PLANTS','PANTS']]
-export const stationWords=[...platform.flat(),'SPRING ONION','SPRING','ONION','CLOCK SPRING',
- 'WINEGLASS','PLATE','GLASS PLATE','SLIDE','ROSE','DYE','ROSE WINE','ROSE OIL',
- 'GLASS','WINE','PLATE GLASS',
+const platform=[['CLOCK','CLOAK'],['PLANTS','PANTS'],['DYE','EYE'],['WINE','SWINE'],['JUICE','GOOSE']]
+export const stationWords=[...platform.flat(),'EGGPLANTS','EGG','OMELETTE','SPRING ONION','SPRING','ONION','CLOCK SPRING',
+ 'WINEGLASS','PLATE','GLASS PLATE','SLIDE','ROSE','ROSE WINE','ROSE OIL',
+ 'GLASS','PLATE GLASS','GLASS ONION','GLASS EGG','GLASS CLOCK','GLASS EYE','EYEGLASS',
+ 'EGG YOLK','YOLK','ONION JUICE','GOOSE EGG','JUICE GLASS','WINE NOTE','ONION WINE','OLIVE OMELETTE','OIL PRESS',...Object.keys(pantsStyles),
  'TROUSER PRESS','TROUSER','PRESS','OLIVE','OLIVE OIL','OIL','WINEPRESS','NOTE']
-export const pairs=[['FLOWER','FLOUR'],['BUTTER','BATTER'],...platform]
+export const pairs=[['FLOWER','FLOUR'],['BUTTER','BATTER'],...platform,['EGGPLANTS','EGG PANTS']]
 export const flipTime=.46,flightTime=.62,recordLength=flipTime+flightTime
 const reverse=new Map(pairs.flatMap(([a,b])=>[[a,b],[b,a]]))
 export const homophone=word=>reverse.get(word)

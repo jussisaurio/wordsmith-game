@@ -139,3 +139,30 @@ test('a displaced player resumes beside a newly occupied tile',()=>{
  assert.ok([79,95,109,93].includes(s.pos))
  roundTrip(s)
 })
+
+test('a pre-garden password cannot grant a second set of plants',()=>{
+ const layout=structuredClone(start().layout)
+ delete layout.allotment
+ layout.station[124]='PLANTS'
+ layout.diner[start().sites.diner.board]='SPRING ONION'
+ for(const destination of [pack,null]){
+  const old=start(undefined,layout)
+  assert.ok(old.world.apply([[old.world.at('tile:station:124'),destination]]))
+  const s=decodePassword(encodePassword(old))
+  assert.equal(tileItem(s,s.sites.allotment.aubergines,'allotment').word,'EGG')
+  assert.equal(s.world.all().filter(it=>it.word==='PLANTS').length,destination?1:0)
+  roundTrip(s)
+ }
+})
+
+test('saved floor drops stay reachable when a seat replaces their tile',()=>{
+ const sites=structuredClone(start().sites)
+ delete sites.freight.kit
+ const old=start(undefined,undefined,{sites})
+ const olive=old.world.initial.find(it=>it.word==='OLIVE')
+ assert.ok(old.world.apply([[olive,'tile:freight:95'],['EGG','tile:freight:80']]))
+ const s=decodePassword(encodePassword(old))
+ assert.equal(s.world.at('tile:freight:80').word,'EGG')
+ assert.equal(s.world.at('tile:freight:96').word,'OLIVE')
+ roundTrip(s)
+})

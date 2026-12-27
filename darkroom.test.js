@@ -47,7 +47,7 @@ for(const [x,subject] of [[176,'miller'],[304,'gardener']]){
   assert.ok(floor('darkroom',capture.origin))
   assert.equal(s.room,'station')
   assert.ok(floor(s.room,s.pos))
-  assert.deepEqual(exits(s.room).map(e=>e.to),['works','boulevard'])
+  assert.deepEqual(new Set(exits(s.room).map(e=>e.to)),new Set(['allotment','works','boulevard']))
   assert.ok(before.every(item=>item.at!=='pack'))
   assert.deepEqual(s.bag,[])
   assert.deepEqual(s.world.all().map(i=>[i.id,i.word]),before.map(i=>[i.id,i.word]))

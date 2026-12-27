@@ -13,11 +13,11 @@ test('the first departure can go straight to sea and the second to the ship',()=
  assert.deepEqual(s.bag,[])
  assert.deepEqual(projection(s),{reel:'station',subject:'lighthouse'})
  const route=[
-  ['go','E'],['tap','cab'],['tap','board'],['split','SPRING ONION'],
-  ['use','ONION','board'],['go','W'],['go','W'],
+  ['go','W'],['tap','onions'],['split','SPRING ONION'],
+  ['use','ONION','onions'],['go','E'],
   ['go','S'],['go','W'],...pressRoute(),['split','TROUSER PRESS'],['go','E'],['go','E'],
   ['use','TROUSER','ned'],['use','PRESS','bedside'],['go','W'],['go','W'],['use','CLOAK','gramophone'],['go','E'],['go','N'],['pair','CLOCK','SPRING'],['use','CLOCK SPRING','regulator'],
-  ['tap','groom'],['go','S'],['go','W'],['tap','barTop'],['tap','cocktail'],['go','E'],['go','E'],
+  ['tap','groom'],['go','S'],['go','W'],['tap','barTop'],['go','E'],['go','E'],['tap','drinks'],
   ['use','OLIVE','bedside'],['split','OLIVE OIL'],['use','ROSE','bedside'],['go','W'],['go','N'],['go','E'],['go','S'],['use','OIL','points'],['tap','points'],['go','N'],
   ['tap','cab'],['tap','supper'],
   ['split','WINEGLASS'],['pair','GLASS','PLATE'],['go','W'],
@@ -60,7 +60,7 @@ test('the pier retains the '+plate+' and beacon setting across return trips',()=
    checkTown(s)
   }
  }
- run(['go','W'],['go','S'],['go','W'],['tap','cocktail'],['go','E'],['go','N'],['go','E'],['tap','cab'],['tap','supper'],['split','WINEGLASS'])
+ run(['go','W'],['go','S'],['go','E'],['tap','drinks'],['go','W'],['go','N'],['go','E'],['tap','cab'],['tap','supper'],['split','WINEGLASS'])
  game.combine(s.world.held('GLASS').id,s.world.held('PLATE').id)
  game.resolve(game.outcomes.find(o=>o.word===plate).key)
  const blank=s.world.held(plate)
@@ -102,8 +102,8 @@ test('Gull Rock has its own landing, a return journey and a reusable slide',()=>
    checkTown(s)
   }
  }
- run(['tap','porter'],['accept'],['go','W'],['go','S'],['go','W'],['tap','cocktail'],
-     ['go','E'],['go','N'],['go','E'],['tap','cab'],['tap','supper'],
+ run(['tap','porter'],['accept'],['go','W'],['go','S'],['go','E'],['tap','drinks'],
+     ['go','W'],['go','N'],['go','E'],['tap','cab'],['tap','supper'],
      ['split','WINEGLASS'],['pair','GLASS','PLATE'],['go','W'],['tap','porter'],['accept'])
  run(['use','GLASS PLATE','back'])
  run(['tap','shutter'],['tap','crank'],['tap','back'])

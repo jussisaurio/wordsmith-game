@@ -61,9 +61,8 @@ test('press, show the chef, split, service the switch and press again',()=>{
 test('a placed winepress cannot produce a second oil while one exists',()=>{
  const s=checkpoint('bar'),game=new TownSession(s)
  const steps=[
-  ['tap','cocktail'],['split','WINEGLASS'],
-  ...pressRoute(),['split','TROUSER PRESS'],['pair','PRESS','WINE'],
-  ['go','E'],['go','E'],['use','GLASS','bedside'],
+  ...pressRoute(),['split','TROUSER PRESS'],['go','E'],['go','E'],
+  ['tap','drinks'],['split','WINEGLASS'],['pair','PRESS','WINE'],['use','GLASS','bedside'],
   ['go','W'],['go','W']
  ]
  for(const step of steps){
@@ -81,9 +80,9 @@ test('a placed winepress cannot produce a second oil while one exists',()=>{
  assert.equal(s.world.held('OLIVE').id,olive.id)
  play(['use','OLIVE',96],['split','OLIVE OIL'])
  assert.deepEqual(worldOutcomes(s,96,'OLIVE'),[])
- play(['use','OIL','cocktail'])
+ play(['use','OIL','barTop'])
  assert.deepEqual(worldOutcomes(s,96,'OLIVE'),[])
- play(['tap','cocktail'],['go','E'],['go','N'],['tap','groom'])
+ play(['tap','barTop'],['go','E'],['go','N'],['tap','groom'])
  play(['pair','ROSE','OIL'],['go','S'],['go','W'])
  assert.ok(s.world.held('ROSE OIL'))
  assert.deepEqual(worldOutcomes(s,96,'OLIVE'),[])
@@ -162,7 +161,7 @@ test('the groom replaces a pressed rose without duplicating loose or compounded 
   assert.match(chat().lines.join(' '),/rose/)
   assert.ok(s.world.held('ROSE'))
   checkTown(s)
-  play(['go','S'],['go','W'],['tap','cocktail'],['split','WINEGLASS'],['pair','ROSE','WINE'],['go','E'],['go','N'])
+  play(['go','S'],['go','E'],['tap','drinks'],['split','WINEGLASS'],['pair','ROSE','WINE'],['go','W'],['go','N'])
   assert.ok(s.world.held('ROSE WINE'))
   chat()
   assert.ok(!s.world.held('ROSE'))
@@ -179,8 +178,8 @@ test('the chef distinguishes a trouser press from both working presses without t
   assert.ok(drive(game,bindInventory(s,step)))
   checkTown(s)
  })
- play(['tap','cocktail'],['split','WINEGLASS'],...pressRoute(),
-  ['go','E'],['go','N'],['go','E'],['tap','cab'])
+ play(...pressRoute(),['go','E'],['go','E'],['tap','drinks'],['split','WINEGLASS'],
+  ['go','W'],['go','N'],['go','E'],['tap','cab'])
  const reply=interact(s,s.sites.diner.chef,'use','TROUSER PRESS')
  assert.match(reply.lines.join(' '),/trousers/)
  play(['split','TROUSER PRESS'])
@@ -209,7 +208,7 @@ test('the bar displays the current item and clears when it is taken',async t=>{
  play(['tap','barTop'])
  const empty=counter()
  assert.notDeepEqual(empty,olive)
- play(['tap','cocktail'])
+ for(const step of [['go','E'],['go','E'],['tap','drinks'],['go','W'],['go','W']])play(step)
  play(['use','WINEGLASS','barTop'])
  const glass=counter()
  assert.notDeepEqual(glass,empty)
