@@ -38,10 +38,10 @@ test('both proprietors tell their side in either order, even after an early exch
   travel(s,'veniceEast',at(7,6))
   const exchange=interact(s,ned,'use','TROUSER')
   assert.equal(exchange.motion,'dress')
-  assert.deepEqual(exchange.exchange,{page:1,given:'TROUSER',received:'CLOAK'})
+  assert.deepEqual(exchange.exchange,{page:2,given:'TROUSER',received:'CLOAK'})
   assert.match(exchange.lines[0],/TROUSERS/)
-  assert.match(exchange.lines[1],/take my cloak/)
-  assert.match(exchange.lines[2],/iron them/)
+  assert.match(exchange.lines[1],/iron them/)
+  assert.match(exchange.lines[2],/take my cloak/)
   assert.ok(s.world.held('CLOAK'))
   if(!order.length){
    assert.ok(!visit(ned).includes('cloak'))

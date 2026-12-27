@@ -53,3 +53,15 @@ test('saved discoveries stay with their chapter when travelling or starting over
  assert.equal(book.read().total,results.length)
  assert.deepEqual(journal(store).read().words,['BAR'])
 })
+
+test('offering an item counts as meeting Tess without hearing the diagnosis',()=>{
+ const s=checkpoint('freight'),g=new TownSession(s)
+ assert.ok(drive(g,bindInventory(s,['use','OIL','tess'])))
+ const resume=decodePassword(encodePassword(s))
+ assert.deepEqual(goalReminder(resume).notes,[])
+ const replies=[]
+ assert.ok(drive(new TownSession(resume,e=>{if(e.result?.lines)replies.push(...e.result.lines)}),['tap','tess']))
+ assert.doesNotMatch(replies.join(' '),/rub off/)
+ assert.match(replies.join(' '),/switch needs a little oil/)
+ assert.match(goalReminder(resume).notes.join(' '),/needs oil/)
+})

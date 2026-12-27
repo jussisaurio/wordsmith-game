@@ -21,13 +21,16 @@ function validLocation({at,word},draft,catalog){
 // The spelling is the craft input. The subject distinguishes photographs
 // with different contents. IDs still identify physical instances in commands.
 export const inventoryKey=({word,subject})=>JSON.stringify([word,subject])
-function indexLocations(draft,catalog){
+function indexLocations(draft,catalog,report){
  const slots=new Map(),carried=new Set()
  for(const item of draft.values()){
   if(!validLocation(item,draft,catalog))return null
   if(item.at===pack){
    const key=inventoryKey(item)
-   if(carried.has(key))return null
+   if(carried.has(key)){
+    report?.({item,word:item.word})
+    return null
+   }
    carried.add(key)
    continue
   }
@@ -43,6 +46,21 @@ export class World {
  #byAddress=new Map()
  #initial
  get initial(){return this.#initial}
+ // Only observe the synchronous commit attempt. Previewing a move never
+ // leaves feedback behind, and a successful alternative discards rejections.
+ #report
+ attempt(run){
+  let duplicate
+  const previous=this.#report
+  this.#report=issue=>{duplicate??=issue}
+  try{
+   const result=run()
+   return {result,duplicate:result===false?duplicate:undefined}
+  }finally{this.#report=previous}
+ }
+ duplicate(item,word,requested=word){
+  this.#report?.({item,word,requested})
+ }
  #created=new Set()
  #collected=new Set()
  constructor(catalog,stock={},bindings){
@@ -70,7 +88,7 @@ export class World {
     throw Error('Invalid item')
    draft.set(item.id,Object.freeze(item))
   }
-  const slots=indexLocations(draft,this.catalog)
+  const slots=indexLocations(draft,this.catalog,this.#report)
   if(!slots)throw Error('Invalid ownership')
   const made=new Set(created),taken=new Set(collected)
   this.#byId=draft
@@ -120,7 +138,7 @@ export class World {
    else if(typeof at==='string'&&at.length)draft.set(id,Object.freeze({id,word,at,...(parts&&{parts}),...(subject&&{subject})}))
    else return false
   }
-  const slots=indexLocations(draft,this.catalog)
+  const slots=indexLocations(draft,this.catalog,this.#report)
   if(!slots)return false
   return ()=>{
    if(this.#byId!==base)return false

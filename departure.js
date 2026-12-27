@@ -20,10 +20,10 @@ export class Departure extends Sequence {
    {shot:'night',duration:1.6,family},
    tunnel,
    {shot:'return',duration:2.1},
-   {shot:'back',duration:4,id:'mate',line:screen.subject&&route==='loop'
-    ?'That was our lighthouse!'
-    :'Hello again, lamp.'},
-   ...family&&route==='loop'?[{shot:'back',duration:3,id:'kit',line:'Oh. It’s our station again.'}]:[]
+   {shot:'back',duration:route==='loop'?5:2.5,id:'mate',line:route==='loop'
+    ?'What the hell?! We’re back at Silver Junction! We just left this platform!'
+    :'Back at Silver Junction. Again.'},
+   ...family&&route==='loop'?[{shot:'back',duration:4,id:'kit',line:'We always come back here. I thought this time we’d get to Mum.'}]:[]
   ]:route==='ship'?[
    tunnel,
    {shot:'sea',duration:3.4,subject:route,id:'mate',line:'Ahoy! Any chance of a lift home?'},

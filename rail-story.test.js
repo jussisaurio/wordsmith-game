@@ -67,7 +67,7 @@ test('the groom remembers the return trip after the projection changes',()=>{
  loadSlide(s)
  assert.match(speak(s,'groom'),/back at the same station/)
  assert.match(speak(s,'porter'),/try again/)
- assert.match(speak(s,'porter'),/still going in circles/)
+ assert.match(speak(s,'porter'),/always comes back to Silver Junction/)
 })
 
 test('Tess only asks for oil while the pivot is rusty, including after a return trip',()=>{
@@ -163,7 +163,7 @@ test('Kit remembers the sitting without identifying the photographer',()=>{
 
 test('first encounters acknowledge the visitors without hiding the local story or repeating',()=>{
  for(const [id,remark,story] of [
-  ['porter',/signal flags/,/station clock.*switch/],
+  ['porter',/A passenger in colour/,/station clock.*switch/],
   ['kit',/born in colour/,/still eight/],
   ['nell',/in colour/,/honeymoon/],['ned',/In colour/,/Original Hotel Venice/],
   ['tess',/rub off/,/oil/],
@@ -211,8 +211,8 @@ test('repairing the switch first keeps the history without a stale request for o
 test('crew remember a successful crossing even after returning to a grey projection',()=>{
  const s=ready()
  loadSlide(s)
- assert.match(speak(s,'projectionist'),/Look at it now/)
- assert.match(speak(s,'projectionist'),/Grandad.*203 years/)
+ assert.match(speak(s,'projectionist'),/picture’s in colour/)
+ assert.match(speak(s,'projectionist'),/tunnel.*daylight/i)
  assert.equal(depart(s).route,'sea')
  assert.equal(depart(s).route,'home')
  assert.ok(s.world.apply([[s.world.at(square('cinema',s.sites.cinema.projector)),null]]))

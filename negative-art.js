@@ -1,6 +1,6 @@
 import {develop} from './print-art.js'
 import {person} from './town-people.js'
-import {platformClock} from './works-art.js'
+import {platformClock,stationBoard} from './works-art.js'
 import {railing} from './gramophone-art.js'
 import {center} from './town-geometry.js'
 import {exits,gates,at} from './town-map.js'
@@ -227,6 +227,7 @@ export function negative(c,t=0,clock='empty',clear=false,elapsed=Infinity){
    glow(x,y-75,34)
   }
  }
+ stationBoard(c,359,291)
  for(let i=0;i<92;i++){
   const x=i*193%480+Math.sin(i+t*.7)*5,y=320-(i*79+t*(3+i%5))%320
   r(x,y,i%6?1:2,1,i%3?white:'#c5fcff99')

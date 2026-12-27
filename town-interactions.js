@@ -5,11 +5,28 @@ import {sweep,swingDuration,sweepEnd} from './sword-grass.js'
 import {canWordcraft} from './wedding-cast.js'
 import * as game from './town-engine.js'
 import {pack,towing} from './town-world.js'
-import {route,exits,passageAt,walkable} from './town-map.js'
+import {itemLabel} from './town-lines.js'
+import {names,route,exits,passageAt,walkable} from './town-map.js'
 
 const motionSounds={model:'crank',cutaway:'place',posters:'needle',throw:'unlock',shutter:'shutter',latch:'reject',recoil:'boing'}
 const operation=outcome=>outcome?.operation??outcome?.verb
 const actions={Press:'crank',Service:'unload',Pull:'crank',Play:'needle',Show:'select',Talk:'select',Join:'join',Mix:'mix',take:'take',Pour:'unload',Transfer:'place',use:'crank'}
+function locationOf(address){
+ if(address===pack)return 'in your pack'
+ if(address===towing)return 'with you'
+ return 'in '+names[address.split(':')[1]]
+}
+function duplicateMessage(world,{item,word,requested}){
+ const owner=item.at.startsWith('inside:')?world.byId(Number(item.at.slice(7))):item
+ const label=itemLabel(owner)
+ const where=locationOf(owner.at)
+ const changed=requested&&requested!==word
+ const prefix=changed?requested+' became '+word+'. ':''
+ if(owner!==item)return prefix+word+' is inside '+label+' '+where+'.'
+ if(word!==item.word)return prefix+word+' is part of '+label+' '+where+'.'
+ if(changed)return requested+' became '+word+'. It’s '+where+'.'
+ return owner.at===pack?'You already have '+label+'.':label+' is already '+where+'.'
+}
 export class TownSession {
  constructor(state=game.start(),notify=()=>{}){
   this.state=state
@@ -79,22 +96,22 @@ export class TownSession {
   else this.perform(offer.n,offer.verb)
   return true
  }
- finish(result,n,action){
+ finish(result,n,action,duplicate){
   this.cancel()
   this.offer=result?.offer
   const effect=result===false?'reject':action
   const heard=effect==='take'&&homophone(result)?result:undefined
-  this.notify({type:'result',result,n,effect,heard})
+  this.notify({type:'result',result,n,effect,heard,reason:duplicate&&duplicateMessage(this.state.world,duplicate)})
  }
  perform(n,choice,key,verb=choice){
   const s=this.state,{ending,room}=s
-  const result=game.interact(s,n,choice,key)
+  const {result,duplicate}=s.world.attempt(()=>game.interact(s,n,choice,key))
   let effect=motionSounds[result?.motion]||actions[verb]||'place'
   if(result?.record)effect='needle'
   if(room!==s.room)effect='travel'
   if(!ending&&s.ending)effect='finish'
   if(result?.lines&&ending===s.ending)effect=null
-  this.finish(result,n,effect)
+  this.finish(result,n,effect,duplicate)
  }
  decide(read,perform){
   const outcomes=read()
@@ -130,13 +147,17 @@ export class TownSession {
  }
  combine(a,b){
   this.cancel()
-  this.decide(()=>game.pairOutcomes(this.state,a,b),(key,verb)=>this.finish(game.pair(this.state,a,b,key),null,actions[verb]||'place'))
+  this.decide(()=>game.pairOutcomes(this.state,a,b),(key,verb)=>{
+   const {result,duplicate}=this.state.world.attempt(()=>game.pair(this.state,a,b,key))
+   this.finish(result,null,actions[verb]||'place',duplicate)
+  })
  }
  separate(id=this.selected){
   if(!id||this.canSwing)return
   const s=this.state
   const effect=s.world.child(s.world.carried(id))?'unload':'split'
-  this.finish(game.separate(s,id),null,effect)
+  const {result,duplicate}=s.world.attempt(()=>game.separate(s,id))
+  this.finish(result,null,effect,duplicate)
  }
  walk(n,r,then){
   this.stop()

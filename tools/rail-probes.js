@@ -13,6 +13,7 @@ export function railProbes(branch){
  const probe=(name,...actions)=>branch(name,encodePassword(checkpoint(name)),actions,true)
  probe('bar',tap('valet'),...go('EE'),tap('ned'),...go('WW'),tap('nell'),tap('valet'),...go('EE'),tap('ned'))
  probe('bar',...pressRoute(),['split','TROUSER PRESS'],...go('EE'),['use','TROUSER','ned'],...visit('ned'))
+ probe('freight',['use','OIL','tess'],tap('tess'))
  probe('freight',['pair','OLIVE','OIL'],['use','OLIVE OIL','points'],tap('tess'))
  for(const [word,style] of Object.entries(pantsStyles)){
   const trip=[tap('aubergines'),['split','EGGPLANTS'],tap('onions')]
@@ -33,6 +34,9 @@ export function railProbes(branch){
   trip.push(['pair',style,'PANTS'])
   for(const intro of [[],[tap('ned')]])probe('allotment',...trip,...intro,['use',word,'ned'],['split',word],['use','PANTS','ned'])
  }
+ const wrongSpring=[['use','SPRING','regulator'],...go('E'),...visit('porter')]
+ probe('spring',...wrongSpring,...go('W'),tap('regulator'),...go('E'),tap('porter'))
+ probe('loop',...go('W'),tap('regulator'),['split','CLOCK SPRING'],...wrongSpring)
  const give=['use','PANTS','ned']
  probe('bar',tap('nell'),...pantsRoute(),...go('EE'),tap('ned'),give,tap('ned'),...go('WW'),['use','NOTE','nell'],...visit('nell'))
  probe('bar',...pantsRoute(),...go('EE'),give,...visit('ned'),...go('WW'),['use','NOTE','nell'],...visit('nell'))
@@ -42,7 +46,7 @@ export function railProbes(branch){
  probe('allotment',tap('pumpkin'),tap('tomato'),tap('grower'))
  probe('allotment',tap('tomato'),tap('grower'),tap('pumpkin'))
  probe('allotment',...visit('grower'),...visit('pumpkin'),...visit('tomato'))
- probe('allotment',tap('onions'),['split','SPRING ONION'],...go('ESW'),['use','ONION','nell'])
+ probe('allotment',tap('onions'),['split','SPRING ONION'],...go('ESW'),['use','ONION','nell'],tap('nell'))
  const breakfast=[tap('aubergines'),['split','EGGPLANTS'],tap('onions'),['split','SPRING ONION'],...go('EE'),tap('cab')]
  probe('allotment',...breakfast,['use','EGG','chef'],['use','ONION','chef'])
  probe('allotment',...breakfast,['use','EGG','chef'],['use','ONION','chef'],tap('board'),...go('WWSW'),tap('barTop'),['pair','OLIVE','OMELETTE'],...diner,['use','OLIVE OMELETTE','setting'])
@@ -60,11 +64,15 @@ export function railProbes(branch){
  // Visit the same people before departure and after circling the station.
  for(const name of ['colour','loop']){
   probe(name,...go('S'),...visit('tess'))
+  probe(name,...go('E'),...visit('projectionist'),tap('projector'),tap('projectionist'),['use','SLIDE','projector'],...(name==='colour'?[['use','DYE','projector']]:[]),...visit('projectionist'))
   probe(name,...go('WSW'),...visit('nell'),...go('EE'),...visit('ned'),...go('WS'),...visit('graves'))
  }
  for(const name of ['lighthouse','rocks']){
   probe(name,...ride,...go('W'),tap('groom'),tap('mate'))
  }
+ probe('cinema',tap('projector'),tap('projectionist'))
+ probe('lighthouse',...ride,...go('E'),...visit('projectionist'),tap('projectionist'))
+ probe('lighthouse',...ride,...go('W'),tap('regulator'),...go('E'),tap('porter'))
  probe('lighthouse',...ride,...go('S'),tap('tess'))
  probe('lighthouse',...ride,...go('S'),...visit('kit'))
  probe('station',...visit('kit'))

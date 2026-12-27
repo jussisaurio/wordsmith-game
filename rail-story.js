@@ -11,19 +11,27 @@ export const inColour=(s,item)=>s.world.catalog.has(item.word,'pigmented')||!!it
 export const switched=s=>!!s.bindings.get(square('freight',s.sites.freight?.points))?.engaged
 export const lubricated=s=>!!s.world.at(slot('freight',s.sites.freight?.points,'service'))
 const departureChecks=[
- {met:clockRunning,line:'The station clock’s broken. It controls the signal, so we can’t leave.'},
- {met:switched,line:'The switch in the freight yard points to a dead end.'}
+ {met:clockRunning,state:s=>clockState(s),lines:{
+  empty:'The station clock’s broken. It controls the signal, so we can’t leave.',
+  stalled:'That spring fits, but it won’t turn the gears. We need one made for a clock.'
+ }},
+ {met:switched,lines:{
+  blocked:'The switch in the freight yard points to a dead end.'
+ }}
 ]
 export function departureReminders(s){
  const {porter,tess}=s.conversations
  const notes=[]
- if(porter&&!clockRunning(s))notes.push('The station clock is broken. It controls the signal.')
+ if(porter&&!clockRunning(s))notes.push(clockState(s)==='stalled'
+  ?'The spring in the station clock won’t turn the gears.'
+  :'The station clock is broken. It controls the signal.')
  if(!switched(s)){
-  if(tess)notes.push(lubricated(s)?'The switch in the freight yard still needs turning.':'The switch in the freight yard needs oil.')
+  if(tess?.topic)notes.push(lubricated(s)?'The switch in the freight yard still needs turning.':'The switch in the freight yard needs oil.')
   else if(porter)notes.push('The switch in the freight yard points to a dead end.')
  }
  return notes
 }
+const departureBlocks=(s,checks)=>checks.filter(check=>!check.met(s)).map(check=>check.lines[check.state?.(s)??'blocked'])
 export const running=s=>departureChecks.every(check=>check.met(s))
 export const clockState=s=>driveState(s,square('station',s.sites.station?.regulator))
 export function clockRunning(s){
@@ -144,7 +152,7 @@ export const passengers={
   greeting:'You’re in colour! Does it rub off? I’ve just cleaned my tools.',
   loop:['I heard you leave. Then I heard you come straight back.'],
   first:['Six times we sent that train out. Six times it came straight back to this station.','After that I let the switch rust.'],
-  rusty:'A drop of oil would do it. Then what? A seventh trip round the block?',
+  rusty:'The switch needs a little oil. But what’s the point if the train always comes back?',
   again:['My brother used to measure his son Kit against the signal post. Same mark every year.','Once I caught Kit standing on my spanner.'],
   freed:['That pivot hasn’t been this clean in years.'],
   sea:['I bet my brother a drink he’d never get that train to the coast.','Best pint I ever lost.'],
@@ -152,23 +160,25 @@ export const passengers={
   ready:['My brother’s the conductor. His boy Kit’s been waiting 203 years to see his mum.']
  },
  porter:{
-  greeting:'Is that RED? I’ve spent 203 years telling my signal flags apart by the holes!',
-  repeat:['Silver Junction! All change for… Silver Junction.','I was hoping I’d get to say something else with you aboard. Shall we try again?'],
-  retry:['We’re still going in circles. Want to try again?'],
+  greeting:'A passenger in colour! I haven’t seen that in 203 years!',
+  repeat:['We went through the tunnel and came straight back to Silver Junction. That’s happened on every trip. Shall we try again?'],
+  retry:['This train always comes back to Silver Junction. Want to try again?'],
   setback:['Back at Silver Junction. I was getting used to the sea air.','Shall we try again?'],
   away:['Back to Silver Junction?'],
-  sea:['All aboard for…','Oh, I do like a bit of suspense. Shall we take another trip?'],
+  sea:['Ready for another trip through the tunnel?'],
   blockers:departureChecks,
-  ready:['The signal’s clear. First time in 203 years we’ve had new passengers. Shall we go?']
+  blocked:['We used to run to Lighthouse Pier. Then every train we sent out came straight back to Silver Junction.'],
+  ready:['The signal’s clear. But every time we take this train through the tunnel, we end up back at Silver Junction. Shall we go?']
  },
  projectionist:{
   greeting:'Good heavens! You’re in colour all the way round!',
-  screening:['For 203 years the sea on my screen was grey. Look at it now!'],
+  screening:['The picture’s in colour! I could watch it all day.'],
+  empty:['There’s no slide in the projector. You’re watching the old film of Silver Junction.'],
   first:[
-   'Back when the train ran, I’d show the passengers a picture of Lighthouse Pier in the tunnel. We always came back to Silver Junction.',
-   'Grandad painted every slide by hand. He swore the lighthouse stripes were red. For 203 years they looked grey to me.'
+   'I put on a lantern show in the tunnel. Gives the passengers a view when the windows go dark.',
+   'Grandad painted this slide of Lighthouse Pier in full colour. Now it’s black and white.'
   ],
-  again:['I once showed the lighthouse upside down. Just to see if anyone was watching.','Nobody said a word.']
+  again:['The picture looks best in the tunnel. Not a speck of daylight gets in.']
  },
  kit:{
   greeting:'Were you born in colour or does it come in when you get older?',
@@ -192,7 +202,6 @@ export const passengers={
  },
  nell:{
   greeting:'Oh! You’re in colour. I thought it was the light outside.',
-  loop:['Ned runs the hotel opposite. He’s my ex-husband. He waved at me when your train came back. First time in years.'],
   first:[
    'Ned and I got stuck here on our honeymoon. We never made it to Venice.',
    'So I opened the Hotel Venice. In the divorce, I got the hotel and Ned got the name.',
@@ -211,7 +220,6 @@ export const passengers={
  ned:{
   shown:fittings,
   greeting:'In colour! One moment. Let me straighten my collar.',
-  loop:['My ex-wife Nell waved from her hotel when the train came back. I nearly fell out of the window.'],
   first:[
    'Welcome to the Original Hotel Venice.',
    'My ex-wife Nell opened her Hotel Venice first. Mine was the first one called the Original.',
@@ -259,7 +267,11 @@ export const passengers={
 function nextTopic(s,script,last,voice){
  if(script.settledWhen?.(s))return 'settled'
  if(script.away&&s.returnStop)return 'away'
- if(script.screening&&projection(s).reel!=='station'&&last.topic!=='screening')return 'screening'
+ if(script.screening){
+  const view=projection(s)
+  if(!view.subject)return 'empty'
+  if(view.reel!=='station')return last.topic==='screening'?'again':'screening'
+ }
  if(script.blockers){
   if(!s.trips)return 'ready'
   if(s.lastRide!=='station')return 'sea'
@@ -290,12 +302,13 @@ export function junctionExchange(s,id,word){
  const script=passengers[id]
  if(!script)return
  const reaction=shownReaction(id,word)
- if(reaction)return {lines:reaction}
  const last=s.conversations[id]??{}
- const blocked=script.blockers?.filter(check=>!check.met(s))
  const voice=script.voice??id
+ // Seeing the player and having explained a topic are separate facts.
+ if(reaction)return {lines:reaction,cursor:script.greeting?{...last,voice}:undefined}
+ const blocked=script.blockers&&departureBlocks(s,script.blockers)
  const topic=blocked?.length?'blocked':nextTopic(s,script,last,voice)
- const entry=topic==='blocked'?['Noon train.',...blocked.map(check=>check.line)]:[...script[topic]]
+ const entry=topic==='blocked'?[...(s.visitedStops?.size?[]:script.blocked),...blocked]:[...script[topic]]
  if(topic==='first'&&script.rusty&&!lubricated(s))entry.push(script.rusty)
  const {changed,supplied}=tradeState(s,id)
  if(script.stock&&['first','again'].includes(topic)&&!changed)entry.push(script.stock.line)

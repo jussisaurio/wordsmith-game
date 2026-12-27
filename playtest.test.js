@@ -100,8 +100,8 @@ test('a shared password resumes mid-exchange and a typo leaves the pack alone',t
  const code=run('sender','right TROUSER PRESS','password').match(/Your password (W2\.[\w-]+)/)[1]
  assert.match(run('recipient','password','load https://example.org/#password='+code),/Pack: TROUSER \| PRESS/)
  assert.match(run('recipient','E','E','TROUSER','click 672 288'),/Pack: .*TROUSER \| PRESS.*MY TROUSERS/s)
+ assert.match(run('recipient','next'),/Pack: \*TROUSER \| PRESS.*iron them/s)
  assert.match(run('recipient','next'),/Pack: CLOAK \| PRESS.*take my cloak/s)
- assert.match(run('recipient','next'),/iron them/)
  assert.match(run('recipient','done','password','load W1.bad'),/didn’t work/)
  assert.match(run('recipient','back'),/Pack: CLOAK \| PRESS/)
 })

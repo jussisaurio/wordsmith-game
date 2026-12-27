@@ -152,11 +152,18 @@ test('the moving photograph draws the player into the station',async t=>{
  }
 })
 
-test('the first mate recognises the projected lighthouse without treating grey as a surprise',()=>{
- const line=(route,subject)=>new Departure({route,screen:{reel:'station',subject}}).beats.at(-1).line
- assert.equal(line('loop','lighthouse'),'That was our lighthouse!')
- assert.equal(line('repeat','lighthouse'),'Hello again, lamp.')
- assert.doesNotMatch(line('loop'),/lighthouse/i)
+test('the first mate calls out the return even without Kit or a slide',()=>{
+ for(const family of [false,true])for(const subject of [undefined,'lighthouse']){
+  const make=route=>new Departure({route,family,screen:{reel:'station',subject}}).beats
+  const trip=make('loop'),arrival=trip.findIndex(b=>b.shot==='return')
+  const reaction=trip[arrival+1]
+  assert.equal(reaction.id,'mate')
+  assert.match(reaction.line,/What the hell.*back at Silver Junction.*left this platform/)
+  assert.equal(trip[arrival+2]?.id,family?'kit':undefined)
+  const repeat=make('repeat').at(-1)
+  assert.match(repeat.line,/Back at Silver Junction/)
+  assert.ok(repeat.duration<reaction.duration)
+ }
 })
 
 test('Kit rides with his father the conductor until the first visit to the pier',t=>{

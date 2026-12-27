@@ -151,7 +151,7 @@ export function outletItem(s,n,room=s.room){
 // Track components through joins and drops. Material committed to a machine is spent.
 function inCirculation(s,word){
  const contains=item=>item.word===word||item.parts?.some(contains)
- return s.world.all().some(item=>!item.at.endsWith(':service')&&contains(item))
+ return s.world.all().find(item=>!item.at.endsWith(':service')&&contains(item))
 }
 // Preview, hold, drag and commit use the same validated ownership move.
 // A guard, a locked machine or a conflicting item in the pack can all veto it.
@@ -375,7 +375,17 @@ function press({s,item:tool,held:input}){
 }
 function extract(s,input,recipe,motion){
  // A Fauxnograph swap changes the spelling, not the available supply.
- const present=word=>inCirculation(s,word)||inCirculation(s,homophone(word))
+ const present=requested=>{
+  for(const word of [requested,homophone(requested)]){
+   if(!word)continue
+   const item=inCirculation(s,word)
+   if(item){
+    s.world.duplicate(item,word,requested)
+    return true
+   }
+  }
+  return false
+ }
  if(present(recipe.product))return
  // A compound that returns its input on splitting must not mint another
  // copy of the other component while that component is still available.

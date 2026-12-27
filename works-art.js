@@ -1,3 +1,4 @@
+import {type} from './serif-type.js'
 import {signalLamp} from './signal-art.js'
 const ink='#171428',iron='#343047',slate='#55536a',steel='#8e9198',shine='#ded8bb',
       oak='#773e32',rust='#a45a39',copper='#d88540',gold='#ffc661',light='#fff2ae',
@@ -31,6 +32,29 @@ export function tools(c){
   }
  }
  return {r,oval,line,glow,bolts}
+}
+
+// Matching enamel nameboards on the platform rail and the shed wall.
+export function stationBoard(c,x,y,stacked=false){
+ const {r}=tools(c)
+ const lines=stacked?['SILVER','JUNCTION']:['SILVER JUNCTION']
+ const width=stacked?94:164,h=stacked?33:21
+ const left=x-width/2
+ r(left,y+2,width,h,ink)
+ r(left+1,y,width-2,h,ink)
+ r(left+2,y+1,width-4,h-2,shine)
+ r(left+3,y+2,width-6,h-4,ink)
+ for(const edge of [left+5,left+width-7])r(edge,y+(h>>1),2,2,shine)
+ for(const [row,line] of lines.entries()){
+  const letters=[...line].map(ch=>ch===' '?['....']:type[ch])
+  let pen=x-Math.floor(letters.reduce((w,g)=>w+g[0].length+2,-2)/2)
+  for(const glyph of letters){
+   glyph.forEach((bits,j)=>[...bits].forEach((bit,i)=>{
+    if(bit==='#')r(pen+i,y+6+row*12+j,1,1,'#fff9e8')
+   }))
+   pen+=glyph[0].length+2
+  }
+ }
 }
 
 function signal(c,{r,oval,line},running,platform){
@@ -235,6 +259,7 @@ export function works(c,t=0,offset=0,running=false){
   }
  }
  rails(0,480)
+ stationBoard(c,363,69,true)
  signal(c,brush,running,false)
  locomotive(c,t,offset)
  // Cast iron side walls and thresholds open onto the platform and cinema.

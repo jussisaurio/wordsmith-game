@@ -12,8 +12,8 @@ function junction(s){
  if(signed&&!released)notes.push('Ned signed the note for Nell.')
  else if(released&&!returned)notes.push('Ned wants his wedding trousers back.')
  else if(!returned){
-  if(seen.ned)notes.push('Ned wants a spare pair of pants before he signs.')
-  if(seen.nell)notes.push('Nell wants Ned to admit in writing that her hotel opened first.')
+  if(seen.ned?.topic)notes.push('Ned wants a spare pair of pants before he signs.')
+  if(seen.nell?.topic)notes.push('Nell wants Ned to admit in writing that her hotel opened first.')
  }
  notes.push(...departureReminders(s))
  return notes

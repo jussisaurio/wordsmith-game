@@ -147,7 +147,7 @@ function renderEvent(event){
    if(event.n!=null)v.rebuff={n:event.n,time:t}
    else recoil()
   }
-  say(event.result?.record||event.result===true?'':event.result)
+  say(event.result?.record||event.result===true?'':event.reason??event.result)
  }
  hud()
 }

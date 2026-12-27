@@ -28,9 +28,8 @@ export const fixtures={
   after:['I’d still like my wedding trousers back. I’ll trade you my cloak for them.']
  },handover:{
   owner:'ned',stock:'CLOAK',price:'TROUSER',motion:'dress',
-  before:['MY TROUSERS! After two hundred years!'],
-  line:'Here, take my cloak. I won’t be needing it anymore.',
-  after:['…Did Nell remember to iron them?']
+  before:['MY TROUSERS! After two hundred years!','…Did Nell remember to iron them?'],
+  line:'Here, take my cloak. I won’t be needing it anymore.'
  }},
  points:{service:'lubricant',attendant:'tess'},
  aubergines:{surface:true},onions:{surface:true},

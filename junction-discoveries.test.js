@@ -81,3 +81,46 @@ test('pressing compounds, saving and pressing again preserves the original ingre
  play(['use','SWINE','gramophone'],['pair','WINE','GLASS'])
  assert.ok(s.world.held('WINEGLASS'))
 })
+
+test('duplicate refusals identify the existing output without consuming ingredients or polluting the next action',()=>{
+ const s=checkpoint('cloak'),events=[],g=new TownSession(s,e=>events.push(e))
+ const play=(...step)=>{
+  assert.ok(drive(g,bindInventory(s,step)))
+  checkTown(s)
+  return events.at(-1)
+ }
+ play('use','PRESS',96)
+ const rose=()=>{
+  for(const d of 'EN')play('go',d)
+  play('tap','groom')
+  for(const d of 'SW')play('go',d)
+ }
+ rose()
+ play('use','ROSE',96)
+ rose()
+ const before=s.world.snapshot()
+ assert.equal(play('use','ROSE',96).reason,'You already have DYE.')
+ assert.deepEqual(s.world.snapshot(),before)
+ assert.equal(play('use','CLOAK',96).reason,undefined)
+ play('use','DYE','gramophone')
+ assert.match(play('use','ROSE',96).reason,/DYE became EYE/)
+ play('use','EYE','gramophone')
+ play('go','E')
+ play('go','E')
+ play('use','DYE','bedside')
+ play('go','W')
+ play('go','W')
+ assert.match(play('use','ROSE',96).reason,/DYE.*Original Hotel Venice/)
+})
+
+test('inventory duplicates get the same explanation when joining, splitting and playing a record',()=>{
+ const s=checkpoint('bar'),events=[],g=new TownSession(s,e=>events.push(e))
+ assert.ok(s.world.apply(['EGG','GOOSE','GOOSE EGG','JUICE'].map(w=>[w,'pack'])))
+ const before=s.world.snapshot()
+ for(const step of [['pair','GOOSE','EGG'],['split','GOOSE EGG'],['use','JUICE','gramophone']]){
+  assert.ok(drive(g,bindInventory(s,step)))
+  assert.equal(events.at(-1).effect,'reject')
+  assert.match(events.at(-1).reason,/You already have (GOOSE EGG|GOOSE|EGG)\./)
+  assert.deepEqual(s.world.snapshot(),before)
+ }
+})

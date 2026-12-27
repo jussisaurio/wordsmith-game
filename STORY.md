@@ -80,7 +80,7 @@ On the side of the excursion carriage is the poster you saw at the quay. You kno
 
 The railway put on a travelling lantern show. When the train entered the dark of the tunnel, passengers watched hand-tinted views of the coast go by on a screen. The glass scenery is still aboard. There’s the sweep of the headland, the pier and the lighthouse. Every last bit of it is grey.
 
-Getting the train running again is a considerable undertaking. It earns you a working train. Take it out with the old grey show playing and you get the same journey the conductor remembers. Kit and his dad are on board. Kit recognises the platform before the train has even stopped.
+Getting the train running again is a considerable undertaking. It earns you a working train. Take it out with the old grey show playing and you get the same journey the conductor remembers. Kit and his dad are on board. The first mate is shocked to find himself back on the very platform he just left. Kit has made this trip before.
 
 But now, for the first time in 203 years, there’s colour in Silver Junction.
 
