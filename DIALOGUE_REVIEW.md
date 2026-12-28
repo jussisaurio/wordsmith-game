@@ -76,6 +76,8 @@ Run `npm run review:dialogue -- list ship` and `npm run review:dialogue -- show 
 
 Run `npm run review:dialogue -- check ship` to verify arrival signoff. Repeat for `voyage`, `visits`, `hand`, `post` and `share`. A script-only branch, stale build, missing frame or mismatched route cannot pass. `list missing-context` shows absent coverage. Register each additional route with ordered pages and incoming scenes alongside its UI replay before claiming coverage. A changed capture token reopens the verdict. The token links observations to a build and route. Only the reviewer can attest to watching and listening.
 
+For Venice, `npm run review:dialogue -- list missing-context` also probes the player positions from every crossing and optional walk. Check whether the speaker is present when the reply is selected and what actually happens on a tap. A suggested approach is a place to try in live play. An absent match only describes those sampled positions. When scenes share an authored beat, each appearance still needs its own context.
+
 Check the Venice script inventory with `npm run audit:dialogue`. Static permutations alone cannot establish that a scene is reachable. Try both the train arrival and direct entry. Try skipping the royal offer, inspecting each king first, talking to the master before and after abdication, speaking to every palace resident before visiting the hall and leaving the quay in both ways. Verify that nobody supplies the solution or refers to an optional observation the player may have missed.
 
 ### Circumstances first

@@ -2,7 +2,8 @@ import {execFileSync} from 'node:child_process'
 import {mkdirSync,readFileSync,mkdtempSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {parseArgs} from 'node:util'
-import {sailingRoutes,voyage} from './voyage.js'
+import {voyage} from './voyage.js'
+import {allRoutes} from './venice-play.js'
 import {contextRevision,readRoute} from './review-context.js'
 import {veniceScripts} from './venice-dialogue.js'
 
@@ -11,7 +12,7 @@ const {values:{paint:compare,fps},positionals:selected}=parseArgs({
 })
 if(!Number.isInteger(+fps)||fps<10||fps>240)throw Error('Use an integer --fps between 10 and 240')
 console.log('Simulating at',fps,'frames per second')
-const routes=selected.length?selected:sailingRoutes
+const routes=selected.length?selected:allRoutes
 const root='.local-audit/voyages'
 const revision=contextRevision()
 const cards=veniceScripts().map(({card})=>card)

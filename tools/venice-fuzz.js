@@ -9,14 +9,11 @@ import {Venice} from '../venice-engine.js'
 import {encodeVenice,decodeVenice} from '../venice-password.js'
 import {ChapterSession} from '../chapter-session.js'
 import {rooms,edges,looseFloor} from '../venice-map.js'
-import {crossings,crossing,replay} from './venice-play.js'
-import {visits,parcel} from './venice-visits.js'
+import {allRoutes,routeActions,replay} from './venice-play.js'
 
 function starts(){
  const states=new Map()
- const paths=[...crossings()].map(v=>crossing(v).actions)
- paths.push(visits(),...['post','hand','share'].map(parcel))
- for(const actions of paths)replay(actions,({before})=>{
+ for(const name of allRoutes)replay(routeActions(name),({before})=>{
   const code=encodeVenice(new Venice(before))
   if(!states.has(code))states.set(code,before)
  })

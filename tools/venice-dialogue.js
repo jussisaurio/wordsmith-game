@@ -14,7 +14,7 @@ export function* replyGroups(replies=book.venice.replies){
    const rows=values.flatMap(value=>turns(id,value))
    const key=name+'.'+variant
    const shared=rows.every(([speaker])=>speaker===id)
-   yield {rows,scripts:rows.map((_,i)=>shared?key:key+'.'+(i+1)),shared,id,key}
+   yield {rows,scripts:rows.map((_,i)=>shared?key:key+'.'+(i+1)),shared,id,key,variant}
   }
  }
 }

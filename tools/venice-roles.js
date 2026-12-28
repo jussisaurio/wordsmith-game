@@ -1,8 +1,7 @@
 import {rooms,edges,labels} from '../venice-map.js'
 import {Venice} from '../venice-engine.js'
 import {wordActors,parse} from '../venice-words.js'
-import {crossings,crossing,replay} from './venice-play.js'
-import {parcel,visits} from './venice-visits.js'
+import {sailingRoutes,extraRoutes,routeActions,replay} from './venice-play.js'
 import {veniceScripts} from './venice-dialogue.js'
 
 const identity=id=>id==='king'?'mate':id
@@ -52,10 +51,10 @@ function completes(actions,avoid){
 }
 
 export function veniceRoles(){
- const routes=[...crossings()].map(v=>crossing(v).actions)
+ const routes=sailingRoutes.map(routeActions)
  const runs=routes.map(trace)
  if(runs.some(r=>!r.finished))throw Error('Missing end screen on a Venice crossing')
- const optional=[visits(),...['post','hand','share'].map(parcel)].map(trace)
+ const optional=extraRoutes.map(routeActions).map(trace)
  const actors=new Set(veniceScripts().map(({card})=>identity(card.id)))
  for(const {steps,heard} of [...runs,...optional]){
   for(const id of heard)actors.add(id)

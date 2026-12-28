@@ -1,10 +1,9 @@
-import {visits,parcel} from './venice-visits.js'
 import {replyGroups} from './venice-dialogue.js'
 import {Venice} from '../venice-engine.js'
 import {scenes} from '../venice-lines.js'
 import {rooms,edges,hitPort} from '../venice-map.js'
 import {center} from '../town-geometry.js'
-import {crossings,crossing,replay} from './venice-play.js'
+import {arrival,allRoutes,extraRoutes,replay,routeActions} from './venice-play.js'
 
 // Replay the same route twice. This pass supplies the intended targets and
 // authored scene identities. The actual evidence must come from the UI.
@@ -31,18 +30,16 @@ function commands(s,[verb,a,b]){
  const [x,y]=point(s,b??a)
  return [...verb==='use'?[a]:[],[verb==='hold'?'right':'click',x*2,y*2].join(' ')]
 }
-export const sailingRoutes=[...crossings()].map((_,i)=>i?'voyage'+(i+1):'voyage')
-const tours={visits,hand:()=>parcel('hand'),post:()=>parcel('post'),share:()=>parcel('share')}
-export const capturedRoutes=['ship','voyage',...Object.keys(tours)]
-export const checkpointFor=route=>Object.hasOwn(tours,route)||sailingRoutes.includes(route)?'ship':route
+export {sailingRoutes} from './venice-play.js'
+export const capturedRoutes=['ship','voyage',...extraRoutes]
+export const checkpointFor=route=>allRoutes.includes(route)?'ship':route
 export function voyage(route='voyage'){
- const variant=[...crossings()][sailingRoutes.indexOf(route)]
- if(!variant&&!Object.hasOwn(tours,route))throw Error('Unknown voyage '+route)
+ const actions=routeActions(route)
  const scripts=new Map(),pages=[],moves=[]
  for(const [name,lines] of Object.entries(scenes))
   for(const [i,page] of lines.entries())scripts.set(page,name+'.'+(i+1))
  const replies=[...replyGroups()]
- const s=new Venice()
+ const {state:s,opening:arrivalEvents}=arrival()
  function describe(events){
   const expected=[]
   for(const event of events){
@@ -64,9 +61,8 @@ export function voyage(route='voyage'){
   }
   return expected
  }
- s.intro()
- const opening=describe([s.nextScene()])
- const actions=variant?crossing(variant).actions:tours[route]()
+ // The incoming wreck film is already counted in leadIn.
+ const opening=describe(arrivalEvents.slice(1))
  replay(actions,({action,before,events})=>{
   moves.push({action:action.join(' '),commands:commands(new Venice(before),action),
    scene:rooms[before.room].name,expected:describe(events),destination:rooms[s.room].name,

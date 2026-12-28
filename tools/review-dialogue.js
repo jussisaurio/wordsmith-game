@@ -8,6 +8,7 @@ import {contextRevision,readRoute} from './review-context.js'
 import {sceneIndex} from './scene-index.js'
 import {book} from '../dialogue.js'
 import {voyage,capturedRoutes} from './voyage.js'
+import {gapNotes} from './venice-gaps.js'
 import {shipRoute} from './venice-dialogue.js'
 import {decodePassword} from '../password.js'
 import {profileFor,reviewStatus} from './review-cast.js'
@@ -46,6 +47,7 @@ for(const route of routes){
   if(!registered.has(script))registered.set(script,{name:route.route,lookup,problem})
  }
 }
+const gaps=gapNotes(queue.filter(c=>c.script&&!registered.has(c.script)&&c.examples[0].veniceRevision===revision).map(c=>c.script))
 for(const c of queue){
  if(c.script){
   const [name,turn]=c.script.split('.'),brief=briefs[name]
@@ -58,7 +60,7 @@ for(const c of queue){
   const evidence=registered.get(c.script)
   if(evidence)c.route=evidence.name
   if(c.examples[0].veniceRevision!==revision)c.missing='Rebuild the queue for this version'
-  else if(!c.route)c.missing='Script only. No registered replay for this branch.'
+  else if(!c.route)c.missing=gaps.get(c.script)??'Script only. No registered replay for this branch.'
   else if(!(c.context=evidence.lookup?.(c)))c.missing=evidence.problem??'Route does not match this page'
   else c.examples[0].route=c.route+' → '+c.script
  }
@@ -117,6 +119,7 @@ if(command==='batch'){
 }else if(command==='list'||command==='show'){
  for(const c of cards){
   console.log(c.key.slice(0,8),status(c),c.route??'',c.room,c.id,c.examples[0].route.split(' → ').at(-1),c.lines.map((line,i)=>c.actors?c.actors[i].speaker+' — '+line:line).join(' / '),c.choices?.join('|')??'',c.exchange??'',c.contacts.map(r=>r.action).join('|'))
+  if(command==='list'&&c.missing)console.log('  '+c.missing)
   if(command==='show')console.log(JSON.stringify({card:c,review:verdict(c)},null,2))
  }
 }else if(command==='check'){

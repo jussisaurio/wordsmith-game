@@ -1,3 +1,4 @@
+import {visits,parcel} from './venice-visits.js'
 import {Venice} from '../venice-engine.js'
 import {ChapterSession} from '../chapter-session.js'
 import {rooms,edges} from '../venice-map.js'
@@ -70,7 +71,28 @@ export function crossing({roof,lift,access,direct}){
  return {actions,size,shrink}
 }
 
-export function player(state=new Venice()){
+// Keep crossing IDs stable across the controller, review and audit tools.
+const variants=[...crossings()]
+export const sailingRoutes=variants.map((_,i)=>i?'voyage'+(i+1):'voyage')
+const tours={visits,hand:()=>parcel('hand'),post:()=>parcel('post'),share:()=>parcel('share')}
+export const extraRoutes=Object.keys(tours)
+export const allRoutes=[...sailingRoutes,...extraRoutes]
+export function routeActions(name){
+ if(Object.hasOwn(tours,name))return tours[name]()
+ const variant=variants[sailingRoutes.indexOf(name)]
+ if(!variant)throw Error('Unknown voyage '+name)
+ return crossing(variant).actions
+}
+
+// The wreck and ship briefing run before the first playable frame. Restored
+// passwords bypass both, including older ones that predate the briefing.
+export function arrival(){
+ const state=new Venice(),opening=[state.intro()]
+ for(let event;(event=state.nextScene());)opening.push(event)
+ return {state,opening}
+}
+
+export function player(state=arrival().state){
  const events=[]
  const session=new ChapterSession(state,event=>events.push(event))
  function key(word){
@@ -96,7 +118,7 @@ export function player(state=new Venice()){
  return {state,play}
 }
 
-export function replay(actions,observe=()=>{},state=new Venice()){
+export function replay(actions,observe=()=>{},state=arrival().state){
  const runner=player(state)
  for(const [index,action] of actions.entries()){
   const before=state.save()

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {rooms,labels,residentAt} from '../venice-map.js'
 import {decodeVenice,encodeVenice} from '../venice-password.js'
 import {Venice} from '../venice-engine.js'
-import {crossings,crossing,replay,player} from './venice-play.js'
+import {arrival,crossings,crossing,replay,player} from './venice-play.js'
 
 test('resuming before each crossing action preserves its effects, dialogue, queued scenes and final state',()=>{
  for(const route of crossings()){
@@ -36,4 +36,21 @@ test('moving residents have one location and a name, including between ports',()
   assert.equal(occupied.has('king')&&occupied.has('mate'),false)
   for(const actor of ['porter','vera'])assert.ok(occupied.has(actor))
  }
+})
+
+test('the first playable state follows the whole arrival, while supplied saves resume directly',()=>{
+ const expected=new Venice()
+ const events=[expected.intro()]
+ for(let page;(page=expected.nextScene());)events.push(page)
+ const {state,opening}=arrival()
+ assert.deepEqual(opening,events)
+ assert.deepEqual(state.save(),expected.save())
+ assert.equal(state.nextScene(),undefined)
+ const first=['tap','captain']
+ const reply=player(expected).play(first)
+ assert.deepEqual(player().play(first),reply)
+ replay([first],step=>assert.deepEqual(step.events,reply))
+ const old=new Venice()
+ const prior=old.save()
+ assert.deepEqual(player(old).state.save(),prior)
 })
