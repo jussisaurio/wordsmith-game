@@ -1,3 +1,5 @@
+import {pixelLight} from './pixel-light.js'
+import {pixelGrid} from './pixel-grid.js'
 // North is always the lane. The open front of each house looks onto its garden.
 const night='#201832',wood='#834035',brown='#522634',red='#aa3840',umber='#422438'
 const sun='#ffca6c',pale='#fff2ba',gold='#d97a41',green='#27685d'
@@ -5,9 +7,7 @@ const layers=new Map()
 function brushes(c){
  const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.floor(x),Math.floor(y),w,h)}
  function glow(x,y,rad,col){
-  const g=c.createRadialGradient(x,y,0,x,y,rad)
-  g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00')
-  r(x-rad,y-rad,2*rad,2*rad,g)
+  pixelLight(c,x,y,rad,col)
  }
  function trim(x,y,w,h,top,face){
   r(x,y,w,h,night);r(x+1,y+1,w-2,h-2,face)
@@ -244,7 +244,7 @@ export function interior(c,room,t,lit){
  if(!layers.has(room)){
   const canvas=document.createElement('canvas')
   canvas.width=480;canvas.height=320
-  paint(canvas.getContext('2d'),inn)
+  paint(pixelGrid(canvas),inn)
   layers.set(room,canvas)
  }
  c.drawImage(layers.get(room),0,0)

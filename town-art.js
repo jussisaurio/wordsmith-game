@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {pixelSprite} from './pixel-sprite.js'
 import {botany} from './town-botany.js'
 import {snacks,drawDrink} from './town-snacks.js'
@@ -58,7 +59,7 @@ function drawLoad(c,[x,y,radius],load,t){
   }
  }else{
   // Rasterize before shrinking to keep individual pixels crisp.
-  miniature??=new OffscreenCanvas(32,32).getContext('2d')
+  miniature??=pixelGrid(new OffscreenCanvas(32,32))
   miniature.clearRect(0,0,32,32)
   drawSprite(miniature,material,t,null)
   const [u,v,w,h,inset]=looseSprites[material]??[0,0,32,32,0]

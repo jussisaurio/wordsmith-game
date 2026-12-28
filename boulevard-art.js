@@ -1,3 +1,4 @@
+import {pixelLight} from './pixel-light.js'
 import {type} from './serif-type.js'
 // The hotels bought their signs from the same foundry.
 export function boulevard(c,t=0){
@@ -14,10 +15,7 @@ export function boulevard(c,t=0){
   }
  }
  function glow(x,y,radius){
-  const g=c.createRadialGradient(x,y,0,x,y,radius)
-  g.addColorStop(0,'#ffb35066')
-  g.addColorStop(1,'#ff8b3800')
-  r(x-radius,y-radius,radius*2,radius*2,g)
+  pixelLight(c,x,y,radius,'#ffb35066')
  }
  c.save()
  // Rain-dark flagstones, with a brass border through the crossing.

@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {develop} from './print-art.js'
 import {person} from './town-people.js'
 import {platformClock,stationBoard} from './works-art.js'
@@ -240,7 +241,7 @@ let sitting
 export function stationPrint(){
  if(!sitting){
   sitting=new OffscreenCanvas(192,128)
-  const q=sitting.getContext('2d')
+  const q=pixelGrid(sitting)
   q.imageSmoothingEnabled=false
   q.scale(.4,.4)
   negative(q,0,'running',true)

@@ -1,10 +1,11 @@
+import {pixelGrid} from './pixel-grid.js'
 import {person} from './town-people.js'
 
 const ink='#20182e',ivory='#fff6ca'
 let photo
 
 function photograph(){
- const c=new OffscreenCanvas(200,110).getContext('2d',{willReadFrequently:true})
+ const c=pixelGrid(new OffscreenCanvas(200,110),{willReadFrequently:true})
  const r=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
  const dark='#342e34',shade='#725c4a',stone='#c69c76',light='#ffedbe'
  r(0,0,200,110,'#efca98')

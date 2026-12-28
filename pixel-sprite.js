@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 // Canvas smooths fractional fillRect edges even with image smoothing off.
 // Composite the local pixel grid first, then sample the complete sprite.
 // The gutter leaves space for shadows, hats and animated effects.
@@ -16,7 +17,7 @@ export function pixelSprite(paint,width=64,height=64,gutter=16){
    c.restore()
    return result
   }
-  layer??=new OffscreenCanvas(width,height).getContext('2d')
+  layer??=pixelGrid(new OffscreenCanvas(width,height))
   layer.clearRect(0,0,width,height)
   layer.save()
   layer.translate(gutter,gutter)

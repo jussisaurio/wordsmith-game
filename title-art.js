@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {type} from './serif-type.js'
 import {landscape} from './title-landscape.js'
 import {paint} from './room-art.js'
@@ -5,7 +6,7 @@ import {paint} from './room-art.js'
 // Nine rows of type. Both impressions use the same cuts and gilt edge.
 const marks=new Map()
 function lettering(title){
- const plate=new OffscreenCanvas(480,108),c=plate.getContext('2d')
+ const plate=new OffscreenCanvas(480,108),c=pixelGrid(plate)
  const glyphs=[...title.toUpperCase()].map(letter=>type[letter])
  const width=glyphs.reduce((sum,g)=>sum+g[0].length*4+7,-7)
  const blocks=[]

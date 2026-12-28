@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {book,speech,timedTurns} from './dialogue.js'
 import {monochrome} from './monochrome.js'
 import {coast,coastalPrint} from './coast-art.js'
@@ -102,8 +103,8 @@ export function drawDeparture(c,film,t,reduce){
     cinema(c,reduce?0:t,film.beat)
    }else{
     reel??=new OffscreenCanvas(240,127)
-    if(film.beat.subject&&film.beat.subject!=='lighthouse')coastalPrint(reel.getContext('2d'),film.beat.subject,0,0,240,127)
-    else seaside(reel.getContext('2d'),reduce?0:t)
+    if(film.beat.subject&&film.beat.subject!=='lighthouse')coastalPrint(pixelGrid(reel),film.beat.subject,0,0,240,127)
+    else seaside(pixelGrid(reel),reduce?0:t)
     c.drawImage(reel,23,21,434,162)
    }
    c.restore()

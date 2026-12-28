@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {wordActors,parse,plainAdjective,combinations} from './venice-words.js'
 import {height,scale,oversized,speed} from './venice-physics.js'
 import {swimmers,gilding,materials} from './venice-rules.js'
@@ -656,7 +657,7 @@ function finished(name,height,cargo,t,finish,talking){
  const pose=cast?0:Math.floor((t%period)*48/period)
  const key=[name,height,finish,!!cargo?.pieLoaded,!!cargo?.linaAboard,talking,pose].join('/')
  if(!frames.has(key)){
-  const c=new OffscreenCanvas(32,32).getContext('2d')
+  const c=pixelGrid(new OffscreenCanvas(32,32))
   paint(c,name,pose*period/48,height,cast,cargo,talking)
   const frame=c.getImageData(0,0,32,32),p=frame.data
   for(let i=0;i<p.length;i+=4){
@@ -701,13 +702,13 @@ function renderWord(c,word,t,cargo,native,talking){
  const finish=materials.find(m=>traits.includes(m))??(!hazy&&traits.includes('STONED')?'STONED':null)
  if(finish)sprite=finished(base,shape,cargo,t,finish,talking&&!cast)
  else{
-  layer??=new OffscreenCanvas(32,32).getContext('2d')
+  layer??=pixelGrid(new OffscreenCanvas(32,32))
   layer.clearRect(0,0,32,32)
   paint(layer,base,t,shape,false,cargo,talking)
   sprite=layer.canvas
  }
- // Only inventory thumbnails reserve space for growth. World art uses its native grid.
- const size=small?16:giant||native?32:25,raised=!shaped&&!hazy&&h>0,low=!shaped&&h<0
+ // Full-size portraits share the world sprite. Mark enlarged inventory items at the corners.
+ const size=small?16:32,raised=!shaped&&!hazy&&h>0,low=!shaped&&h<0
  const w=low?Math.min(32,size+4):size
  const sy=low?Math.round(size*.55):raised?Math.round(size*.72):size
  const x=Math.floor((32-w)/2),y=raised?0:Math.max(0,29-sy)
@@ -724,11 +725,19 @@ function renderWord(c,word,t,cargo,native,talking){
   for(const x of [7,24]){ball(x,28,4,4,slate,ice);ball(x+Math.round(Math.sin(t*7)),28,2,2,ink,white)}
   c.translate(0,-4)
  }
- const shift=quick&&!cast&&w<32?Math.round(1.5*Math.sin(t*5)):0
+ const shift=quick&&!cast&&!native?2:0
  c.drawImage(sprite,x+shift,y,w,sy)
  if(traits.includes('STONED')&&!hazy){
   const {ball}=brush(c)
   for(const [x,y,a] of [[6,26,4],[12,28,3],[24,27,5]])ball(x,y,a,a-1,slate,ice)
+ }
+ if(giant&&!native){
+  const {r}=brush(c)
+  for(const x of [0,25])for(const y of [0,25]){
+   const u=x?29:0,v=y?29:0
+   r(x,v,7,3,ink);r(u,y,3,7,ink)
+   r(x+1,v+1,5,1,gold);r(u+1,y+1,1,5,gold)
+  }
  }
  if(quick)streaks(c,t,16,y+Math.round(sy/2))
  if(base!==parsed.base||traits.some(adj=>adj.startsWith('SUPER '))){

@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {paintPlayer} from './room-art.js'
 import {tools} from './works-art.js'
 
@@ -66,7 +67,7 @@ export function drawGrass(c,x,y,n,cut){
  const variant=n%7,key=variant+(cut?7:0)
  if(!tufts.has(key)){
   const sprite=new OffscreenCanvas(32,40)
-  paintTuft(sprite.getContext('2d'),16,24,variant,cut)
+  paintTuft(pixelGrid(sprite),16,24,variant,cut)
   tufts.set(key,sprite)
  }
  c.drawImage(tufts.get(key),x-16,y-24)

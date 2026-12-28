@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {pixelSprite} from './pixel-sprite.js'
 import {paint} from './room-art.js'
 import {person} from './town-people.js'
@@ -176,17 +177,17 @@ let composite,antique,weddingLayer
 export function sitting(t,after=true){
  if(!antique){
   antique=new OffscreenCanvas(192,128)
-  const base=antique.getContext('2d')
+  const base=pixelGrid(antique)
   base.filter='grayscale(1)'
   base.drawImage(stationPrint(),0,0)
  }
  if(!after)return antique
  composite??=new OffscreenCanvas(192,128)
- const q=composite.getContext('2d')
+ const q=pixelGrid(composite)
  q.imageSmoothingEnabled=false
  if(!weddingLayer){
   weddingLayer=new OffscreenCanvas(480,320)
-  drawPhoto(weddingLayer.getContext('2d'),1,true)
+  drawPhoto(pixelGrid(weddingLayer),1,true)
  }
  q.drawImage(antique,0,0)
  // Both exposures share the glass. The still wedding fades as the station resolves.

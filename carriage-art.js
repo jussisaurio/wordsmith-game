@@ -1,3 +1,4 @@
+import {pixelLight} from './pixel-light.js'
 const ink='#20182e',shadow='#432334',oak='#793637',cedar='#ac5337',copper='#d87740',
  brass='#ed9b47',gold='#ffd276',ivory='#fff6ca',wine='#76203c',red='#bc3940',
  blue='#304777',steel='#5077a0',ice='#86bfda',silver='#bdf7ff',night='#182147'
@@ -22,9 +23,7 @@ export function carriage(c,t=0,noon=false){
   for(const y of [34,54])frame(x-9,y,19,5,oak,gold)
   disc(x,61,3,brass)
   const a=43+Math.round(Math.sin(t*3+x))
-  const g=c.createRadialGradient(x,46,0,x,46,a)
-  g.addColorStop(0,'#ffb541a0');g.addColorStop(1,'#ffb54100')
-  r(x-a,46-a,a*2,a*2,g)
+  pixelLight(c,x,46,a,'#ffb541a0')
  }
  function windowBay(x){
   frame(x-38,15,77,74,cedar,brass)

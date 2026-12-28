@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {tools} from './works-art.js'
 import {furniture} from './venice-furniture.js'
 import {liner} from './venice-props.js'
@@ -246,7 +247,7 @@ function landing(c,t){
 export function lightArt(c,t=0,v={}){
  if(!island){
   island=new OffscreenCanvas(480,320)
-  outerLight(island.getContext('2d'))
+  outerLight(pixelGrid(island))
  }
  c.drawImage(island,0,0)
  const {r,glow,oval}=tools(c)

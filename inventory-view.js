@@ -1,3 +1,5 @@
+import {thumbnail} from './pixel-icon.js'
+import {pixelGrid} from './pixel-grid.js'
 export function drawRack(rack,items,{paint,title,select,separate,hover}){
  const focus=document.activeElement?.key
  rack.replaceChildren()
@@ -6,8 +8,13 @@ export function drawRack(rack,items,{paint,title,select,separate,hover}){
   const {word,id,selected,load,parts,subject}=item
   const b=document.createElement('button'),icon=document.createElement('canvas')
   b.type='button';b.setAttribute('aria-pressed',selected)
-  icon.width=icon.height=32;paint(icon.getContext('2d'),word,load,subject)
-  b.append(icon)
+  icon.width=icon.height=32
+  const source=pixelGrid(icon,{willReadFrequently:true})
+  paint(source,word,load,subject)
+  const small=document.createElement('canvas')
+  small.width=small.height=16
+  thumbnail(source,small.getContext('2d'))
+  b.append(icon,small)
   if(parts){
    const text=document.createElement('strong')
    for(const segment of [word.slice(0,parts[0].length),word.slice(parts[0].length)]){
@@ -44,7 +51,7 @@ export function drawChoices(choices,outcomes,paint,resolve){
   if(word){
    const icon=document.createElement('canvas')
    icon.width=icon.height=32
-   paint(icon.getContext('2d'),word,load)
+   paint(pixelGrid(icon),word,load)
    b.append(icon)
    b.setAttribute('aria-label',label)
    const name=document.createElement('strong')
@@ -75,7 +82,7 @@ export function showJournal(title,{words,total,remaining},paint){
  for(const word of words){
   const row=document.createElement('li'),icon=document.createElement('canvas')
   icon.width=icon.height=32
-  paint(icon.getContext('2d'),word)
+  paint(pixelGrid(icon),word)
   const name=document.createElement('strong')
   name.textContent=word
   row.append(icon,name)

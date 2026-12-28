@@ -1,3 +1,5 @@
+import {pixelLight} from './pixel-light.js'
+import {pixelGrid} from './pixel-grid.js'
 import {clockTower,expressPoster} from './landmark-art.js'
 // Fixed 15 × 10 scenes. Bake the varied leaves, stones and roof tiles once.
 const cache=new Map()
@@ -21,9 +23,7 @@ function brush(c){
   }
  }
  function glow(x,y,d,color){
-  const g=c.createRadialGradient(x,y,0,x,y,d)
-  g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00')
-  r(x-d,y-d,2*d,2*d,g)
+  pixelLight(c,x,y,d,color)
  }
  return {r,box,line,disc,glow}
 }
@@ -271,7 +271,7 @@ export function riverside(c,room,t=0,powered=false,boatHere=false){
  const quay=room==='quay'
  if(!cache.has(room)){
   const bg=new OffscreenCanvas(480,320)
-  set(bg.getContext('2d'),quay)
+  set(pixelGrid(bg),quay)
   cache.set(room,bg)
  }
  c.drawImage(cache.get(room),0,0)

@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {tools} from './works-art.js'
 
 // The promenade narrows at the water's edge. Both racks use the full
@@ -219,7 +220,7 @@ let layer
 export function deckArt(c,t,v){
  if(!layer){
   layer=new OffscreenCanvas(480,320)
-  ship(layer.getContext('2d'))
+  ship(pixelGrid(layer))
  }
  c.drawImage(layer,0,0)
  const {r,oval}=tools(c)

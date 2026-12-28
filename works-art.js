@@ -1,3 +1,4 @@
+import {pixelLight} from './pixel-light.js'
 import {type} from './serif-type.js'
 import {signalLamp} from './signal-art.js'
 const ink='#171428',iron='#343047',slate='#55536a',steel='#8e9198',shine='#ded8bb',
@@ -20,10 +21,7 @@ export function tools(c){
   for(let i=0;i<=n;i++)r(x+(u-x)*i/n,y+(v-y)*i/n,size,size,color)
  }
  function glow(x,y,a,color){
-  const g=c.createRadialGradient(x,y,0,x,y,a)
-  g.addColorStop(0,color)
-  g.addColorStop(1,color.slice(0,7)+'00')
-  r(x-a,y-a,2*a,2*a,g)
+  pixelLight(c,x,y,a,color)
  }
  function bolts(x,y,n,step,color){
   for(let i=0;i<n;i++){

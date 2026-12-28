@@ -7,6 +7,14 @@ export function rasterFit({width,left,top},native,density){
  return {scale,x:snap(left),y:snap(top)}
 }
 
+// Use a full tile on dense displays and a half tile when one world
+// pixel already spans multiple CSS pixels. Both have the board's pitch.
+export function rackFit(scale,density){
+ const pitch=Math.max(1/density,scale)
+ const small=pitch>1.25
+ return {small,width:pitch*(small?16:32)}
+}
+
 export function watchPixelDensity(view,root,...canvases){
  if(!root)return
  // Let CSS reserve space, but scale the native canvas in one compositor
@@ -17,6 +25,12 @@ export function watchPixelDensity(view,root,...canvases){
    const slot=canvas.parentElement.getBoundingClientRect()
    if(!slot.width)continue
    const {x,y,scale}=rasterFit(slot,canvas.width,view.devicePixelRatio)
+   if(canvas===canvases[0]){
+    const {small,width}=rackFit(scale,view.devicePixelRatio)
+    root.style.setProperty('--icon-width',width+'px')
+    root.style.setProperty('--tile',small?'none':'block')
+    root.style.setProperty('--mini',small?'block':'none')
+   }
    // Layout rounds the layer origin before compositing. Start at an
    // integral CSS position so that only the device correction is fractional.
    canvas.style.left=Math.round(slot.left)-slot.left+'px'

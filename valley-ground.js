@@ -1,3 +1,5 @@
+import {pixelLight} from './pixel-light.js'
+import {pixelGrid} from './pixel-grid.js'
 // Orthographic sets at 1 logical pixel per texel. Keep the terrain deterministic
 // across visits. Only the water, motes and glints are painted on later frames.
 const cache=new Map()
@@ -11,10 +13,7 @@ function brush(c){
   c.fillRect(Math.floor(x),Math.floor(y),Math.floor(w),Math.floor(h))
  }
  function glow(x,y,d,color){
-  const g=c.createRadialGradient(x,y,0,x,y,d)
-  g.addColorStop(0,color)
-  g.addColorStop(1,color.slice(0,7)+'00')
-  r(x-d,y-d,d*2,d*2,g)
+  pixelLight(c,x,y,d,color)
  }
  function box(x,y,w,h,top,face){
   r(x,y,w,h,ink);r(x+1,y+1,w-2,h-2,face)
@@ -380,7 +379,7 @@ export function valley(c,room,t=0,wet=true){
  const key=room==='square'&&!wet?'square-dry':room
  if(!cache.has(key)){
   const layer=new OffscreenCanvas(480,320)
-  landscape(layer.getContext('2d'),room,wet)
+  landscape(pixelGrid(layer),room,wet)
   cache.set(key,layer)
  }
  c.drawImage(cache.get(key),0,0)

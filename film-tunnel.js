@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {print} from './print-art.js'
 
 export const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
@@ -6,7 +7,7 @@ let strip
 function stock(){
  if(strip)return strip
  strip=new OffscreenCanvas(84,304)
- const q=strip.getContext('2d')
+ const q=pixelGrid(strip)
  q.fillStyle='#151129';q.fillRect(0,0,84,304)
  for(let i=0;i<4;i++){
   const y=i*76

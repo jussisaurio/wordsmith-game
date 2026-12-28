@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {tools} from './works-art.js'
 import {districts} from './venice-streets.js'
 
@@ -101,7 +102,7 @@ function grotto(c){
 export function lairArt(c,t){
  if(!background){
   background=new OffscreenCanvas(480,320)
-  grotto(background.getContext('2d'))
+  grotto(pixelGrid(background))
  }
  c.drawImage(background,0,0)
  const {r}=tools(c)

@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {person} from './town-people.js'
 import {paint} from './room-art.js'
 
@@ -5,7 +6,7 @@ import {paint} from './room-art.js'
 // Quantize the whole picture together, including the subject and the backdrop.
 let plate
 export function print(c,kind,x,y,t){
- if(!plate)plate=new OffscreenCanvas(60,62).getContext('2d',{willReadFrequently:true})
+ if(!plate)plate=pixelGrid(new OffscreenCanvas(60,62),{willReadFrequently:true})
  const q=plate
  q.imageSmoothingEnabled=false
  q.fillStyle='#7792ae';q.fillRect(0,0,60,62)

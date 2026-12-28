@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {reef,tide} from './venice-reef.js'
 import {homes} from './venice-houses.js'
 import {districts} from './venice-streets.js'
@@ -273,7 +274,7 @@ function scenery(c,room){
 export function veniceGround(c,room,t=0){
  if(!cache.has(room)){
   const layer=new OffscreenCanvas(480,320)
-  scenery(layer.getContext('2d'),room)
+  scenery(pixelGrid(layer),room)
   cache.set(room,layer)
  }
  c.drawImage(cache.get(room),0,0)

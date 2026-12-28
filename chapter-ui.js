@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {sourcePage} from './venice-lines.js'
 import {meal} from './feeding.js'
 import {rooms,hitPort} from './venice-map.js'
@@ -15,7 +16,7 @@ export function openChapter(chapter,saved,playAudio,say,cancel){
  const s=saved??new Engine()
  const held=movementKeys()
  const session=new ChapterSession(s,show)
- const canvas=$('#world'),ctx=canvas.getContext('2d'),modal=$('#wedding'),screen=$('#film').getContext('2d')
+ const canvas=$('#world'),ctx=pixelGrid(canvas),modal=$('#wedding'),screen=pixelGrid($('#film'))
  const tip=$('#pointer'),guide=$('#guide'),speech=$('#speech'),rack=$('#rack')
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  let t=0,rebuff,film,hover=-1,motion,until=0,drag
@@ -217,7 +218,7 @@ export function openChapter(chapter,saved,playAudio,say,cancel){
    speaker=encounterDialogue[0][0]
   }
   if(paint&&speaker){
-   const c=$('#portrait').getContext('2d')
+   const c=pixelGrid($('#portrait'))
    c.fillStyle='#284452';c.fillRect(0,0,32,32)
    const actor=actors[page]
    if(actor?.id===speaker&&actor.word)chapter.actor(c,actor.word,reduced?0:now,true)

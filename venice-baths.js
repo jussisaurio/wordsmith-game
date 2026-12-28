@@ -1,3 +1,4 @@
+import {printPixels} from './pixel-type.js'
 import {scenes} from './venice-lines.js'
 import {heat} from './venice-race.js'
 import {prize} from './venice-rules.js'
@@ -76,15 +77,12 @@ function results(c,{r},times,u){
  const rows=[['ALBA',times.first,'#e5acff'],['IDA',times.second,mint]]
  c.save()
  r(27,46,139,25,ink)
- c.font='bold 12px monospace'
- c.textAlign='left'
- c.textBaseline='top'
  for(const [i,[name,time,color]] of rows.entries()){
   const y=46+i*12,finished=u>=.2+time
   c.fillStyle=color
-  c.fillText(name,47,y)
+  printPixels(c,name,47,y+2)
   c.fillStyle=white
-  c.fillText(finished?(100*time).toFixed(1)+' s':'--.- s',96,y)
+  printPixels(c,finished?(100*time).toFixed(1)+' s':'--.- s',96,y+2)
   if(finished&&time===Math.min(times.first,times.second)){
    for(let j=0;j<5;j++)r(35+j,y+3+j,1,9-2*j,gold)
   }

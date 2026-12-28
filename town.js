@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {watchPixelDensity} from './pixel-display.js'
 import {movementKeys} from './movement-keys.js'
 import {drawRack,drawChoices,showJournal} from './inventory-view.js'
@@ -28,7 +29,7 @@ import {speak,hush} from './npc-voice.js'
 import {recoil} from './rejection.js'
 import {gestures,worldGestures} from './town-gestures.js'
 let lagoon
-const $=q=>document.querySelector(q),canvas=$('#world'),ctx=canvas.getContext('2d')
+const $=q=>document.querySelector(q),canvas=$('#world'),ctx=pixelGrid(canvas)
 watchPixelDensity(globalThis,document.documentElement,canvas,$('#film'))
 ctx.imageSmoothingEnabled=false
 function restore(code){
@@ -297,7 +298,7 @@ $('#confirm').onclose=()=>{
  if($('#confirm').returnValue!=='restart')return
  replaceRun(null)
 }
-const wedding=$('#wedding'),screen=$('#film').getContext('2d')
+const wedding=$('#wedding'),screen=pixelGrid($('#film'))
 screen.imageSmoothingEnabled=false
 function showTitle(){
  playSequence(new Title(playerIdentity(s)))
@@ -435,7 +436,7 @@ function frame(ms,paint=true){
  updateAside(modal||speech)
  if(speech)session.updateProcesses(dt)
  if(paint&&speech&&$('#portrait')){
-  drawPortrait($('#portrait').getContext('2d'),s,speech.actors?.[page]?.id??speech.id,t,v.pendingExchange)
+  drawPortrait(pixelGrid($('#portrait')),s,speech.actors?.[page]?.id??speech.id,t,v.pendingExchange)
  }
  if(film){
   if(!document.hidden&&film.tick(dt))showBeat(paint)

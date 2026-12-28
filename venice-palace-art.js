@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {tools} from './works-art.js'
 import {worktable} from './venice-gallery.js'
 import {districts} from './venice-streets.js'
@@ -199,7 +200,7 @@ let layer
 export function palaceArt(c,t,v){
  if(!layer){
   layer=new OffscreenCanvas(480,320)
-  salon(layer.getContext('2d'))
+  salon(pixelGrid(layer))
  }
  c.drawImage(layer,0,0)
  const {r,oval}=tools(c)

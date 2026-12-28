@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {tools} from './works-art.js'
 
 const ink='#24213c',pine='#17434a',leaf='#36754c',lime='#98b842',hay='#ffd363',
@@ -121,7 +122,7 @@ function scenery(c){
 export function landscape(c,t=0,reduce=false){
  if(!plate){
   plate=new OffscreenCanvas(480,320)
-  scenery(plate.getContext('2d'))
+  scenery(pixelGrid(plate))
  }
  c.drawImage(plate,0,0)
  if(reduce)t=0

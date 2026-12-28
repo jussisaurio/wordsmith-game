@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {tools} from './works-art.js'
 import {venicePerson} from './venice-people.js'
 import {tide} from './venice-reef.js'
@@ -218,7 +219,7 @@ function vendor(c,p,x,y,id,col,t,cook=false){
 export function marketArt(c,t=0){
  if(!background){
   background=new OffscreenCanvas(480,320)
-  paint(background.getContext('2d'))
+  paint(pixelGrid(background))
  }
  c.drawImage(background,0,0)
  const p=tools(c),{r,oval}=p

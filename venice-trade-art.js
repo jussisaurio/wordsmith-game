@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {tools} from './works-art.js'
 import {districts} from './venice-streets.js'
 import {furniture} from './venice-furniture.js'
@@ -254,7 +255,7 @@ const layers=new Map()
 export function tradeArt(c,room,t=0){
  if(room!=='baths'&&room!=='glassworks')return
  if(!layers.has(room)){
-  const layer=new OffscreenCanvas(480,320),ctx=layer.getContext('2d'),brush=tools(ctx)
+  const layer=new OffscreenCanvas(480,320),ctx=pixelGrid(layer),brush=tools(ctx)
   terrace(ctx,room,brush)
   if(room==='baths')steward(ctx,brush)
   else serpent(brush)

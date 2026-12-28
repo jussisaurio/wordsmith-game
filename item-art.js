@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {drawWord} from './town-art.js'
 import {inColour,silverRoom} from './rail-story.js'
 import {monochrome} from './monochrome.js'
@@ -9,8 +10,8 @@ export function drawItem(c,s,word,t=0,load=null,motion,subject){
  if(!silverRoom(s.room)||inColour(s,{word,subject})){
   return drawWord(c,word,t,load,motion,subject)
  }
- source??=new OffscreenCanvas(64,64).getContext('2d')
- silver??=new OffscreenCanvas(64,64).getContext('2d')
+ source??=pixelGrid(new OffscreenCanvas(64,64))
+ silver??=pixelGrid(new OffscreenCanvas(64,64))
  source.clearRect(0,0,64,64)
  source.save()
  source.translate(16,16)

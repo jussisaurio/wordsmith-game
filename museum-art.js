@@ -1,3 +1,5 @@
+import {pixelLight} from './pixel-light.js'
+import {pixelGrid} from './pixel-grid.js'
 import {modelRail} from './museum-model.js'
 import {cameraExhibit} from './museum-camera.js'
 
@@ -11,7 +13,7 @@ export function museum(c,t=0,motion,elapsed=Infinity,reduce=false){
  else{
   if(!gallery.has(lit)){
    const layer=new OffscreenCanvas(480,320)
-   walls(layer.getContext('2d'),lit)
+   walls(pixelGrid(layer),lit)
    gallery.set(lit,layer)
   }
   c.drawImage(gallery.get(lit),0,0)
@@ -32,9 +34,7 @@ function walls(c,lit){
   r(x-1,y-1,3,3,brass);r(x-1,y-1,2,2,gold)
  }
  function glow(x,y,size,color){
-  const g=c.createRadialGradient(x,y,0,x,y,size)
-  g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00')
-  r(x-size,y-size,size*2,size*2,g)
+  pixelLight(c,x,y,size,color)
  }
  // Parquet squares with alternating grain.
  r(0,0,480,320,ink)

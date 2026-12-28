@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {tools} from './works-art.js'
 
 import {postSpans as spans} from './venice-streets.js'
@@ -213,7 +214,7 @@ let layer
 export function postArt(c,t=0){
  if(!layer){
   layer=new OffscreenCanvas(480,320)
-  const p=tools(layer.getContext('2d'))
+  const p=tools(pixelGrid(layer))
   let seed=7524
   const roll=n=>Math.floor((seed=seed*16807%2147483647)*n/2147483647)
   ocean(p,roll)

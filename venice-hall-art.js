@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {tools} from './works-art.js'
 
 const ink='#14132e',deep='#142745',blue='#225375',jade='#2b908e',
@@ -260,7 +261,7 @@ function gallery(c){
 export function hallArt(c,t,v){
  if(!layer){
   layer=new OffscreenCanvas(480,320)
-  gallery(layer.getContext('2d'))
+  gallery(pixelGrid(layer))
  }
  c.drawImage(layer,0,0)
  if(v.reduced)t=0

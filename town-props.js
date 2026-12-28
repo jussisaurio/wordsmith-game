@@ -121,7 +121,7 @@ export function prop(c,word,t=0){
    r(x,10+j,w,1,ink)
    if(j<9)r(x+1,10+j,w-2,1,j<6?red:wine)
   }
-  r(1,8,24,4,ink);r(2,9,22,1,orange);r(3,10,20,1,red)
+  r(1,6,24,6,ink);r(2,7,22,1,tan);r(2,8,22,2,orange);r(3,10,20,1,red)
   r(6,12,10,1,orange);r(9,15,2,1,cream);r(18,15,2,1,cream)
   ball(7,24,5,5,steel);ball(7,24,3,3,bark,gold);r(7,24,1,1,ink)
   break

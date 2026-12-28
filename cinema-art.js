@@ -1,3 +1,5 @@
+import {printPixels} from './pixel-type.js'
+import {pixelLight} from './pixel-light.js'
 import {coastalPrint} from './coast-art.js'
 import {works} from './works-art.js'
 export const cinemaScreen={x:120,y:15,w:240,h:127}
@@ -20,9 +22,7 @@ function brushes(c,unit=1){
   for(let i=0;i<=n;i++)r(x+(X-x)*i/n-d,y+(Y-y)*i/n-d,w,w,col)
  }
  function glow(x,y,a,col){
-  const g=c.createRadialGradient(x,y,0,x,y,a)
-  g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00')
-  r(x-a,y-a,2*a,2*a,g)
+  pixelLight(c,x,y,a,col)
  }
  return {r,oval,line,glow}
 }
@@ -133,13 +133,10 @@ function carriageWall(c){
   r(x-38,103,77,4,ink);r(x-38,103,77,1,gold)
  }
  c.save()
- c.textAlign='center'
  c.fillStyle=gold
- c.font='bold 15px Georgia, serif'
- for(const [i,title] of ['MAGIC','LANTERN','EXPRESS'].entries())c.fillText(title,53,30+i*18,84)
+ for(const [i,title] of ['MAGIC','LANTERN','EXPRESS'].entries())printPixels(c,title,53,17+i*18,2,true)
  c.fillStyle=cream
- c.font='bold 12px Georgia, serif'
- for(const [i,copy] of ['Visit the','places on','screen in','living colour!'].entries())c.fillText(copy,427,25+i*14,84)
+ for(const [i,copy] of ['Visit the','places on','screen in','living colour!'].entries())printPixels(c,copy,427,17+i*14,1,true)
  c.restore()
 }
 

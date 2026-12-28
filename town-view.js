@@ -1,3 +1,5 @@
+import {printPixels} from './pixel-type.js'
+import {pixelGrid} from './pixel-grid.js'
 import {drawRebuff} from './rejection.js'
 import {distantLight} from './landmark-art.js'
 import {titles} from './town-lines.js'
@@ -66,12 +68,14 @@ function cartLoad(s,w,item){
  return material&&!s.world.catalog.props(material).portable?material:null
 }
 function itemFrame(s,room,n,word){
- const {id,raise=0}=shapeAt(room,n)||{}
- const size=word==='CAKE'?56:id==='counter'||id==='oven'?32:id==='chute'?28:s.world.catalog.has(word,'cart')?40:['BED','WATER BED','BEDROCK','FLOWERBED'].includes(word)?44:32
+ const {raise=0}=shapeAt(room,n)||{}
+ const size=word==='CAKE'?64:32
  const [x,y]=anchor(room,n)
  return {x,y:y+12-size/2-raise,size}
 }
-const cargoFrame=({x,y,size})=>({x,y:y-size/2,size:Math.round(size*.85)})
+// Both tiles use a 16px origin. The cart's lip is row 6 and the tray
+// reaches row 31. Overlap the two outlines by one row.
+const cargoFrame=({x,y})=>({x,y:y-24,size:32})
 // Use the artwork itself for overhanging pixels. Sample the resting pose
 // once so moving parts don't flicker in and out of the pointer target.
 const silhouettes=new Map()
@@ -81,7 +85,7 @@ function spriteHit(word,{x,y,size},px,py){
  if(u<0||u>=32||v<0||v>=32)return false
  if(typeof OffscreenCanvas==='undefined')return v>=3
  if(!silhouettes.has(word)){
-  const c=new OffscreenCanvas(32,32).getContext('2d')
+  const c=pixelGrid(new OffscreenCanvas(32,32))
   drawWord(c,word,0)
   silhouettes.set(word,c.getImageData(0,0,32,32).data)
  }
@@ -135,7 +139,7 @@ export function draw(c,s,t,v){
   const player=x+23+Math.round(82*progress)
   const y=176-(s.cargo?Math.round(42*Math.sin(Math.PI*progress)):0)
   paintPlayer(c,player,y,playerIdentity(s).sprite,t,voyage.east?'right':'left',true)
-  if(s.cargo)icon(s.cargo,x+deckCart.x,deckCart.y,40,false,s.towed)
+  if(s.cargo)icon(s.cargo,x+deckCart.x,deckCart.y,32,false,s.towed)
   return
  }
  scene(c,s,t,v,s.room,false)
@@ -280,7 +284,7 @@ function scene(c,s,t,v,room,background){
    const y=oy-(occupied?18:17)
    box(x-10,y+8,20,3,'#4e2c34')
    box(x-10,y+8,20,1,'#95604c')
-   icon(part.word,x,y,parts.length===1&&!occupied?30:22,false,part)
+   icon(part.word,x,y,parts.length===1&&!occupied?32:22,false,part)
   })
   stand(sp.output)
   const [x,y]=center(sp.output)
@@ -296,7 +300,7 @@ function scene(c,s,t,v,room,background){
   const [x,y]=center(sp.bed)
   icon('BED',x,y-9,56,true)
  }
- if(room==='orchard'){const [x,y]=center(sp.hive);icon('HIVE',x,y-10,40)}
+ if(room==='orchard'){const [x,y]=center(sp.hive);icon('HIVE',x,y-10,32)}
  if(room==='island'){
   const [x,y]=center(sp.table)
   stand(sp.table);box(x-22,y-10,44,12,'#fff2c7');box(x-22,y-1,44,2,'#db8767')
@@ -307,7 +311,7 @@ function scene(c,s,t,v,room,background){
   if(product){
    const [x,y]=anchor(room,n)
    const top=items[n]?y-29:y-3
-   icon(product.word,x,top,28,true,product)
+   icon(product.word,x,top,32,true,product)
    glint(x+11,top-11,n)
   }
   if(!shapeAt(room,n)?.actor)continue
@@ -397,7 +401,7 @@ function scene(c,s,t,v,room,background){
   const start=towPosition(s,v.from),end=towPosition(s,s.pos)
   const [cx,cy]=end.map((p,i)=>Math.round(start[i]+(p-start[i])*f))
   v.carriedSprite={id:s.towed.id,x:cx,y:cy}
-  icon(s.cargo,cx,cy-(v.overSprite&&!v.reduceMotion?3:0),40,false,s.towed)
+  icon(s.cargo,cx,cy-(v.overSprite&&!v.reduceMotion?3:0),32,false,s.towed)
  }
  c.save()
  // Keep objects on the player's own tile visible and targetable.
@@ -433,7 +437,7 @@ function drawMate(c,{phase,from,to,source,u},t,still,icon,box){
  }
  if(phase==='sleep'){
   icon('BEAR',x,y-20,46)
-  c.fillStyle='#fff5bd';c.font='bold 11px Georgia';c.fillText('z',x-27,y-34-(t*8%14))
+  c.fillStyle='#fff5bd';printPixels(c,'z',x-27,y-40-Math.floor(t*8%14))
   return
  }
  // A pair of scent trails curls from the actual lure toward his nose.

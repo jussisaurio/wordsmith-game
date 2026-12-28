@@ -1,3 +1,4 @@
+import {pixelGrid} from './pixel-grid.js'
 import {districts} from './venice-streets.js'
 import {tools} from './works-art.js'
 import {canalHouse,guardian} from './venice-houses.js'
@@ -118,7 +119,7 @@ export function canalArt(c,room,t){
  if(room!=='quay'&&room!=='bridge')return
  if(!layers.has(room)){
   const layer=new OffscreenCanvas(480,320)
-  terrace(layer.getContext('2d'),room==='quay')
+  terrace(pixelGrid(layer),room==='quay')
   layers.set(room,layer)
  }
  const {r}=tools(c)
