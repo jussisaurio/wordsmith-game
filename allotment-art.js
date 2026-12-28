@@ -1,4 +1,6 @@
-export function allotment(c,t=0){
+import {scenery} from './scenery.js'
+
+const garden=scenery(c=>{
  const ink='#16182c',shade='#30314a',iron='#535974',steel='#919cb8',
        frost='#adc9da',snow='#f4f9ef',fir='#21434a',leaf='#477675',
        wood='#784438',pine='#bb7651',brass='#cc904f',gold='#ffd77d'
@@ -156,6 +158,12 @@ export function allotment(c,t=0){
    if(p==='#')r(x-3+i*2,96+j*2,2,2,ink)
   }))
  }
- for(let i=0;i<48;i++)r((i*73+Math.sin(t+i)*4+480)%480,(i*47+t*9)%320,2,1,'#ffffffaa')
+ c.restore()
+})
+export function allotment(c,t=0){
+ c.drawImage(garden(),0,0)
+ c.save()
+ c.fillStyle='#ffffffaa'
+ for(let i=0;i<48;i++)c.fillRect(Math.round((i*73+Math.sin(t+i)*4+480)%480),Math.round((i*47+t*9)%320),2,1)
  c.restore()
 }

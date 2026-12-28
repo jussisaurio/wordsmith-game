@@ -46,7 +46,7 @@ export function unpack(s){
  return result
 }
 
-export function welcome(cast){
+function welcome(cast){
  const queue=[]
  if(cast.welcomed&&!cast.pieLoaded)return queue
  if(cast.linaAboard||cast.pieLoaded)queue.push(ok('',null,{film:'reunion',cast}))

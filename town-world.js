@@ -54,7 +54,7 @@ function validLocation({at,word},draft,catalog){
 
 // The spelling is the craft input. The subject distinguishes photographs
 // with different contents. IDs still identify physical instances in commands.
-export const inventoryKey=({word,subject})=>JSON.stringify([word,subject])
+const inventoryKey=({word,subject})=>JSON.stringify([word,subject])
 function indexLocations(draft,catalog,report){
  const slots=new Map(),carried=new Set()
  for(const item of draft.values()){

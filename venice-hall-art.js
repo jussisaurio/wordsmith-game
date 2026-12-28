@@ -1,9 +1,9 @@
-import {pixelGrid} from './pixel-grid.js'
+import {scenery} from './scenery.js'
 import {tools} from './works-art.js'
 
 const ink='#14132e',deep='#142745',blue='#225375',jade='#2b908e',
  plum='#421f41',wine='#792f49',copper='#995039',amber='#db8738',gold='#ffd46c',cream='#fff0ac'
-let layer
+const backdrop=scenery(gallery)
 
 function gallery(c){
  const {r,line,oval,glow}=tools(c)
@@ -259,11 +259,7 @@ function gallery(c){
 }
 
 export function hallArt(c,t,v){
- if(!layer){
-  layer=new OffscreenCanvas(480,320)
-  gallery(pixelGrid(layer))
- }
- c.drawImage(layer,0,0)
+ c.drawImage(backdrop(),0,0)
  if(v.reduced)t=0
  const {r}=tools(c)
  for(let i=0;i<42;i++){

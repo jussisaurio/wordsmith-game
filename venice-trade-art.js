@@ -1,4 +1,4 @@
-import {pixelGrid} from './pixel-grid.js'
+import {scenery} from './scenery.js'
 import {tools} from './works-art.js'
 import {districts} from './venice-streets.js'
 import {furniture} from './venice-furniture.js'
@@ -251,17 +251,15 @@ function serpent({r,oval,line,glow}){
  for(let i=0;i<5;i++)r(285+4*i,62-i,2,3,cream)
  glow(300,45,43,'#64fff74a')
 }
-const layers=new Map()
+const backdrop=scenery((c,room)=>{
+ const brush=tools(c)
+ terrace(c,room,brush)
+ if(room==='baths')steward(c,brush)
+ else serpent(brush)
+})
 export function tradeArt(c,room,t=0){
  if(room!=='baths'&&room!=='glassworks')return
- if(!layers.has(room)){
-  const layer=new OffscreenCanvas(480,320),ctx=pixelGrid(layer),brush=tools(ctx)
-  terrace(ctx,room,brush)
-  if(room==='baths')steward(ctx,brush)
-  else serpent(brush)
-  layers.set(room,layer)
- }
- c.drawImage(layers.get(room),0,0)
+ c.drawImage(backdrop(room),0,0)
  const {r,oval,glow}=tools(c)
  if(room==='glassworks'){
   // A glint runs from the dragon's eye down the blown glass.

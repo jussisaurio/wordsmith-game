@@ -2,7 +2,7 @@
 // No mutations, dialogue visits or discoveries until the player commits.
 import {square} from './town-world.js'
 
-export function overlapsPlayer(s,[ref,at]){
+function overlapsPlayer(s,[ref,at]){
  const word=typeof ref==='string'?ref:ref.word
  return at===square(s.room,s.pos)&&s.world.catalog.has(word,'obstacle')
 }

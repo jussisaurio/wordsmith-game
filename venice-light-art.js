@@ -1,4 +1,4 @@
-import {pixelGrid} from './pixel-grid.js'
+import {scenery} from './scenery.js'
 import {tools} from './works-art.js'
 import {furniture} from './venice-furniture.js'
 import {liner} from './venice-props.js'
@@ -6,7 +6,7 @@ import {liner} from './venice-props.js'
 const ink='#201a32',slate='#343252',plum='#693952',wine='#832d40',red='#bf4340',tile='#ed6944',
  oak='#834239',wood='#ae6040',copper='#d48245',gold='#ffcc70',cream='#fff0ba',
  jade='#216477',sea='#46bcc0',foam='#a6f1d9',shade='#2a15395c'
-let island
+const backdrop=scenery(outerLight)
 
 function outerLight(c){
  const {r,line,oval,glow}=tools(c)
@@ -245,11 +245,7 @@ function landing(c,t){
 }
 
 export function lightArt(c,t=0,v={}){
- if(!island){
-  island=new OffscreenCanvas(480,320)
-  outerLight(pixelGrid(island))
- }
- c.drawImage(island,0,0)
+ c.drawImage(backdrop(),0,0)
  const {r,glow,oval}=tools(c)
  if(v.reduced)t=0
  if(v.landed)landing(c,t)

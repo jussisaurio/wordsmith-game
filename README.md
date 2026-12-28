@@ -40,6 +40,7 @@ The transcription estimates bass, accompaniment, lead and plucked attacks. Check
 
 - `npm test` runs the engine, controller, rendering and route tests.
 - `npm run audit` checks advertised interaction outcomes.
+- `npm run audit:modules` reports missing modules, cycles, unused imports, orphan files and unnecessary exports. It rejects view or audio imports reachable from gameplay logic. The name checks are advisory. Namespace imports and dynamic imports can hide unused exports.
 - `npm run audit:interactions` checks boundaries between the game and UI.
 - `npm run fuzz` explores reachable word combinations and mutates complete playthroughs. See [FUZZING.md](FUZZING.md).
 - `npm run audit:combinations` refreshes the journal catalog and generates a local spoiler guide in `combinations.html` and `TOWN_COMBINATIONS.md`.
@@ -69,6 +70,7 @@ To probe Venice saves, try `node tools/venice-fuzz.js --seed 73186 --runs 200 --
 
 ## Reviewing the art
 
+- `npm run audit:rooms` compares a clean render with drawing over the last room and checks for changes to saved state. To sample a full minute per room, run `npm run audit:rooms -- --frames 3600 --fps 60`. PNGs go in `.local-audit/rooms`.
 - `npm run review:placements` builds [street and object comparisons](http://127.0.0.1:4187/.local-audit/placements/) with pickup locations, empty fixtures and installed states.
 - `npm run review:sprites` builds a [local inventory gallery](http://127.0.0.1:4187/.local-audit/sprites/) with searchable base words and single modifiers. Use `npm run review:sprites -- --all` to scan stacked modifiers too. This covers one spelling per modifier set in the synthetic vocabulary, including combinations that may be impossible to own simultaneously. It checks the static icon at both sizes without cargo or other state variants.
 - **Compact matches only** finds different nouns that become identical at 16 pixels. **Matches outside synonyms** excludes known Venice synonym pairs. Unrecognized matches in deeper stacks get their own gallery entries. Intentional matches are possible. Blanks fail the command. The full set of matches and a pixel digest are in `report.json`.

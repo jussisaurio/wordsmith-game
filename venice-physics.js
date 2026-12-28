@@ -15,7 +15,7 @@ export function attached(word){
  const {base}=parse(word)
  return fixtures.has(base)||Object.hasOwn(kings,base)
 }
-export function bulk(word){
+function bulk(word){
  const {base}=parse(word)
  return scale(word)*(substantive[base]?.bulk??1)
 }

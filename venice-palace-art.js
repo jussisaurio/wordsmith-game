@@ -1,4 +1,4 @@
-import {pixelGrid} from './pixel-grid.js'
+import {scenery} from './scenery.js'
 import {tools} from './works-art.js'
 import {worktable} from './venice-gallery.js'
 import {districts} from './venice-streets.js'
@@ -196,13 +196,9 @@ function salon(c){
  })
  for(const x of [0,480])for(const y of [0,320])glow(x,y,125,'#160d3599')
 }
-let layer
+const backdrop=scenery(salon)
 export function palaceArt(c,t,v){
- if(!layer){
-  layer=new OffscreenCanvas(480,320)
-  salon(pixelGrid(layer))
- }
- c.drawImage(layer,0,0)
+ c.drawImage(backdrop(),0,0)
  const {r,oval}=tools(c)
  if(v.reduced)t=0
  // Small silhouettes schooling past the open side of the throne.

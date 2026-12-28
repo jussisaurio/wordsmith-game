@@ -1,3 +1,4 @@
+import {scenery} from './scenery.js'
 import {pixelGrid} from './pixel-grid.js'
 import {pixelSprite} from './pixel-sprite.js'
 import {paint} from './room-art.js'
@@ -173,7 +174,8 @@ function darkroomPixels(c,t=0,after=true){
 }
 
 // Keep the old sitting still. Only the wedding guests move.
-let composite,antique,weddingLayer
+let composite,antique
+const weddingLayer=scenery(c=>drawPhoto(c,1,true))
 export function sitting(t,after=true){
  if(!antique){
   antique=new OffscreenCanvas(192,128)
@@ -185,15 +187,11 @@ export function sitting(t,after=true){
  composite??=new OffscreenCanvas(192,128)
  const q=pixelGrid(composite)
  q.imageSmoothingEnabled=false
- if(!weddingLayer){
-  weddingLayer=new OffscreenCanvas(480,320)
-  drawPhoto(pixelGrid(weddingLayer),1,true)
- }
  q.drawImage(antique,0,0)
  // Both exposures share the glass. The still wedding fades as the station resolves.
  q.save()
  q.globalAlpha=.22+.36*(.5+.5*Math.cos(t*1.6))
- q.drawImage(weddingLayer,48,24,384,260,0,0,192,128)
+ q.drawImage(weddingLayer(),48,24,384,260,0,0,192,128)
  q.restore()
  for(const [kind,x,dir] of [['groom',33,1],['mate',158,-1]]){
   const stride=Math.sin(t*2)*dir

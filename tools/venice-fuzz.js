@@ -125,7 +125,7 @@ export function repeat({code,actions}){
  if(!s)throw Error('Invalid starting password')
  return run(code,s.save(),(_,i)=>actions[i],actions.length)
 }
-export function fuzzVenice({seed=942,runs=100,steps=50}={}){
+function fuzzVenice({seed=942,runs=100,steps=50}={}){
  const rand=random(seed),states=starts()
  const stats={seed,runs,steps,starts:states.length,actions:0,accepted:0,rooms:new Set(),inputs:{}}
  const failures=new Map()

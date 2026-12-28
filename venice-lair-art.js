@@ -1,4 +1,4 @@
-import {pixelGrid} from './pixel-grid.js'
+import {scenery} from './scenery.js'
 import {tools} from './works-art.js'
 import {districts} from './venice-streets.js'
 
@@ -8,7 +8,7 @@ const shore=new Set()
 for(const [,x,y,w=1,h=1] of districts.lair)
  for(let i=0;i<w;i++)for(let j=0;j<h;j++)shore.add(x+i+15*(y+j))
 const island=(x,y)=>x>0&&x<14&&y>=4&&y<=8&&!shore.has(x+y*15)
-let background
+const backdrop=scenery(grotto)
 function grotto(c){
  const {r,oval,line,glow}=tools(c)
  let seed=43
@@ -100,11 +100,7 @@ function grotto(c){
  }
 }
 export function lairArt(c,t){
- if(!background){
-  background=new OffscreenCanvas(480,320)
-  grotto(pixelGrid(background))
- }
- c.drawImage(background,0,0)
+ c.drawImage(backdrop(),0,0)
  const {r}=tools(c)
  for(let i=0;i<35;i++){
   const x=i*61%480,y=275+i*17%44

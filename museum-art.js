@@ -1,22 +1,17 @@
 import {pixelLight} from './pixel-light.js'
-import {pixelGrid} from './pixel-grid.js'
+import {scenery} from './scenery.js'
 import {modelRail} from './museum-model.js'
 import {cameraExhibit} from './museum-camera.js'
 
 const ink='#20182e',plum='#432334',oak='#793637',cedar='#ac5337',copper='#d87740',
  brass='#ed9b47',gold='#ffd276',ivory='#fff6ca',jade='#286057',teal='#183a42'
 
-const gallery=new Map()
+const backdrop=scenery(walls)
 export function museum(c,t=0,motion,elapsed=Infinity,reduce=false){
  const lit=motion==='posters'&&elapsed<5
  if(typeof OffscreenCanvas==='undefined')walls(c,lit)
  else{
-  if(!gallery.has(lit)){
-   const layer=new OffscreenCanvas(480,320)
-   walls(pixelGrid(layer),lit)
-   gallery.set(lit,layer)
-  }
-  c.drawImage(gallery.get(lit),0,0)
+  c.drawImage(backdrop(lit),0,0)
  }
  modelRail(c,t,motion==='model'?elapsed:Infinity,reduce)
  cameraExhibit(c,t,motion==='cutaway'?elapsed:Infinity,reduce)

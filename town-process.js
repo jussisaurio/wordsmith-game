@@ -121,7 +121,7 @@ export function processes(s,spec=production){
 }
 
 // A mixture is an unordered pair of materials. Containers survive the transfer.
-export function mixture(s,source,receiver){
+function mixture(s,source,receiver){
  const incoming=material(s,source),current=s.world.child(receiver)
  if(!current||!incoming||incoming.id===current.id)return
  return mixtures.find(rule=>s.world.catalog.has(receiver.word,rule.vessel)

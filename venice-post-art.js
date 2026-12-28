@@ -1,4 +1,4 @@
-import {pixelGrid} from './pixel-grid.js'
+import {scenery} from './scenery.js'
 import {tools} from './works-art.js'
 
 import {postSpans as spans} from './venice-streets.js'
@@ -210,35 +210,33 @@ function tube({line,oval},points){
  }
 }
 
-let layer
-export function postArt(c,t=0){
- if(!layer){
-  layer=new OffscreenCanvas(480,320)
-  const p=tools(pixelGrid(layer))
-  let seed=7524
-  const roll=n=>Math.floor((seed=seed*16807%2147483647)*n/2147483647)
-  ocean(p,roll)
-  for(const [x,y,n] of [[325,125,5],[447,125,10],[463,201,9],[26,262,12],[90,298,11],[144,316,7],[448,307,12],[383,304,10],[345,324,9]])coral(p,roll,x,y,n)
-  tentacle(p,[[489,114],[474,142],[444,158],[438,184],[461,211],[465,234],[447,249],[425,247],[417,238],[420,230],[428,231]])
-  tentacle(p,[[-8,317],[17,288],[32,253],[53,248],[70,261],[72,285],[62,301],[43,305],[29,295],[29,285],[34,280]])
-  tube(p,[[164,221],[46,221],[46,281],[153,281],[153,338]])
-  tube(p,[[263,269],[435,269],[435,342]])
-  tentacle(p,[[485,337],[453,302],[432,299],[413,311],[397,313],[382,304],[381,291],[393,287],[395,294]])
-  mosaic(p,roll)
-  // Tile the same winged letter into the floor below the counter.
-  const {line,r}=p
-  for(const d of [-1,1])for(let i=0;i<4;i++){
-   line(239+d*17,198+i*5,239+d*(46-i*6),190+i*7,4,'#894547')
-   line(239+d*17,198+i*5,239+d*(46-i*6),190+i*7,2,'#f1ab6b')
-  }
-  r(222,196,36,24,'#894547');r(224,198,32,20,'#e29a60')
-  for(const d of [-1,1])line(239+d*15,198,239,209,2,'#894547')
-  p.oval(240,210,4,4,'#ad4642')
-  tentacle(p,[[201,35],[234,9],[286,8],[308,28],[303,48],[290,54],[281,47],[283,37],[289,39]])
-  tentacle(p,[[79,30],[48,7],[20,10],[3,30],[5,53],[21,56],[26,48],[23,41]])
-  sortingBank(p,roll)
+const backdrop=scenery(c=>{
+ const p=tools(c)
+ let seed=7524
+ const roll=n=>Math.floor((seed=seed*16807%2147483647)*n/2147483647)
+ ocean(p,roll)
+ for(const [x,y,n] of [[325,125,5],[447,125,10],[463,201,9],[26,262,12],[90,298,11],[144,316,7],[448,307,12],[383,304,10],[345,324,9]])coral(p,roll,x,y,n)
+ tentacle(p,[[489,114],[474,142],[444,158],[438,184],[461,211],[465,234],[447,249],[425,247],[417,238],[420,230],[428,231]])
+ tentacle(p,[[-8,317],[17,288],[32,253],[53,248],[70,261],[72,285],[62,301],[43,305],[29,295],[29,285],[34,280]])
+ tube(p,[[164,221],[46,221],[46,281],[153,281],[153,338]])
+ tube(p,[[263,269],[435,269],[435,342]])
+ tentacle(p,[[485,337],[453,302],[432,299],[413,311],[397,313],[382,304],[381,291],[393,287],[395,294]])
+ mosaic(p,roll)
+ // Tile the same winged letter into the floor below the counter.
+ const {line,r}=p
+ for(const d of [-1,1])for(let i=0;i<4;i++){
+  line(239+d*17,198+i*5,239+d*(46-i*6),190+i*7,4,'#894547')
+  line(239+d*17,198+i*5,239+d*(46-i*6),190+i*7,2,'#f1ab6b')
  }
- c.drawImage(layer,0,0)
+ r(222,196,36,24,'#894547');r(224,198,32,20,'#e29a60')
+ for(const d of [-1,1])line(239+d*15,198,239,209,2,'#894547')
+ p.oval(240,210,4,4,'#ad4642')
+ tentacle(p,[[201,35],[234,9],[286,8],[308,28],[303,48],[290,54],[281,47],[283,37],[289,39]])
+ tentacle(p,[[79,30],[48,7],[20,10],[3,30],[5,53],[21,56],[26,48],[23,41]])
+ sortingBank(p,roll)
+})
+export function postArt(c,t=0){
+ c.drawImage(backdrop(),0,0)
  const p=tools(c),{r,oval}=p
  for(const x of [132,164]){
   oval(x+3*Math.sin(t*2),54,5,7,ink);oval(x+3*Math.sin(t*2)-2,51,2,2,cream)

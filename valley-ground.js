@@ -1,8 +1,9 @@
 import {pixelLight} from './pixel-light.js'
-import {pixelGrid} from './pixel-grid.js'
+import {scenery} from './scenery.js'
 // Orthographic sets at 1 logical pixel per texel. Keep the terrain deterministic
 // across visits. Only the water, motes and glints are painted on later frames.
-const cache=new Map()
+const backdrop=scenery((c,key)=>
+ landscape(c,key==='square-dry'?'square':key,key!=='square-dry'))
 const ink='#271e31', oak='#864332', honey='#df833b', tan='#f7b755', cream='#fff2bf'
 const goldColor='#d8863b',amberColor='#ffa432'
 const leaves=['#132c38','#204343','#32604a','#56834b','#8eaa4c','#ccd45d']
@@ -32,7 +33,7 @@ function brush(c){
  }
  return {r,glow,box,oval,line}
 }
-export function valleyBrushes(c,seed){
+function valleyBrushes(c,seed){
  const rand=n=>{seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)}
  const pick=arr=>arr[rand(arr.length)]
  const {r,box,oval,glow,line}=brush(c)
@@ -377,12 +378,7 @@ function landscape(c,room,wet){
 }
 export function valley(c,room,t=0,wet=true){
  const key=room==='square'&&!wet?'square-dry':room
- if(!cache.has(key)){
-  const layer=new OffscreenCanvas(480,320)
-  landscape(pixelGrid(layer),room,wet)
-  cache.set(key,layer)
- }
- c.drawImage(cache.get(key),0,0)
+ c.drawImage(backdrop(key),0,0)
  const {r,glow}=brush(c)
  if(room==='square'&&wet){
   for(let j=0;j<6;j++){

@@ -1,4 +1,4 @@
-import {pixelGrid} from './pixel-grid.js'
+import {scenery} from './scenery.js'
 import {districts} from './venice-streets.js'
 import {tools} from './works-art.js'
 import {canalHouse,guardian} from './venice-houses.js'
@@ -8,7 +8,7 @@ import {canalHouse,guardian} from './venice-houses.js'
 
 const ink='#201932',plum='#53344a',wood='#874139',copper='#c66d44',honey='#f3b35f',
  cream='#ffedb9',blue='#29465b',sea='#2b827d',mint='#85d7b1',shade='#23163f50'
-const layers=new Map()
+const backdrop=scenery((c,room)=>terrace(c,room==='quay'))
 function terrace(c,quay){
  const {r,line,oval}=tools(c)
  const pieces=quay?districts.quay:districts.bridge
@@ -117,11 +117,6 @@ function terrace(c,quay){
 }
 export function canalArt(c,room,t){
  if(room!=='quay'&&room!=='bridge')return
- if(!layers.has(room)){
-  const layer=new OffscreenCanvas(480,320)
-  terrace(pixelGrid(layer),room==='quay')
-  layers.set(room,layer)
- }
  const {r}=tools(c)
  for(const [kind,i,j,w=1,h=1] of room==='quay'?districts.quay:districts.bridge){
   if(kind!=='canal')continue
@@ -130,5 +125,5 @@ export function canalArt(c,room,t){
    r(x+Math.sin(t*2+a)*3,y,3+a%5,1,a%3?'#59dacf77':'#fbd99199')
   }
  }
- c.drawImage(layers.get(room),0,0)
+ c.drawImage(backdrop(room),0,0)
 }

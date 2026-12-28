@@ -1,4 +1,4 @@
-import {pixelGrid} from './pixel-grid.js'
+import {scenery} from './scenery.js'
 import {tools} from './works-art.js'
 import {venicePerson} from './venice-people.js'
 import {tide} from './venice-reef.js'
@@ -6,7 +6,7 @@ import {tide} from './venice-reef.js'
 const ink='#201934',night='#143057',blue='#215475',lagoon='#269497',mint='#84e7cf',
  cream='#fff3c0',gold='#ffd46d',orange='#e68b40',rust='#a64937',wine='#712941',
  red='#e34447',pink='#ff8871',ice='#d4f4e3'
-let background
+const backdrop=scenery(paint)
 
 function fish({r,oval,line},x,y,back,belly){
  for(let i=0;i<5;i++)r(x+6+i,y-i,1,1+2*i,ink)
@@ -217,11 +217,7 @@ function vendor(c,p,x,y,id,col,t,cook=false){
 }
 
 export function marketArt(c,t=0){
- if(!background){
-  background=new OffscreenCanvas(480,320)
-  paint(pixelGrid(background))
- }
- c.drawImage(background,0,0)
+ c.drawImage(backdrop(),0,0)
  const p=tools(c),{r,oval}=p
  tide(c,t,'market')
  for(let j=0;j<58;j++){

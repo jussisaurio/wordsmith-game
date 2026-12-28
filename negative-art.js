@@ -126,7 +126,7 @@ export function negative(c,t=0,clock='empty',clear=false,elapsed=Infinity){
   oval(x,96+Math.sin(i+t)*4,23,4+i%6,'#b4efff28')
  }
  // Wet platform with broken pools of reflected light.
- r(0,110,480,210,night)
+ r(0,109,480,211,night)
  for(let x=0;x<480;x+=32){
   r(x,110,31,8,ice)
   r(x,110,31,2,white)
