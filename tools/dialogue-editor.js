@@ -2,6 +2,7 @@ import {createServer} from 'node:http'
 import {readFileSync,writeFileSync,renameSync,unlinkSync} from 'node:fs'
 import {createHash,randomUUID} from 'node:crypto'
 import {fileURLToPath,pathToFileURL} from 'node:url'
+import {contextRevision} from './review-context.js'
 import {validateDialogue} from '../dialogue-format.js'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
@@ -30,7 +31,7 @@ export function editor(file=root+'dialogue.json'){
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
   function send(status,body,type='text/plain'){
-   res.writeHead(status,{'Content-Type':type+'; charset=utf-8'})
+   res.writeHead(status,{'Content-Type':type==='image/png'?type:type+'; charset=utf-8'})
    res.end(body)
   }
   if(req.headers.host!==host)return send(403,'Invalid host')
@@ -54,6 +55,20 @@ export function editor(file=root+'dialogue.json'){
    }catch(error){return send(error.status??400,error.message)}
   }
   if(req.method!=='GET')return send(405,'Unsupported method')
+  if(path==='/api/context'){
+   try{
+    const index=JSON.parse(readFileSync(root+'.local-audit/dialogue/editor.json','utf8'))
+    if(index.revision!==contextRevision())return send(409,'Rebuild the review for this version')
+    return send(200,JSON.stringify(index),types.json)
+   }catch{return send(404,'No review capture available')}
+  }
+  const image=path.match(/^\/api\/frame\/(ship|voyage|visits|hand|post|share|town)\/([a-z0-9-]+\.png)$/)
+  if(image){
+   const [,route,name]=image
+   const dir=route==='town'?'dialogue/frames':'context/'+route
+   try{return send(200,readFileSync(root+'.local-audit/'+dir+'/'+name),'image/png')}
+   catch{return send(404,'Missing capture')}
+  }
   if(path==='/'){res.writeHead(302,{Location:'/editor/'});return res.end()}
   const asset=path==='/editor/'?'/editor/index.html':path
   if(!/^\/(?:editor\/[a-z-]+\.(?:html|css|js)|[a-z-]+\.js|lexicon\/(?:wordnet|extra)\.js|dialogue-shape\.json|(?:VENICE|JUNCTION|VILLAGE)_CAST\.md)$/.test(asset))return send(404,'Not found')

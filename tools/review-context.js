@@ -19,7 +19,7 @@ export function contextRevision(read=readFileSync){
    if(path?.startsWith('.'))visit(join(dirname(name),path))
   }
  }
- for(const file of ['index.html','town.css','town.js','town-music.js','music/peaceful-village.mp3','venice-briefs.js'])visit(file)
+ for(const file of ['index.html','town.css','marigold.ttf','playtest.js','tools/capture-context.js','town.js','town-music.js','music/peaceful-village.mp3','venice-briefs.js'])visit(file)
  return hash.digest('hex').slice(0,20)
 }
 
@@ -58,10 +58,11 @@ export function matchRoute(frames,leadIn,pages){
  }
 }
 
-export function readRoute({route,leadIn,pages},revision,read=readFileSync){
+export function readRoute(plan,revision,read=readFileSync){
+ const {route,leadIn,pages,state=route}=plan
  const root='.local-audit/context/'+route+'/'
  const manifest=JSON.parse(read(root+'manifest.json'))
- if(manifest.route!==route||manifest.state!==route||manifest.revision!==revision)
+ if(manifest.route!==route||manifest.state!==state||manifest.revision!==revision)
   throw Error('Capture is from a different route or build')
  for(const [i,f] of manifest.frames.entries()){
   if(!Number.isFinite(f.ms)||f.ms<0||i&&f.ms<=manifest.frames[i-1].ms||
@@ -69,10 +70,10 @@ export function readRoute({route,leadIn,pages},revision,read=readFileSync){
   const data=read(root+f.file)
   if(createHash('sha256').update(data).digest('hex')!==f.hash)throw Error('Changed PNG '+f.file)
  }
- const lookup=matchRoute(manifest.frames,leadIn,pages)
+ const lookup=plan.match?plan.match(manifest.frames,plan):matchRoute(manifest.frames,leadIn,pages)
  const token=createHash('sha256').update(JSON.stringify(manifest)).digest('hex').slice(0,20)
  return card=>{
   const found=lookup(card)
-  return found&&{route,token,...found}
+  return found&&{route,state,token,...found}
  }
 }

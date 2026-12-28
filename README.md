@@ -61,6 +61,7 @@ W3 saves each machine’s progress separately and keeps photographic subjects in
 ## Reviewing the adventure
 
 - `npm run audit:dialogue -- nell` prints playable exchange transcripts. See [the review prompt](DIALOGUE_REVIEW.md). Use `-- --check` for structural checks.
+- `npm run audit:voyages` drives all 24 Venice crossings through the UI and checks the captured frames. This takes several minutes. Limit it to one route with `npm run audit:voyages -- voyage3`. Failed runs keep their screenshots in `.local-audit/voyages`.
 - `npm run audit:crossings -- --save before` records Venice interactions from 24 routes. Run `npm run audit:crossings -- --compare before` after a refactor to find changes and get replay passwords. Use a fresh name for each baseline. An unchanged outcome can still be bad design.
 - `npm run audit:roles` attempts to complete three routes while skipping each room or character independently. A successful bypass is a reason to assess the story or clue value. A failed bypass only applies to the tested paths.
 
@@ -69,6 +70,8 @@ W3 saves each machine’s progress separately and keeps photographic subjects in
 Run `npm run editor` and open [the local editor](http://127.0.0.1:4196/editor/). Search by speaker, scene, item or phrase. Select a line to preview it beside the cast notes. State-dependent replies are labelled by condition. A line used on several routes is edited once. Use **Revert** for a line or **Save changes** (⌘S / Ctrl+S) for the full draft. Reload the local game to play the result.
 
 Choose a conversation from the dropdown or use **Previous** and **Next** to browse. Click a speaker above the conversation to jump to their next turn. Use the speaker menu beside a portrait to change who talks. Choose a speaker beside **+ Add turn** and click the button to insert a reply. **Remove** deletes a turn. An original turn can be restored, and at least one turn remains in each conversation. **Revert** restores the original beat and its replies to the last save.
+
+Run `npm run review:dialogue -- build` to add captured scenes to the editor. On lines with matching coverage, expand **In-game context** and use **Before** to see how the scene began. The panel hides if the script changes. Rebuild and reopen the editor to see new captures.
 
 The editor stores edits in `dialogue.json`. An expanded beat has `text`, an optional `speaker` override and optional `after` pairs of speaker ID and text. The original beat stays in place for timing, conditions and handoffs. Replies hold the same scene. Asides and the baker’s substitution line are text-only. First meetings show one starting state. Other conditions can change which fragments play together. Keep the baker’s `{ingredients}` placeholder. For new scenes, update the matching structure in `dialogue-shape.json` as well. A 1 marks a text field, a speaker string is fixed, and the ingredients marker requires exactly one substitution. The game, editor and build check the same format. Independent edits in other tabs merge on save. Conflicting edits to the same beat are refused. The write endpoint runs only on the local editor server.
 

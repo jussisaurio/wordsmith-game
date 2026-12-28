@@ -5,14 +5,24 @@ import {execFileSync} from 'node:child_process'
 import {createCanvas,loadImage} from '@napi-rs/canvas'
 import {firstContacts,evidenceComplete} from './review-contact.js'
 import {contextRevision,readRoute} from './review-context.js'
+import {sceneIndex} from './scene-index.js'
+import {book} from '../dialogue.js'
+import {voyage,capturedRoutes} from './voyage.js'
 import {shipRoute} from './venice-dialogue.js'
 import {decodePassword} from '../password.js'
 import {profileFor,reviewStatus} from './review-cast.js'
 
 const [command='status',arg='',...rest]=process.argv.slice(2)
 const root='.local-audit/dialogue'
+const revision=contextRevision(),routes=capturedRoutes.map(name=>name==='ship'?shipRoute():voyage(name))
 if(command==='build'){
- execFileSync(process.execPath,['tools/capture-context.js','ship'],{stdio:'inherit'})
+ for(const plan of routes){
+  // Reuse only a complete replay with matching PNGs, code and UI actions.
+  try{readRoute(plan,revision);continue}catch{}
+  execFileSync(process.execPath,['tools/capture-context.js',plan.route],{stdio:'inherit'})
+  readRoute(plan,revision)
+ }
+ if(contextRevision()!==revision)throw Error('Game changed while capturing. Run the review build again.')
  execFileSync(process.execPath,['tools/dialogue-audit.js','--check','--capture'],{stdio:'inherit'})
 }
 if(!existsSync(root+'/queue.json'))throw Error('Run npm run review:dialogue -- build first')
@@ -24,12 +34,17 @@ function readHistory(code){
  if(!history.has(code))history.set(code,{conversations:decodePassword(code).conversations})
  return history.get(code)
 }
-const revision=contextRevision(),route=shipRoute()
-let lookup,problem
-try{lookup=readRoute(route,revision)}
-catch(error){
- problem=error.message
- console.error('Missing context for '+route.route+' · '+problem+' · run npm run review:dialogue -- build')
+const registered=new Map()
+for(const route of routes){
+ let lookup,problem
+ try{lookup=readRoute(route,revision)}
+ catch(error){
+  problem=error.message
+  console.error('Missing context for '+route.route+' · '+problem+' · run npm run review:dialogue -- build')
+ }
+ for(const {script} of route.pages){
+  if(!registered.has(script))registered.set(script,{name:route.route,lookup,problem})
+ }
 }
 for(const c of queue){
  if(c.script){
@@ -40,10 +55,11 @@ for(const c of queue){
    const original=sourcePage(scene,page-1)!==index&&beat?.speaker===c.id
    c.situation={before:brief.before,pressure:brief.pressure,...original?beat:{needsBrief:true},after:brief.after}
   }
-  if(route.pages.some(p=>p.script===c.script))c.route=route.route
+  const evidence=registered.get(c.script)
+  if(evidence)c.route=evidence.name
   if(c.examples[0].veniceRevision!==revision)c.missing='Rebuild the queue for this version'
   else if(!c.route)c.missing='Script only. No registered replay for this branch.'
-  else if(!(c.context=lookup?.(c)))c.missing=problem??'Route does not match this page'
+  else if(!(c.context=evidence.lookup?.(c)))c.missing=evidence.problem??'Route does not match this page'
   else c.examples[0].route=c.route+' → '+c.script
  }
  c.profile=profileFor(c)
@@ -60,9 +76,9 @@ const status=c=>{
  if(state==='pass'&&!evidenceComplete(c,result.contacts))return c.script?'context-required':'contact'
  return state
 }
-const absent=route.pages.filter(p=>!queue.some(c=>c.script===p.script))
+const absent=[...registered.keys()].filter(script=>!queue.some(c=>c.script===script))
 if(absent.length){
- console.error('Rebuild required. Missing registered pages',absent.map(p=>p.script))
+ console.error('Rebuild required. Missing registered pages',absent)
  process.exitCode=1
 }
 const cards=queue.filter(c=>!arg||(arg==='cutscene'&&c.film)||c.route===arg||c.room===arg||arg.split(',').includes(c.id)||arg===status(c)||c.key.startsWith(arg))
@@ -109,7 +125,19 @@ if(command==='batch'){
 console.log(cards.length+' cards',Object.fromEntries(Object.entries(Object.groupBy(cards,status)).map(([k,a])=>[k,a.length])),missed.length+' failed routes')
 if(command==='build'||command==='report'){
  const template=readFileSync(new URL('./review-page.html',import.meta.url),'utf8')
- const data=queue.map(c=>({...c,status:status(c),review:verdict(c)}))
+ const {links,entries,timelines}=sceneIndex(book,queue)
+ const replays={}
+ const cards=queue.map(c=>{
+  let context
+  if(c.context){
+   const {timeline,...reference}=c.context
+   if((replays[c.route]?.length??0)<timeline.length)replays[c.route]=timeline
+   context={...reference,length:timeline.length}
+  }
+  return {...c,context,edits:links[c.key],status:status(c),review:verdict(c)}
+ })
+ const data={cards,replays}
+ if(command==='build')writeFileSync(root+'/editor.json',JSON.stringify({revision,entries,timelines}))
  writeFileSync(root+'/index.html',template.replace('QUEUE_DATA',()=>JSON.stringify(data).replaceAll('<','\\u003c')))
  console.log(root+'/index.html')
 }

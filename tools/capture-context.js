@@ -1,3 +1,4 @@
+import {voyage,checkpointFor,sailingRoutes} from './voyage.js'
 import {createHash} from 'node:crypto'
 import {createCanvas} from '@napi-rs/canvas'
 import {mkdirSync,writeFileSync} from 'node:fs'
@@ -7,8 +8,8 @@ import {execFileSync} from 'node:child_process'
 
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
  const [state='ship',dir=join('.local-audit','context',state)]=process.argv.slice(2)
- if(!/^[a-z]+$/i.test(state))throw Error('Use a named checkpoint')
- execFileSync(process.execPath,['playtest.js',state,'--state='+state,'--context',dir],{stdio:'inherit'})
+ if(!/^[a-z]+$/i.test(state)&&!sailingRoutes.includes(state))throw Error('Use a named checkpoint')
+ execFileSync(process.execPath,['playtest.js',state,'--state='+checkpointFor(state),'--context',dir],{stdio:'inherit'})
 }
 
 function captionedFrame({$,world},{ms,kind,speaker,line,controls},index){
@@ -72,15 +73,36 @@ export function captureContext({$,world,play,tick,now,route,dir,revision}){
   writeFileSync(join(dir,file),data)
   if(tiles.length===9)saveSheet()
  }
- const moves=route==='ship'?['S']:[]
+ const plan=route!==checkpointFor(route)?voyage(route):null
+ const moves=plan?.moves.slice()??(route==='ship'?['S']:[])
+ let current,started=0
+ function verifyInventory(){
+  if(!current)return
+  const pack=$('#rack').children.map(b=>b.word).sort()
+  if(JSON.stringify(current.pack)!==JSON.stringify(pack))
+   throw Error('After '+current.action+' expected '+current.pack+' but found '+pack)
+  if(world['aria-label']!==current.destination)
+   throw Error('After '+current.action+' expected '+current.destination+' but reached '+world['aria-label'])
+ }
+ function finish(){
+  if(tiles.length)saveSheet()
+  const manifest={route,state:plan?.state??route,revision,sheets,frames}
+  writeFileSync(join(dir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n')
+  console.log(join(dir,'manifest.json'))
+ }
  let previous,quiet=0
- while(now()<120000){
+ while(now()-started<120000){
   if(film.open){
    const speaker=$('#cast').textContent,line=$('#vows').textContent
    const label=film['aria-label'],button=$('#advance').textContent
    const key=JSON.stringify([label,speaker,line,button])
    if(previous!==key||now()-frames.at(-1).ms>=(label==='wreck'?400:800))
     save('film',speaker,line,button+($('#cut').hidden?'':' | Skip'))
+   if(plan&&label==='End of this playtest'){
+    if(moves.length)throw Error('Premature ending')
+    verifyInventory()
+    return finish()
+   }
    previous=key
    quiet=0
    tick(.1)
@@ -93,22 +115,41 @@ export function captureContext({$,world,play,tick,now,route,dir,revision}){
    previous=null
    quiet=0
   }else if($('dialog[open]'))throw Error('Unexpected modal')
+  else if(current&&now()-started<5600){
+   const elapsed=now()-started
+   const motion=current.expected.some(e=>e.kind==='film')||current.action.includes('saurus')||
+    ['tap flag','use DIVING bell','use GIANT porter','use LOW deckhouse','use HIGH bridge'].includes(current.action)
+   const capture=motion&&[900,1700,2600,3600].includes(elapsed)
+   tick(.1,capture)
+   if(capture&&!$('dialog[open]'))save('motion','',$('#speech').textContent,$('#guide').textContent)
+  }
   else if(++quiet<4)tick(.1) // chapter handoffs may queue an encounter on the next tick
   else{
+   verifyInventory()
    save('room','',$('#speech').textContent,$('#guide').textContent)
    if(moves.length){
     const action=moves.shift()
-    frames.at(-1).action=action
-    play(action)
+    if(plan){
+     current=action
+     frames.at(-1).action=current.action
+     frames.at(-1).commands=current.commands
+     const selected=$('#rack').children.find(b=>String(b['aria-pressed'])==='true')
+     if(selected){
+      frames.at(-1).cancelSelection=selected.word
+      play('esc')
+     }
+     started=now()
+     for(const command of current.commands)play(command,.1)
+    }else{
+     frames.at(-1).action=action
+     play(action)
+    }
     quiet=0
     continue
    }
-   if(tiles.length)saveSheet()
-   const manifest={route,state:route,revision,sheets,frames}
-   writeFileSync(join(dir,'manifest.json'),JSON.stringify(manifest,null,2)+'\n')
-   console.log(join(dir,'manifest.json'))
-   return
+   if(plan)throw Error('Did not reach the ending')
+   return finish()
   }
  }
- throw Error('No playable room after two minutes')
+ throw Error('Timed out waiting for a playable room')
 }

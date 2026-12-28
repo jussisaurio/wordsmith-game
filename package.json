@@ -8,6 +8,7 @@
     "audit": "node tools/outcome-audit.js && node design/venice-repairs.mjs",
     "audit:interactions": "node tools/interaction-audit.js",
     "audit:dialogue": "node tools/dialogue-audit.js",
+    "audit:voyages": "node tools/verify-voyages.js",
     "review:context": "node tools/capture-context.js",
     "review:dialogue": "node tools/review-dialogue.js",
     "review:placements": "node tools/review-placements.js",

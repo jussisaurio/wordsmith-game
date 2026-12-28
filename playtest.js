@@ -10,7 +10,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 const args=process.argv.slice(2)
 const context=args[2]==='--context'?args[3]:null
-if(args[2]==='--context'&&(!context||args.length!==4||args[1]!=='--state='+args[0]))
+if(args[2]==='--context'&&(!context||args.length!==4||args[1]!=='--state='+(await import('./tools/voyage.js')).checkpointFor(args[0])))
  throw Error('Use node tools/capture-context.js [checkpoint] [directory]')
 const report=args.includes('--report')
 const paintAll=process.env.WORDSMITH_PAINT_ALL==='1'
@@ -55,7 +55,7 @@ function tick(seconds,paintLast=true){
  }
 }
 tick(.1)
-function play(action){
+function play(action,settle=3.8){
  if(action.startsWith('--state='))return
  const [verb,x,y]=action.toLowerCase().split(' ')
  if(verb==='wait'){tick(Math.max(0,Math.min(10,+x)));return}
@@ -117,7 +117,7 @@ function play(action){
   const cursor=world.style.cursor
   if(verb==='click')world.onclick(e)
   else world.oncontextmenu(e)
-  tick(3.8)
+  tick(settle)
   return cursor
  }else if(verb==='holdkey'){
   const press=repeat=>onkeydown({key:x,repeat,preventDefault(){}})
@@ -137,7 +137,7 @@ function play(action){
   const gate=passages().find(e=>e.d.toLowerCase()===action.toLowerCase()||e.to===action.toLowerCase())
   if(gate){
    const [x,y]=gate.fixture?anchor(Object.keys(names).find(room=>names[room]===world['aria-label']),gate.n):center(gate.n)
-   return play('click '+x*2+' '+y*2)
+   return play('click '+x*2+' '+y*2,settle)
   }
   const match=buttons().find(b=>text(b).toLowerCase()===action.toLowerCase())
   if(!match||match.disabled)throw Error('Control unavailable: '+action)

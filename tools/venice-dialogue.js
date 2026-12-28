@@ -1,11 +1,24 @@
 import {book} from '../dialogue.js'
 import {turns} from '../dialogue-turns.js'
-import {scenes,lines,assembleScenes} from '../venice-lines.js'
+import {scenes,assembleScenes} from '../venice-lines.js'
 import {labels,rooms} from '../venice-map.js'
 import {validateEncounters} from './scene-briefs.js'
 import {profileFor} from './review-cast.js'
 
-// Script inventory only. These flag combinations do not prove reachability.
+// Enumerate authored branches, including ones no route can currently trigger.
+// A second, independent UI replay supplies evidence of actual reachability.
+export function* replyGroups(replies=book.venice.replies){
+ for(const [id,variants] of Object.entries(replies)){
+  const name=Object.hasOwn(scenes,id)?'reply-'+id:id
+  for(const [variant,values] of Object.entries(variants)){
+   const rows=values.flatMap(value=>turns(id,value))
+   const key=name+'.'+variant
+   const shared=rows.every(([speaker])=>speaker===id)
+   yield {rows,scripts:rows.map((_,i)=>shared?key:key+'.'+(i+1)),shared,id,key}
+  }
+ }
+}
+
 export function veniceScripts(sequences=scenes){
  if(sequences===scenes)validateEncounters(assembleScenes(book.venice.scenes))
  const cards=[]
@@ -25,39 +38,15 @@ export function veniceScripts(sequences=scenes){
    previous.push(labels[id]+'  '+line)
   }
  }
- const bridge={clearBridge:true},hall={...bridge,clearBell:true}
- const states=[{},{honoured:true},{honoured:true,abdicated:true},bridge,hall,{...hall,bell:'DIVING BELL'},
-  {...hall,awakeBill:true},{...hall,awakeWalrus:true},{...hall,abdicated:true},{...hall,dotRide:true},
-  {...hall,scouted:true},{...hall,boarded:true},{...hall,loaded:true}]
- states.push({...hall,honoured:true,abdicated:true,awakeBill:true})
- states.push({...hall,abdicated:true,awakeBill:true,steamer:'MINIATURE STEAMER'})
- states.push({race:'ida'},{race:'sisters',prize:true},{race:'ida',prize:true})
- for(const lina of [{},{linaAboard:true},{linaHome:true}]){
-  for(const pie of [{},{pieLoaded:true},{pieSent:true}])states.push({...lina,...pie})
-  states.push({...hall,...lina,boarded:true,honoured:true,abdicated:true,awakeBill:true})
- }
- for(const id of Object.keys(labels)){
-  // A named encounter can share the actor's id. Keep optional replies
-  // outside its numbered pages and their scene brief.
-  const name=Object.hasOwn(scenes,id)?'reply-'+id:id
-  const seen=new Set()
-  for(const v of states){
-   for(const repeat of [false,true]){
-    const pages=lines(id,{...v,repeat}),key=JSON.stringify(pages)
-    if(!pages.length||seen.has(key))continue
-    seen.add(key)
-    const state=Object.entries(v).filter(([,value])=>value!==undefined).map(([k,value])=>value===true?k:k+'='+(value||'empty'))
-    const keyName=[name,...state,repeat?'repeat':'first'].join('.')
-    const rows=pages.flatMap(page=>turns(id,page))
-    if(rows.every(([speaker])=>speaker===id))add(keyName,id,rows.map(([,text])=>text))
-    else{
-     const previous=[]
-     rows.forEach(([speaker,text],i)=>{
-      add(keyName+'.'+(i+1),speaker,[text],previous)
-      previous.push(labels[speaker]+'  '+text)
-     })
-    }
-   }
+ for(const {rows,shared,id,key,scripts} of replyGroups()){
+  if(!rows.length)continue
+  if(shared)add(key,id,rows.map(([,text])=>text))
+  else{
+   const previous=[]
+   rows.forEach(([speaker,text],i)=>{
+    add(scripts[i],speaker,[text],previous)
+    previous.push(labels[speaker]+'  '+text)
+   })
   }
  }
  return cards

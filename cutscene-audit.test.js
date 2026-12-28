@@ -4,6 +4,8 @@ import {cutscenes,filmLines} from './tools/cutscene-audit.js'
 import {firstContacts,evidenceComplete} from './tools/review-contact.js'
 import {scenes as veniceScenes,lines} from './venice-lines.js'
 import {labels} from './venice-map.js'
+import {turns} from './dialogue-turns.js'
+import {book} from './dialogue.js'
 import {veniceScripts} from './tools/venice-dialogue.js'
 
 const scenes=new Map(cutscenes().map(scene=>[scene.name,scene]))
@@ -24,21 +26,21 @@ test('Venice scene pages preserve speaker order and earlier lines, even for repe
   assert.deepEqual(pages.map(({card})=>[card.id,...card.lines]),sequence)
   pages.forEach(({example},i)=>assert.equal(example.previous.length,i))
  }
- assert.ok(cards.some(({card})=>card.script==='pilot.repeat'))
+ assert.ok(cards.some(({card})=>card.script==='pilot.bearRepeat'))
  for(const bad of [['unknown','Hello'],['pilot',' '],['mate','undefined']])
   assert.throws(()=>veniceScripts({test:[bad]}))
 })
 
 test('the static review includes each distinct Venice NPC reply across flag combinations',()=>{
- const flags=['awakeBill','awakeWalrus','honoured','clearBridge','clearBell','abdicated','dotRide','scouted','boarded','loaded','repeat']
+ const flags=['fed','awakeBill','awakeWalrus','honoured','clearBridge','clearBell','abdicated','dotRide','scouted','boarded','loaded','repeat']
  const scripts=veniceScripts({})
  assert.equal(new Set(scripts.map(({card})=>card.script)).size,scripts.length)
- const cards=scripts.map(({card})=>JSON.stringify([card.id,card.lines]))
+ const cards=scripts.flatMap(({card})=>card.lines.map(line=>JSON.stringify([card.id,line])))
  const expected=new Set()
  function include(state){
   for(const id of Object.keys(labels)){
    const reply=lines(id,state)
-   if(reply.length)expected.add(JSON.stringify([id,reply]))
+   for(const value of reply)for(const row of turns(id,value))expected.add(JSON.stringify(row))
   }
  }
  function combinations(keys,state={}){
@@ -50,7 +52,11 @@ test('the static review includes each distinct Venice NPC reply across flag comb
  combinations(['repeat','linaHome','pieSent','linaAboard','pieLoaded','boarded'],{clearBridge:true})
  combinations(['repeat'],{clearBridge:true,abdicated:true,awakeBill:true,steamer:'MINIATURE STEAMER'})
  for(const bell of ['BELL','DIVING BELL'])combinations(['repeat'],{clearBridge:true,clearBell:true,bell})
- assert.deepEqual(new Set(cards),expected)
+ for(const row of expected)assert.ok(cards.includes(row),row)
+ // An omitted flag in the simulated matrix must never omit authored dialogue.
+ for(const [id,variants] of Object.entries(book.venice.replies))
+  for(const values of Object.values(variants))for(const value of values)
+   for(const row of turns(id,value))assert.ok(cards.includes(JSON.stringify(row)),JSON.stringify(row))
 })
 
 test('a script or film review needs evidence for what the speaker knows',()=>{

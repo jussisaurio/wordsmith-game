@@ -5,7 +5,7 @@
 <style>
 body{max-width:780px;margin:3vh auto;padding:0 12px;background:#172031;color:#f9edd4;font:16px/1.5 system-ui}
 select,button,input{font:inherit;border:1px solid #655f5d;background:#283348;color:inherit;padding:.45em;border-radius:6px;max-width:100%}
-button{cursor:pointer}button:disabled{opacity:.4}nav{display:flex;flex-wrap:wrap;gap:8px;margin:.7em 0}
+a{color:#ffc86d}button{cursor:pointer}button:disabled{opacity:.4}nav{display:flex;flex-wrap:wrap;gap:8px;margin:.7em 0}
 [hidden]{display:none}img{image-rendering:pixelated;width:100%;display:block}figure{margin:0 auto;max-width:560px}
 h1{font-size:1.15em;color:#fec677}blockquote{font:21px/1.4 Georgia;margin:.4em 0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}small{color:#c6d9e8}
@@ -14,14 +14,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}small{col
 <nav><select id="filter"></select><select id="card"></select></nav>
 <figure><a hidden id="live" target="_blank" rel="noopener">Play the incoming sequence with sound</a><div id="warning"></div><img id="scene" alt="Captured game scene"><small id="who"></small>
 <blockquote id="line"></blockquote><div id="options"></div>
-<nav><button id="back">Previous</button><button id="next">Next page</button><button id="advance">Next card</button></nav>
+<nav><a id="edit" hidden target="_blank" rel="noopener">Edit line</a><button id="approach">Before action</button><button id="back">Previous</button><button id="next">Next page</button><button id="advance">Next card</button></nav>
 <details><summary>Evidence and reviewer verdict</summary>
 <section id="profile"></section>
 <nav><select id="variant"></select><select id="frame"></select></nav>
 <pre id="details"></pre></details></figure>
 <script type="application/json" id="data">QUEUE_DATA</script>
 <script>
-const cards=JSON.parse(document.querySelector('#data').textContent)
+const {cards,replays}=JSON.parse(document.querySelector('#data').textContent)
+for(const card of cards)if(card.context)card.context.timeline=replays[card.route].slice(0,card.context.length)
 const get=id=>document.getElementById(id)
 const pick=(id,items)=>get(id).replaceChildren(...items.map((s,i)=>new Option(s,i)))
 let page=0,subset,c,step=0
@@ -36,8 +37,12 @@ function render(manual=false){
  }))
  const e=c.examples[+get('variant').value]
  if(!manual&&c.cue!=null)get('frame').selectedIndex=page<c.cue?0:e.frames.length-1
+ const edit=c.edits?.[c.context?c.context.indices.indexOf(step):page]
+ get('edit').hidden=!edit
+ if(edit)get('edit').href='http://127.0.0.1:4196/editor/#'+encodeURI(edit)
+ get('approach').hidden=!c.context
  get('live').hidden=!c.context
- if(c.context)get('live').href='../../?state='+encodeURIComponent(c.route)
+ if(c.context)get('live').href='../../?state='+encodeURIComponent(c.context.state)
  get('warning').textContent=c.missing?'Missing context · '+c.missing:c.context?'Replay frames only · Watch and listen in live play before signing off.':''
  get('scene').hidden=!e.frames.length&&!c.context
  get('frame').hidden=get('variant').hidden=!!c.context
@@ -84,13 +89,24 @@ pick('filter',filters)
 function filter(){
  const f=filters[+get('filter').value]
  subset=cards.filter(c=>f==='All'||(f==='Cutscenes'&&c.film)||c.route===f||c.room===f||c.status===f||c.id===f)
+ if(replays[f])subset.sort((a,b)=>(a.context?.indices[0]??Infinity)-(b.context?.indices[0]??Infinity))
  pick('card',subset.map((c,i)=>(i+1)+' / '+subset.length+' · '+c.room+' · '+c.id+' · '+c.key.slice(0,8)))
  choose()
 }
 get('filter').onchange=filter;get('card').onchange=()=>choose()
 get('variant').onchange=variant;get('frame').onchange=()=>render(true)
+get('approach').onclick=()=>{
+ const frames=c.context.timeline
+ step=Math.max(0,frames.findLastIndex(f=>f.kind==='room'&&f.action))
+ render()
+}
 get('next').onclick=()=>{if(c.context)step++;else page++;render()}
 get('back').onclick=()=>{if(c.context)step--;else page--;render()}
 get('advance').onclick=()=>{get('card').selectedIndex=(get('card').selectedIndex+1)%subset.length;choose(true)}
 filter()
+const target=cards.findIndex(card=>card.key===location.hash.slice(1))
+if(target>=0){
+ get('card').selectedIndex=target
+ choose()
+}
 </script>

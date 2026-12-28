@@ -1,3 +1,4 @@
+import {scenePreview} from './context.js'
 import {mergeDraft} from './merge.js'
 import {parseCast} from '../cast-notes.js'
 import {validateDialogue} from '../dialogue-format.js'
@@ -32,6 +33,7 @@ async function start(){
  const draft=structuredClone(initial.data)
  let savedBook=initial.data,tag=initial.tag,saving=false,page,index
  let pages=script(draft),visible=[]
+ const context=scenePreview($('context'),$('capture'))
  // Shared scenes refer to the same tuple. Count an edit only once.
  const originals=new Map()
  const anchors=pages.flatMap(p=>p.lines.filter(l=>!l.offset))
@@ -91,6 +93,7 @@ async function start(){
  }
  function preview(){
   const l=page.lines[index]
+  context.show(page.key+'/'+index,l,tag===initial.tag&&count()===0)
   $('face').replaceChildren(draw(l))
   $('actor').textContent=l.speaker
   $('preview').textContent=l.text
@@ -277,7 +280,7 @@ async function start(){
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}
  })
  window.addEventListener('beforeunload',e=>{if(count()){e.preventDefault();e.returnValue=true}})
- const hash=location.hash.slice(1).split('/'),i=Number(hash.pop())
+ const hash=decodeURI(location.hash.slice(1)).split('/'),i=Number(hash.pop())
  const p=pages.find(p=>p.key===hash.join('/'))??pages.find(p=>p.key==='venice/scenes/arrival')
  openPage(p,p.lines[i]?i:0)
  list()

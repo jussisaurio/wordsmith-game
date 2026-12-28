@@ -65,3 +65,8 @@ canvas{image-rendering:pixelated;width:32px;height:32px;background:#dde6de;borde
 .actions button{font-weight:600}
 .heading{flex:none}
 .removed{padding:0;font-size:12px;color:#7a726a}.removed button{text-decoration:underline}
+#context{margin:12px 0 20px;border-block:1px solid var(--rule);padding:11px 0}
+#context summary{cursor:pointer;color:var(--teal);font-weight:650}
+#capture img{display:block;width:100%;margin:12px 0 5px;image-rendering:pixelated}
+#capture input{width:100%;margin:6px 0}
+#capture p{font-size:12px;overflow-wrap:anywhere;color:#536560}
