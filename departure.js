@@ -11,7 +11,7 @@ import {paint} from './room-art.js'
 
 const script=book.junction.departure
 export class Departure extends Sequence {
- constructor({route='ship',pier,firstLook,family=false,screen={reel:'ship',subject:'ship'}}={}){
+ constructor({route='ship',venice=false,pier,firstLook,family=false,screen={reel:'ship',subject:'ship'}}={}){
   if(route==='home'){
    super([{shot:'tunnel',duration:2.1,...screen,reverse:true},{shot:'return',duration:2.1}])
    return
@@ -29,8 +29,9 @@ export class Departure extends Sequence {
    tunnel,
    {shot:'sea',duration:3.4,subject:route,...speech(script[4])},
    {shot:'deck',duration:2.1},
-   {shot:'crossing',duration:3.5},
-   {shot:'tower',duration:1.3}
+   {shot:'crossing',duration:3.5,storm:venice},
+   {shot:'tower',duration:1.3,storm:venice},
+   ...venice?[]:[{shot:'end',duration:Infinity,card:'End of the current playtest'}]
   ]:[
    ...family&&route==='sea'?[
     {shot:'tickets',night:true,duration:2.4,presenting:true,...speech(script[5])},
@@ -48,7 +49,12 @@ export class Departure extends Sequence {
   ]
   super([launch,...ride].flatMap(timedTurns))
  }
-
+ skip(){
+  const card=this.beats.findIndex(beat=>beat.card)
+  if(card<0)return super.skip()
+  this.index=card
+  this.time=0
+ }
 }
 let reel
 function passenger(c,id,x,y,scale,t,speaker,costume){
@@ -142,7 +148,7 @@ export function drawDeparture(c,film,t,reduce){
   }
  }else if(shot==='rocks')rocks(c,reduce?0:t,reduce?0:enterStation(u)*.4)
  else steamer(c,reduce?0:t,shot==='deck'?0:shot==='crossing'&&!reduce?u:1,film.beat.id)
- if(shot==='crossing'||shot==='tower'){
+ if(film.beat.storm){
   const storm=shot==='tower'?1:u
   c.globalAlpha=storm*.64
   r(0,0,480,320,'#07152b')

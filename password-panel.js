@@ -4,9 +4,13 @@ export function passwordFromLink(link){
  const fragment=link.slice(link.indexOf('#')+1)
  return new URLSearchParams(fragment).get('password')
 }
+export function venicePreview(query){
+ const state=query.get('state')??''
+ return query.get('venice')==='1'||['ship','venice'].includes(state.toLowerCase())||state.startsWith('V1.')
+}
 export function shareLink(code,url){
  const link=new URL(url)
- link.search=''
+ link.search=venicePreview(link.searchParams)||code.startsWith('V1.')?'?venice=1':''
  link.hash=new URLSearchParams({password:code})
  return link.href
 }

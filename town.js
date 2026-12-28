@@ -9,7 +9,7 @@ import {inRailway} from './rail-story.js'
 import {Departure,drawDeparture} from './departure.js'
 import {checkpoint} from './town-checkpoints.js'
 import {encodePassword,decodePassword} from './password.js'
-import {passwordPanel,passwordFromLink} from './password-panel.js'
+import {passwordPanel,passwordFromLink,venicePreview} from './password-panel.js'
 import {drawExposure} from './exposure-scene.js'
 import {storyGoal,playerIdentity,substituted,replacement} from './wedding-cast.js'
 import {drawTitle} from './title-art.js'
@@ -32,8 +32,13 @@ let lagoon
 const $=q=>document.querySelector(q),canvas=$('#world'),ctx=pixelGrid(canvas)
 watchPixelDensity(globalThis,document.documentElement,canvas,$('#film'))
 ctx.imageSmoothingEnabled=false
+const query=new URLSearchParams(globalThis.location?.search)
+const veniceEnabled=venicePreview(query)
+const runPath=()=>location.pathname+(veniceEnabled?'?venice=1':'')
+const departure=options=>new Departure({...options,venice:veniceEnabled})
 function restore(code){
  const name=code.toLowerCase()
+ if(!veniceEnabled&&(name==='venice'||code.startsWith('V1.')))return null
  if(code.startsWith('V1.')){
   const saved=decodeVenice(code)
   return saved?{venice:true,saved}:null
@@ -46,7 +51,7 @@ function restore(code){
  try{return {state:decodePassword(code)}}catch{return null}
 }
 const linked=passwordFromLink(globalThis.location?.hash??'')
-const requested=linked??new URLSearchParams(globalThis.location?.search).get('state')
+const requested=linked??query.get('state')
 const initial=requested?restore(requested):null
 const preview=initial?.state
 let book=journal(initial?.name?null:undefined)
@@ -156,7 +161,7 @@ function renderEvent(event){
   ending=s.ending
   playSequence(new Wedding(s.ending))
  }else if(event.result?.sequence){
-  playSequence(event.result.sequence==='departure'?new Departure(event.result):new Exposure(event.result.subject,event.result.sequence==='portrait',event.result.origin))
+  playSequence(event.result.sequence==='departure'?departure(event.result):new Exposure(event.result.subject,event.result.sequence==='portrait',event.result.origin))
  }else if(event.type==='result'){
   if(event.result?.motion&&!event.result.exchange){
    v.motion={room:s.room,n:event.n,kind:event.result.motion,tool:event.result.tool,operation:event.result,time:t}
@@ -323,7 +328,13 @@ function showBeat(paint=true){
   film=null;wedding.close();updateTitle()
   if(title)return say(substituted(s)?'':opening)
   if(departing){
-   if(s.departed)enterVenice()
+   if(!s.departed)return
+   if(veniceEnabled)enterVenice()
+   else{
+    session.returnToPlatform()
+    weddingSound('station')
+    say('Back before departure.')
+   }
    return
   }
   if(captured){if(room==='station')weddingSound('station');return}
@@ -337,7 +348,7 @@ function showBeat(paint=true){
  $('#titlePassword').hidden=shot!=='title'||session.canSwing
  if(beat.revealIdentity)updateTitle()
  if(cue)weddingSound(cue)
- if(film instanceof Departure)veniceScore(shot,film)
+ if(veniceEnabled&&film instanceof Departure)veniceScore(shot,film)
  if(audible&&line)speak(id,line)
  $('#cast').textContent=titles[id]??id??''
  $('#vows').textContent=card||line||(shot==='ready'?'For Better or Batter':'')
@@ -459,7 +470,7 @@ function launch(run){
  updateTitle(run?.name==='wedding'?{}:s)
  navigate()
  if(!run)showTitle()
- else if(s.departed)playSequence(new Departure())
+ else if(s.departed)playSequence(departure())
  else if(inRailway(s.room))say(storyGoal(s))
  else if(run.name==='wedding')playSequence(new Wedding(s.ending,true))
 }
@@ -475,7 +486,7 @@ function replaceRun(run){
  room=undefined
  v.face='up'
  weddingSound('reset')
- if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname)
+ if(globalThis.history?.replaceState)history.replaceState(null,'',runPath())
  launch(run)
 }
 const passwords=passwordPanel({
@@ -489,7 +500,7 @@ const passwords=passwordPanel({
   const run=restore(code)
   if(!run)return false
   if(lagoon){
-   history.replaceState(null,'',location.pathname+'#password='+encodeURIComponent(code))
+   history.replaceState(null,'',runPath()+'#password='+encodeURIComponent(code))
    location.reload()
    return true
   }

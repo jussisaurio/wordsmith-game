@@ -1,3 +1,5 @@
+import {checkpoint} from './town-checkpoints.js'
+import {encodePassword} from './password.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
@@ -135,4 +137,15 @@ test('the ship crossing and direct Venice start both reach a playable quay',t=>{
   assert.match(run('W'),/Municipal Baths/)
   assert.match(run('E'),/Venice · Grand Canal/)
  }
+})
+
+test('the same ship save crosses into Venice only with the preview query',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'ship-gate-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const run=(...actions)=>execFileSync(process.execPath,['playtest.js',...actions],
+  {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
+ const save='--state='+encodePassword(checkpoint('ship'))
+ assert.match(run('public',save,'skip'),/Return to Silver Junction/)
+ assert.match(run('public','next'),/Engine Shed/)
+ assert.match(run('preview',save+'&venice=1','skip','skip','skip'),/Venice · Grand Canal/)
 })

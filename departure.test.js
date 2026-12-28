@@ -13,6 +13,18 @@ test('returnToPlatform clears the departure flag on a ship checkpoint',()=>{
  assert.equal(s.departed,false)
 })
 
+test('the public crossing ends at the tower even when skipped',()=>{
+ for(const skip of [true,false]){
+  const film=new Departure()
+  if(skip)film.skip()
+  else while(film.beat&&!film.beat.card)film.next()
+  assert.ok(film.beat.card)
+  assert.equal(film.tick(300),false)
+  film.next()
+  assert.equal(film.beat,undefined)
+ }
+})
+
 function canvas(t){
  const old=globalThis.OffscreenCanvas
  globalThis.OffscreenCanvas=createCanvas
@@ -31,7 +43,7 @@ function hasColour(c,x,y,width,height){
 test('the ship passes the intact clock tower on the way to Venice',t=>{
  const c=canvas(t)
  for(const reduce of [false,true]){
-  const film=new Departure()
+  const film=new Departure({venice:true})
   for(const shot of ['leave','tunnel','sea','deck','crossing' ,'tower']){
    assert.equal(film.beat.shot,shot)
    drawDeparture(c,film,1,reduce)
@@ -47,7 +59,7 @@ test('the ship passes the intact clock tower on the way to Venice',t=>{
 })
 
 test('skipping the journey hands control to the next chapter',()=>{
- const film=new Departure()
+ const film=new Departure({venice:true})
  film.skip()
  assert.equal(film.beat,undefined)
  const ordinary=new Departure({route:'loop'})

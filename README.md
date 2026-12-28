@@ -17,6 +17,8 @@ npm ci
 npm start
 ```
 
+The public playtest ends after Silver Junction. Add `?venice=1` to play through into Venice. The ship and Venice preview links below also enable it.
+
 Open [the town](http://127.0.0.1:4187/). The local server disables caching. Start at [Silver Junction](http://127.0.0.1:4187/?state=station), take [the ship to Venice](http://127.0.0.1:4187/?state=ship) or go straight to [Venice](http://127.0.0.1:4187/?state=venice). Other checkpoints include `darkroom`, `cinema`, `colour` and `lighthouse`. See [the story treatment](STORY.md) for spoilers and open design questions.
 
 ## Testing and design
