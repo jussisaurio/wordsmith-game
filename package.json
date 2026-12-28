@@ -11,6 +11,7 @@
     "audit:voyages": "node tools/verify-voyages.js",
     "review:context": "node tools/capture-context.js",
     "review:dialogue": "node tools/review-dialogue.js",
+    "review:sprites": "node tools/sprite-audit.js",
     "review:placements": "node tools/review-placements.js",
     "audit:crossings": "node tools/audit-crossings.js",
     "audit:roles": "node tools/role-audit.js",

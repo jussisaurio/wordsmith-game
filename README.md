@@ -65,6 +65,12 @@ W3 saves each machine’s progress separately and keeps photographic subjects in
 - `npm run audit:crossings -- --save before` records Venice interactions from 24 routes. Run `npm run audit:crossings -- --compare before` after a refactor to find changes and get replay passwords. Use a fresh name for each baseline. An unchanged outcome can still be bad design.
 - `npm run audit:roles` attempts to complete three routes while skipping each room or character independently. A successful bypass is a reason to assess the story or clue value. A failed bypass only applies to the tested paths.
 
+## Reviewing the art
+
+- `npm run review:placements` builds [street and object comparisons](http://127.0.0.1:4187/.local-audit/placements/) with pickup locations, empty fixtures and installed states.
+- `npm run review:sprites` builds a [local inventory gallery](http://127.0.0.1:4187/.local-audit/sprites/) with searchable base words and single modifiers. Use `npm run review:sprites -- --all` to scan stacked modifiers too. This covers one spelling per modifier set in the synthetic vocabulary, including combinations that may be impossible to own simultaneously. It checks the static icon at both sizes without cargo or other state variants.
+- **Compact matches only** finds different nouns that become identical at 16 pixels. **Matches outside synonyms** excludes known Venice synonym pairs. Unrecognized matches in deeper stacks get their own gallery entries. Intentional matches are possible. Blanks fail the command. The full set of matches and a pixel digest are in `report.json`.
+
 ## Editing dialogue
 
 Run `npm run editor` and open [the local editor](http://127.0.0.1:4196/editor/). Search by speaker, scene, item or phrase. Select a line to preview it beside the cast notes. State-dependent replies are labelled by condition. A line used on several routes is edited once. Use **Revert** for a line or **Save changes** (⌘S / Ctrl+S) for the full draft. Reload the local game to play the result.

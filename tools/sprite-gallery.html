@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordsmith · Inventory art</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1392px;background:#121923;color:#ffedc5;font:16px/1.5 system-ui;padding:16px}
+h1{font-size:24px;margin:0}a,output{color:#7ee9cc}
+header{background:#121923;padding:12px 0;position:sticky;top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select,input{font:inherit;background:#253549;color:inherit;padding:6px;border:1px solid #536682;border-radius:4px;max-width:100%}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(244px,1fr));gap:10px}
+article{border:1px solid #394458;background:#1a2534;padding:12px;border-radius:6px}
+article div{display:flex;gap:12px;align-items:center;min-height:104px;justify-content:center;margin:8px 0;background:var(--bg,#27394b)}
+i{image-rendering:pixelated;display:block}
+small{display:block;color:#a8bed6}strong{font-size:15px}
+article p{font-size:14px;color:#ffc591;margin:0}
+button{color:#99e6da;font:inherit;border:0;background:none;cursor:pointer;text-decoration:underline}
+</style>
+<h1>Inventory art</h1>
+Compare full and compact icons at the same scale. Matching silhouettes alone don’t count as identical.
+<a href="report.json">Audit data</a>
+<header>
+<input id="search" type="search" placeholder="Search words" aria-label="Search words">
+<select id="chapter" aria-label="Chapter"><option value="">All chapters</option><option>Marigold</option><option>Junction</option><option>Venice</option></select>
+<select id="filter" aria-label="Filter"><option value="bases">Base words</option><option value="all">All samples</option><option value="inspect">Matches outside synonyms</option><option value="small">Compact matches only</option><option value="matches">All matches</option></select>
+<select id="bg" aria-label="Background"><option value="#27394b">Slate</option><option value="#f5ebcd">Parchment</option><option value="#090d18">Ink</option></select>
+<output></output>
+</header>
+<main></main>
+<script type="module">
+const entries=/*DATA*/
+const get=id=>document.getElementById(id)
+const main=document.querySelector('main')
+const search=get('search'),filter=get('filter'),chapter=get('chapter')
+function sprite(n,size,scale){
+ const image=document.createElement('i')
+ const x=n%16*48+(size===16?32:0),y=Math.floor(n%512/16)*32
+ image.style.width=image.style.height=size*scale+'px'
+ image.style.backgroundImage='url(page-'+Math.floor(n/512)+'.png)'
+ image.style.backgroundSize=768*scale+'px '+1024*scale+'px'
+ image.style.backgroundPosition=-x*scale+'px '+ -y*scale+'px'
+ return image
+}
+function show(){
+ const q=search.value.toUpperCase().trim()
+ const list=entries.filter(e=>{
+  if(chapter.value&&e.chapter!==chapter.value||!e.word.includes(q))return false
+  switch(filter.value){
+   case 'bases':return e.word===e.base
+   case 'inspect':return e.inspect
+   case 'small':return e.same16?.some(w=>!e.same32?.includes(w))
+   case 'matches':return e.same16||e.same32
+   default:return true
+  }
+ })
+ document.querySelector('output').textContent=list.length+' samples'
+ main.replaceChildren()
+ for(const e of list){
+  const card=document.createElement('article')
+  function label(tag,text){
+   const el=document.createElement(tag)
+   el.textContent=text
+   card.append(el)
+   return el
+  }
+  label('small',e.chapter)
+  label('strong',e.word)
+  label('div','').append(sprite(e.id,32,3),sprite(e.id,16,3),sprite(e.id,16,1))
+  for(const size of [32,16]){
+   const group=e['same'+size]
+   if(!group)continue
+   const other=[...new Set(group)].slice(0,2)
+   label('p',size+' px matches '+other.join(', ')+(group.length>2?' + '+(group.length-2):''))
+  }
+  main.append(card)
+ }
+}
+get('bg').onchange=e=>main.style.setProperty('--bg',e.target.value)
+search.oninput=()=>{if(search.value&&filter.value==='bases')filter.value='all';show()}
+chapter.onchange=filter.onchange=show
+show()
+</script>
+</html>
