@@ -44,7 +44,7 @@ textarea{width:100%;resize:vertical;field-sizing:content;min-height:54px;padding
 canvas{image-rendering:pixelated;width:32px;height:32px;background:#dde6de;border-radius:5px;display:block}
 .card{margin-top:12px;background:#193432;color:#fff4d8;border-radius:12px;overflow:hidden}
 .stage{background:#234643;padding:12px 15px;color:#ffce7e}
-#face canvas{width:60px;height:60px;background:transparent}
+#face canvas{width:64px;height:64px;background:transparent}
 #preview{font:19px/1.42 Georgia;padding:18px;min-height:120px;overflow-wrap:anywhere;white-space:pre-wrap}
 .step{padding:12px 0 21px;border-bottom:1px solid var(--rule)}
 .step button{background:white;border:1px solid var(--rule);font-size:17px;line-height:1}
@@ -70,3 +70,10 @@ canvas{image-rendering:pixelated;width:32px;height:32px;background:#dde6de;borde
 #capture img{display:block;width:100%;margin:12px 0 5px;image-rendering:pixelated}
 #capture input{width:100%;margin:6px 0}
 #capture p{font-size:12px;overflow-wrap:anywhere;color:#536560}
+
+header button:hover:enabled:not(#save){background:#355752;color:white}
+@media(max-width:620px){
+ header{height:auto;min-height:64px;flex-wrap:wrap;padding-block:6px}
+ header output{order:1;flex:0 0 100%;text-align:right}
+ header .brand{margin-right:auto}
+}

@@ -1,3 +1,5 @@
+import {editHistory} from './history.js'
+import {pixelGrid} from '../pixel-grid.js'
 import {scenePreview} from './context.js'
 import {mergeDraft} from './merge.js'
 import {parseCast} from '../cast-notes.js'
@@ -30,14 +32,15 @@ async function start(){
   const md=await (await fetch('/'+key.toUpperCase()+'_CAST.md')).text()
   notes[key]=Object.fromEntries(parseCast(md,key))
  }
- const draft=structuredClone(initial.data)
+ const edits=editHistory()
+ let draft=structuredClone(initial.data)
  let savedBook=initial.data,tag=initial.tag,saving=false,page,index
  let pages=script(draft),visible=[]
  const context=scenePreview($('context'),$('capture'))
  // Shared scenes refer to the same tuple. Count an edit only once.
  const originals=new Map()
- const anchors=pages.flatMap(p=>p.lines.filter(l=>!l.offset))
  function baseline(saved){
+  const anchors=pages.flatMap(p=>p.lines.filter(l=>!l.offset))
   const values=script(saved).flatMap(p=>p.lines.filter(l=>!l.offset))
   anchors.forEach(({obj,key},i)=>{
    if(!originals.has(obj))originals.set(obj,{})
@@ -53,13 +56,15 @@ async function start(){
  function update(){
   const n=count()
   $('save').disabled=!n||saving
+  $('undo').disabled=!edits.canUndo
+  $('redo').disabled=!edits.canRedo
   status(saving?'Saving…':n?n+' unsaved '+(n===1?'edit':'edits'):'All changes saved')
   for(const [p,b] of buttons)b.classList.toggle('dirty',p.lines.some(changed))
  }
  function draw(line){
   const c=el('canvas')
   c.width=c.height=32
-  const ctx=c.getContext('2d')
+  const ctx=pixelGrid(c)
   if(page.chapter==='venice')venicePerson(ctx,line.id==='king'?'mate':line.id,.4)
   else if(['hero','Various','Wordsmith'].includes(line.id))venicePerson(ctx,'hero',0)
   else person(ctx,line.id,.4,false,page.section==='Reception')
@@ -121,9 +126,16 @@ async function start(){
   history.replaceState(null,'','#'+page.key+'/'+i)
   preview()
  }
- function rebuild(i,focus=false){
+ function replay(direction){
+  const change=edits[direction]()
+  if(!change)return
+  rebuild(change.index,false,change.page)
+ }
+ $('undo').onclick=()=>replay('undo')
+ $('redo').onclick=()=>replay('redo')
+ function rebuild(i,focus=false,key=page.key){
   pages=script(draft)
-  const next=pages.find(p=>p.key===page.key)
+  const next=pages.find(p=>p.key===key)
   i=Math.min(i,next.lines.length-1)
   list()
   openPage(next,i)
@@ -191,10 +203,14 @@ async function start(){
    const article=el('article')
    $('rows').append(article)
    if(l.cue!==cue){article.hidden=true;return}
+   function change(action,next=j,focus=false){
+    edits.edit(l,p.key,j,action,next)
+    rebuild(next,focus)
+   }
    if(l.deleted){
     const restore=el('button','Restore removed turn · '+l.speaker)
     restore.title=l.text
-    restore.onclick=()=>{l.restore();rebuild(j,true)}
+    restore.onclick=()=>change(()=>l.restore(),j,true)
     article.className='removed'
     article.append(restore)
     return
@@ -202,7 +218,7 @@ async function start(){
    const by=el('div'),input=el('textarea'),undo=el('button','Revert')
    by.className='by'
    const voice=l.editable?voices('Speaker',l.id,l):el('strong',l.speaker)
-   voice.onchange=()=>{l.revoice(voice.value);rebuild(j)}
+   voice.onchange=()=>change(()=>l.revoice(voice.value))
    by.append(draw(l),voice,el('span',l.detail),el('span',String(visible.indexOf(j)+1).padStart(2,'0')),undo)
    input.value=l.text
    input.setAttribute('aria-label',l.speaker+' '+l.cue+' line '+(j+1))
@@ -213,9 +229,13 @@ async function start(){
     undo.hidden=!changed(l)
     article.classList.toggle('dirty',changed(l))
    }
-   input.oninput=()=>{l.text=input.value;refresh();update();preview()}
+   input.onblur=edits.boundary
+   input.oninput=()=>{
+    edits.edit(l,p.key,j,()=>{l.text=input.value},j,input)
+    refresh();update();preview()
+   }
    undo.title='Restore this story beat and its replies'
-   undo.onclick=()=>{l.obj[l.key]=originals.get(l.obj)[l.key];rebuild(j-l.offset)}
+   undo.onclick=()=>change(()=>{l.obj[l.key]=originals.get(l.obj)[l.key]},j-l.offset)
    by.onclick=e=>{if(!e.target.closest('button,select'))input.focus()}
    refresh()
    article.append(by,input)
@@ -223,11 +243,11 @@ async function start(){
    const actions=el('div'),add=el('button','+ Add turn')
    actions.className='actions'
    const picker=voices('Add speaker',[...cast.keys()].find(id=>id!==l.id&&id!=='Various')??'hero',l)
-   add.onclick=()=>{l.insert(picker.value);rebuild(j+1,true)}
+   add.onclick=()=>change(()=>l.insert(picker.value),j+1,true)
    actions.append(add,picker)
    if(visible.length>1){
     const remove=el('button','Remove')
-    remove.onclick=()=>{l.remove();rebuild(l.offset?j-1:j)}
+    remove.onclick=()=>change(()=>l.remove(),l.offset?j-1:j)
     actions.append(remove)
    }
    article.append(actions)
@@ -238,26 +258,30 @@ async function start(){
  async function save(){
   if(saving||!count())return
   saving=true
+  edits.boundary()
   update()
   try{
    const snapshot=structuredClone(validateDialogue(draft))
    const put=(data,revision)=>fetch('/api/dialogue',{method:'PUT',headers:{'Content-Type':'application/json','If-Match':revision},body:JSON.stringify(data)})
    let result=await put(snapshot,tag)
-   if(result.status===412){
-    const latest=await fetch('/api/dialogue')
-    if(!latest.ok)throw Error(await latest.text())
-    const merged=mergeDraft(savedBook,snapshot,await latest.json())
-    result=await put(merged,latest.headers.get('etag'))
-    if(result.ok){
-     if(JSON.stringify(snapshot)===JSON.stringify(draft)){
-      originals.clear()
-      location.reload()
-     }else status('Saved the earlier draft. Copy newer edits before reloading.',true)
-     return
-    }
+   const conflict=result.status===412
+   if(conflict){
+    const latest=await request()
+    const merged=validateDialogue(mergeDraft(savedBook,snapshot,latest.data))
+    result=await put(merged,latest.tag)
    }
    if(!result.ok)throw Error(await result.text())
    const response={data:validateDialogue(await result.json()),tag:result.headers.get('etag')}
+   if(conflict){
+    // Rebase edits typed while the PUT was in flight. Drop any undo records
+    // referring to the previous document rather than undoing someone else's work.
+    draft=structuredClone(mergeDraft(snapshot,draft,response.data))
+    edits.clear()
+    originals.clear()
+    pages=script(draft)
+    page=pages.find(p=>p.key===page.key)
+    index=Math.min(index,page.lines.length-1)
+   }
    savedBook=response.data
    tag=response.tag
    baseline(response.data)
@@ -277,7 +301,13 @@ async function start(){
  $('query').oninput=$('chapter').onchange=$('changed').onchange=list
  $('query').onkeydown=e=>{if(e.key==='Enter')buttons.values().next().value?.click()}
  window.addEventListener('keydown',e=>{
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}
+  if(!(e.metaKey||e.ctrlKey)||e.isComposing)return
+  const key=e.key.toLowerCase()
+  if(key==='s'){e.preventDefault();save()}
+  if(key==='z'&&e.target!==$('query')){
+   e.preventDefault()
+   replay(e.shiftKey?'redo':'undo')
+  }
  })
  window.addEventListener('beforeunload',e=>{if(count()){e.preventDefault();e.returnValue=true}})
  const hash=decodeURI(location.hash.slice(1)).split('/'),i=Number(hash.pop())
