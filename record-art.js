@@ -22,6 +22,11 @@ export function recordArt(c,disc,t,reduce,playerX,playerY,s){
  const {room}=s
  if(!disc?.pair.length)return
  const [x,y]=anchor(room,sites[room].gramophone)
+ recordFlight(c,disc,reduce,playerX,playerY,x,y,word=>drawItem(c,s,word,t))
+}
+
+export function recordFlight(c,disc,reduce,playerX,playerY,x,y,paint){
+ if(!disc?.pair.length)return
  const outgoing=disc.side===1
  const u=outgoing?(disc.time-flipTime)/flightTime:disc.time/flipTime
  const hand=outgoing?u:1-u
@@ -38,6 +43,6 @@ export function recordArt(c,disc,t,reduce,playerX,playerY,s){
   c.scale(size,size)
  }
  c.translate(-16,-16)
- drawItem(c,s,disc.pair[disc.side],t)
+ paint(disc.pair[disc.side])
  c.restore()
 }

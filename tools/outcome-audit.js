@@ -2,6 +2,7 @@
 // Recreate the same snapshot for every alternative, never commit two choices
 // against the same starting items.
 import {pathToFileURL} from 'node:url'
+import {auditVeniceWords} from './venice-audit.js'
 import {runWordFuzz} from './word-fuzz.js'
 import {start,pickup,worldOutcomes,interact,travel,pairOutcomes,pair} from '../town-engine.js'
 import {pack} from '../town-world.js'
@@ -64,5 +65,8 @@ export function auditOutcomes(words=[...new Set([...runWordFuzz({dict:[]}).words
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const {fixtures,inventory,pickups,ambiguous,failures}=auditOutcomes()
  console.log('Checked',fixtures,'fixture actions and',inventory,'inventory actions,',pickups,'pickups and',ambiguous,'ambiguous choices.',failures.length,'failures.')
- if(failures.length){console.error(failures.slice(0,20));process.exitCode=1}
+ const venice=auditVeniceWords()
+ console.log('Venice vocabulary —',venice.forms.size,'distinct forms,',venice.words.size,'spellings,',venice.joins,'joins,',venice.failures.length,'failures.')
+ const issues=[...failures,...venice.failures]
+ if(issues.length){console.error(issues.slice(0,20));process.exitCode=1}
 }

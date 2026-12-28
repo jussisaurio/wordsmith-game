@@ -1,4 +1,4 @@
-import {paint} from './room-art.js'
+import {paintPlayer} from './room-art.js'
 import {tools} from './works-art.js'
 
 const ink='#201b31',gold='#ffbd40',light='#fff5ab',white='#ffffed'
@@ -19,9 +19,7 @@ export function drawSwing(c,x,y,face,t,progress,reduce){
  const point=(d,n=0)=>[Math.round(a+dx*d-dy*n),Math.round(b+dy*d+dx*n)]
  const stroke=(u,v,w,col)=>line(u[0]-Math.floor(w/2),u[1]-Math.floor(w/2),v[0]-Math.floor(w/2),v[1]-Math.floor(w/2),w,col)
  const body=()=>{
-  c.save();c.translate(x-19,y-23);c.scale(1.1875,1.1875)
-  paint(c,'swing',t,face,false)
-  c.restore()
+  paintPlayer(c,x,y,'swing',t,face,false)
  }
  // A tapered trail follows the tip only during the quick part of the cut.
  if(!reduce&&p>.2&&p<.78){

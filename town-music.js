@@ -1,19 +1,30 @@
 import {soundtrack} from './town-mix.js'
 const track=globalThis.document?.querySelector('#soundtrack')
 const toggle=globalThis.document?.querySelector('#music')
-let enabled=true,started=false,score=null
+let enabled=true,started=false,score=null,ambience,context
+
+export function scoreContext(){
+ if(!globalThis.AudioContext)return
+ try{
+  context??=new AudioContext()
+  if(context.state==='suspended')context.resume().catch(()=>{})
+  return context
+ }catch{return}
+}
 
 // Exactly one music source owns playback, including across gestures and tab changes.
-export function setScore(player,speed=1){
+export function setScore(player,environment){
  if(!track)return
  score?.(false)
+ ambience?.(false)
  score=player
- track.preservesPitch=speed===1
- track.playbackRate=speed
+ ambience=environment
  sync()
 }
 function sync(){
- const play=started&&enabled&&!document.hidden
+ const visible=started&&!document.hidden
+ ambience?.(visible&&document.querySelector('#effects')?.getAttribute?.('aria-pressed')!=='false')
+ const play=visible&&enabled
  if(score||!play){
   track.pause()
   score?.(play)

@@ -1,4 +1,5 @@
 import {playtestDOM} from './playtest-dom.js'
+import {rooms,edges} from './venice-map.js'
 import {exits,names} from './town-map.js'
 import {center,anchor} from './town-geometry.js'
 // Offline player adapter. Runs the game's actual controller and canvas, with
@@ -8,20 +9,24 @@ import {readFileSync,writeFileSync,existsSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 const args=process.argv.slice(2)
+const context=args[2]==='--context'?args[3]:null
+if(args[2]==='--context'&&(!context||args.length!==4||args[1]!=='--state='+args[0]))
+ throw Error('Use node tools/capture-context.js [checkpoint] [directory]')
 const report=args.includes('--report')
 const paintAll=process.env.WORDSMITH_PAINT_ALL==='1'
 const [id='player',...actions]=args.filter(a=>a!=='--report')
 if(!/^[a-z0-9_-]+$/i.test(id))throw Error('Use a short alphanumeric session name')
 const prefix=join(tmpdir(),'wordsmith-'+id),log=prefix+'.json'
 if(report&&(!existsSync(log)||actions.length))throw Error('Use --report with an existing session and no new actions')
-const history=existsSync(log)?JSON.parse(readFileSync(log,'utf8')):[]
+const history=!context&&existsSync(log)?JSON.parse(readFileSync(log,'utf8')):[]
 if(actions[0]?.startsWith('--state=')&&!history.length)history.push(actions.shift())
 if(history[0]?.startsWith('--state='))globalThis.location={search:'?'+history[0].slice(2)}
 const {world,$,document,OffscreenCanvas}=playtestDOM()
 let frame,ms=0
 Object.assign(globalThis,{document,OffscreenCanvas,onkeydown:null,onkeyup:null,onblur:null,requestAnimationFrame:f=>frame=f})
+const revision=context?(await import('./tools/review-context.js')).contextRevision():null
 await import('./town.js')
-const buttons=()=>['words','goal','swing'].map(k=>$('#'+k)).filter(b=>!b.hidden).concat($('#choices').children)
+const buttons=()=>['words','goal','swing','undo'].map(k=>$('#'+k)).filter(b=>!b.hidden).concat($('#choices').children)
 const words=()=>$('#rack').children
 const text=b=>b.label||b.word||b['aria-label']||b.children.find(a=>typeof a==='string')||b.textContent
 function status(b){
@@ -35,7 +40,11 @@ function inventoryButton(name){
  if(matches.length>1)throw Error('Choose a full label from the pack: '+matches.map(text).join(' | '))
  return matches[0]
 }
-const passages=()=>exits(Object.keys(names).find(room=>names[room]===world['aria-label']))
+function passages(){
+ const room=Object.values(rooms).find(r=>r.name===world['aria-label'])
+ if(room)return Object.entries(edges).filter(([key])=>room[key]).map(([d,n])=>({d,n,to:room[d]}))
+ return exits(Object.keys(names).find(room=>names[room]===world['aria-label']))
+}
 function tick(seconds,paintLast=true){
  // Keep every simulation step, including fractional key repeats. Paint at
  // command boundaries so the next pointer event sees the current tow sprite.
@@ -82,6 +91,10 @@ function play(action){
   tick(.1)
   return
  }
+ if(modal===$('#reminder')){
+  const control=$('#leads').children.flatMap(li=>Array.from(li.children)).find(b=>text(b)===action)
+  if(control){control.click();tick(.1);return}
+ }
  if(modal){
   if(verb!=='back')throw Error('Use back to close the dialog')
   modal.close();return
@@ -119,7 +132,7 @@ function play(action){
   onkeydown({key:'4',metaKey:true,shiftKey:true})
   world.onpointerleave()
   onblur()
- }else if(verb==='esc')onkeydown({key:'Escape'})
+ }else if(verb==='esc')onkeydown({key:'Escape',preventDefault(){}})
  else{
   const gate=passages().find(e=>e.d.toLowerCase()===action.toLowerCase()||e.to===action.toLowerCase())
   if(gate){
@@ -134,12 +147,14 @@ function play(action){
 // Review the visible pack after each command, ignoring selection changes.
 function inventoryReport(){
  const pack=()=>new Map(words().map(b=>[b.key,status(b).replace(/^\*/,'')]))
- const result={actions:history.length,pickupsBeforeUse:0,firstUse:null,firstWorldUse:null,peakPack:0,placements:[],events:[]}
+ const result={actions:history.length,pickupsBeforeUse:0,firstUse:null,firstWorldUse:null,peakPack:0,placements:[],events:[],transitions:[]}
  for(const [index,action] of history.entries()){
   const step=index+1,before=pack()
   const rightWord=/^right (?![0-9])/i.test(action)
   const wordClick=!!inventoryButton(action)||/^(?:join$|put in$|icon )/i.test(action)
+  const balance=$('#gameTitle').textContent
   const cursor=play(action)
+  if(balance!==$('#gameTitle').textContent)result.transitions.push({step,before:balance,after:$('#gameTitle').textContent})
   const after=pack()
   result.peakPack=Math.max(result.peakPack,after.size)
   const removed=[...before.keys()].filter(w=>!after.has(w))
@@ -161,9 +176,13 @@ function inventoryReport(){
   }
   result.events.push({step,kind,action,pack:[...after.values()]})
  }
+ result.atHandoff=world['aria-label']===rooms.quay.name&&!$('dialog[open]')
  return result
 }
-if(report)console.log(JSON.stringify(inventoryReport(),null,2))
+if(context){
+ const {captureContext}=await import('./tools/capture-context.js')
+ captureContext({$,world,play,tick,now:()=>ms,route:id,dir:context,revision})
+}else if(report)console.log(JSON.stringify(inventoryReport(),null,2))
 else run()
 
 function run(){
@@ -242,13 +261,13 @@ function describe(print,caption){
   return
  }
  if($('dialog[open]')){
-  if($('#reminder').open){caption($('#promise').textContent);for(const li of $('#leads').children)caption(li.textContent)}
+  if($('#reminder').open){caption($('#promise').textContent);for(const li of $('#leads').children)caption(li.textContent||li.children[0]?.textContent)}
   if($('#journal').open)print($('#chapter').textContent,$('#found').textContent,$('#remaining').textContent,$('#discoveries').children.map(row=>row.children[1].textContent))
   caption('Controls: Back')
   return
  }
  print(world['aria-label'],'|',passages().map(e=>e.d).join('   '))
- if(!$('#choices').children.length)caption($('#speech').textContent)
+ if(!$('#choices').children.length||$('#choices').className==='rearrange')caption($('#speech').textContent)
  caption($('#guide').textContent)
  caption('Controls:',buttons().map(b=>status(b)+(b.disabled?' [disabled]':'')).join(' | '))
  if($('#pointer').style.visibility==='visible')print('Hover:', $('#pointer').textContent)

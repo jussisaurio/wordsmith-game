@@ -8,6 +8,13 @@ const p={
  shadow:'rgba(24,16,39,.32)'
 }
 export const paint=pixelSprite(paintPixels)
+// A tile's bottom edge stays under the boots when changing pose or chapter.
+export function paintPlayer(c,x,y,...args){
+ c.save()
+ c.translate(Math.round(x)-16,Math.round(y)-16)
+ paint(c,...args)
+ c.restore()
+}
 function paintPixels(ctx,kind,t=0,dir='down',moving=false){
  ctx.save()
  const box=(x,y,w,h,c)=>{

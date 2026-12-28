@@ -229,3 +229,10 @@ test('production follows each fixture across a change in machine order',()=>{
  assert.equal(t.bin.amount,0)
  assert.equal(t.world.at(t.production.kitchens[0].output).word,'CAKE')
 })
+
+test('W3 accepts a padded room number and writes its shortest encoding',()=>{
+ const code='W3.A2EAAAAAABM0QUImMQ82SglLHQAJRUdHUExBTlRTU2JlUFdYWgAAFAAAgReyOA'
+ const padded='W3.gwBhAAAAAAATNEFCJjEPNkoJSx0ACUVHR1BMQU5UU1NiZVBXWFoAABQAANtQHoM'
+ assert.deepEqual(decodePassword(padded),decodePassword(code))
+ assert.equal(encodePassword(decodePassword(padded)),code)
+})

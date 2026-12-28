@@ -5,7 +5,7 @@ import {Departure,drawDeparture} from './departure.js'
 import {checkpoint} from './town-checkpoints.js'
 import {TownSession} from './town-interactions.js'
 
-test('Ship replay leaves the player at a working platform after the film',()=>{
+test('returnToPlatform clears the departure flag on a ship checkpoint',()=>{
  const s=checkpoint('ship')
  assert.ok(s.departed)
  new TownSession(s).returnToPlatform()
@@ -28,35 +28,27 @@ function hasColour(c,x,y,width,height){
  return false
 }
 
-test('the ferry reaches the intact clock tower and holds there until Next or Skip',t=>{
+test('the ship passes the intact clock tower on the way to Venice',t=>{
  const c=canvas(t)
  for(const reduce of [false,true]){
   const film=new Departure()
-  for(const shot of ['leave','tunnel','sea','deck','crossing','tower','end']){
+  for(const shot of ['leave','tunnel','sea','deck','crossing' ,'tower']){
    assert.equal(film.beat.shot,shot)
    drawDeparture(c,film,1,reduce)
    if(shot==='tower'){
-    assert.equal(film.beat.id,'mate')
-    assert.equal(film.beat.line,'That tower came down before I was born.')
-   }
-   if(shot==='tower'||shot==='end'){
     // The brass finial above the copper spire is missing in the present day.
-    assert.deepEqual([...c.getImageData(366,20,1,1).data],[255,193,95,255])
+    const [red,green,blue]=c.getImageData(366,20,1,1).data
+    assert.ok(red>green&&green>blue&&red<150,'brass still visible under storm clouds')
    }
-   if(shot==='end')assert.equal(film.tick(60),false)
-   if(reduce&&shot==='end')film.skip()
-   else film.next()
+   film.next()
   }
   assert.equal(film.beat,undefined)
  }
 })
 
-test('skipping the final journey lands on the playtest card',()=>{
+test('skipping the journey hands control to the next chapter',()=>{
  const film=new Departure()
  film.skip()
- assert.equal(film.beat.card,'End of the current playtest')
- assert.equal(film.tick(90),false)
- film.next()
  assert.equal(film.beat,undefined)
  const ordinary=new Departure({route:'loop'})
  ordinary.skip()

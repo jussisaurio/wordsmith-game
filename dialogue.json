@@ -1,0 +1,1823 @@
+{
+  "village": {
+    "reception": {
+      "pip": [
+        "I had to take the broom’s tie off to get his ring on.",
+        "I saved you a seat next to me. And a very big slice."
+      ],
+      "skipper": [
+        "That pear ain't green - been my first mate for twelve years.",
+        "That cutlass you made me still holds an edge. Twelve years I’ve had it."
+      ],
+      "keeper": [
+        "The pear always asks for a room with a flat floor.",
+        "I put a pillow on each side of the pear so he won’t roll out of bed."
+      ],
+      "gardener": [
+        "The pear grew up in this orchard. His mum’s the tall one on the left.",
+        "The pear comes home every spring to see his mum bloom."
+      ],
+      "baker": [
+        "I made the broom’s first birthday cake. His mother wouldn’t let me light the candle.",
+        "Did Pip like your cake? I’ve been dying to ask."
+      ],
+      "miller": [
+        "The broom worked here before he met Pip. You could eat off that floor.",
+        "Pip used to come for flour with a bucket bigger than she was. I’d carry it home. With her in it."
+      ]
+    },
+    "topics": {
+      "baker": {
+        "hauling": [
+          "My first wedding cake went by mule. The mule ate the roses."
+        ],
+        "here": [
+          "I’d have done the top a little… Oh, leave it. It’s lovely."
+        ],
+        "baked": [
+          "I’d give a week’s takings to see Pip’s face at the first bite."
+        ],
+        "baking": [
+          "Oh, that smell. I wish I could take the credit."
+        ]
+      },
+      "keeper": {
+        "awake": [
+          "The first mate’s up! I can finally hear the mice arguing over the bill."
+        ],
+        "stirring": [
+          "His nose is awake. That’s a start."
+        ],
+        "refused": [
+          "One sniff and straight back to sleep. Even in his dreams he’s a picky eater."
+        ],
+        "sleeping": [
+          "The ferry’s first mate asked me to wake him at dawn. I’ve shouted myself hoarse.",
+          "We had a thunderstorm last night. The first mate snored right back at it."
+        ]
+      },
+      "miller": {
+        "milled": [
+          "If Pip asks about the delay, it was my fault."
+        ],
+        "latched": [
+          "Ah, there’s that lovely racket!"
+        ],
+        "slack": [
+          "I’ve never run the mill with a wheel like that."
+        ],
+        "slipping": [
+          "Lovely spin. The belt’s still slack, so the millstones aren’t turning."
+        ],
+        "waiting": [
+          "I promised the baker Pip’s flour by breakfast. Yesterday’s breakfast."
+        ]
+      },
+      "gardener": {
+        "distracted": [
+          "The bees haven’t noticed the missing honeycomb yet. I’m going to get the blame."
+        ],
+        "missing": [
+          "The bees are counting the empty cells. This could take a while."
+        ],
+        "busy": [
+          "The bees have left the hive unguarded. First break they’ve had all day."
+        ],
+        "idle": [
+          "I’ve been invited to the wedding. The bees haven’t.",
+          "I used to run this orchard. These days the bees let me pick the apples."
+        ]
+      },
+      "skipper": {
+        "absent": [
+          "We can’t leave without my first mate. He’s late. He’s never late."
+        ],
+        "arrived": [
+          "The cake made it to the island in better shape than I did."
+        ],
+        "island": [
+          "Here we are. I’ll be here if you need a ride back."
+        ],
+        "aboard": [
+          "That cake takes up four seats.",
+          "Nobody sneeze till we make land."
+        ],
+        "ashore": [
+          "Is that cake waiting for another ferry?"
+        ],
+        "ready": [
+          "My crew’s aboard. I knew my first mate would make it.",
+          "I married at sea. We still wave at the spot."
+        ]
+      },
+      "mate": {
+        "idle": [
+          "I was awake. I heard myself snoring.",
+          "I love weddings. They always save me a slice."
+        ]
+      },
+      "groom": {
+        "idle": [
+          "I practised my vows on a gull. It accepted.",
+          "My knees are knocking. Then Pip looks at me and I’m all right for a bit."
+        ]
+      },
+      "pip": {
+        "arrived": [
+          "There’s my cake! Oh, I wish Mum could see it."
+        ],
+        "waiting": [
+          "Oh, I’m glad you’re here. Where’s the wedding cake?",
+          "Forty guests. Forty forks. No wedding cake. I’ve counted the forks three times."
+        ]
+      }
+    },
+    "kitchen": {
+      "batter": "That’s a lovely batter. I’d have sworn it was mine.",
+      "welcome": "Pip says you’re baking the cake yourself. I’ve promised her I won’t interfere.",
+      "hot": "Kitchen’s yours. The oven’s hot.",
+      "cold": "Kitchen’s yours. The oven’s still cold.",
+      "unlit": "Kitchen’s yours. Haven’t lit the oven yet.",
+      "missing": "I’m out of {ingredients}, though."
+    },
+    "fallback": {
+      "greeting": "Lovely day for it.",
+      "decline": "That’s not quite what I had in mind."
+    },
+    "replies": {
+      "baker": {
+        "FLY": "He’s on the payroll. We pay him in crumbs.",
+        "BUTTERFLY": "Please keep it out of the kitchen.",
+        "FLOWER": "Lovely. Keep it out of the batter.",
+        "BEDPAN": "Out.",
+        "FIREWATER": "That’s how my mother lost the other bakery.",
+        "PANCAKE": "Did somebody sit on it?",
+        "ROCK CAKE": "My recipe! All the currants roll downhill."
+      },
+      "keeper": {
+        "BEDPAN": "Our most popular room service.",
+        "WATER BED": "The last water bed leaked. We had to swim downstairs.",
+        "BEDROCK": "Deluxe. Comes with a blanket and a little chisel.",
+        "BED": "That’s the first time I’ve seen a guest bring their own bed.",
+        "BAR FLY": "Evening, Len. The usual?",
+        "FIREWATER": "I use that to strip paint off the tables.",
+        "TEACUP": "That’s the last cup in the inn with a handle."
+      },
+      "miller": {
+        "FLOUR": "I wear more of that than I sell.",
+        "WHEELBARROW": "That wheelbarrow always turns left. Even when I don’t.",
+        "FLY": "I remember when he was a maggot. They grow up so fast.",
+        "FIRE-WHEEL": "Pretty. My wife grows those in my old boots."
+      },
+      "gardener": {
+        "COMB": "Have you ever tried to comb a bee?",
+        "HONEY": "The bees do all the work. I put my name on the jar.",
+        "BUTTERFLY": "Every spring he comes back and pretends we’ve never met.",
+        "BUTTERFLY FLOWER": "Which end do I water?",
+        "FIRE": "Those trees took twenty years to grow. Back up."
+      },
+      "skipper": {
+        "ROW": "Those ducks can swim. They still want a lift.",
+        "BED": "We call that a berth and charge double.",
+        "WATER BED": "A water bed? I spend all day trying to keep water OUT of the boat.",
+        "FIREWATER": "One tot of that and I proposed. We’re still married.",
+        "BAR FLY": "That fly’s barred. He never pays."
+      },
+      "mate": {
+        "COMB": "Last time I combed my fur, I found a teaspoon.",
+        "HONEY": "I could smell that in my dream.",
+        "BED": "I could go for another nap.",
+        "HONEY CAKE": "I’ll have the slice with the most honey."
+      },
+      "groom": {
+        "COMB": "I’ve been using a fork. It shows, doesn’t it?",
+        "ROCK CAKE": "Did the rest get eaten on the way?",
+        "FIREWATER": "No thanks. I’ve only got two words to say and I’ve been practising all week."
+      },
+      "pip": {
+        "FLOWER": "I used to tuck flowers behind your ear. You still check for bees, don’t you?",
+        "BUTTERCUP": "You always did know my favourite.",
+        "CAKE BAR": "I’ve seen bigger crumbs.",
+        "HONEYCOMB CAKE": "It’s mostly holes. How am I meant to feed forty people?",
+        "CAKE PAN": "You’ve brought the packaging.",
+        "CUPCAKE": "That’s my slice. Where’s everybody else’s?",
+        "PANCAKE": "Who sat on my wedding cake?",
+        "HONEY CAKE": "That’ll feed the bees. What about the guests?",
+        "ROCK CAKE": "I count six currants and forty guests.",
+        "TEACAKE": "That’s breakfast. Where’s the wedding cake?",
+        "BEDPAN": "We got six of those. All from the same aunt.",
+        "WHEELBARROW": "Is that our wedding carriage?"
+      }
+    },
+    "opening": [
+      "Your sister Pip is getting married on the island today.",
+      "You promised to bake her wedding cake yourself.",
+      "My mill’s broken. I owe the baker your flour. I’m sorry."
+    ],
+    "trades": {
+      "baker": {
+        "blocked": "There’s no room left on my counter."
+      },
+      "pip": {
+        "blocked": "There’s already something on the cake stand."
+      }
+    },
+    "wedding": [
+      [
+        "pip",
+        "My cake! You really did bake it yourself!"
+      ],
+      [
+        "groom",
+        "Was there some doubt?"
+      ],
+      [
+        "pip",
+        "Considerable."
+      ],
+      [
+        "officiant",
+        "Do you take Pip to be your wife?"
+      ],
+      [
+        "groom",
+        "I do."
+      ],
+      [
+        "officiant",
+        "Pip, do you take this man to be your husband?"
+      ],
+      [
+        "pip",
+        "I do."
+      ],
+      [
+        "photographer",
+        "A little closer together."
+      ],
+      [
+        "mate",
+        "Can you see both my ears?"
+      ],
+      [
+        "photographer",
+        "Hold still."
+      ],
+      [
+        "pip",
+        "Oh, look at him. Isn’t he handsome?"
+      ],
+      [
+        "pip",
+        "Will you pick up the pictures? I want to send one to Mum."
+      ],
+      [
+        "skipper",
+        "Come on, lad. Give us a hand with the ropes."
+      ],
+      [
+        "groom",
+        "Pip? Where’s Pip?"
+      ],
+      [
+        "mate",
+        "Let’s get out of here. We’ve got a wedding to get back to."
+      ]
+    ]
+  },
+  "junction": {
+    "fittings": {
+      "EGG PANTS": [
+        "Those fit the egg perfectly. What am I supposed to wear?"
+      ],
+      "GLASS PANTS": [
+        "People can already see my knees."
+      ],
+      "SPRING PANTS": [
+        "I like to stay seated once I sit down."
+      ],
+      "ONION PANTS": [
+        "I’m not crying in front of my ex-wife."
+      ],
+      "WINE PANTS": [
+        "They’re leaking all over my carpet."
+      ],
+      "ROSE PANTS": [
+        "You sit down in those first."
+      ],
+      "OLIVE PANTS": [
+        "I couldn’t get a thumb in those."
+      ],
+      "PLATE PANTS": [
+        "Do you have anything I can put on without a squire?"
+      ],
+      "OMELETTE PANTS": [
+        "They’re coming apart at the yolk."
+      ],
+      "SPRING ONION PANTS": [
+        "I’ve been standing here long enough without taking root."
+      ],
+      "SWINE PANTS": [
+        "That gentleman is still wearing them."
+      ]
+    },
+    "passengers": {
+      "grower": {
+        "first": [
+          "I’ve been waiting 203 years for that tomato to ripen.",
+          "Should be ripe by Thursday."
+        ],
+        "again": [
+          "I’ve won the pumpkin competition 203 times. I’m also the judge."
+        ]
+      },
+      "pumpkin": {
+        "first": [
+          "First prize for the biggest pumpkin. 203 years running.",
+          "Same pumpkin."
+        ]
+      },
+      "tomato": {
+        "first": [
+          "Second prize in the pumpkin competition.",
+          "We only had one pumpkin."
+        ]
+      },
+      "chef": {
+        "shown": {
+          "EGG": [
+            "A fresh egg! I haven’t seen a chicken in 203 years."
+          ],
+          "OMELETTE": [
+            "You want me to cut it up for you, too?"
+          ],
+          "OIL": [
+            "Keep it. That oil’s far too good for two-hundred-year-old bread."
+          ],
+          "PRESS": [
+            "Now that’s a lovely press. Mine used to put more oil on the ceiling than in the bottle."
+          ],
+          "TROUSER PRESS": [
+            "I press olives. My trousers can stay wrinkled."
+          ]
+        },
+        "first": [
+          "We serve our bread with freshly pressed olive oil.",
+          "The bread’s a little less fresh. I baked it two centuries ago."
+        ]
+      },
+      "gull": {
+        "first": [
+          "I practised my vows on a gull back home. It said yes."
+        ]
+      },
+      "mike": {
+        "first": [
+          "Evening. You’re just in THYME for the show.",
+          "I play all the old familiar TOONS on my Fauxnograph. Pop in one of your favorites!",
+          "Everybody FLAP your hands!",
+          "And don’t forget to tip your WATER."
+        ],
+        "again": [
+          "Nell, the owner here, hired me to play for one KNIGHT.",
+          "That was two hundred years ago.",
+          "She keeps requesting a little PEAS and quiet.",
+          "I keep asking her to hum the first few bars."
+        ]
+      },
+      "groom": {
+        "away": [
+          "That gull looks just like the one I practised my vows on."
+        ],
+        "loop": [
+          "We’re back at the same station. I didn’t even get out of my seat."
+        ],
+        "first": [
+          "You were there. You saw me marry Pip, didn’t you?",
+          "I felt her squeeze my hand. Then the flash went off and I was here."
+        ],
+        "again": [
+          "I practised those vows for a week. I can’t remember a word of them now."
+        ],
+        "sea": [
+          "For a second, when I saw that lighthouse, I thought we were home."
+        ],
+        "rocks": [
+          "That gull on the rocks looked just like the one back home."
+        ],
+        "ready": [
+          "Do you think Pip’s looking for me?"
+        ]
+      },
+      "mate": {
+        "loop": [
+          "We’re back already? I haven’t even sat down yet."
+        ],
+        "rocks": [
+          "Those rocks look a lot smaller from a boat."
+        ],
+        "sea": [
+          "All that time at sea and I’ve never seen a train tie up at a pier."
+        ],
+        "first": [
+          "Did the skipper get everyone home?",
+          "I was standing next to the groom when the flash went off."
+        ],
+        "ready": [
+          "Do they let you put your head out of the window on a train?"
+        ]
+      },
+      "tess": {
+        "shown": {
+          "OIL": [
+            "My dad used to come home smelling of that oil."
+          ],
+          "OLIVE OIL": [
+            "Hey! That’s salad dressing. I’m running a railway."
+          ],
+          "ROSE OIL": [
+            "I’m not putting perfume on my switch."
+          ]
+        },
+        "greeting": "You’re in colour! Does it rub off? I’ve just cleaned my tools.",
+        "loop": [
+          "I heard you leave. Then I heard you come straight back."
+        ],
+        "first": [
+          "Six times we sent that train out. Six times it came straight back to this station.",
+          "After that I let the switch rust."
+        ],
+        "rusty": "The switch needs a little oil. But what’s the point if the train always comes back?",
+        "again": [
+          "My brother used to measure his son Kit against the signal post. Same mark every year.",
+          "Once I caught Kit standing on my spanner."
+        ],
+        "freed": [
+          "That pivot hasn’t been this clean in years."
+        ],
+        "sea": [
+          "I bet my brother a drink he’d never get that train to the coast.",
+          "Best pint I ever lost."
+        ],
+        "aligned": [
+          "You’re on the main line now. Good luck."
+        ],
+        "ready": [
+          "My brother’s the conductor. His boy Kit’s been waiting 203 years to see his mum."
+        ]
+      },
+      "porter": {
+        "greeting": "A passenger in colour! I haven’t seen that in 203 years!",
+        "repeat": [
+          "We went through the tunnel and came straight back to Silver Junction. That’s happened on every trip. Shall we try again?"
+        ],
+        "retry": [
+          "This train always comes back to Silver Junction. Want to try again?"
+        ],
+        "setback": [
+          "Back at Silver Junction. I was getting used to the sea air.",
+          "Shall we try again?"
+        ],
+        "away": [
+          "Back to Silver Junction?"
+        ],
+        "sea": [
+          "Ready for another trip through the tunnel?"
+        ],
+        "blocked": [
+          "We used to run to Lighthouse Pier. Then every train we sent out came straight back to Silver Junction."
+        ],
+        "ready": [
+          "The signal’s clear. But every time we take this train through the tunnel, we end up back at Silver Junction. Shall we go?"
+        ]
+      },
+      "projectionist": {
+        "greeting": "Good heavens! You’re in colour all the way round!",
+        "screening": [
+          "The picture’s in colour! I could watch it all day."
+        ],
+        "interjection": [
+          "Lovely bit of glass. Shame there’s no photograph on it."
+        ],
+        "empty": [
+          "There’s no slide in the projector. You’re watching the old film of Silver Junction."
+        ],
+        "first": [
+          "I put on a lantern show in the tunnel. Gives the passengers a view when the windows go dark.",
+          "Grandad painted this slide of Lighthouse Pier in full colour. Now it’s black and white."
+        ],
+        "again": [
+          "The picture looks best in the tunnel. Not a speck of daylight gets in."
+        ]
+      },
+      "kit": {
+        "greeting": "Were you born in colour or does it come in when you get older?",
+        "loop": [
+          "I thought the train would get to Mum’s station this time."
+        ],
+        "settled": [
+          "Dad’s still looking for Mum’s station. I’m staying here with Aunt Tess."
+        ],
+        "first": [
+          "My dad’s the conductor. Someone took our picture here 203 years ago.",
+          "I was eight. Dad says I’m still eight.",
+          "Mum said she’d meet us at the last station. I hope she brought a book."
+        ],
+        "again": [
+          "Dad says I can cross the tracks on my own when I’m nine.",
+          "I’m two hundred and eleven."
+        ],
+        "ready": [
+          "Mum hasn’t seen me in 203 years. Do you think she’ll recognise me?",
+          "I could do the wave I do. She knows that."
+        ],
+        "shown": {
+          "ROSE": [
+            "Can I see the other side?",
+            "Oh! It’s red on the back too!"
+          ]
+        }
+      },
+      "nellPhoto": {
+        "first": [
+          "That’s Ned and me on our wedding day. My heel snapped on the town hall steps.",
+          "He carried me the rest of the way."
+        ]
+      },
+      "nedPhoto": {
+        "first": [
+          "Nell and I got married at the town hall. I carried her up those steps.",
+          "She said I could put her down halfway. I didn’t."
+        ]
+      },
+      "nell": {
+        "greeting": "Oh! You’re in colour. I thought it was the light outside.",
+        "first": [
+          "Ned and I got stuck here on our honeymoon. We never made it to Venice.",
+          "So I opened the Hotel Venice. In the divorce, I got the hotel and Ned got the name.",
+          "He opened another Hotel Venice across the street. I kept my sign.",
+          "He told me to take down my sign. I took down his trousers instead.",
+          "They were on the washing line."
+        ],
+        "stock": {
+          "line": "Ned’s trousers are in my press. He can have them back when he puts it in writing that my hotel came first."
+        },
+        "again": [
+          "My ex-husband Ned calls his place the Original Hotel Venice. I’m thinking of putting “Even More Original” on my sign."
+        ],
+        "ready": [
+          "My ex-husband Ned and I never made it to Venice. I use our honeymoon tickets as bookmarks."
+        ],
+        "shown": {
+          "ONION": [
+            "I was chopping onions when my husband asked for a divorce. He thought I was heartbroken."
+          ]
+        }
+      },
+      "bartender": {
+        "first": [
+          "I work both hotels. I have to change my tie halfway across the street."
+        ]
+      },
+      "ned": {
+        "greeting": "In colour! One moment. Let me straighten my collar.",
+        "first": [
+          "Welcome to the Original Hotel Venice.",
+          "My ex-wife Nell opened her Hotel Venice first. Mine was the first one called the Original."
+        ],
+        "wearing": {
+          "request": [
+            "Nell took my only pair of trousers two hundred years ago. My wedding trousers.",
+            "She won’t return them until I sign a note saying her hotel came first.",
+            "I don’t trust Nell to give my trousers back. I want a spare pair of pants before I sign."
+          ],
+          "repeat": "Nell wants me to sign a note saying her hotel opened first. I don’t trust her to give my trousers back. I want a spare pair of pants before I sign.",
+          "supplied": "I signed the note for Nell. I’ll trade my cloak for my wedding trousers.",
+          "exchanged": "My ex-wife kept those trousers for two hundred years."
+        },
+        "again": [
+          "My ex-wife runs the hotel opposite. We recommend each other to difficult guests."
+        ],
+        "ready": [
+          "My ex-wife and I got stuck here on our honeymoon. I wonder if she kept our tickets to Venice."
+        ]
+      },
+      "cutaway": {
+        "first": [
+          "Oh, you’ve found my favourite! I made the bellows myself. Seventeen folds.",
+          "Under the black cloth I can see the whole room on the focusing screen. Upside down, of course.",
+          "I made a little brass gear to move the lens. One turn and I can count the hairs on a fly.",
+          "Once it’s in focus, I swap the screen for a holder with a glass plate coated in silver salts.",
+          "Then I open the shutter. For a portrait, I count to three.",
+          "I’ve yet to get a fly to sit that long."
+        ]
+      },
+      "graves": {
+        "greeting": "Oh, magnificent! Even the insides of your ears are in colour!",
+        "first": [
+          "Undertaker by trade. Nobody ages here. Nobody dies.",
+          "So I took the lids off the coffins and made all these lovely display cases."
+        ],
+        "again": [
+          "I built the camera over there from the original plans. Even the screws are the right size."
+        ],
+        "evidence": [
+          "I’ve replaced the frame on that school portrait four times in 203 years.",
+          "The conductor’s son Kit still fits into the coat he wore for it."
+        ],
+        "ready": [
+          "I used to be the town undertaker. I’m in no hurry to get back to work.",
+          "I’d hate to bury any of my friends."
+        ]
+      },
+      "portrait": {
+        "first": [
+          "The conductor’s son Kit is in the front row, on the right. His teacher painted the whole class.",
+          "She gave it to him the day before he was supposed to leave."
+        ]
+      }
+    },
+    "conductor": {
+      "empty": "The station clock’s broken. It controls the signal, so we can’t leave.",
+      "stalled": "That spring fits, but it won’t turn the gears. We need one made for a clock.",
+      "blocked": "The switch in the freight yard points to a dead end.",
+      "line": "BLOODY HELL! It’s ALL in colour!"
+    },
+    "trades": {
+      "chef": {
+        "leftover": "I see you’ve picked the olive off.",
+        "line": "You’ve eaten the lot. I usually get most of it back."
+      },
+      "groom": {
+        "first": "Pip picked out this rose. Here, take it. I bought a dozen in case I crushed mine.",
+        "again": "Here, have another rose."
+      },
+      "nell": {
+        "refusal": "Leave that press alone. I’ve got my ex-husband’s trousers in there.",
+        "before": [
+          "“Nell opened the first Hotel Venice.” Signed, Ned.",
+          "I’m framing this."
+        ],
+        "line": "The press has rusted shut. Take the whole thing. His trousers are in there."
+      },
+      "ned": {
+        "before": [
+          "Pants! Oh, thank heavens.",
+          "My ex-wife Nell wants this in writing before she’ll return my wedding trousers."
+        ],
+        "first": "“Nell opened the first Hotel Venice.” Signed, Ned.",
+        "after": [
+          "I’d still like my wedding trousers back. I’ll trade you my cloak for them."
+        ]
+      },
+      "nedCloak": {
+        "before": [
+          "MY TROUSERS! After two hundred years!",
+          "…Did Nell remember to iron them?"
+        ],
+        "line": "Here, take my cloak. I won’t be needing it anymore."
+      },
+      "omelette": {
+        "line": "An onion omelette. Our first hot breakfast in two hundred years."
+      },
+      "bartender": {
+        "line": "A complimentary glass of wine. Welcome to the Original Hotel Venice."
+      }
+    },
+    "departure": [
+      [
+        "mate",
+        "All aboard!"
+      ],
+      [
+        "mate",
+        "What the hell?! We’re back at Silver Junction! We just left this platform!"
+      ],
+      [
+        "mate",
+        "Back at Silver Junction. Again."
+      ],
+      [
+        "kit",
+        "We always come back here. I thought this time we’d get to Mum."
+      ],
+      [
+        "mate",
+        "Ahoy! Any chance of a lift home?"
+      ],
+      [
+        "porter",
+        "Let’s punch that child ticket, Kit."
+      ],
+      [
+        "kit",
+        "Adult, Dad. I’m two hundred and eleven."
+      ],
+      [
+        "porter",
+        "Lighthouse Pier! Kit, I finally got to say it!"
+      ],
+      [
+        "kit",
+        "Is this the last station? Mum said she’d be there."
+      ],
+      [
+        "porter",
+        "No, love. We have to turn back here."
+      ],
+      [
+        "kit",
+        "I’ll wait with Aunt Tess back home. Come get me when you find Mum’s station."
+      ]
+    ]
+  },
+  "venice": {
+    "scenes": {
+      "ceremony": [
+        [
+          "mate",
+          "You’re alive! I thought I’d lost you!"
+        ],
+        [
+          "mate",
+          "I saw that boat heading for the crowd. I grabbed the rope and hung on."
+        ],
+        [
+          "master",
+          "Signori, a little applause for the bear! Without him we’d all be underneath the museum boat!"
+        ],
+        [
+          "master",
+          "We put it to a vote. Eight hands up, eight hands up, eight hands up… Viva il Re! You’re King of the Harbour!"
+        ],
+        [
+          "mate",
+          "Me?"
+        ],
+        [
+          "master",
+          "And now, Maestà, may we make you a statue?"
+        ]
+      ],
+      "warning": [
+        [
+          "hero",
+          "Wait! I took the gold off one of those statues. It spoke to me!"
+        ],
+        [
+          "mate",
+          "The statue’s alive?"
+        ],
+        [
+          "master",
+          "Ma certo! What do we want with a copy when we have the original?"
+        ],
+        [
+          "mate",
+          "I thought you were making one OF me!"
+        ],
+        [
+          "mate",
+          "I abdicate."
+        ],
+        [
+          "master",
+          "Come vuole, Maestà. One last round of applause for the outgoing king!"
+        ]
+      ],
+      "arrival": [
+        [
+          "captain",
+          "We’re one short! Who’s missing?"
+        ],
+        [
+          "groom",
+          "The bear! He jumped!"
+        ],
+        [
+          "captain",
+          "I saw him grab that rope. Where is he?"
+        ],
+        [
+          "pilot",
+          "L’orso? The big fellow with the fur? They carried him off to the palace, signora!"
+        ],
+        [
+          "groom",
+          "Is he hurt?"
+        ],
+        [
+          "pilot",
+          "Ma no! Two arms he’s got, poverino, and both of them waving like mad!"
+        ],
+        [
+          "captain",
+          "That’s our thirtieth."
+        ],
+        [
+          "groom",
+          "Oh, thank God. I thought we were all going to drown."
+        ],
+        [
+          "groom",
+          "Is that… the sea above us?"
+        ],
+        [
+          "pilot",
+          "Sì, il mare! Benvenuti a Venezia! First time under the Adriatic, eh?"
+        ],
+        [
+          "captain",
+          "I’ve got thirty people to get back to the surface. Which way do we sail?"
+        ],
+        [
+          "pilot",
+          "Partenze? From Venezia? No, no, signora, the ships only ever come in. Captain Bill came down a whirlpool in a lifeboat."
+        ],
+        [
+          "captain",
+          "I’d like to know what he tried. But I can’t leave my passengers."
+        ],
+        [
+          "hero",
+          "I’ll go find him. Where is he?"
+        ],
+        [
+          "pilot",
+          "Under Chapel Bridge, in the Hall of Gold. They put him on display with his little boat. Che bello, that pelican!"
+        ]
+      ],
+      "honour": [
+        [
+          "mate",
+          "YES! Can you get my good side?"
+        ],
+        [
+          "master",
+          "Maestà, in the Hall of Gold we show off ALL your good sides!"
+        ],
+        [
+          "mate",
+          "Oh, good. I’ve got two."
+        ],
+        [
+          "mate",
+          "Wordsmith, would you go see which side of the hall gets the best light?"
+        ],
+        [
+          "mate",
+          "Give me a minute. I haven’t picked a pose yet."
+        ],
+        [
+          "gilder",
+          "Piano, piano, Maestà. Rome wasn’t gilded in a day."
+        ]
+      ],
+      "suspicion": [
+        [
+          "hero",
+          "I am worried they mean they are going to turn you into a statue."
+        ],
+        [
+          "king",
+          "Ha ha! I think you're misunderstanding it because they talk funny."
+        ]
+      ],
+      "brush": [
+        [
+          "master",
+          "Dica, Maestà. How shall the people of Venezia remember you?"
+        ],
+        [
+          "mate",
+          "In profile."
+        ]
+      ],
+      "ida": [
+        [
+          "ida",
+          "Ancora? I can do this all afternoon."
+        ],
+        [
+          "alba",
+          "Sì, again! And stop waving at me when you go past!"
+        ]
+      ],
+      "sisters": [
+        [
+          "alba",
+          "Ho vinto! Ida! I beat you!"
+        ],
+        [
+          "ida",
+          "Bravissima! And who taught you to swim, eh? Here’s your prize, piccolina."
+        ],
+        [
+          "alba",
+          "A trophy! WOW!... as promised, it’s yours, stranger. I’m going to tell Mamma I won!"
+        ]
+      ],
+      "rematch": [
+        [
+          "ida",
+          "Basta! Tomorrow I’m getting up early to train."
+        ],
+        [
+          "alba",
+          "Bene. I’ll wake you at five."
+        ]
+      ],
+      "wakeBill": [
+        [
+          "bill",
+          "I wondered when you’d let me lead again."
+        ],
+        [
+          "vera",
+          "Oh, Bill! Ancora! Do that again!"
+        ],
+        [
+          "hero",
+          "Captain, we’re stranded down here. Do you know the way back to the surface?"
+        ],
+        [
+          "bill",
+          "I wish I did. A whirlpool brought us down here and we never did find a way back."
+        ],
+        [
+          "bill",
+          "Dot here was at the wheel the day we saved a ship. They crowned us both for it."
+        ],
+        [
+          "dot",
+          "I had to ask for a crown in my size."
+        ],
+        [
+          "bill",
+          "You’re welcome to our lifeboat!"
+        ],
+        [
+          "dot",
+          "She seats six, sir."
+        ],
+        [
+          "hero",
+          "Thanks, but there are thirty of us."
+        ]
+      ],
+      "wakeWalrus": [
+        [
+          "walrus",
+          "Oof!"
+        ],
+        [
+          "walrus",
+          "Has anybody seen my other foot?"
+        ],
+        [
+          "walrus",
+          "Oh, there it is. Have I missed lunch?"
+        ]
+      ],
+      "passage": [
+        [
+          "mate",
+          "I could take Bill’s lifeboat and go for help. Is there a way up?"
+        ],
+        [
+          "pilot",
+          "Eh, the postmistress swims up to the lighthouse through a hole in the reef. Even her little mailbag, she has to squeeze it through."
+        ],
+        [
+          "captain",
+          "And I’ve got to get a whole steamer through there."
+        ]
+      ],
+      "dotRide": [
+        [
+          "dot",
+          "Did you hear that horn?"
+        ],
+        [
+          "bill",
+          "Yes, Dot. I was standing next to it."
+        ],
+        [
+          "dot",
+          "Good. I couldn’t hear it over me yelling."
+        ]
+      ],
+      "confirm": [
+        [
+          "captain",
+          "All aboard!"
+        ],
+        [
+          "captain",
+          "Thirty. That’s everyone."
+        ]
+      ],
+      "confirmLina": [
+        [
+          "captain",
+          "That’s all thirty of us aboard."
+        ],
+        [
+          "lina",
+          "Captain, could you drop me at the light? My brother’s the keeper."
+        ],
+        [
+          "captain",
+          "Make that thirty-one. Welcome aboard!"
+        ]
+      ],
+      "inviteLina": [
+        [
+          "lina",
+          "You’ll take me home? Wait, I’m coming! Just let me grab my dominoes."
+        ]
+      ],
+      "loadPie": [
+        [
+          "beppe",
+          "Lina ordered this pie."
+        ]
+      ],
+      "pieAboard": [
+        [
+          "beppe",
+          "Lina’s pie! Piano with the corners, eh? There’s gravy in the cellar."
+        ]
+      ],
+      "reunion": [
+        [
+          "keeper",
+          "Lina! You’re home!"
+        ],
+        [
+          "lina",
+          "I missed you, Tino. Hang on... what fell out when you hugged me?"
+        ],
+        [
+          "lina",
+          "A double six! You said you didn’t have a six!"
+        ],
+        [
+          "keeper",
+          "I wondered where that went."
+        ]
+      ],
+      "smallPie": [
+        [
+          "keeper",
+          "It’s my lighthouse! Even the windows are right."
+        ],
+        [
+          "keeper",
+          "Could I have another twenty of those?"
+        ]
+      ],
+      "tinyShare": [
+        [
+          "lina",
+          "I paid for four helpings."
+        ],
+        [
+          "keeper",
+          "It’s your birthday too. Open wide for your two."
+        ],
+        [
+          "keeper",
+          "Could we have another twenty of those?"
+        ]
+      ],
+      "fullShare": [
+        [
+          "lina",
+          "Happy birthday, Tino. I had them make it just for you."
+        ],
+        [
+          "keeper",
+          "Happy birthday, Lina. Right down the middle, shall we?"
+        ]
+      ],
+      "ending": [
+        [
+          "captain",
+          "We’re through! Full steam ahead!"
+        ],
+        [
+          "mate",
+          "Course for the old clock tower, Captain."
+        ],
+        [
+          "groom",
+          "I wonder what Pip’s going to say."
+        ],
+        [
+          "mate",
+          "Tell her you had a king at your wedding."
+        ],
+        [
+          "groom",
+          "Then he still owes us a present."
+        ]
+      ],
+      "closeRace": [
+        [
+          "ida",
+          "Madonna, Alba! I beat you by one sucker!"
+        ],
+        [
+          "alba",
+          "Then stop admiring it and give me another race!"
+        ]
+      ],
+      "birthday": [
+        [
+          "keeper",
+          "Lina remembered! It’s her birthday too, you know. I’ll save her half."
+        ]
+      ],
+      "goldPie": [
+        [
+          "keeper",
+          "Mamma mia, that crust is solid gold! I’d break my beak."
+        ]
+      ],
+      "showPie": [
+        [
+          "lina",
+          "Oh, my pie! It’s for my twin brother Tino. He lives at the lighthouse. It’s our birthday today."
+        ]
+      ],
+      "precise": [
+        [
+          "saurus",
+          "Ptooey! Bland. Tasteless. Utterly insipid!"
+        ]
+      ],
+      "damage": [
+        [
+          "hero",
+          "The ring around the paddle shaft has cracked. The little balls inside are flat on one side."
+        ],
+        [
+          "hero",
+          "I’ve drawn the ring and marked the measurements."
+        ]
+      ],
+      "askBelow": [
+        [
+          "hero",
+          "Our steamer went down a whirlpool. Now neither paddle will turn. Could you help us?"
+        ]
+      ],
+      "askPier": [
+        [
+          "hero",
+          "We got our steamer through the reef, but the paddles are jammed. Can you help us?"
+        ]
+      ],
+      "measure": [
+        [
+          "keeper",
+          "I can make parts here. Can you bring me a drawing of what broke, with the measurements?"
+        ]
+      ],
+      "goLook": [
+        [
+          "lina",
+          "I’d better see it for myself. Can you take me back down with you?"
+        ]
+      ],
+      "sendPrint": [
+        [
+          "hero",
+          "I need to get the new ring onto the paddle shaft."
+        ]
+      ],
+      "tinoRing": [
+        [
+          "keeper",
+          "I can cut a new bearing ring. My sister Lina can adjust it with the weight still on it. She did that for the lantern here."
+        ]
+      ],
+      "linaRing": [
+        [
+          "lina",
+          "My brother Tino makes bearing rings for our lighthouse. Once I have one, I can adjust it without lifting the shaft."
+        ]
+      ],
+      "postRing": [
+        [
+          "hero",
+          "The two halves fit around the shaft."
+        ],
+        [
+          "hero",
+          "I’ll need Lina to adjust the ring when we put the steel balls in."
+        ]
+      ],
+      "localRing": [
+        [
+          "keeper",
+          "Here’s your ring. The two halves bolt together around the shaft."
+        ],
+        [
+          "keeper",
+          "You’ll need steel balls too. My last set’s holding up the lantern."
+        ]
+      ],
+      "groove": [
+        [
+          "hero",
+          "The ring’s in place. Lina can fit the steel balls."
+        ]
+      ],
+      "stock": [
+        [
+          "hero",
+          "I need something that can roll inside the bearing."
+        ]
+      ],
+      "badBalls": [
+        [
+          "hero",
+          "Those won’t roll under the weight of the shaft."
+        ]
+      ],
+      "apart": [
+        [
+          "hero",
+          "Lina and the steamer are on opposite sides of the reef. She needs to be there to fit the bearing."
+        ]
+      ],
+      "smallShaft": [
+        [
+          "hero",
+          "I’d need a magnifying glass to work on that."
+        ]
+      ],
+      "cutter": [
+        [
+          "keeper",
+          "I use that to cut the rings the lantern turns on. Mind your fingers."
+        ]
+      ],
+      "ringCut": [
+        [
+          "keeper",
+          "That’s the lathe I used to cut your ring."
+        ]
+      ],
+      "fitted": [
+        [
+          "lina",
+          "Hold the paddle still. That’s it. Now I can tighten the ring against the balls."
+        ],
+        [
+          "lina",
+          "Try the paddles!"
+        ],
+        [
+          "captain",
+          "Both turning! Where did you get those steel balls?"
+        ],
+        [
+          "hero",
+          "Meatballs."
+        ],
+        [
+          "lina",
+          "Tell me you saved me the burnt ones."
+        ]
+      ],
+      "turning": [
+        [
+          "hero",
+          "Both paddles are turning again."
+        ]
+      ],
+      "stalled": [
+        [
+          "captain",
+          "It’s six days to port and the paddles won’t turn. We need a mechanic."
+        ]
+      ],
+      "waiting": [
+        [
+          "captain",
+          "We have the new ring. We’re still missing the balls that run inside it."
+        ]
+      ],
+      "readyPier": [
+        [
+          "captain",
+          "The engine’s running. Come see me when you’re ready to sail."
+        ]
+      ],
+      "returnDish": [
+        [
+          "keeper",
+          "Mamma would turn in her grave if I let the postmistress go back empty-handed."
+        ],
+        [
+          "hero",
+          "He’s sent us meatballs!"
+        ]
+      ],
+      "returnLina": [
+        [
+          "lina",
+          "I’m coming to see that steamer."
+        ]
+      ],
+      "breakdown": [
+        [
+          "captain",
+          "The paddle shaft’s jammed. They stopped making this engine before I was born. We’ll need someone who can make parts to fit."
+        ]
+      ],
+      "liftHome": [
+        [
+          "lina",
+          "You went all the way up to the light? Take me with you next time, won’t you?"
+        ]
+      ],
+      "serving": [
+        [
+          "keeper",
+          "Help yourself. My sister likes the burnt ones."
+        ]
+      ],
+      "showPrint": [
+        [
+          "hero",
+          "Here’s my drawing of the cracked ring. The balls inside it have been crushed flat."
+        ]
+      ],
+      "linaLooks": [
+        [
+          "lina",
+          "Look at that crack! And the balls are flat on one side. No wonder the shaft’s stuck."
+        ]
+      ],
+      "tinoLooks": [
+        [
+          "keeper",
+          "That crack goes right through the ring."
+        ]
+      ],
+      "tinoWait": [
+        [
+          "keeper",
+          "Lina can adjust the ring once it’s on the shaft. She’ll need steel balls to fit inside it."
+        ]
+      ],
+      "linaWait": [
+        [
+          "lina",
+          "Tino’s ring is on the shaft. Once I have the steel balls I can fit them and give the paddles a try."
+        ]
+      ]
+    },
+    "replies": {
+      "lina": {
+        "home": [
+          "Tino plays much quicker without the post. He’s just as slow to admit he’s lost."
+        ],
+        "aboard": [
+          "I’ve had my bag packed for years."
+        ],
+        "repeat": [
+          "See this scar? I tried swimming back through the reef. I got as far as my eyebrows."
+        ],
+        "first": [
+          "My twin brother Tino and I used to tend the light together. A storm swept me off the steps.",
+          "We play dominoes by post. He swears he hasn’t got a six. I’m going to check his sleeves."
+        ]
+      },
+      "beppe": {
+        "delivered": [
+          "La prossima volta, next year, I’m baking a much smaller lighthouse."
+        ],
+        "loaded": [
+          "Straight, per favore! It’s a lighthouse, not the Leaning Tower of Pie-sa."
+        ],
+        "repeat": [
+          "“Slice it up,” they tell me. Sacrilegio! Those little windows took me all morning!"
+        ],
+        "first": [
+          "Lina ordered a fish pie. I made her a lighthouse. Guarda, even the windows!",
+          "Now the pie won’t fit in the bottle I ordered for the post. And the glassblower blames ME!"
+        ]
+      },
+      "alba": {
+        "lostRematch": [
+          "Va bene, she won that one. Ask her who won the prize."
+        ],
+        "won": [
+          "I beat my big sister! I’m going to tell Mamma twice."
+        ],
+        "repeat": [
+          "Ida’s so sure I’ll never beat her, she’s been resting her feet on my prize for years."
+        ],
+        "first": [
+          "My sister Ida promised me a prize the first time I beat her across the pool.",
+          "Help me win and you can have it. I just want to see her face."
+        ]
+      },
+      "ida": {
+        "wonRematch": [
+          "Ah, that’s more like it. Best of three, piccolina?"
+        ],
+        "lost": [
+          "I taught Alba everything she knows. Except how to do it that fast."
+        ],
+        "repeat": [
+          "As many tries as she likes. We’ve got all day."
+        ],
+        "first": [
+          "I promised my little sister a prize if she ever beats me. I wrapped it myself.",
+          "I’d tell you what’s inside, but it’s been fifteen years."
+        ]
+      },
+      "pia": {
+        "delivered": [
+          "Next year Beppe gets the dish first. He can bake whatever fits in it. Punto."
+        ],
+        "loaded": [
+          "The pie fits? Miracolo! Now maybe Beppe will pay me."
+        ],
+        "repeat": [
+          "Beppe won’t pay. Of all the suckers on my eight arms, the biggest one is me."
+        ],
+        "first": [
+          "Beppe comes to me. “Pia, bella, make me the widest bottle the post will take.”",
+          "“How wide is the pie, Beppe?” “It serves four,” he says. Quattro WHAT? Sardines? Whales?"
+        ]
+      },
+      "bruna": {
+        "awakeBill": [
+          "Madonna, Captain Bill can walk! There goes my plan to put him in the museum."
+        ],
+        "divingBell": [
+          "Incredibile. A working diving bell! At my museum even the clocks are painted on."
+        ],
+        "jammedRepeat": [
+          "Guarda the roof of my boat. Wedged tight under the arch. Not a millimetre to spare!"
+        ],
+        "jammed": [
+          "Ecco il museo! My beautiful floating museum! Your steamer knocked her straight under that bridge.",
+          "The roof’s caught on the arch. We pull any harder, down comes the bridge. E poi? Who pays for that?"
+        ],
+        "clearBridge": [
+          "Senti, Vera’s husband came down from the surface in a lifeboat.",
+          "He’s still got it in the Hall of Gold under the chapel. Years I’ve been trying to get that boat for my museum. Anni!"
+        ]
+      },
+      "vera": {
+        "awakeBill": [
+          "We’re teaching the porter to waltz. Poverino, he’s got eight left feet."
+        ],
+        "openHall": [
+          "Mio marito, my Bill, saved a whole ship. They gave him the best spot in the Hall of Gold.",
+          "Every Sunday a little waltz, just the two of us. Of course, I have to lead."
+        ],
+        "abdicated": [
+          "What a pity the bear gave up his crown. He and my husband would’ve been neighbours."
+        ],
+        "repeat": [
+          "Four pairs of heels for one waltz! Madonna, I should have married a man who likes chess."
+        ],
+        "first": [
+          "Mio marito, my Bill, saved a whole ship. They gave him the best spot in the Hall of Gold.",
+          "Every Sunday a little waltz, just the two of us. Of course, I have to lead.",
+          "And today of all days, domenica, there’s a dirty great bell on the stairs!"
+        ]
+      },
+      "captain": {
+        "missingMate": [
+          "We’re still short one bear. He’s at the palace."
+        ],
+        "jammedRepeat": [
+          "The museum’s wedged under Chapel Bridge. The arch is cracked. We can’t risk a tow."
+        ],
+        "jammed": [
+          "We’re still afloat, but our wave tore the floating museum loose.",
+          "She’s wedged under the bridge. Pull her out and the arch comes down with her."
+        ],
+        "findBill": [
+          "We need a way back to the surface. Did you find Captain Bill in the Hall of Gold?"
+        ],
+        "boarded": [
+          "Everyone’s aboard. I counted twice."
+        ],
+        "miniature": [
+          "How are we supposed to get aboard a ship that small?"
+        ],
+        "ready": [
+          "How do we get a whole steamer back to the surface?"
+        ]
+      },
+      "groom": {
+        "abdicated": [
+          "Pip will be sorry she missed his reign. I nearly missed it myself."
+        ],
+        "missingBear": [
+          "I need to see that bear on his feet."
+        ],
+        "repeat": [
+          "I miss Pip. Even the way she hogs the blankets."
+        ],
+        "first": [
+          "Pip and I talked about coming to Venice.",
+          "I thought we’d come together."
+        ]
+      },
+      "mate": {
+        "abdicatedRepeat": [
+          "First mate suits me fine."
+        ],
+        "abdicated": [
+          "I’ve had my fill of waving."
+        ],
+        "posing": [
+          "Do you think I look more regal with my paw on my hip?"
+        ]
+      },
+      "pilot": {
+        "bearRepeat": [
+          "Sempre dritto, straight south to the palace. If you see the glassworks you’ve taken a left."
+        ],
+        "bear": [
+          "L’orso? At the palace, just south of here. Already a big signore, your bear!"
+        ],
+        "billRepeat": [
+          "A nord, straight north to Chapel Bridge. Captain Bill’s in the Hall of Gold underneath."
+        ],
+        "bill": [
+          "Il capitano Bill? Came down from the surface, just like you. He’s in the Hall of Gold under Chapel Bridge."
+        ],
+        "visitorRepeat": [
+          "Next time you visit, eh, a little toot on the horn before you land?"
+        ],
+        "visitor": [
+          "Fog, hail, acqua alta, I’ve brought ships in through it all. Yours is the first I’ve had to duck."
+        ]
+      },
+      "master": {
+        "abdicated": [
+          "Una cortesia. When your bear tells this story at dinner, he may keep the title."
+        ],
+        "repeat": [
+          "If your bear saves the harbour twice, we give him a second crown. One for Sundays."
+        ],
+        "first": [
+          "Che portamento! Such a regal walk! And he does it all on two feet!"
+        ]
+      },
+      "postmistress": {
+        "repeat": [
+          "Check the seals, per favore. Last week I delivered a whole sack of squid ink. It went in as love letters."
+        ],
+        "first": [
+          "To the lighthouse? Sei minuti. Six minutes I swim with a full bag of post, five on the way back.",
+          "Roll the letters up tight, eh? That hole in the reef, even I have to breathe in."
+        ]
+      },
+      "porter": {
+        "jammed": [
+          "Porca miseria! First the boat blocks the stairs to the Hall of Gold.",
+          "Then the crash knocks the chapel bell down the stairs. How do I lift it out with a whole museo on top?"
+        ],
+        "blocked": [
+          "Otto braccia! Eight arms I’ve got on this rope and the bell won’t budge!"
+        ],
+        "repeat": [
+          "On the way out, count your arms. I’m off duty in ten minutes, capito?"
+        ],
+        "open": [
+          "Avanti, avanti! The Hall of Gold is open! Mind the first step, it’s a long swim."
+        ]
+      },
+      "gilder": {
+        "abdicated": [
+          "The posing, of course, is gratis. For the gold I would have charged him an arm and a leg."
+        ],
+        "posing": [
+          "“Give me a Roman nose,” he says. Maestà, you’re a BEAR. Where am I going to get you a Roman nose?"
+        ]
+      },
+      "keeper": {
+        "home": [
+          "My sister’s home. You can stay as long as you like.",
+          "It’s six days to port by steamer."
+        ],
+        "repeat": [
+          "The nearest port is six days away by steamer."
+        ],
+        "first": [
+          "I’m Tino. My sister Lina’s down there in Venice. Do you know her?",
+          "There’s no regular ferry here. The next supply boat’s due in three months."
+        ]
+      },
+      "bill": {
+        "dotRide": [
+          "You should see Dot bring her in sideways."
+        ],
+        "repeat": [
+          "She’s the best coxswain I ever had."
+        ],
+        "first": [
+          "I hired Dot after she took the wheel in a gale. I was halfway up a tree."
+        ]
+      },
+      "walrus": {
+        "repeat": [
+          "I’ll go back after lunch."
+        ],
+        "first": [
+          "Next time I sit for a statue I’m going to sit."
+        ]
+      },
+      "dot": {
+        "dotRide": [
+          "Again!"
+        ],
+        "repeat": [
+          "I kept the crown."
+        ],
+        "first": [
+          "They crowned me for staying at the wheel. My foot was stuck."
+        ]
+      },
+      "saurus": {
+        "first": [
+          "WHO DARES PERTURB THE PEACE, THE QUIET, THE TRANQUILLITY OF THE SAURUS?",
+          "Oh, thank goodness. I’m hungry. Famished! Ravenous!",
+          "Would you feed me a word? Something delicious, delectable, scrumptious…"
+        ],
+        "repeat": [
+          "Just one little word? A morsel, a mouthful, a measly monosyllable?"
+        ],
+        "fed": [
+          "Do excuse my table manners. I burp. I belch. I eruct."
+        ]
+      }
+    }
+  },
+  "asides": {
+    "items": {
+      "CLOCK": "I held it to my ear. For a moment I could hear time passing.",
+      "CLOAK": "I did a little turn. It billowed beautifully.",
+      "EGGPLANTS": "Aubergines, if you’re travelling first class.",
+      "EGG YOLK": "Sunny side out.",
+      "YOLK": "I’m trying to keep it in one piece.",
+      "ONION JUICE": "Freshly squeezed. I cried the whole time.",
+      "GOOSE": "I’m keeping it for the eggs. It’s keeping me for the bread.",
+      "GOOSE EGG": "Worth absolutely nothing.",
+      "JUICE": "I’m afraid to ask what kind.",
+      "JUICE GLASS": "It came with a tiny umbrella. I ate that first.",
+      "EGG": "I owe a chicken an apology.",
+      "OMELETTE": "Breakfast. At last.",
+      "PLANTS": "I hope these don’t mind travelling.",
+      "PANTS": "The pockets go all the way down to the knees.",
+      "NOTE": "“Nell opened the Hotel Venice first. Signed, Ned.”",
+      "SPRING ONION": "I can smell it through my pocket.",
+      "SPRING": "I dropped it once. I had to wait for it to come back down.",
+      "ONION": "I miss Pip. And now I’ve got a very good excuse to cry.",
+      "CLOCK SPRING": "There’s a whole day wound up in there.",
+      "WINEGLASS": "I’m holding it by the stem so people think I know about wine.",
+      "PLATE": "It says “Property of the Dining Car”. I’ll eat quickly.",
+      "GLASS CLOCK": "I can see exactly why it’s late.",
+      "GLASS EGG": "I wouldn’t recommend scrambling this.",
+      "WINE NOTE": "Hints of oak, blackberry and financial irresponsibility.",
+      "ONION WINE": "Everyone cries at the tasting.",
+      "OLIVE OMELETTE": "One olive. That’s an extra three shillings.",
+      "OIL PRESS": "Where were you when I needed oil?",
+      "SWINE": "I preferred him by the glass.",
+      "EYE": "I winked. It winked back.",
+      "GLASS EYE": "I put it in my pocket. It’s looking at my change.",
+      "EYEGLASS": "Suddenly I have very strong opinions about the opera.",
+      "GLASS ONION": "It came wrapped in a cease-and-desist letter.",
+      "GLASS PLATE": "I can see exactly where I put my thumb.",
+      "SLIDE": "Pip used to take pictures over mine. I lost a whole summer to her cat.",
+      "ROSE": "I brushed against one petal. Now my thumb’s bright red.",
+      "DYE": "I’ll have red fingers in every photograph from now on.",
+      "ROSE WINE": "I’m saving this for Pip. Well, most of it.",
+      "ROSE OIL": "I smell like a whole flower shop.",
+      "GLASS": "I’ve cleaned both sides. The smudge is on my nose.",
+      "WINE": "A very good year. Apparently they’re still having it.",
+      "PLATE GLASS": "I walked into a very fine example of this once.",
+      "TROUSER PRESS": "Flattens trousers. Also flattens anything left in the pockets.",
+      "TROUSER": "One trouser. Both legs. English is a wonderful language.",
+      "PRESS": "I’m counting my fingers before and after.",
+      "OLIVE": "All dressed up for a drink I can’t afford.",
+      "OLIVE OIL": "I’ve got more on my shirt than in the bottle.",
+      "OIL": "I’ve wiped my hands on my trousers. Now I need to wipe my trousers.",
+      "WINEPRESS": "So much for crushing grapes with my bare feet.",
+      "BUTTER CRACKER": "I dropped it. Butter side down. Both times.",
+      "WATER CRACKER": "They’ve baked all the excitement out of it.",
+      "HONEY CRACKER": "I tried to shake off the crumbs. Now they’re on my other hand.",
+      "HONEY BUTTER": "Somewhere a bee and a cow are splitting the royalties.",
+      "HONEY BUTTER CRACKER": "That took considerably longer to make than to eat.",
+      "BUTTER TEA": "I’ve got a yellow moustache. I didn’t have a moustache.",
+      "HONEY TEA": "I can stand the spoon up in it.",
+      "FLOWER TEA": "Grandma used to drink this straight from the vase.",
+      "ROCK TEA": "I chipped a tooth on the last sip.",
+      "HONEYCOMB CAKE": "The holes are very evenly baked.",
+      "CAKE BAR": "I’ll have a slice. Make it a double.",
+      "FIRECRACKER FLOWER": "The florist insists it went off by itself.",
+      "TEA FLOWER": "A cup of tea, several months early.",
+      "ROCK FLOUR": "There’s hardly any millstone left.",
+      "WOOD FLOUR": "The baker calls it sawdust. So does the carpenter.",
+      "WOODCRACKER": "He’s doing a lovely job on the furniture.",
+      "FLYROCK": "I ducked. It’s still up there.",
+      "WATER BOWL": "I put it down and immediately felt responsible for a dog.",
+      "FIRE BOWL": "I think the soup’s done.",
+      "FIRE PAN": "I’m going to need a longer handle.",
+      "TEA BAR": "The barman just cut me off. It’s past my bedtime.",
+      "WATER BAR": "I asked for a glass. They sent a civil engineer.",
+      "FLOWERBED": "Best to let sleeping daisies lie.",
+      "FIRECRACKER": "Pip ordered a quiet wedding. Mum ordered these.",
+      "CRACKER": "One bite. Three hundred crumbs.",
+      "TEACUP": "Pinkie up. Tea down my shirt.",
+      "WATER": "Tastes like the coins at the bottom of the fountain.",
+      "HONEYCOMB": "A tiny hotel with honey in every room.",
+      "ROCK": "Pip gave me this when we were six. I think she meant to miss.",
+      "WHEELBARROW": "One wheel. Two handles. Apparently I’m the horse.",
+      "BOWL": "Nobody volunteers to lick it until the very end.",
+      "PAN": "Dad’s first pancake is still stuck to the bottom.",
+      "FLY": "He’s washed his hands about forty times. I still have doubts.",
+      "FLOUR": "One small sneeze and everyone in town gets a dusting.",
+      "CAKE": "Pip always asks for a corner piece. It’s a round cake.",
+      "FIRE": "I used to have two eyebrows.",
+      "WOOD": "A very short tree.",
+      "FLOWER": "Pip used to tuck these behind my ears. Sometimes with the bee still in.",
+      "BED": "Just looking at it, I’ve lost half an hour.",
+      "HONEY": "I can’t get my fingers apart.",
+      "COMB": "One tooth missing. That makes two of us.",
+      "WHEEL": "I’d reinvent it, but I’m busy today.",
+      "BARROW": "So that’s where the squeak came from.",
+      "BAR": "I put it in my pocket. My trousers fell down.",
+      "ROW": "Finally got my ducks in a row.",
+      "WATER BED": "I roll over. A small wave breaks on the far pillow.",
+      "WATERWHEEL": "The river does all the work. The miller gets paid.",
+      "ROCK CAKE": "I think that was a currant. I’m afraid to bite down.",
+      "BUTTERFLY": "I’ve never seen butter land on its feet before.",
+      "BUTTERFLOWER": "A helpful bee has already brought toast.",
+      "PANCAKE": "Breakfast, ironed flat.",
+      "FIREWATER": "♪ Whiskey innnn the jar-o! ♪",
+      "FIREFLY": "He blinks with the wrong end.",
+      "FIRE-WHEEL": "Pretty. I nearly threw water on it.",
+      "CUPCAKE": "Just big enough for a wedding of one.",
+      "CUPFLOWER": "There’s a beetle in there having a very elegant bath.",
+      "BEDROCK": "The firmest mattress in town.",
+      "BEDPAN": "At last, something that wasn’t on the wedding list.",
+      "HONEY CAKE": "The bees have done the lettering. All it says is B.",
+      "BAR FLY": "He says he can quit any time. Then he orders another drop.",
+      "BARBED": "Half my trousers are still on it.",
+      "WATER BUTTERCUP": "A tiny frog is using it as an umbrella.",
+      "BUTTERFLY FLOWER": "I’ve been waiting ten minutes for it to fly away.",
+      "EGG PANTS": "I should have stopped at eggplants.",
+      "GLASS PANTS": "They leave very little to the imagination.",
+      "SPRING PANTS": "They keep jumping out of the laundry basket.",
+      "ONION PANTS": "Every time I take them off there’s another pair underneath.",
+      "WINE PANTS": "Dry clean only. Much too late for that.",
+      "ROSE PANTS": "The thorns are on the inside.",
+      "OLIVE PANTS": "There’s a tiny toothpick in the pocket.",
+      "PLATE PANTS": "I can hear myself coming up the stairs.",
+      "OMELETTE PANTS": "I asked for a breakfast I could take with me.",
+      "SPRING ONION PANTS": "The cuffs have roots.",
+      "SWINE PANTS": "He’s got his own little wallet."
+    },
+    "scenery": {
+      "shutter": "It’s old. Belongs in a museum, quite frankly.",
+      "back": "The little brass catches have worn smooth.",
+      "crank": "Someone’s polished the handle with the palm of their hand.",
+      "gull": "He’s sizing up my lunch.",
+      "regulator": "I’ve never seen so many people check the same clock.",
+      "projector": "I can make a very convincing rabbit in that beam.",
+      "cab": "I’ve always wanted to lean out of one of those and shout at a cow.",
+      "gramophone": "The man at the bar hums between records.",
+      "points": "This lever weighs more than I do.",
+      "crate": "This way up. On two different sides.",
+      "coatHook": "For a moment I thought someone was standing there.",
+      "valet": "A perfectly rectangular patch of clean wood.",
+      "bedside": "I checked the drawer. Somebody else has already had the mint.",
+      "cocktail": "There’s a little ring for every drink ever served here.",
+      "barTop": "My sleeve’s stuck.",
+      "board": "The knife marks go right through to the table.",
+      "setting": "I can see all the way into the kitchen. Dangerous when you’re hungry.",
+      "supper": "I wonder what the soup of the day was.",
+      "model": "I bet the little train’s late too.",
+      "cutaway": "I hope he took the picture before he sawed it in half.",
+      "posters": "The train gets top billing. The passengers are all extras.",
+      "portrait": "A whole class sitting still. How did the teacher manage it?",
+      "nellPhoto": "That’s a lot of steps for a bride in heels.",
+      "nedPhoto": "A wedding photograph in a hotel bedroom."
+    }
+  }
+}

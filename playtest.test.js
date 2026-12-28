@@ -123,3 +123,16 @@ test('one sustained direction crosses one threshold, even with keyboard repeat',
  assert.match(run('holdkey ArrowLeft'),/Silver Junction \|/)
  assert.match(run('holdkey a'),/Station Allotment \|/)
 })
+
+test('the ship crossing and direct Venice start both reach a playable quay',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'venice-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ for(const state of ['ship','venice']){
+  const run=(...actions)=>execFileSync(process.execPath,['playtest.js',state,...actions],
+   {encoding:'utf8',env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}})
+  assert.match(run('--state='+state,...(state==='ship'?['skip']:[]),'skip','skip'),/Venice · Grand Canal/)
+  assert.equal(JSON.parse(run('--report')).atHandoff,true)
+  assert.match(run('W'),/Municipal Baths/)
+  assert.match(run('E'),/Venice · Grand Canal/)
+ }
+})

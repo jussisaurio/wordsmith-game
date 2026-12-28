@@ -65,12 +65,15 @@ export function obstructed(world,room,n){
 }
 export const walkable=(world,room,n)=>floor(room,n)&&!obstructed(world,room,n)
 export function route(room,start,to,reach=0,world){
+ return findPath(start,n=>distance(n,to)<=reach,n=>walkable(world,room,n))
+}
+export function findPath(start,reached,allowed){
  const seen=new Set([start]),paths=[[start]]
  for(const p of paths){
   const n=p.at(-1)
-  if(distance(n,to)<=reach)return p.slice(1)
+  if(reached(n))return p.slice(1)
   for(const a of [n-15,n+1,n+15,n-1]){
-   if(seen.has(a)||!walkable(world,room,a))continue
+   if(seen.has(a)||!allowed(a))continue
    seen.add(a);paths.push([...p,a])
   }
  }
@@ -78,4 +81,8 @@ export function route(room,start,to,reach=0,world){
 }
 export function canPlace(room,n){
  return supportsPlacement(room,n)&&!exits(room).some(e=>e.approach===n)
+}
+
+export function nearbyTarget(pos,eligible){
+ return [pos,pos-15,pos+1,pos+15,pos-1].find(n=>distance(pos,n)<=1&&eligible(n))
 }

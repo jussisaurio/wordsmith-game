@@ -6,7 +6,7 @@ Pip gets married today. You promised to bring the cake.
 
 Walk through town, pick up words and change what they mean. Tap to take, drag to combine or place, and hold to split. You can also select a word and tap a target.
 
-Open **Words** with C to see your discoveries. The word list expands when you reach Silver Junction. Discoveries stay in this browser across restarts. The puzzle starts fresh.
+Open **Words** with C to see your discoveries. Each chapter has its own word list. Discoveries stay in this browser across restarts. The puzzle starts fresh.
 
 ## Development
 
@@ -17,7 +17,7 @@ npm ci
 npm start
 ```
 
-Open [the town](http://127.0.0.1:4187/). The local server disables caching. To start at [Silver Junction](http://127.0.0.1:4187/?state=station), use `?state=station`. Story checkpoints include `darkroom`, `station`, `cinema`, `colour`, `lighthouse` and `ship`. See [the story treatment](STORY.md) for spoilers and open design questions. Checkpoints replay player actions and leave saved discoveries alone. To test the production build, run `npm run build` then `npm run preview`.
+Open [the town](http://127.0.0.1:4187/). The local server disables caching. Start at [Silver Junction](http://127.0.0.1:4187/?state=station), take [the ship to Venice](http://127.0.0.1:4187/?state=ship) or go straight to [Venice](http://127.0.0.1:4187/?state=venice). Other checkpoints include `darkroom`, `cinema`, `colour` and `lighthouse`. See [the story treatment](STORY.md) for spoilers and open design questions.
 
 ## Testing and design
 
@@ -35,7 +35,7 @@ The [vocabulary](lexicon/README.md) includes data from Princeton WordNet 3.0. It
 
 ## Sharing a playtest
 
-Use the key in Wordsmith to copy a password or a link. On the Wordsmith title screen choose **Password** and paste either. For a fresh staged run enter `WEDDING`, `STATION`, `HOTEL` (Ned) or `BAR` (Nell). Swordsmith has no password controls.
+Use the key in Wordsmith to copy a password or a link. On the Wordsmith title screen choose **Password** and paste either. For a fresh staged run enter `WEDDING`, `STATION`, `HOTEL` (Ned) or `BAR` (Nell). Password controls are unavailable as the Swordsmith and in Venice. Venice keeps its own discoveries in this browser.
 
 Passwords snapshot the world, pack, conversation history and word discoveries. Finish a conversation before sharing. They don't resume the current speech page, gesture or animation. Named checkpoints use a temporary journal. Loading a password or link merges the current chapter’s discoveries into your browser’s journal, even when the saved run began at a checkpoint.
 
@@ -45,3 +45,13 @@ W3 saves each machine’s progress separately and keeps photographic subjects in
 
 - `npm run audit:dialogue -- nell` prints playable exchange transcripts. See [the review prompt](DIALOGUE_REVIEW.md). Use `-- --check` for structural checks.
 - `npm run audit:roles` attempts to complete three routes while skipping each room or character independently. A successful bypass is a reason to assess the story or clue value. A failed bypass only applies to the tested paths.
+
+## Editing dialogue
+
+Run `npm run editor` and open [the local editor](http://127.0.0.1:4196/editor/). Search by speaker, scene, item or phrase. Select a line to preview it beside the cast notes. State-dependent replies are labelled by condition. A line used on several routes is edited once. Use **Revert** for a line or **Save changes** (⌘S / Ctrl+S) for the full draft. Reload the local game to play the result.
+
+Choose a conversation from the dropdown or use **Previous** and **Next** to browse. Click a speaker above the conversation to jump to their next turn. Use the speaker menu beside a portrait to change who talks. Choose a speaker beside **+ Add turn** and click the button to insert a reply. **Remove** deletes a turn. An original turn can be restored, and at least one turn remains in each conversation. **Revert** restores the original beat and its replies to the last save.
+
+The editor stores edits in `dialogue.json`. An expanded beat has `text`, an optional `speaker` override and optional `after` pairs of speaker ID and text. The original beat stays in place for timing, conditions and handoffs. Replies hold the same scene. Asides and the baker’s substitution line are text-only. First meetings show one starting state. Other conditions can change which fragments play together. Keep the baker’s `{ingredients}` placeholder. For new scenes, update the matching structure in `dialogue-shape.json` as well. A 1 marks a text field, a speaker string is fixed, and the ingredients marker requires exactly one substitution. The game, editor and build check the same format. Independent edits in other tabs merge on save. Conflicting edits to the same beat are refused. The write endpoint runs only on the local editor server.
+
+Run `npm run audit:dialogue` and `npm test` after edits. Some narrative tests check specific wording. Check longer lines in the game for fit and reading time.

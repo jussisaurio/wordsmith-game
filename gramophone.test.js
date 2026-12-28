@@ -201,3 +201,19 @@ test('the same exposure follows an item through transparent icons and placement 
   assert.equal(preview.some((v,i)=>i%4<2&&v!==preview[i+1]),colour,word)
  }
 })
+
+test('the record flips and sounds once with or without an input',()=>{
+ for(const word of [null,'FLOWER']){
+  const {s,g,events,play}=setup('bar')
+  if(word)assert.ok(s.world.apply([[word,pack]]))
+  play(word)
+  assert.deepEqual(s.record.pair,word?['FLOWER','FLOUR']:[])
+  g.tick(flipTime-.01)
+  assert.equal(s.record.side,0)
+  g.tick(.02)
+  assert.equal(s.record.side,1)
+  g.tick(flightTime)
+  assert.equal(s.record,null)
+  assert.deepEqual(events.filter(e=>['needle','honk'].includes(e.effect)).map(e=>e.effect),['needle','honk'])
+ }
+})

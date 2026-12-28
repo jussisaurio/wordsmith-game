@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dialogue · Wordsmith</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="#ffc76c"><path d="M3 4H29V23H15L7 29V23H3Z"/><path d="M9 10H23M9 16H19" stroke="#1b302e" stroke-width="2.5"/></svg>Wordsmith</div><span>Dialogue editor</span><output id="status">Loading…</output><button id="save" disabled>Save changes</button></header>
+<main>
+<nav>
+<div class="filters"><input id="query" type="search" placeholder="Search dialogue…" aria-label="Search dialogue">
+<select id="chapter" aria-label="Chapter"><option value="">All chapters</option></select>
+<div class="bar"><small id="count"></small><label><input id="changed" type="checkbox"> Edited only</label></div></div>
+<div id="list"></div></nav>
+<section><div class="heading"><div class="bar"><small id="path"></small><div><button id="back">‹ Previous</button><button id="forward">Next ›</button></div></div><h1 id="title"></h1><select id="branch" aria-label="Conversation"></select><div id="speakers"></div></div><div id="rows"></div></section>
+<aside>
+<small>Preview</small>
+<div class="card"><div class="stage"><div id="face"></div><strong id="actor"></strong></div><div id="preview"></div></div>
+<div class="bar step"><button id="prev" aria-label="Previous line">←</button><span id="position"></span><button id="next" aria-label="Next line">→</button></div>
+<div id="notes"></div>
+</aside>
+</main>
+<script type="module" src="editor.js"></script>
+</html>

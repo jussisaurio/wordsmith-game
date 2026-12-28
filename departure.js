@@ -1,3 +1,4 @@
+import {book,speech,timedTurns} from './dialogue.js'
 import {monochrome} from './monochrome.js'
 import {coast,coastalPrint} from './coast-art.js'
 import {steamer} from './steamer-art.js'
@@ -7,53 +8,46 @@ import {cinema,trainFrame,seaside,leaveStation,enterStation} from './cinema-art.
 import {person} from './town-people.js'
 import {paint} from './room-art.js'
 
+const script=book.junction.departure
 export class Departure extends Sequence {
  constructor({route='ship',pier,firstLook,family=false,screen={reel:'ship',subject:'ship'}}={}){
   if(route==='home'){
    super([{shot:'tunnel',duration:2.1,...screen,reverse:true},{shot:'return',duration:2.1}])
    return
   }
-  const launch={shot:'leave',duration:3.3,id:'mate',line:'All aboard!'}
+  const launch={shot:'leave',duration:3.3,...speech(script[0])}
   const loop=route==='loop'||route==='repeat'
   const tunnel={shot:'tunnel',duration:2.7,...screen,family}
   const ride=loop?[
    {shot:'night',duration:1.6,family},
    tunnel,
    {shot:'return',duration:2.1},
-   {shot:'back',duration:route==='loop'?5:2.5,id:'mate',line:route==='loop'
-    ?'What the hell?! We’re back at Silver Junction! We just left this platform!'
-    :'Back at Silver Junction. Again.'},
-   ...family&&route==='loop'?[{shot:'back',duration:4,id:'kit',line:'We always come back here. I thought this time we’d get to Mum.'}]:[]
+   {shot:'back',duration:route==='loop'?5:2.5,...speech(script[route==='loop'?1:2])},
+   ...family&&route==='loop'?[{shot:'back',duration:4,...speech(script[3])}]:[]
   ]:route==='ship'?[
    tunnel,
-   {shot:'sea',duration:3.4,subject:route,id:'mate',line:'Ahoy! Any chance of a lift home?'},
+   {shot:'sea',duration:3.4,subject:route,...speech(script[4])},
    {shot:'deck',duration:2.1},
    {shot:'crossing',duration:3.5},
-   {shot:'tower',duration:4,id:'mate',line:'That tower came down before I was born.'},
-   {shot:'end',duration:Infinity,card:'End of the current playtest'}
+   {shot:'tower',duration:1.3}
   ]:[
    ...family&&route==='sea'?[
-    {shot:'tickets',night:true,duration:2.4,id:'porter',presenting:true,line:'Let’s punch that child ticket, Kit.'},
-    {shot:'tickets',night:true,duration:3.4,id:'kit',line:'Adult, Dad. I’m two hundred and eleven.'},
+    {shot:'tickets',night:true,duration:2.4,presenting:true,...speech(script[5])},
+    {shot:'tickets',night:true,duration:3.4,...speech(script[6])},
    ]:[],
    tunnel,
    {shot:'sea',duration:2.6,subject:tunnel.subject,family},
    {shot:route==='rocks'?'rocks':'pier',duration:2.1,pier,...firstLook},
    ...family&&route==='sea'?[
-    {shot:'tickets',duration:3.5,id:'porter',line:'Lighthouse Pier! Kit, I finally got to say it!'},
-    {shot:'tickets',duration:3.8,id:'kit',line:'Is this the last station? Mum said she’d be there.'},
-    {shot:'tickets',duration:3.4,id:'porter',line:'No, love. We have to turn back here.'},
-    {shot:'tickets',duration:5,id:'kit',line:'I’ll wait with Aunt Tess back home. Come get me when you find Mum’s station.'}
+    {shot:'tickets',duration:3.5,...speech(script[7])},
+    {shot:'tickets',duration:3.8,...speech(script[8])},
+    {shot:'tickets',duration:3.4,...speech(script[9])},
+    {shot:'tickets',duration:5,...speech(script[10])}
    ]:[]
   ]
-  super([launch,...ride])
+  super([launch,...ride].flatMap(timedTurns))
  }
- skip(){
-  const card=this.beats.findIndex(beat=>beat.card)
-  if(card<=this.index)return super.skip()
-  this.index=card
-  this.time=0
- }
+
 }
 let reel
 function passenger(c,id,x,y,scale,t,speaker,costume){
@@ -66,7 +60,7 @@ function passenger(c,id,x,y,scale,t,speaker,costume){
 }
 
 export function drawDeparture(c,film,t,reduce){
- const {shot,duration}=film.beat,u=shot==='end'?1:Math.min(1,film.time/duration)
+ const {shot}=film.beat,u=film.shotProgress
  c.save()
  c.imageSmoothingEnabled=false
  const r=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -139,13 +133,22 @@ export function drawDeparture(c,film,t,reduce){
    monochrome(c,{x:0,y:0,w:480,h:123})
   }else{
    if(film.beat.family){
-    passenger(c,'kit',279,145+bob,2.1,t)
+    passenger(c,'kit',279,145+bob,2.1,t,film.beat.id)
     monochrome(c,{x:0,y:0,w:480,h:130})
    }
    for(const [i,id] of ['mate','hero','groom'].entries())
     passenger(c,id,32+158*i,132+bob,3.2,t,film.beat.id)
   }
  }else if(shot==='rocks')rocks(c,reduce?0:t,reduce?0:enterStation(u)*.4)
- else steamer(c,reduce?0:t,shot==='deck'?0:shot==='crossing'&&!reduce?u:1,!!film.beat.line)
+ else steamer(c,reduce?0:t,shot==='deck'?0:shot==='crossing'&&!reduce?u:1,film.beat.id)
+ if(shot==='crossing'||shot==='tower'){
+  const storm=shot==='tower'?1:u
+  c.globalAlpha=storm*.64
+  r(0,0,480,320,'#07152b')
+  for(let i=0;i<85;i++){
+   const v=reduce?0:t
+   r((i*73+500-v*55%500)%500,(i*39+v*172)%320,2,6,'#a4d6ff')
+  }
+ }
  c.restore()
 }

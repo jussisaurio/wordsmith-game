@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venice · Wordsmith story workshop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f0e2;color:#193936;font:16px/1.5 system-ui}header{background:#103c3e;color:#fff4d9;padding:30px max(5%,(100vw - 1200px)/2)}h1,h2,h3{font:normal 2rem/1.15 Georgia;margin:.4em 0}h1{font-size:clamp(36px,6vw,68px)}header p{max-width:760px;margin:6px 0}small,b,label{font:bold 12px/1.4 system-ui;letter-spacing:.07em;text-transform:uppercase}small{color:#ac532e}header small{color:#f2bf75}main,nav{max-width:1240px;margin:auto;padding:16px 20px}nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}#controls{background:#e5ddc8;position:sticky;top:0;z-index:2}button,select{appearance:none;cursor:pointer;border:1px solid #907d5c;color:inherit;background:#fff9e9;border-radius:6px;font:inherit;padding:5px 11px}button:hover,button[aria-pressed=true],button.go{background:#12625c;color:white}button:disabled{opacity:.5;cursor:default}#status{margin-left:auto;font-size:14px}#layout{display:grid;grid-template-columns:1.26fr 1fr;gap:24px}aside{align-self:start;position:sticky;top:95px;background:#fffcf3;border-top:5px solid #c67443;padding:22px;max-height:calc(100vh - 105px);overflow:auto}#list button{display:grid;grid-template-columns:3em 1fr auto;align-items:center;width:100%;margin-bottom:5px;text-align:left;padding:9px 10px}#list span{font-size:12px}#list em{font:12px system-ui;display:block;opacity:.8}#list .locked:not([aria-pressed=true]){background:transparent;border-color:#cfc5ac;color:#66665c}#list .done:not([aria-pressed=true]){background:#c9e6d3}aside p{margin:3px 0 16px}aside button{margin:3px 2px;font-size:14px}details{padding:10px 0;border-bottom:1px solid #cbc2ac}summary{cursor:pointer;font-weight:600}li{margin:6px 0}pre{white-space:pre-wrap}a{color:inherit}#card{scroll-margin:130px}#controls button{font-size:14px}#list h3{font-size:1.4em;margin-top:1em}
+@media(max-width:780px){#layout{display:flex;flex-direction:column}aside{position:static;max-height:none;order:-1}nav{padding:8px}#status{margin:0}main{padding:12px}#list{scroll-margin:125px}}
+</style>
+<header><small>Wordsmith / Chapter workshop</small><h1>Venice, by post</h1><p>Three wedding guests, a steamship and a hole the size of a jam jar.</p></header>
+<div id="controls"><nav><button id="all">All beats</button><button id="ready">Available now</button><button id="undo">Undo</button><button id="reset">Reset</button><span id="status"></span></nav></div>
+<main>
+<details open><summary>Proposed chapter graph · separate from the playable build</summary><p>Explore in any order. Each card moves people or objects, or changes the story. Blocked cards show what must change. Undo retraces your actions. The audit checks every reachable combination of the listed states, including whether you can still finish. The graph condenses travel, local reversible edits, courier round trips and failed attempts. It tests recovery from the states shown, not every possible action in the game.</p></details>
+<details><summary>Read the proposed chapter · spoilers</summary>
+<h3>What the player knows</h3>
+<p>The Wordsmith can split and join the names of individual objects. Taking a word from one thing leaves it missing there until you put it back. You have already done this in two towns. A single word can only be in one place. A single casting has one label however many details the artist modelled. A harbour, the sea and stretches of landscape have never had word labels.</p>
+<h3>Thirty aboard</h3>
+<p>Pip’s wedding flash left a pear, a broom and a Swordsmith in place of the bear, the groom and the Wordsmith. Inside a photograph the three missing guests took a train out of Silver Junction and boarded a steamer. The captain checks the steamer’s manifest. “Thirty of us aboard, including those three we picked up.” The bear spots the old clock tower, a landmark from home. A whirlpool pulls them under.</p>
+<p>The steamer surfaces inside Venice, an air pocket below the sea. The whirlpool seals overhead. The surge tears the floating Lifesaving Museum from its moorings. The bear jumps ashore and turns its hawser round a bollard, missing a crowd by feet. The deckhouse wedges under Chapel Bridge. The chapel bell crashes through the steps into the flooded shaft beneath it. The bridge winch topples in after it. While the crew secure the stricken boats, the survivors carry the bear shoulder high to the palace. The groom looks up at fish swimming overhead.</p>
+<p>Once the captain knows all thirty people survived, she asks how to get them back to the surface. No ship has ever sailed out, but Captain Bill came down the same way. The captain stays with her passengers. The Wordsmith volunteers to find out what Bill tried. The pilot says Bill and his lifeboat are on display together in the Hall of Gold under Chapel Bridge.</p>
+<p>The city is open to explore. At the bridge, a mosaic shows a crowned pelican and a beetle at the wheel of a rescue launch. Bruna identifies the boat wedged against the arch as her floating museum. The porter explains that the boat covers the stairs to the Hall of Gold. Until it floats free, nobody can reach the chapel bell that fell into the stairwell.</p>
+<h3>Vera’s Sunday dance</h3>
+<p>At the palace the survivors crown the bear. “May we make you a statue?” He starts posing. He wants you to check which way the light falls in the Hall of Gold before he picks his good side. The gilder wants him to hold his chin up. Warn him and he laughs. He expects to unveil the statue himself. When you return with a firsthand account of freeing a king, he finally takes you seriously. If you met a king first, the warning comes during the offer.</p>
+<p>Vera the court tailor is practising both halves of a waltz in her workshop. Her dance card bears a portrait of her with a pelican. “My husband saved a whole ship. Now he’s got the best spot in the Hall of Gold. We still dance every Sunday, although I do have to lead.” She’s proud of him. Today is Sunday. She’s taken her HIGH HEELS off to go down the flooded stairs, but the bell is in the way. She’ll lend them to you.</p>
+<p>Vera is proud of the pose her husband chose. She has been leading their Sunday waltz ever since. The bear sees no reason to question the honour.</p>
+<h3>The reigning champion</h3>
+<p>Alba and her sister Ida are up on the starting blocks at the municipal baths. Ida is the reigning champion. She promised her little sister a prize the first time Alba beats her. For fifteen years she has used the package as a footstool. Alba offers you the prize if you help her win. All she wants is to beat Ida. Drop the flag and Ida wins. Alba immediately demands another race. They’ll keep going as long as you’re willing to start them.</p>
+<p>Feed MERCURY from the glassworks thermometer to The Saurus west of the market. He spits out QUICKSILVER. Split it, give QUICK to Alba and drop the flag. Ida just beats her to the wall. Split the SUPERGLUE on the promenade deck and give SUPER to QUICK ALBA. You can also make SUPER QUICK before giving it to Alba. Drop the flag and Alba touches the wall first. Ida takes the credit for teaching her. Alba hands you a GIANT PLASTIC TROPHY. Split off GIANT and the trophy is a more manageable size. The DIVING BOARD is separate from the starting blocks. You can take DIVING at any time.</p>
+<h3>The salvage</h3>
+<p>At Chapel Bridge Bruna and the porter have rigged the fallen bell’s rope over a surviving pulley. The line crosses the towpath into the canal. It strains in the hands of the crew. The quay is round a bend and the steamer is wider than the canal. First get the deckhouse out from under the arch. Move LOW from the bridge to the roof, or use HIGH from Vera’s shoes to raise the bridge. The museum floats clear. Now there’s room to lift the bell. The museum’s hand pump and hose lie across the lip of the shaft.</p>
+<p>Lend GIANT to the porter and he can haul the bell up himself. Bruna chocks it on the landing and you get GIANT back.</p>
+<p>Or feed the SPRINGBOARD to The Saurus and split DIVING BOARD. Make a DIVING BELL while the broken bell is still underwater. The split in its side closes, Bruna couples the hose and a great bubble of air catches under the rim. The crew can now lift it with a single pull. If it’s already out, the same change equips it for passengers. Bruna hangs a GUIDED DIVES sign and operates the pulley, venting air to descend and pumping it in to rise. You can also use an AIR TANK made from the steamer’s AIR HORN and the market AQUARIUM renamed FISH TANK by The Saurus, or take an air pocket down in an enlarged bottle. The porter swims ahead with a signal cord. Vera swims down after him. She’s an octopus too. The stairwell opens into a dry gallery beneath the canal. The stairs themselves have collapsed. The only way through is a long dive.</p>
+<h3>The interrupted dip</h3>
+<p>In the gallery Vera dances round a solid gold pelican, balancing on one foot with a wing stretched out. He’s in uniform with one wing folded tight. You can see the tip of a tiny gold prow between his feathers. The whole casting bears one label, GOLD PELICAN. When you take GOLD off he catches Vera on the next turn. They finish the dip. The porter applauds with all eight arms. “I wondered when you’d let me lead again.”</p>
+<p>He’s Captain Bill, the sailor in the mosaic. He unfolds his wing. Dot, a beetle wearing a much smaller crown, is still at the wheel of his model lifeboat. They were crowned together for saving a ship. Bill was swept down in a whirlpool too. He never found the way back. Bill offers his MINIATURE LIFEBOAT. Remove MINIATURE and Dot takes him round the basin at a terrifying speed. It's an open six-seater. The route to the surface is underwater. Come back later and the couple have taught the porter to waltz. He’s trying to lead with all eight arms. You can also wake a walrus who asks whether he missed lunch. Either witness lets you stop the coronation.</p>
+<h3>Correspondence dominoes</h3>
+<p>At a table on the quay, a woman in an old lightkeeper’s jacket studies a half-finished game of dominoes. Lina was swept off the lighthouse steps in a storm years ago. Her twin brother Tino still tends the light. The postmistress takes a move each way on every round. Tino sends his choices in sealed tubes. The twins are human. Through the post office window you watch the postmistress dive. She squeezes down a flooded tunnel barely wider than her bag, well below the surface, and vanishes round a bend. There’s no air in the passage. Lina has been to the gap herself, and shows you the scar on her forehead. Her bag has been packed since the day she got here.</p>
+<p>Their birthday is coming up. Lina has ordered a fish pie from Beppe for Tino. Beppe has made a perfect replica of the lighthouse in pastry and refuses to cut through the windows. The postmistress usually swims rolled letters through the reef in slim brass tubes. Pia, a glassblower, is making Beppe the widest bottle she can fit through the post. At her bench he holds a pie dish against her gauge. It overlaps on both sides. “I asked him how wide the pie was. He told me it serves four.”</p>
+<p>Beppe refuses to pay for a bottle he can’t use. Pia sets the reject on her seconds shelf. She starts measuring the pie. “Next year I’m making him the dish first.” Anyone can take the reject. When you enlarge it, Beppe can slide the dish inside. Remove GIANT and the whole package shrinks to fit the gauge. You can take it apart again before posting. Send it alone and Tino tips a tiny lighthouse onto his plate, eats it in one bite and sends the dish and empty bottle straight back. “He’s ordered twenty more.” Pia rolls up her sleeves to help Beppe. You can also shrink the loaded pie dish itself. MINIATURE comes back on the dish. If the pie is still there at departure, Beppe hands the whole pie to the groom to take aboard for the twins. “Keep it level. There’s gravy in the cellar.”</p>
+<p>You can ride in the bottle yourself. Step inside, take GIANT back and let the postmistress carry you through. Tino uncorks it. You put GIANT back on the glass before climbing out. Without you on the other side, a passenger would come out four times too small. You can reverse the trip. Tino has no boat. The nearest port is six days away by steamer across open ocean. You couldn’t make the trip in a dinghy.</p>
+<p>Invite Lina on your trip and she dives in beside you, clutching her dominoes. You see her safely home at full size and ride back alone. Bring the pie too and it grows with you. The twins cut the lighthouse down the middle. If you post the pie separately after Lina goes home, they share the tiny one. If she’s still on the quay at departure she joins the queue with her bag. The captain checks off the same thirty people who came down in the steamer, then adds Lina for the short trip to the light if she’s coming. At the light Tino races down the steps, hugs her and turns over the last tile. “You told me you didn’t have any sixes!” If Lina arrives early, the twins are already playing their next game by the time the ship comes through.</p>
+<p>At the quay the neck of the enlarged bottle comes up to your shoulders. Beside it a single paddle wheel towers over the entire bottle. You can step onto the steamer at any time and try shrinking it. In miniature its paddles still catch against the lip of an ordinary bottle. At the tunnel mouth the open paddle steamer heels over as the postmistress tries to submerge the bow. Water spills over the rail, pours through the open stairways and washes the deck chairs overboard. She pulls you straight back up. The crew fish out the chairs. You can always undo the change before calling the passengers aboard. The thirty who came down in the whirlpool intend to sail on together. The Venetians stay in Venice. You can send people one by one but they still need a ship at the other end. Once the bear is back and the bottle is alongside, the captain calls the passengers aboard. You shrink the ship, sail into Pia’s enlarged bottle and take GIANT back from inside. The postmistress swims it through. In the shallows the keeper uncorks it. You restore GIANT to the bottle, back the ship out and return it to full size in open water. The bear sets course for the clock tower. “Tell Pip she had a king at her wedding.” “Then he still owes us a present.”</p>
+</details>
+<details><summary>Physical state audit · spoilers</summary><pre id="analysis"></pre></details>
+<details><summary>Resident roles and cuts · spoilers</summary>
+<h3>What changes if you take them out?</h3>
+<p><b>Alba and Ida</b> would race all day for the satisfaction of beating each other. That’s why Alba is happy to part with her prize. Its GIANT can lift the bell and later enlarge the mail bottle.</p>
+<p><b>Bruna and the porter</b> run salvage and turn the museum into a diving service. The porter can lift the bell with GIANT. Inflating the diving bell lets the crew lift it without him. Either way Vera can visit her husband again.</p>
+<p><b>Vera, Bill and Dot</b> tie the palace to the gallery. Vera lends HIGH, can avert a second gilding and gets to finish her waltz when Bill opens his wing. Bill releases the boat. Dot was at the wheel of the rescue and takes it for a spin. The walrus is an independent early witness.</p>
+<p><b>Lina, Tino, Beppe, Pia and the postmistress</b> form one chain. The twins’ birthday accounts for a cook ordering glassware no one normally needs. The failed order puts Pia’s prototype in play. A player can solve the twins’ separation and deliver lunch early. If ignored, they come along at departure.</p>
+<p><b>Removed or merged</b> Tino takes over the keeper role. Nico and Remy are cut. The pilot orients the crew, the master crowns the bear and the gilder offers the sitting. The captain organises salvage and checks the manifest. The groom recognises the reason to find the launch. The bear saves the quay and pilots the ship home.</p>
+<p><b>Physical alternative to prototype</b> Allow carrying the empty miniature steamer and ferrying the crew in batches. The ship still has to pass through the enlarged neck and needs GIANT restored at the light. The graph currently represents the single-voyage ending only.</p>
+</details>
+<p id="location"></p>
+<div id="layout"><section id="list"></section><aside id="card"></aside></div>
+</main>
+<script type="module">
+import {venice as board} from './venice.js'
+import {auditBoard} from './storyboard.js'
+const el=id=>document.getElementById(id)
+const {cards,initial,byId,ready,unmet,step}=board
+const history=[]
+let state=initial,selected='A1',limited=false
+function render(){
+ const open=cards.filter(b=>ready(state,b))
+ if(limited&&open.length&&!ready(state,byId.get(selected)))selected=open[0].id
+ el('all').setAttribute('aria-pressed',!limited)
+ el('ready').setAttribute('aria-pressed',limited)
+ el('undo').disabled=!history.length
+ el('status').textContent=board.ended(state)?'At sea':history.length+' steps · '+open.length+' available'
+ el('location').textContent=['party','bear','crew','quick','super','race','pie','lina','ship','bottle','giant','miniature'].map(k=>(k==='party'?'Wordsmith':k)+' — '+state[k]).join(' · ')
+ const button=b=>'<button data-id="'+b.id+'" class="'+(ready(state,b)?'':'locked')+'" aria-pressed="'+(selected===b.id)+'"><b>'+b.id+'</b><div>'+b.title+'</div><span>'+(ready(state,b)?'Ready':'Blocked')+'</span></button>'
+ const list=limited?open:cards
+ el('list').innerHTML=[...new Set(list.map(b=>b.group))].map(group=>'<h3>'+group+'</h3>'+list.filter(b=>b.group===group).map(button).join('')).join('')||'At sea.'
+ const b=byId.get(selected),missing=unmet(state,b)
+ el('card').innerHTML='<small>'+b.group+' / '+b.id+'</small><h2>'+b.title+'</h2>'+
+ [['Because',b.because],['But',b.but],['Player action',b.action],['Therefore',b.result]].map(([k,v])=>'<b>'+k+'</b><p>'+v+'</p>').join('')+
+ '<button id="mark" '+(missing.length?'disabled':'')+'>'+(missing.length?'Blocked':'Play beat →')+'</button>'+
+ missing.map(([key,allowed])=>'<p>'+key+' needs '+allowed.join(' or ')+'. Currently '+state[key]+'.</p>'+cards.filter(x=>allowed.includes(x.changes[key])).map(button).join('')).join('')+
+ '<details><summary>State and route</summary><pre>'+Object.entries(state).map(([k,v])=>k+' — '+v).join('\n')+'\n\n'+history.map(h=>h.id).join(' ')+'</pre></details>'
+ el('mark').onclick=()=>{
+  history.push({id:b.id,state})
+  state=step(state,b.id)
+  const choices=cards.filter(c=>ready(state,c))
+  selected=(choices.find(c=>!history.some(h=>h.id===c.id))||choices[0]||b).id
+  render();el('card').scrollTop=0
+ }
+ document.querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>{
+  selected=x.dataset.id
+  if(!ready(state,byId.get(selected)))limited=false
+  render();el('card').scrollTop=0
+  if(innerWidth<=780)el('card').scrollIntoView()
+ })
+}
+el('all').onclick=()=>{limited=false;render()}
+el('ready').onclick=()=>{limited=true;render()}
+el('undo').onclick=()=>{const last=history.pop();state=last.state;selected=last.id;render()}
+el('reset').onclick=()=>{history.length=0;state=initial;selected='A1';render()}
+render()
+const report=auditBoard(board)
+el('analysis').textContent=report.states+' physical states · '+report.edges+' transitions · every state can finish.\nShortest route: '+report.shortest
+</script></html>

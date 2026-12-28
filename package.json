@@ -5,10 +5,12 @@
   "scripts": {
     "start": "python3 serve.py",
     "test": "node --test",
-    "audit": "node tools/outcome-audit.js",
+    "audit": "node tools/outcome-audit.js && node design/venice-repairs.mjs",
     "audit:interactions": "node tools/interaction-audit.js",
     "audit:dialogue": "node tools/dialogue-audit.js",
+    "review:context": "node tools/capture-context.js",
     "review:dialogue": "node tools/review-dialogue.js",
+    "review:placements": "node tools/review-placements.js",
     "audit:roles": "node tools/role-audit.js",
     "fuzz:town": "node tools/town-fuzz.js",
     "fuzz:words": "node tools/word-fuzz.js",
@@ -16,7 +18,9 @@
     "audit:outcomes": "node tools/outcome-audit.js",
     "audit:combinations": "node tools/combinations-report.js",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "editor": "node tools/dialogue-editor.js",
+    "prebuild": "node dialogue.js"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",

@@ -1,9 +1,18 @@
+import {meal} from './feeding.js'
 import {mix,foreground} from './town-mix.js'
 // Short mono cues, synthesized once on first use. A falling pair knocks
 // against resistance, a split fans out, and a join lands on a single note.
 const rate=24000
 const tau=2*Math.PI
 const cues={
+ clap({tap,rub}){
+  rub(.09,.12,.15)
+  tap(.09,355,.14,.16,-.64)
+  tap(.094,860,.09,.12,-.4)
+ },
+ click({tap}){
+  tap(.09,1280,.04,.09,-.32)
+ },
  rustle({rub}){
   for(const time of [0,.025,.065,.12])rub(time,.058,.17-time*.85)
  },
@@ -17,6 +26,17 @@ const cues={
   for(const time of [0,.095]){rub(time,.06,.15);tap(time,285,.062,.14,-.33)}
  },
 
+ feast({tap,rub,layer}){
+  for(const [i,t] of meal.bites.entries()){
+   rub(t,.09,.19);tap(t,330-i*42,.11,.14,-.65);tap(t+.04,620,.07,.07,-.6)
+  }
+  tap(meal.gulp,125,.17,.13,1.8)
+  layer(meal.burp,.34,(t,u)=>{
+   const a=tau*(115*t-94*t*t)+.45*Math.sin(105*t)
+   return (.104*Math.sin(a)+.063*Math.sin(2*a)+.038*Math.sin(4*a))*Math.sin(Math.PI*u)**.55
+  })
+  rub(meal.spit,.11,.17);tap(meal.spit,540,.23,.115,.9)
+ },
  boing({tap,rub}){
   rub(0,.22,.07)
   tap(0,190,.22,.08,.45)
@@ -83,11 +103,15 @@ const cues={
 }
 
 function synth(context,score){
- const samples=new Float32Array(rate*.8)
+ let samples=new Float32Array(rate*.8)
  let end=0
  function layer(start,length,voice){
   const first=Math.round(rate*start),count=Math.round(rate*length)
   end=Math.max(end,first+count)
+  if(end>samples.length){
+   const next=new Float32Array(Math.max(end,samples.length*2))
+   next.set(samples);samples=next
+  }
   for(let i=0;i<count;i++)samples[first+i]+=voice(i/rate,i/count)
  }
  // The upper resonance of a struck wooden block fades before its body.

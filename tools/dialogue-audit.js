@@ -1,5 +1,7 @@
 // Branch real inputs from reachable positions. Keep the route and speaker order
 // alongside the exchange, so a reviewer can reproduce what the player knew.
+import {cutscenes,filmLines} from './cutscene-audit.js'
+import {veniceScripts} from './venice-dialogue.js'
 import {dialogueChanges} from './dialogue-changes.js'
 import {railProbes} from "./rail-probes.js"
 import {villageProbes} from "./village-probes.js"
@@ -54,7 +56,7 @@ function branch(name,code,actions,required=false){
   if(prior&&prior.choice!==!!offer)issues.add(prior.route+' vs '+name+' '+path(actions)+' inconsistent choices')
   responses.set(key,{choice:!!offer,route:name+' '+path(actions)})
   const buttons=offer?' ['+offer.label+' / '+offer.decline+']':''
-  transcript.push(id+'  '+lines.join(' / ')+buttons+(changes.summary?' ['+changes.summary+']':''))
+  transcript.push((reply.actors?lines.map((l,i)=>reply.actors[i].id+'  '+l).join(' / '):id+'  '+lines.join(' / '))+buttons+(changes.summary?' ['+changes.summary+']':''))
  }
  if(!transcript.length)return
  const body=transcript.join('\n  ')
@@ -122,12 +124,48 @@ for(const before of [[],[nell],[...trip,ned,...back],[nell,...trip,ned,...back],
 }
 railProbes(branch)
 villageProbes(branch)
+const scripts=veniceScripts()
+console.error(scripts.length+' Venice script cards checked statically. Route and frame coverage pending.')
+for(const {card,example} of scripts){
+ const {script,id,speaker,lines}=card
+ reviewer?.venice(card,example)
+ count++
+ voices.add(id)
+ const label=example.route
+ const body=id+' ('+speaker+')  '+lines.join(' / ')
+ if(filter&&!(label+' '+body).toLowerCase().includes(filter))continue
+ const key=args.includes('--all')?label:script
+ if(seen.has(key))continue
+ seen.add(key)
+ if(!args.includes('--check'))console.log(label+'\n  '+body+'\n')
+}
+const films=cutscenes()
+let pages=0
+for(const scene of films){
+ const lines=filmLines(scene)
+ reviewer?.film(scene,lines)
+ pages+=lines.length
+ const body=lines.map(({index,id,speaker,line})=>{
+  voices.add(id)
+  return (index+1)+' · '+id+' ('+speaker+')  '+line
+ }).join('\n  ')
+ const label='cutscene → '+scene.name
+ if(!lines.length||filter&&!(label+' '+body).toLowerCase().includes(filter))continue
+ seen.add(label)
+ if(!args.includes('--check')){
+  console.log(label+'\n  '+body+'\n')
+ }
+}
+console.error(pages+' spoken cutscene pages across '+films.length+' sequences (including silent transitions).')
 console.error(count+' exchanges across '+voices.size+' voices, '+seen.size+' distinct matching transcripts. Semantic review required.')
 for(const issue of issues)console.error(issue)
 if(issues.size||!seen.size)process.exitCode=1
 const unvisited=[]
 function coverage(value,key){
- if(typeof value==='string'){
+ if(typeof value?.text==='string'){
+  coverage(value.text,key)
+  value.after?.forEach(([,text],i)=>coverage(text,key+'.after.'+i))
+ }else if(typeof value==='string'){
   if(!heard.has(value))unvisited.push(key+' — '+value)
  }else if(value&&typeof value==='object'){
   for(const [field,child] of Object.entries(value)){
@@ -137,7 +175,7 @@ function coverage(value,key){
 }
 for(const [key,value] of Object.entries({topics,reception,passengers,replies}))coverage(value,key)
 reviewer?.finish(unvisited,missed)
-console.error(missed.size+' incomplete routes, '+unvisited.length+' unobserved static dialogue entries. Use --gaps to list.')
+console.error(missed.size+' incomplete Village/Junction routes, '+unvisited.length+' unobserved Village/Junction static dialogue entries. Use --gaps to list.')
 if(args.includes('--gaps'))for(const gap of [...missed,...unvisited]){
  if(!filter||gap.toLowerCase().includes(filter))console.error(gap)
 }

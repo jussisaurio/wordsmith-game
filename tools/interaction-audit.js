@@ -3,10 +3,11 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {basename,join} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
+import {rooms} from '../venice-map.js'
 import {sites} from '../town-map.js'
 
 const root=fileURLToPath(new URL('../',import.meta.url))
-const fixtures=new Set([...Object.keys(sites),...Object.values(sites).flatMap(Object.keys)])
+const fixtures=new Set([...Object.keys(rooms),...Object.values(rooms).flatMap(room=>Object.keys(room.sites)),...Object.keys(sites),...Object.values(sites).flatMap(Object.keys)])
 const projections=new Set(['bag','objects','contents','heat','cargo','drive','fuel','ignition','bin'])
 const mutators=new Set(['push','pop','shift','unshift','splice','copyWithin','fill','reverse','sort','set','add','delete','clear'])
 const assignment=new Set(['=','++','--','+=','-=','*=','/=','%=','&&=','||=','??=','&=','|=','^='])
@@ -47,7 +48,7 @@ function writesProjection(tokens,i){
 }
 
 export function inspect(file,source){
- const rules=basename(file)==='town-rules.js',tokens=tokenize(source)
+ const rules=['town-rules.js','venice-rules.js'].includes(basename(file)),tokens=tokenize(source)
  const findings=[]
  const at=k=>tokens[k]?.value
  for(let i=0;i<tokens.length;i++){
@@ -89,6 +90,7 @@ export function inspect(file,source){
 
 export function audit(paths=[]){
  const files=paths.length?paths:readdirSync(root).filter(name=>
+  /^(?:venice-(?:engine|rules|physics|race|repairs|post)|chapter-(?:session|craft|grid)|play-session|word-joins|pickup-action)\.js$/.test(name)||
   /^town-(?:engine|process|world|interactions?|rules)(?:-[\w-]+)?\.js$/.test(name))
  return files.flatMap(file=>inspect(file,readFileSync(paths.length?file:join(root,file),'utf8')))
 }

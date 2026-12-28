@@ -4,45 +4,77 @@ import {anchor,sites} from './town-geometry.js'
 import {playtestDOM} from './playtest-dom.js'
 
 // Include the document listeners to exercise overlapping browser inputs.
-async function controls(t,room){
+async function controls(t,room,reduced=false){
  const {world,$,document,OffscreenCanvas}=playtestDOM(),events={}
  document.body=document.createElement('body')
  document.addEventListener=(name,fn)=>(events[name]??=[]).push(fn)
  let frame,ms=0
- const globals={document,OffscreenCanvas,window:{addEventListener(){}},location:{search:'?state='+room},
+ const globals={matchMedia:()=>({matches:reduced}),document,OffscreenCanvas,window:{addEventListener(){}},location:{search:'?state='+encodeURIComponent(room)},
   requestAnimationFrame:fn=>frame=fn,onkeydown:null,onkeyup:null,onblur:null}
  for(const [key,value] of Object.entries(globals)){
   const previous=Object.getOwnPropertyDescriptor(globalThis,key)
   Object.defineProperty(globalThis,key,{configurable:true,writable:true,value})
   t.after(()=>previous?Object.defineProperty(globalThis,key,previous):delete globalThis[key])
  }
- await import('./town.js?test='+room)
- const tick=()=>frame(ms+=50,false)
+ await import('./town.js?test='+encodeURIComponent(t.name))
+ const tick=(paint=false)=>frame(ms+=50,paint)
  tick()
- return {$,world,tick,down:(key,repeat=false)=>onkeydown({key,repeat,preventDefault(){}}),
+ return {$,world,tick,body:document.body,down:(key,repeat=false)=>onkeydown({key,repeat,preventDefault(){}}),
   up:key=>onkeyup({key}),press:target=>events.pointerdown.forEach(fn=>fn({target,isPrimary:true,button:0,pointerId:1}))}
 }
 
-test('opening Words during a rack hold keeps the inventory intact',async t=>{
- const {world,$,down,press,tick}=await controls(t,'hotel')
+function takeWineglass({world,$,tick}){
  const [clientX,clientY]=anchor('veniceEast',sites.veniceEast.drinks)
- world.oncontextmenu({clientX,clientY,preventDefault(){}})
+ world.onclick({clientX,clientY})
  for(let i=0;i<50;i++)tick()
  const rack=$('#rack')
  assert.equal(rack.children[0].word,'WINEGLASS')
+ return rack
+}
+
+test('dialog and focus changes cancel rack holds without losing the item',async t=>{
+ const ui=await controls(t,'hotel')
+ const {$,body,down,press}=ui,rack=takeWineglass(ui)
  t.mock.timers.enable({apis:['setTimeout']})
- const tile=rack.children[0]
- tile.closest=()=>tile
- press(tile)
- t.mock.timers.tick(250)
- down('c')
- assert.ok($('#journal').open)
- t.mock.timers.tick(500)
- assert.deepEqual(rack.children.map(b=>b.word),['WINEGLASS'])
- $('#journal').close()
- press(tile)
+ assert.equal(body.children.filter(b=>b.id==='carried').length,1)
+ for(const interrupt of [()=>down('c'),()=>$('#goal').click(),()=>$('#getCode').click(),()=>$('#reset').click(),()=>onblur()]){
+  const tile=rack.children[0]
+  tile.closest=()=>tile
+  press(tile)
+  t.mock.timers.tick(250)
+  interrupt()
+  $('dialog[open]')?.close()
+  t.mock.timers.tick(500)
+  assert.deepEqual(rack.children.map(b=>b.word),['WINEGLASS'])
+ }
+ press(rack.children[0])
  t.mock.timers.tick(500)
  assert.deepEqual(rack.children.map(b=>b.word),['WINE','GLASS'])
+})
+
+test('muted refusals mark the attempted fixture, then clear',async t=>{
+ const ui=await controls(t,'hotel',true)
+ const {$,world,tick}=ui
+ $('#effects').click()
+ const rack=takeWineglass(ui)
+ let recoil=0
+ rack.animate=()=>recoil++
+ rack.children[0].oncontextmenu({preventDefault(){}})
+ rack.children[0].oncontextmenu({preventDefault(){}})
+ assert.equal(recoil,1)
+ rack.children[0].click()
+ const [clientX,clientY]=anchor('veniceEast',sites.veniceEast.coatHook)
+ world.onclick({clientX,clientY})
+ const corner=()=>Array.from(world.getContext('2d').getImageData(clientX-14,clientY-14,1,1).data)
+ const rejected=[255,152,119,255]
+ for(let i=0;i<50;i++){
+  tick(true)
+  if(corner().every((v,k)=>v===rejected[k]))break
+ }
+ assert.deepEqual(corner(),rejected)
+ for(let i=0;i<7;i++)tick()
+ tick(true)
+ assert.notDeepEqual(corner(),rejected)
 })
 
 test('releasing a second direction resumes the first until travel',async t=>{

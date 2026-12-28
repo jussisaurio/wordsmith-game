@@ -6,13 +6,13 @@
 body{max-width:780px;margin:3vh auto;padding:0 12px;background:#172031;color:#f9edd4;font:16px/1.5 system-ui}
 select,button,input{font:inherit;border:1px solid #655f5d;background:#283348;color:inherit;padding:.45em;border-radius:6px;max-width:100%}
 button{cursor:pointer}button:disabled{opacity:.4}nav{display:flex;flex-wrap:wrap;gap:8px;margin:.7em 0}
-img{image-rendering:pixelated;width:100%;display:block}figure{margin:0 auto;max-width:560px}
+[hidden]{display:none}img{image-rendering:pixelated;width:100%;display:block}figure{margin:0 auto;max-width:560px}
 h1{font-size:1.15em;color:#fec677}blockquote{font:21px/1.4 Georgia;margin:.4em 0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}small{color:#c6d9e8}
 </style>
 <h1>Wordsmith · Dialogue review</h1>
 <nav><select id="filter"></select><select id="card"></select></nav>
-<figure><img id="scene" alt="Captured game scene"><small id="who"></small>
+<figure><a hidden id="live" target="_blank" rel="noopener">Play the incoming sequence with sound</a><div id="warning"></div><img id="scene" alt="Captured game scene"><small id="who"></small>
 <blockquote id="line"></blockquote><div id="options"></div>
 <nav><button id="back">Previous</button><button id="next">Next page</button><button id="advance">Next card</button></nav>
 <details><summary>Evidence and reviewer verdict</summary>
@@ -24,11 +24,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}small{col
 const cards=JSON.parse(document.querySelector('#data').textContent)
 const get=id=>document.getElementById(id)
 const pick=(id,items)=>get(id).replaceChildren(...items.map((s,i)=>new Option(s,i)))
-let page=0,subset,c
+let page=0,subset,c,step=0
 function render(manual=false){
  const p=c.profile
  get('profile').replaceChildren(...[['Character',p.character],['Background',p.background],['Wants',p.wants],
-  ['Blind spot',p.blindSpot],['Voice',p.voice],['Scene beats',p.beats]].map(([label,value])=>{
+  ['Blind spot',p.blindSpot],['Voice',p.voice],['Scene beats',p.beats],...Object.entries(c.situation??{})].map(([label,value])=>{
    const row=document.createElement('div'),heading=document.createElement('strong')
    heading.textContent=label
    row.append(heading,' · '+value)
@@ -36,40 +36,61 @@ function render(manual=false){
  }))
  const e=c.examples[+get('variant').value]
  if(!manual&&c.cue!=null)get('frame').selectedIndex=page<c.cue?0:e.frames.length-1
- get('scene').hidden=!e.frames.length
- if(e.frames.length)get('scene').src='frames/'+e.frames[+get('frame').value]+'.png'
+ get('live').hidden=!c.context
+ if(c.context)get('live').href='../../?state='+encodeURIComponent(c.route)
+ get('warning').textContent=c.missing?'Missing context · '+c.missing:c.context?'Replay frames only · Watch and listen in live play before signing off.':''
+ get('scene').hidden=!e.frames.length&&!c.context
+ get('frame').hidden=get('variant').hidden=!!c.context
+ if(e.frames.length)get('scene').src='frames/'+(e.timeline?.[+get('frame').value]?.frame??e.frames[+get('frame').value])+'.png'
  get('who').textContent=(c.speaker||c.id)+' · '+(page+1)+' / '+c.lines.length
  get('line').textContent=c.lines[page]
  get('options').textContent=page===c.cue?c.exchange:page===c.lines.length-1?c.outcome||c.choices?.join('  ·  ')||'':''
  get('next').disabled=page===c.lines.length-1
  get('back').disabled=page===0
+ if(c.context){
+  const {timeline,token}=c.context,f=timeline[step]
+  get('scene').src='../context/'+c.route+'/'+f.file+'?v='+token
+  get('who').textContent=c.route+' · '+(step+1)+' / '+timeline.length+' · '+(f.ms/1000).toFixed(1)+'s'
+  get('line').textContent=''
+  get('options').textContent=f.action||''
+  get('next').disabled=step===timeline.length-1
+  get('back').disabled=step===0
+ }
  get('details').textContent=[c.key+'  '+c.status,c.review?.reviewer,c.review?.note,...c.contacts.map(r=>r.kind+' · '+r.action+' · example '+(r.index+1)+' '+JSON.stringify(c.review?.contacts?.[r.action]??'unreviewed')),c.exchange,e.route,
- 'Pack after action: '+(e.pack?.join(', ')||'—'),...(e.previous||[]),'State: '+(e.before||'Unobserved')].join('\n')
+ ...(c.context?['Route '+c.route+' · token '+c.context.token,'Record continuity, motion and audio and the speaker’s source. Record feeling, immediate aim, voice and plain meaning before comparing the brief.']:[]),
+ ...(c.context?[]:c.film?['What did this speaker see or hear before this line?','What would still make sense if the previous scene was skipped?','This scene so far',...(e.previous||[])]:
+ ['Pack after action: '+(e.pack?.join(', ')||'—'),...(e.previous||[]),'State: '+(e.before||(c.script?'Script only':'Unobserved'))])].join('\n')
 }
 function variant(){
- const frames=c.examples[+get('variant').value].frames
- pick('frame',frames.length===3?['Before','During','After']:frames.length===2?['Before','After']:['Scene'])
+ const example=c.examples[+get('variant').value],frames=example.timeline??example.frames
+ pick('frame',example.timeline?frames.map((f,i)=>(i+1)+' · '+(f.shot||'Scene')):frames.length===3?['Before','During','After']:frames.length===2?['Before','After']:['Scene'])
  get('frame').selectedIndex=frames.length-1
  render()
 }
-function choose(){
+function choose(resume=false){
+ const last=resume&&c.context?.timeline[step]?.file,token=c?.context?.token
  c=subset[+get('card').value];page=0
+ step=0
+ if(last&&token===c.context?.token){
+  const previous=c.context.timeline.findIndex(f=>f.file===last)
+  if(previous<c.context.timeline.length-1)step=previous+1
+ }
  document.querySelector('details').open=false
  pick('variant',c.examples.map((e,i)=>'Example '+(i+1)+' of '+c.examples.length))
  variant()
 }
-const filters=['All',...new Set(cards.flatMap(c=>[c.status,c.id]))]
+const filters=['All','Cutscenes',...new Set(cards.map(c=>c.route).filter(Boolean)),...new Set(cards.filter(c=>c.film||c.script).map(c=>c.room)),...new Set(cards.flatMap(c=>[c.status,c.id]))]
 pick('filter',filters)
 function filter(){
  const f=filters[+get('filter').value]
- subset=cards.filter(c=>f==='All'||c.status===f||c.id===f)
+ subset=cards.filter(c=>f==='All'||(f==='Cutscenes'&&c.film)||c.route===f||c.room===f||c.status===f||c.id===f)
  pick('card',subset.map((c,i)=>(i+1)+' / '+subset.length+' · '+c.room+' · '+c.id+' · '+c.key.slice(0,8)))
  choose()
 }
-get('filter').onchange=filter;get('card').onchange=choose
+get('filter').onchange=filter;get('card').onchange=()=>choose()
 get('variant').onchange=variant;get('frame').onchange=()=>render(true)
-get('next').onclick=()=>{page++;render()}
-get('back').onclick=()=>{page--;render()}
-get('advance').onclick=()=>{get('card').selectedIndex=(get('card').selectedIndex+1)%subset.length;choose()}
+get('next').onclick=()=>{if(c.context)step++;else page++;render()}
+get('back').onclick=()=>{if(c.context)step--;else page--;render()}
+get('advance').onclick=()=>{get('card').selectedIndex=(get('card').selectedIndex+1)%subset.length;choose(true)}
 filter()
 </script>

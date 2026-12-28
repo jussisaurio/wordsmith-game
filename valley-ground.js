@@ -33,12 +33,10 @@ function brush(c){
  }
  return {r,glow,box,oval,line}
 }
-function landscape(c,room,wet){
- let seed={square:189,orchard:827,island:652}[room]
+export function valleyBrushes(c,seed){
  const rand=n=>{seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)}
  const pick=arr=>arr[rand(arr.length)]
  const {r,box,oval,glow,line}=brush(c)
- const market=room==='square',orchard=room==='orchard'
  function tuft(x,y,light=false){
   const low=light?'#78853e':'#547246',hi=light?'#dcd769':'#a2af51'
   r(x-1,y,6,1,low);r(x,y-2,1,2,low);r(x+3,y-3,1,3,low)
@@ -135,6 +133,12 @@ function landscape(c,room,wet){
   box(x-6,y-9,13,4,tan,oak)
   glow(x,y,23,'#ffb24360')
  }
+ return {rand,pick,tuft,field,cobble,shrub,hedge,rail,pennants,lantern}
+}
+function landscape(c,room,wet){
+ const {r,box,oval,glow,line}=brush(c)
+ const market=room==='square',orchard=room==='orchard'
+ const {rand,pick,tuft,field,cobble,shrub,hedge,rail,pennants,lantern}=valleyBrushes(c,{square:189,orchard:827,island:652}[room])
  function appleTree(){
   // Trunk and the short branch that supports the honeycomb.
   oval(126,115,41,12,'#29363440');oval(111,118,17,5,'#35213661')

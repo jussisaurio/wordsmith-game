@@ -1,15 +1,11 @@
-import {setScore} from './town-music.js'
+import {scoreContext,setScore} from './town-music.js'
 
 const rate=24000
 let context,waltz,loop,began,offset=0
 const effects=new Set()
 function unlock(){
- if(!globalThis.AudioContext)return
- try{
-  context??=new AudioContext()
-  if(context.state==='suspended')context.resume().catch(()=>{})
-  return context
- }catch{return}
+ context=scoreContext()
+ return context
 }
 
 function synth(seconds,compose){

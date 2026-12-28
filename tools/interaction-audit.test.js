@@ -37,11 +37,18 @@ test('state changes go through the world. Read-only projections are fine',()=>{
 })
 
 test('data files can define words and cannot disguise interaction logic as data',()=>{
- const rules=source=>inspect('town-rules.js',source)
- assert.deepEqual(rules("export const mill={output:'FLOUR',requires:['GRAIN']}"),[])
- for(const rule of ['ok:s=>true','ok:function(){return true}','ok(){return true}','ok:hot?1:0']){
-  assert.ok(rules('export const spec={'+rule+'}').some(x=>x.code==='rule-code'))
+ for(const file of ['town-rules.js','venice-rules.js']){
+  const rules=source=>inspect(file,source)
+  assert.deepEqual(rules("export const mill={output:'FLOUR',requires:['GRAIN']}"),[])
+  for(const rule of ['ok:s=>true','ok:function(){return true}','ok(){return true}','ok:hot?1:0']){
+   assert.ok(rules('export const spec={'+rule+'}').some(x=>x.code==='rule-code'))
+  }
  }
+})
+
+test('Venice room and site comparisons trigger review',()=>{
+ const issues=inspectCore("if(room==='baths'&&id==='postmistress')return false")
+ assert.deepEqual(issues.map(x=>x.code),['fixture','fixture'])
 })
 
 test('large dispatchers and named room or site comparisons trigger review',()=>{
@@ -69,7 +76,7 @@ test('CLI fails on a newly introduced item exception but accepts capability chec
  assert.equal(run("if (has(word,'cart')) s.world.apply(edits)").status,0)
 })
 
-test('town engine follows the interaction boundaries',()=>{
+test('gameplay follows the interaction boundaries',()=>{
  const errors=audit().filter(issue=>issue.level==='error')
  assert.equal(errors.length,0,errors.map(format).join('\n'))
 })
@@ -83,7 +90,7 @@ test('the entire gameplay dependency graph stays headless and acyclic',()=>{
   assert.ok(!parents.some(f=>f.href===file.href),trace)
   if(checked.has(file.href))return
   checked.add(file.href)
-  assert.doesNotMatch(file.pathname,/\/(?:town|town-view|town-gestures|[^/]+-art)\.js$/,trace)
+  assert.doesNotMatch(file.pathname,/\/(?:town|town-view|town-gestures|chapter-ui|[^/]+-art)\.js$/,trace)
   // Generated dictionary data is several megabytes of literal strings.
   if(file.pathname.endsWith('/lexicon/wordnet.js'))return
   const {program,module}=parseSync(file.pathname,readFileSync(file,'utf8'))
@@ -99,12 +106,12 @@ test('the entire gameplay dependency graph stays headless and acyclic',()=>{
    if(dependency?.startsWith('.'))visit(new URL(dependency,file),path)
   }
  }
- for(const root of ['town-interactions','town-goals','password'])visit(new URL('../'+root+'.js',import.meta.url))
+ for(const root of ['town-interactions','town-goals','password','chapter-session','chapter-craft','venice-engine'])visit(new URL('../'+root+'.js',import.meta.url))
 })
 
 test('browser code dispatches commands without directly mutating the simulation',()=>{
  const read=name=>readFileSync(new URL('../'+name+'.js',import.meta.url),'utf8')
- for(const name of ['town','town-view','town-gestures']){
-  assert.doesNotMatch(read(name),/\bs\.\w+\s*=(?!=)|\.world\.apply\(|from ['"].*(town-rules|town-world|town-process)\.js/,name)
+ for(const name of ['town','town-view','town-gestures','chapter-ui','inventory-view']){
+  assert.doesNotMatch(read(name),/\bs\.\w+\s*=(?!=)|\.world\.apply\(|from ['"].*(town-rules|town-world|town-process|venice-rules)\.js/,name)
  }
 })

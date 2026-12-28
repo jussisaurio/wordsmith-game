@@ -1,3 +1,4 @@
+import {drawRebuff} from './rejection.js'
 import {distantLight} from './landmark-art.js'
 import {titles} from './town-lines.js'
 import {boulevard} from './boulevard-art.js'
@@ -24,7 +25,7 @@ import {celebration,woodshed,hearthShelf} from './town-furniture.js'
 import {valley} from './valley-ground.js'
 import {interior} from './town-inside.js'
 import {riverside,ferry,water} from './mill-ground.js'
-import {paint} from './room-art.js'
+import {paint,paintPlayer} from './room-art.js'
 import {drawWord} from './town-art.js'
 import {drawItem} from './item-art.js'
 import {person} from './town-people.js'
@@ -133,8 +134,7 @@ export function draw(c,s,t,v){
   // views, regardless of which shore the camera is approaching.
   const player=x+23+Math.round(82*progress)
   const y=176-(s.cargo?Math.round(42*Math.sin(Math.PI*progress)):0)
-  c.save();c.translate(player-19,y-23);c.scale(1.1875,1.1875)
-  paint(c,playerIdentity(s).sprite,t,voyage.east?'right':'left',true);c.restore()
+  paintPlayer(c,player,y,playerIdentity(s).sprite,t,voyage.east?'right':'left',true)
   if(s.cargo)icon(s.cargo,x+deckCart.x,deckCart.y,40,false,s.towed)
   return
  }
@@ -150,7 +150,8 @@ export function drawPortrait(c,s,id,t,pending){
  c.save()
  c.fillStyle='#284452'
  c.fillRect(0,0,32,32)
- person(c,id,t,true,substituted(s),id==='ned'?hotelCostume(s,pending):undefined)
+ if(id==='hero')paint(c,playerIdentity(s).sprite,t)
+ else person(c,id,t,true,substituted(s),id==='ned'?hotelCostume(s,pending):undefined)
  if(silverRoom(s.room)&&!visitor(id))monochrome(c)
  c.restore()
 }
@@ -158,7 +159,7 @@ function drawActor(c,id,x,y,t,talking,after,clipBottom,costume){
  const flip=id==='mate'?-1:1
  c.save()
  if(clipBottom!=null){c.beginPath();c.rect(0,0,480,clipBottom);c.clip()}
- c.translate(x-flip*20,y-(flip<0?28:25));c.scale(flip*1.25,1.25)
+ c.translate(Math.round(x)-flip*16,Math.round(y)-(flip<0?20:17));c.scale(flip,1)
  person(c,id,t,talking,after,costume);c.restore()
 }
 function crew(c,x,t,after){
@@ -317,7 +318,7 @@ function scene(c,s,t,v,room,background){
    box(x-12,y-4,24,5,'#aa7854');box(x-12,y-4,24,1,'#e8c89f')
   }
   if(background?['mate','skipper'].includes(id):!active(s,n)&&v.talk!==n)continue
-  const actor=(dx=0,dy=0,costume)=>drawActor(c,id,x+dx,y+dy,t,v.talk===n,substituted(s),shapeAt(room,n).clipBottom,costume)
+  const actor=(dx=0,dy=0,costume)=>drawActor(c,id,x+dx,y+dy,t,(v.speaking??v.talk)===n,substituted(s),shapeAt(room,n).clipBottom,costume)
   const drawPerson=()=>{
    const elapsed=kind=>!v.reduceMotion&&v.motion?.room===room&&v.motion.kind===kind?t-v.motion.time:Infinity
    if(id==='nell')handOffPress(c,...anchor(room,sp.valet),!!items[sp.valet]||!!(v.pendingExchange&&v.talk===n),elapsed('handoff'))
@@ -380,15 +381,7 @@ function scene(c,s,t,v,room,background){
    box(x+15*a,y+15*b,-6*a,-b,color);box(x+15*a,y+15*b,-a,-6*b,color)
   }
  }
- // A short recoil at the contact point acknowledges a refused action.
- if(v.rebuff&&t-v.rebuff.time<.32){
-  const [a,b]=anchor(room,v.rebuff.n),u=(t-v.rebuff.time)/.32
-  const x=a+Math.round(4*Math.sin(u*4*Math.PI)*(1-u))
-  for(const i of [-1,1])for(const j of [-1,1]){
-   box(x+14*i,b+14*j,-6*i,-2*j,'#ff9877')
-   box(x+14*i,b+14*j,-2*i,-6*j,'#ff9877')
-  }
- }
+ if(v.rebuff)drawRebuff(c,anchor(room,v.rebuff.n),t-v.rebuff.time,v.reduceMotion)
  const wrap=v.wrap!=null
  const f=wrap&&v.reduceMotion ? 1 : Math.min(1,(t-v.last)/(v.stepDuration??.116))
  const [x,y]=playerCenter(s,v.from).map((u,i)=>{
@@ -411,7 +404,7 @@ function scene(c,s,t,v,room,background){
  if(items[s.pos]&&f===1)c.globalAlpha=.38
  if(v.swing)drawSwing(c,x,y,v.swing.face,t,v.swing.progress,v.reduceMotion)
  else{
-  c.translate(x-19,y-23);c.scale(1.1875,1.1875);paint(c,playerIdentity(s).sprite,t,v.face,f<1)
+  paintPlayer(c,x,y,playerIdentity(s).sprite,t,v.face,f<1)
  }
  c.restore()
  for(const {n,start} of v.clippings??[])drawClippings(c,...center(n),n,t-start)

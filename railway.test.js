@@ -38,6 +38,7 @@ function setup(name='station'){
  function leave(){
   const reply=tap(144,176)
   assert.equal(reply.offer.label,'Depart')
+  assert.equal(reply.offer.decline,'Stay')
   assert.equal(s.room,'works')
   assert.equal(game.acceptOffer(),true)
   checkTown(s)
@@ -263,7 +264,9 @@ test('Kit waits on the platform after a loop and with Tess after returning from 
  tap(225,164,'DYE')
  go('works')
  assert.equal(leave().route,'sea')
- assert.equal(tap(80,176).offer.label,'Silver Junction')
+ const returning=tap(80,176).offer
+ assert.equal(returning.label,'Silver Junction')
+ assert.equal(returning.decline,'Stay')
  assert.ok(game.acceptOffer())
  go('station')
  assert.equal(identify(s,s.sites.station.kit),'')
@@ -327,7 +330,9 @@ test('a loop can lead to the pier and the ship, and swapping slides restores the
  assert.equal(tap(336,144).motion,'shutter')
  tap(368,144)
  assert.equal(s.world.held('SLIDE').subject,'ship')
- assert.equal(tap(80,176).offer.label,'Silver Junction')
+ const returning=tap(80,176).offer
+ assert.equal(returning.label,'Silver Junction')
+ assert.equal(returning.decline,'Stay')
  assert.ok(game.acceptOffer())
  go('cinema')
  tap(240,164,'SLIDE')

@@ -7,7 +7,7 @@ const ink='#19172f',navy='#302953',cedar='#ac5337',copper='#d87740',
  brass='#ed9b47',gold='#ffd276',ivory='#fff6ca',red='#cc4636',wine='#762439'
 
 // Follow the twin funnels from the lighthouse to the old town waterfront.
-export function steamer(c,t,u,talking){
+export function steamer(c,t,u,speaker,docked=false){
  const {r,oval,glow}=tools(c)
  const travel=u*u*(3-2*u)
  for(const [y,color] of [[0,'#303567'],[49,'#675089'],[84,'#b55d85'],[118,'#ed836b'],[140,'#ffc177'],[174,'#276887'],[197,'#205079'],[226,'#194066'],[265,'#132343']])r(0,y,480,320-y,color)
@@ -53,16 +53,45 @@ export function steamer(c,t,u,talking){
  for(const [x,id] of [[168,'groom'],[207,'hero'],[250,'mate']]){
   c.save();c.translate(x,177);c.scale(1.5,1.5)
   if(id==='hero')paint(c,id,t,'right')
-  else person(c,id,t,talking&&id==='mate')
+  else person(c,id,t,speaker===id)
   c.restore()
  }
  for(let x=181;x<301;x+=22)r(x,209,3,16,ink)
  r(175,208,126,4,ink);r(175,208,126,1,gold)
  for(const [size,k] of [[33,ink],[30,cedar],[23,gold],[19,copper],[11,ink],[7,brass]])oval(141,237,size,size,k)
  for(let i=0;i<10;i++){
-  const a=i*Math.PI/5+t
+  const a=i*Math.PI/5+(docked?0:t)
   oval(141+26*Math.cos(a),237+26*Math.sin(a),2,2,ivory)
  }
- for(let i=0;i<29;i++)r(34+i*37%230,265+i%7,9+i%9,2,i%3?'#73cceb':ivory)
+ if(!docked)for(let i=0;i<29;i++)r(34+i*37%230,265+i%7,9+i%9,2,i%3?'#73cceb':ivory)
  c.restore()
+ if(docked)landing(c,t)
+}
+
+function landing(c,t){
+ const {r,line,oval}=tools(c)
+ // The mail boat lies alongside a timber landing. A gangway meets the bow.
+ for(let x=352;x<480;x+=37){
+  r(x,219,10,78,ink);r(x+2,230,3,58,cedar)
+  r(x,294,16,2,'#73cceb')
+ }
+ r(342,212,138,20,ink);r(343,216,137,9,cedar)
+ for(let x=344;x<480;x+=16)r(x,210,14,6,brass)
+ line(298,224,351,213,6,ink);line(298,222,351,211,2,gold)
+ for(let x=303;x<351;x+=14)r(x,199-Math.round((x-303)/5),2,23,ink)
+ line(302,199,347,190,3,cedar)
+ for(const x of [348,462]){
+  r(x,147,6,66,ink);r(x+2,150,2,58,cedar)
+  oval(x+3,145,5,5,gold)
+ }
+ r(346,149,124,20,ink);r(348,151,120,2,gold)
+ for(const [x,y] of [[425,188],[449,188],[438,165]]){
+  r(x,y,25,24,ink);r(x+2,y+2,21,19,cedar)
+  line(x+3,y+3,x+20,y+19,3,brass);line(x+20,y+3,x+3,y+19,3,brass)
+ }
+ for(const x of [369,397]){
+  oval(x,204,11,8,ink);oval(x,202,9,8,ivory)
+  r(x-4,191,8,4,brass);r(x-4,195,8,2,wine);r(x-7,201,14,3,red)
+ }
+ for(let i=0;i<9;i++)r(348+i*15,241+Math.round(Math.sin(t+i)*4),7,1,'#73cceb')
 }

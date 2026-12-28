@@ -5,7 +5,7 @@ import {transcribe,homophone} from './gramophone.js'
 import {plan,result,options,describe,choose} from './town-interaction-plans.js'
 import {join,splits} from './engine.js'
 import {route,at,exits,names,sites,sources,floor,canPlace,distance} from './town-map.js'
-import {dialogue,reaction,failedOffer,resolveTalk,joke,isSpeaker} from './town-lines.js'
+import {dialogue,appendDialogue,reaction,failedOffer,resolveTalk,joke,isSpeaker} from './town-lines.js'
 import {World,pack,towing,inside,square,slot} from './town-world.js'
 import * as catalog from './town-catalog.js'
 import {fixtures,commute,wedding} from './town-rules.js'
@@ -30,15 +30,8 @@ export function start(definitions=catalog,layout=sources,scenario={}){
 }
 export const tileItem=(s,n,room=s.room)=>s.world.at(square(room,n))
 export const tile=(s,n)=>tileItem(s,n)?.word
-// Stable choices for either input order. Closed spellings lead the menu.
-export function possibleJoins(a,b){
- return [...new Set([join(a,b),join(b,a)].filter(Boolean))].sort((x,y)=>x.length-y.length||x.localeCompare(y,'en'))
-}
-export const combination=(a,b)=>possibleJoins(a,b)[0]??null
-function composed(word,at,a,b){
- const parts=join(a.word,b.word)===word?[a,b]:[b,a]
- return [word,at,parts]
-}
+import {possibleJoins,composed,combination,components,splitPlan} from './word-joins.js'
+export {possibleJoins,combination} from './word-joins.js'
 export function travel(s,to,pos){s.room=to;s.pos=pos}
 const binding=(s,n,room=s.room)=>s.bindings.get(square(room,n))
 export const suppliedItem=(s,n,room)=>{
@@ -73,23 +66,26 @@ function change(s,edits,result=''){
  return settle(s,()=>edits.every(([,dest])=>dest!==undefined)&&s.world.apply(edits)?result:false)
 }
 const aside=word=>joke(word)||word
-function splitEdits(s,a){
+function splitEdits(s,a,headAt){
  if(!a||s.world.child(a))return false
- const parts=splitParts(a)
- if(!parts)return false
- const edits=[[a,null]],reserved=[]
- for(const [i,word] of parts.entries()){
-  const part=a.parts?.[i]
-  const dest=s.world.catalog.props(word).portable?pack:free(s,s.pos,reserved)
-  if(!dest)return false
-  if(dest!==pack)reserved.push(dest)
-  edits.push([word,dest,part?.parts,part?.subject])
- }
- return edits
+ return splitPlan(a,components(a,w=>splits(w)[0]),({word},i,edits)=>{
+  if(i===1&&headAt)return headAt
+  return s.world.catalog.props(word).portable?pack:free(s,s.pos,edits.map(([,at])=>at))
+ })
 }
-function split(s,a){
- const edits=splitEdits(s,a)
+function split(s,a,headAt){
+ const edits=splitEdits(s,a,headAt)
  return edits&&change(s,edits,splitParts(a).join('  +  '))
+}
+export function canSplitAt(s,n,item){
+ const station=binding(s,n)
+ // Only loose items on regular storage or floor can leave a piece behind.
+ return (!station||station.f.surface&&!station.f.support)&&item===tileItem(s,n)&&
+  !item.subject&&!s.world.child(item)&&!!splitParts(item)
+}
+export function splitAt(s,n,item){
+ if(!item||pickup(s,n)!==item||!canSplitAt(s,n,item))return false
+ return split(s,item,item.at)
 }
 function heavy(s,item){
  return item&&!s.world.catalog.props(item.word).portable
@@ -272,9 +268,9 @@ function giftPlan({s,n,held,id},reply=dialogue(id)){
  if(held)moves.unshift([held,null])
  return plan(s,held?'Give':'Talk',moves,()=>{
   source.drawn=(source.drawn??0)+1
-  const lines=[...reply.lines,...(gift.before??[])]
+  const intro=appendDialogue(reply,...(gift.before??[]))
   const line=source.drawn===1?gift.first:gift.again
-  return withExchange({...reply,lines},gift.word,line,gift.after,gift.price)
+  return withExchange(intro,gift.word,line,gift.after,gift.price)
  })
 }
 function converse(s,id,w){
@@ -445,7 +441,7 @@ function exhibit({s,f}){
 }
 // The exchange commits once. Its cue controls when the player sees it.
 function withExchange(reply,received,line,after=[],given){
- return {...reply,lines:[...reply.lines,line,...after],exchange:{page:reply.lines.length,received,given}}
+ return {...appendDialogue(reply,line,...after),exchange:{page:reply.lines.length,received,given}}
 }
 // An owner releases the actual stock on their tile. An exchange leaves the
 // payment there, so revisiting or reassembling the gift cannot renew stock.

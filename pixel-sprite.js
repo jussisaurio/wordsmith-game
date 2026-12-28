@@ -5,7 +5,17 @@ export function pixelSprite(paint,width=64,height=64,gutter=16){
  let layer
  return function(c,...args){
   const m=c.getTransform?.()
-  if(!m||[m.a,m.b,m.c,m.d,m.e,m.f].every(Number.isInteger))return paint(c,...args)
+  if(!m)return paint(c,...args)
+  // Snap the origin in canvas coordinates, even in a flipped or zoomed view.
+  const x=Math.round(m.e),y=Math.round(m.f)
+  if([m.a,m.b,m.c,m.d].every(Number.isInteger)){
+   if(m.e===x&&m.f===y)return paint(c,...args)
+   c.save()
+   c.setTransform(m.a,m.b,m.c,m.d,x,y)
+   const result=paint(c,...args)
+   c.restore()
+   return result
+  }
   layer??=new OffscreenCanvas(width,height).getContext('2d')
   layer.clearRect(0,0,width,height)
   layer.save()
@@ -14,6 +24,7 @@ export function pixelSprite(paint,width=64,height=64,gutter=16){
   const result=paint(layer,...args)
   layer.restore()
   c.save()
+  c.setTransform(m.a,m.b,m.c,m.d,x,y)
   c.imageSmoothingEnabled=false
   c.drawImage(layer.canvas,-gutter,-gutter)
   c.restore()

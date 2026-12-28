@@ -1,32 +1,33 @@
-import {wedding} from './town-rules.js'
+import {book,speech,timedTurns} from './dialogue.js'
+const script=book.village.wedding
 
 // Seconds are the automatic pace. A tap cuts to the next beat.
 export const ceremony=[
- {duration:3,id:'pip',line:wedding.line,cue:'start'},
- {duration:2,id:'groom',line:'Was there some doubt?'},
- {duration:2,id:'pip',line:'Considerable.'},
- {duration:3,id:'officiant',line:'Do you take Pip to be your wife?'},
- {duration:1.6,id:'groom',line:'I do.'},
- {duration:4,id:'officiant',line:'Pip, do you take this man to be your husband?'},
- {duration:1.6,id:'pip',line:'I do.'},
+ {duration:3,...speech(script[0]),cue:'start'},
+ {duration:2,...speech(script[1])},
+ {duration:2,...speech(script[2])},
+ {duration:3,...speech(script[3])},
+ {duration:1.6,...speech(script[4])},
+ {duration:4,...speech(script[5])},
+ {duration:1.6,...speech(script[6])},
  {duration:2.4,shot:'cheer',cue:'applause'},
- {duration:2.5,shot:'group',id:'photographer',line:'A little closer together.'},
- {duration:2.4,shot:'ears',id:'mate',line:'Can you see both my ears?'},
- {duration:2.4,shot:'posing',id:'photographer',line:'Hold still.'},
+ {duration:2.5,shot:'group',...speech(script[7])},
+ {duration:2.4,shot:'ears',...speech(script[8])},
+ {duration:2.4,shot:'posing',...speech(script[9])},
  {duration:5,shot:'photo',revealIdentity:true,cue:'flash',stops:[2]},
  {duration:1.9,shot:'startled'},
- {duration:2.7,shot:'changed',id:'pip',line:'Oh, look at him. Isn’t he handsome?'},
- {duration:3,shot:'changed',id:'pip',line:'Will you pick up the pictures? I want to send one to Mum.'},
- {duration:3.2,shot:'deck',id:'skipper',line:'Come on, lad. Give us a hand with the ropes.'},
+ {duration:2.7,shot:'changed',...speech(script[10])},
+ {duration:3,shot:'changed',...speech(script[11])},
+ {duration:3.2,shot:'deck',...speech(script[12])},
  {duration:2.7,shot:'close'}
-]
+].flatMap(timedTurns)
 export const exposure=[
  {duration:1.6,shot:'inspect'},
  {duration:3.1,shot:'moving'},
  {duration:3.9,shot:'tunnel',revealIdentity:true,cue:'rush'},
- {duration:3.2,shot:'arrive',id:'groom',line:'Pip? Where’s Pip?'},
- {duration:3.4,shot:'arrive',id:'mate',line:'Let’s get out of here. We’ve got a wedding to get back to.'}
-]
+ {duration:3.2,shot:'arrive',...speech(script[13])},
+ {duration:3.4,shot:'arrive',...speech(script[14])}
+].flatMap(timedTurns)
 export class Sequence {
  constructor(beats,preview=false){
   this.beats=beats
@@ -35,6 +36,7 @@ export class Sequence {
  }
  get beat(){return this.index<0?{shot:'ready',duration:Infinity}:this.beats[this.index]}
  get exposure(){return Math.min(1,this.time/2)}
+ get shotProgress(){return this.beat.continuation?1:Math.min(1,this.time/this.beat.duration)}
  skip(){this.index=this.beats.length}
  next(){
   const stop=this.beat?.stops?.find(seconds=>seconds>this.time)

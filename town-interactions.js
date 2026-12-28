@@ -1,6 +1,7 @@
 // Device-independent play session. Commands, walking, timing and selection
 // have the same behavior for the browser, replay and headless tests.
-import {advanceRecord,homophone} from './gramophone.js'
+import {needle} from './gramophone.js'
+import {PlaySession} from './play-session.js'
 import {sweep,swingDuration,sweepEnd} from './sword-grass.js'
 import {canWordcraft} from './wedding-cast.js'
 import * as game from './town-engine.js'
@@ -10,7 +11,7 @@ import {names,route,exits,passageAt,walkable} from './town-map.js'
 
 const motionSounds={model:'crank',cutaway:'place',posters:'needle',throw:'unlock',shutter:'shutter',latch:'reject',recoil:'boing'}
 const operation=outcome=>outcome?.operation??outcome?.verb
-const actions={Press:'crank',Service:'unload',Pull:'crank',Play:'needle',Show:'select',Talk:'select',Join:'join',Mix:'mix',take:'take',Pour:'unload',Transfer:'place',use:'crank'}
+const actions={Press:'crank',Service:'unload',Pull:'crank',Play:needle,Show:'select',Talk:'select',Join:'join',Mix:'mix',take:'take',Pour:'unload',Transfer:'place',use:'crank'}
 function locationOf(address){
  if(address===pack)return 'in your pack'
  if(address===towing)return 'with you'
@@ -27,12 +28,10 @@ function duplicateMessage(world,{item,word,requested}){
  if(changed)return requested+' became '+word+'. It’s '+where+'.'
  return owner.at===pack?'You already have '+label+'.':label+' is already '+where+'.'
 }
-export class TownSession {
+export class TownSession extends PlaySession {
  constructor(state=game.start(),notify=()=>{}){
-  this.state=state
-  this.notify=notify
+  super(state,notify,{duration:.116,immediate:false})
   this.cancel()
-  this.delay=0
  }
  returnToPlatform(){
   this.cancel()
@@ -60,7 +59,6 @@ export class TownSession {
  get selectedWord(){return this.state.world.carried(this.selected)?.word}
  get outcomes(){return this.pending?.outcomes||[]}
  get options(){return this.outcomes.map(o=>o.key)}
- get focus(){return this.path?.target}
  pickup(n){return game.pickup(this.state,n)}
  sourceId(n){return this.pickup(n)?.id}
  source(n){return this.pickup(n)?.word}
@@ -78,7 +76,6 @@ export class TownSession {
  detachable(n){
   return !!this.source(n)&&game.defaultAction(this.state,n)!=='take'
  }
- pause(){this.direction=null;this.path=null}
  stop(){
   this.pause()
   if(this.pending){
@@ -100,14 +97,13 @@ export class TownSession {
   this.cancel()
   this.offer=result?.offer
   const effect=result===false?'reject':action
-  const heard=effect==='take'&&homophone(result)?result:undefined
-  this.notify({type:'result',result,n,effect,heard,reason:duplicate&&duplicateMessage(this.state.world,duplicate)})
+  this.notify({type:'result',result,n,effect,reason:duplicate&&duplicateMessage(this.state.world,duplicate)})
  }
  perform(n,choice,key,verb=choice){
   const s=this.state,{ending,room}=s
   const {result,duplicate}=s.world.attempt(()=>game.interact(s,n,choice,key))
   let effect=motionSounds[result?.motion]||actions[verb]||'place'
-  if(result?.record)effect='needle'
+  if(result?.record)effect=needle
   if(room!==s.room)effect='travel'
   if(!ending&&s.ending)effect='finish'
   if(result?.lines&&ending===s.ending)effect=null
@@ -159,50 +155,34 @@ export class TownSession {
   const {result,duplicate}=s.world.attempt(()=>game.separate(s,id))
   this.finish(result,null,effect,duplicate)
  }
- walk(n,r,then){
-  this.stop()
-  const steps=route(this.state.room,this.state.pos,n,r,this.state.world)
-  if(steps)this.path={steps,target:then?n:null,then}
-  else this.finish(false,n)
+ route(n,r){return route(this.state.room,this.state.pos,n,r,this.state.world)}
+ unreachable(n){this.finish(false,n)}
+ passage(n){
+  const s=this.state,path=passageAt(s.room,n)
+  if(path&&!game.active(s,n))return path.d
  }
- target(n,verb,key,confirm=false){
+ canSplitAt(n,item){return game.canSplitAt(this.state,n,item)}
+ splitAt(n,item){
   const s=this.state
-  const path=passageAt(s.room,n)
-  // A tap walks through an exit. An explicit drop always targets the
-  // world, even if the dragged item was already selected.
-  if(path&&!verb&&key===undefined){
-   if(!game.active(s,n))return this.exit(path.d)
-  }
-  if(key===undefined)key=this.selected
-  if(verb==='take')key=null
+  const {result,duplicate}=s.world.attempt(()=>game.splitAt(s,n,item))
+  this.finish(result,n,'split',duplicate)
+ }
+ interaction(n,verb,key,confirm){
+  const s=this.state
   verb=verb||game.defaultAction(s,n,key)
-  if(verb==='walk'||!game.active(s,n)&&!key)return this.walk(n,0)
-  if(verb==='take')return this.take(n)
-  this.walk(n,1,()=>{
+  if(verb==='walk'||!game.active(s,n)&&!key)return {radius:0}
+  return {radius:1,arrive:()=>{
    const options=()=>key?game.worldOutcomes(s,n,key):[]
    this.decide(options,(choice,action)=>this.perform(n,choice||verb,key,action),confirm)
-  })
+  }}
  }
- collectInto(from,key,confirm=false){this.take(from,{combineWith:key,confirm})}
- carry(from,to,confirm=false){this.take(from,{destination:to,confirm})}
- // A world drag starts as the same pickup as a tap or hold. Only continue
- // if the exact item reached the inventory or tow slot.
- take(from,{combineWith,destination,confirm}={}){
-  const s=this.state,id=this.sourceId(from)
+ pickupHandlers(from){
   this.cancel()
-  this.walk(from,1,()=>{
-   if(id==null||this.sourceId(from)!==id)return this.finish(false,from)
-   if(combineWith!=null&&!s.world.held(combineWith))return this.finish(false,from)
-   const result=game.interact(s,from,'take')
-   if(result!==false&&!result?.sequence){
-    if(combineWith!=null&&s.world.held(id))return this.combine(id,combineWith,confirm)
-    if(destination!=null&&s.world.carried(id)){
-     this.notify({type:'selection'})
-     return this.target(destination,null,id,confirm)
-    }
-   }
-   this.finish(result,from,'take')
-  })
+  return {
+   take:()=>game.interact(this.state,from,'take'),
+   carrying:()=>this.notify({type:'selection'}),
+   finish:result=>this.finish(result,from,'take')
+  }
  }
  exit(direction){
   const gate=exits(this.state.room).find(e=>e.d===direction)
@@ -218,21 +198,16 @@ export class TownSession {
    this.finish('',null,'travel')
   })
  }
- nearby(){
+ canApproach(n){
   const s=this.state
-  return [s.pos,s.pos-15,s.pos+1,s.pos+15,s.pos-1].find(n=>game.active(s,n)&&game.defaultAction(s,n,this.selected)!=='walk')
+  return game.active(s,n)&&game.defaultAction(s,n,this.selected)!=='walk'
  }
- move(direction){
-  if(!direction){this.direction=null;return}
-  this.stop();this.direction=direction
-  this.face=({N:'up',S:'down',W:'left',E:'right'})[direction]
- }
- step(){
+ onStep(event){this.notify(event)}
+ get motionBlocked(){return this.swingPose?.progress<sweepEnd}
+ keyboardStep(dest){
   const s=this.state
-  if(!this.direction)return this.path?.steps.shift()
   const gate=exits(s.room).find(e=>!e.fixture&&e.d===this.direction&&e.approach===s.pos)
   if(gate){this.exit(gate.d);return}
-  const dest=s.pos+({N:-15,S:15,E:1,W:-1})[this.direction]
   if(!walkable(s.world,s.room,dest))return
   const path=passageAt(s.room,dest)
   if(path?.d===this.direction){this.exit(path.d);return this.path?.steps.shift()}
@@ -257,27 +232,6 @@ export class TownSession {
     if(tiles.length)this.notify({type:'clippings',tiles,effect:'rustle'})
    }
    if(!pose||pose.progress>=1)this.slash=null
-  }
- }
- tick(dt){
-  this.advanceSwing(dt)
-  advanceRecord(this.state,dt,this.notify)
-  this.updateProcesses(dt)
-  if(this.pending)return
-  const s=this.state
-  // Carry fractional step time across frames, without banking idle time.
-  this.delay=Math.max(0,this.delay)-dt
-  if(this.delay>0||this.swingPose?.progress<sweepEnd)return
-  const next=this.step()
-  if(next!==undefined){
-   const from=s.pos,duration=.116
-   s.pos=next;this.delay=Math.max(0,this.delay+duration)
-   this.face=({1:'right','-1':'left',15:'down','-15':'up'})[next-from]
-   this.notify({type:'step',from,to:next,duration})
-  }else if(this.path){
-   const {then}=this.path
-   this.path=null
-   then?.()
   }
  }
 }

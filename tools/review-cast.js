@@ -3,20 +3,16 @@ import {passengers,inRailway} from '../rail-story.js'
 import {titles} from '../town-lines.js'
 import {replacement} from '../wedding-cast.js'
 
-function cast(file){
- const rows=new Map()
- for(const line of readFileSync(new URL('../'+file,import.meta.url),'utf8').split('\n')){
-  if(!line.startsWith('|')||line.startsWith('| ID |')||line.startsWith('| ---'))continue
-  const cells=line.slice(1,-1).split('|').map(s=>s.trim())
-  const [id,character,background,wants,blindSpot,voice,beats]=cells
-  if(!line.endsWith('|')||cells.length!==7||cells.some(s=>!s)||rows.has(id))
-   throw Error('Invalid character brief in '+file+' for '+id)
-  rows.set(id,{character,background,wants,blindSpot,voice,beats})
- }
- return rows
-}
-const village=cast('VILLAGE_CAST.md'),junction=cast('JUNCTION_CAST.md')
+import {parseCast} from '../cast-notes.js'
+const cast=file=>parseCast(readFileSync(new URL('../'+file,import.meta.url),'utf8'),file)
+const village=cast('VILLAGE_CAST.md'),junction=cast('JUNCTION_CAST.md'),venice=cast('VENICE_CAST.md')
 export function profileFor({id,room='',source='',speaker:label}){
+ if(room==='venice-chapter'){
+  if(id==='king')id='mate'
+  if(!venice.has(id))throw Error('Missing Venice brief for '+id)
+  return venice.get(id)
+ }
+ if(id==='hero')id='player'
  // A static gap can be keyed by the inspected object rather than its commentator.
  const speaker=label&&label===replacement(id,true)?label:passengers[id]?.voice??id
  const away=inRailway(room)||room==='exposure'||room.startsWith('departure-')||source.startsWith('passengers.')

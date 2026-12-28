@@ -11,7 +11,7 @@
 <section>
 <div id="speech" role="status"></div>
 <div id="choices"></div>
-<div class="inventory"><button id="swing" hidden title="Swing (X or Space)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff5ce" d="M7 14L17 3 22 2 21 7 10 17Z"/><path stroke="#e5aa50" stroke-width="3" d="M3 21L9 15M4 12L12 20"/></svg>Swing</button><span id="size"></span><div id="rack"></div></div>
+<div class="inventory"><button id="undo" hidden>↶ Undo</button><button id="swing" hidden title="Swing (X or Space)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff5ce" d="M7 14L17 3 22 2 21 7 10 17Z"/><path stroke="#e5aa50" stroke-width="3" d="M3 21L9 15M4 12L12 20"/></svg>Swing</button><span id="size"></span><div id="rack"></div></div>
 <p id="guide"></p>
 </section>
 </main>
@@ -45,7 +45,7 @@
 </dialog>
 <dialog id="confirm"><h2>Start over?</h2><p>Your discoveries stay in the journal.</p><form method="dialog"><button>Cancel</button> <button value="restart">Start over</button></form></dialog>
 <dialog id="wedding" aria-label="Pip’s wedding">
-<canvas id="film" width="480" height="320"></canvas>
+<div id="filmFrame"><canvas id="film" width="480" height="320"></canvas></div>
 <div id="subtitles"><div aria-live="polite"><small id="cast"></small><div id="vows"></div></div>
 <div class="transport"><button id="advance" autofocus>Next ▸</button><button id="titlePassword" hidden aria-haspopup="dialog">Password</button><button id="cut">Skip</button></div></div>
 </dialog>

@@ -1,6 +1,10 @@
 // A speaker can meet the player through several targets. Do not let a
 // familiar greeting elsewhere stand in for the actual first encounter.
 export function firstContacts(card,decode){
+ if(card.script)return [{kind:'knowledge',action:card.script,index:0}]
+ if(card.film)return card.examples.map((e,index)=>({
+  kind:'knowledge',action:'beat '+card.beat,index
+ }))
  const routes=new Map()
  for(const [index,e] of card.examples.entries()){
   const action=e.route.split(' → ').at(-1)
@@ -16,8 +20,15 @@ export function firstContacts(card,decode){
 }
 
 export function evidenceComplete(card,evidence){
+ if(card.script&&(!card.context?.token||!card.context.timeline?.length||!card.contacts?.length))return false
  return (card.contacts??[]).every(({action})=>{
   const row=evidence?.[action]
-  return row&&['cause','inference','risk'].every(k=>typeof row[k]==='string'&&row[k].trim())
+  const required=['cause','inference','risk']
+  if(card.film||card.script)required.push('source')
+  if(card.script){
+   if(row?.token!==card.context.token)return false
+   required.push('continuity','motion','audio','feeling','aim','plain','voice')
+  }
+  return required.every(k=>typeof row?.[k]==='string'&&row[k].trim())
  })
 }

@@ -1,3 +1,4 @@
+import {crc,passwordCodec} from './password-codec.js'
 import {start} from './town-engine.js'
 import {contains,join} from './engine.js'
 import {shapeAt,sites} from './town-geometry.js'
@@ -41,43 +42,14 @@ const maxLength=65536
 function check(ok){
  if(!ok)throw Error('Invalid password')
 }
-function crc(bytes,seed=0xffffffff){
- let n=seed
- for(const byte of bytes){
-  n^=byte
-  for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0)
- }
- return n>>>0
-}
-const formatSeed=prefix=>crc(new TextEncoder().encode(prefix))
+const {byte,uint,encode,decode}=passwordCodec({
+ version,limit:maxLength,check,previous:['W1.','W2.'],
+ checksum:(bytes,prefix)=>crc(bytes,prefix==='W1.'?legacySeed:crc(new TextEncoder().encode(prefix))),
+})
 
 // Each field has one layout shared by the reader and writer. The reader
 // constructs only these fields, never assigning arbitrary keys to game state.
-function byte(io,value){
- if(io.writing)io.bytes.push(value)
- else check(io.offset<io.bytes.length)
- return io.bytes[io.offset++]
-}
-function uint(io,value){
- if(io.writing){
-  check(Number.isSafeInteger(value)&&value>=0&&value<=0xffffffff)
-  const n=value
-  while(value>=128){byte(io,128|(value&127));value>>>=7}
-  byte(io,value);return n
- }
- let n=0
- for(let mul=1;mul<=2**28;mul*=128){
-  const b=byte(io)
-  n+=mul*(b&127)
-  if(b<128){check(n<=0xffffffff);return n}
- }
- check(false)
-}
-const bounded=max=>(io,value)=>{
- const n=uint(io,value)
- check(n<=max)
- return n
-}
+const bounded=max=>(io,value)=>uint(io,value,max)
 const table=values=>(io,value)=>values[bounded(values.length-1)(io,values.indexOf(value))]
 const bool=table([false,true]),tile=bounded(149)
 function room(io,value){
@@ -345,28 +317,13 @@ function state(io,s){
   Object.assign(binding,value)
  }
 }
-function base64(bytes){
- return btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
-}
 export function encodePassword(s){
  const bytes=[]
  state({bytes,offset:0,writing:true,current:true,state:s},s)
- const sum=crc(bytes,formatSeed(version))
- bytes.push(sum>>>24,(sum>>>16)&255,(sum>>>8)&255,sum&255)
- check(bytes.length<=maxLength*3/4-3)
- return version+base64(bytes)
+ return encode(bytes)
 }
 export function decodePassword(text,create=start){
- check(typeof text==='string'&&text.length<=maxLength)
- const code=text.replace(/\s/g,'')
- const prefix=code.slice(0,version.length),legacy=prefix==='W1.'
- check(legacy||prefix==='W2.'||prefix===version)
- const payload=code.slice(version.length)
- const raw=atob(payload.replaceAll('-','+').replaceAll('_','/'))
- const data=Uint8Array.from(raw,c=>c.charCodeAt(0))
- check(data.length>=4&&base64(data)===payload)
- const bytes=data.subarray(0,-4)
- check(crc(bytes,legacy?legacySeed:formatSeed(prefix))===new DataView(data.buffer).getUint32(bytes.length))
+ const {bytes,prefix}=decode(text),legacy=prefix==='W1.'
  const s=create(),io={bytes,offset:0,legacy,current:prefix===version,state:s,drops:new Map()}
  state(io,s)
  check(io.offset===bytes.length)

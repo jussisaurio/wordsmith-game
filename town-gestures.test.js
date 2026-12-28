@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {ChapterSession} from './chapter-session.js'
+import {Venice} from './venice-engine.js'
+import {rooms,stock} from './venice-map.js'
 import {TownSession} from './town-interactions.js'
 import {checkpoint} from './town-checkpoints.js'
 import {projection} from './railway-photo.js'
@@ -107,7 +110,7 @@ for(const device of ['mouse','touch'])test('holding a world item detaches withou
  tick(900)
  fire('pointerup',target)
  assert.ok(fire('click',target).prevented)
- assert.deepEqual(calls,[['aim',7,'take']])
+ assert.deepEqual(calls,[['aim',7,'hold']])
 })
 
 for(const reason of ['pointercancel','blur','escape']){
@@ -188,7 +191,7 @@ test('a second primary pointer from another device cannot replace a held source'
  tick(250)
  fire('pointerdown',{pointerId:2,pointerType:'mouse'})
  tick(800)
- assert.deepEqual(calls,[['aim',7,'take']])
+ assert.deepEqual(calls,[['aim',7,'hold']])
 })
 
 for(const device of ['mouse','touch'])test(device+' holds the projected slide, installs another and drags it back out',t=>{
@@ -233,4 +236,43 @@ for(const device of ['mouse','touch'])test(device+' holds the projected slide, i
  assert.equal(projection(s).reel,'station')
  assert.equal(s.world.held(ship.id).subject,'ship')
  assert.equal(s.world.held(original.id).subject,'monochrome')
+})
+
+for(const device of ['mouse','touch'])test(device+' holds a placed compound to split, drags it to take intact',t=>{
+ const s=new Venice(),session=new ChapterSession(s)
+ s.travel('glassworks',67)
+ const n=rooms.glassworks.sites.amalgam
+ const {fire,tick,canvas,pack,hover}=setup(t,device,{
+  cell:()=>n,pickup:n=>session.pickup(n),aim:(...args)=>session.target(...args)
+ })
+ const scene={target:canvas},original=s.tile(n)
+ fire('pointerdown',scene)
+ tick(500)
+ fire('pointerup',scene)
+ assert.ok(fire('click',scene).prevented)
+ session.tick(3)
+ assert.equal(s.tile(n).word,'THERMOMETER')
+ assert.ok(s.world.held('MERCURY'))
+ session.action('undo')
+ hover(pack)
+ fire('pointerdown',scene)
+ fire('pointermove',{...scene,clientX:32})
+ tick(500)
+ fire('pointerup',{...scene,clientX:32})
+ session.tick(3)
+ assert.equal(s.world.held(original.id).word,original.word)
+ assert.ok(!s.tile(n))
+})
+
+test('every portable Venice source taps into the pack intact',()=>{
+ for(const [room,data] of Object.entries(rooms))for(const [site,n] of Object.entries(data.sites)){
+  const s=new Venice(),session=new ChapterSession(s)
+  s.travel(room,room==='baths'?88:97)
+  if(!stock[site]||!s.canPlace(stock[site]))continue
+  const original=s.tile(n)
+  session.target(n)
+  session.tick(3)
+  assert.equal(s.world.held(original.id)?.word,original.word,site)
+  assert.ok(!s.tile(n))
+ }
 })

@@ -10,17 +10,26 @@ export const stationWords=[...platform.flat(),'EGGPLANTS','EGG','OMELETTE','SPRI
  'TROUSER PRESS','TROUSER','PRESS','OLIVE','OLIVE OIL','OIL','WINEPRESS','NOTE']
 export const pairs=[['FLOWER','FLOUR'],['BUTTER','BATTER'],...platform,['EGGPLANTS','EGG PANTS']]
 export const flipTime=.46,flightTime=.62,recordLength=flipTime+flightTime
-const reverse=new Map(pairs.flatMap(([a,b])=>[[a,b],[b,a]]))
-export const homophone=word=>reverse.get(word)
+export function recordLibrary(extra=[],accepts=()=>true){
+ const reverse=new Map()
+ for(const [a,b] of [...pairs,...extra]){
+  if(!accepts(a)||!accepts(b))continue
+  if(reverse.has(a)||reverse.has(b))throw Error('Ambiguous Fauxnograph record '+a+' / '+b)
+  reverse.set(a,b);reverse.set(b,a)
+ }
+ return word=>reverse.get(word)
+}
+export const homophone=recordLibrary()
+export const needle='needle'
 function playRecord(s,pair){
  s.record={pair,time:0,side:0}
 }
-export function transcribe({s,held}){
+export function transcribe({s,held,lookup=homophone}){
  if(!held)return plan(s,'Play',null,()=>{
   playRecord(s,[])
   return {record:true}
  })
- const next=homophone(held.word)
+ const next=lookup(held.word)
  if(!next||s.world.child(held))return
  return plan(s,'Play',[[held,null],[next,pack]],()=>{
   const counts=s.transcriptions??={}

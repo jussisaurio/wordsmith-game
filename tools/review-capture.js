@@ -1,16 +1,10 @@
 import {createCanvas} from '@napi-rs/canvas'
 import {mkdirSync,writeFileSync} from 'node:fs'
+import {contextRevision} from './review-context.js'
 import {createHash} from 'node:crypto'
 import {draw} from '../town-view.js'
 import {encodePassword,decodePassword} from '../password.js'
-import {Wedding,Exposure} from '../wedding.js'
-import {drawWedding} from '../wedding-scene.js'
-import {drawExposure} from '../exposure-scene.js'
-import {Departure,drawDeparture} from '../departure.js'
-import {opening,titles} from '../town-lines.js'
-import {TownSession} from '../town-interactions.js'
-import {bindInventory,drive} from './town-replay.js'
-import {checkpointRoute,checkpoint} from '../town-checkpoints.js'
+import {opening} from '../town-lines.js'
 import {start} from '../town-engine.js'
 
 const dir='.local-audit/dialogue'
@@ -52,38 +46,34 @@ export function capture(){
    if(motion)frames.unshift(frame(after,id,motion))
    frames.unshift(frame(before,''))
   }
-  add({room:s.room,id,speaker,lines,choices:offer?[offer.label,offer.decline]:[],motion,cue:reply.exchange?.page,outcome:outcome?.text,exchange:changes?.summary||undefined},
+  add({room:s.room,id,speaker,lines,actors:reply.actors,choices:offer?[offer.label,offer.decline]:[],motion,cue:reply.exchange?.page,outcome:outcome?.text,exchange:changes?.summary||undefined},
    {route,previous,before,after,pack:s.bag,frames})
  }
- function film(name,sequence,render,state){
-  const before=encodePassword(state)
+ function film({name,sequence,render,state,route,context},lines){
+  const previous=[],timeline=[]
+  // Include silent shots too. A changed sign or reaction earlier in a scene
+  // must reopen downstream verdicts even when the words didn't change.
   for(const [index,beat] of sequence.beats.entries()){
-   if(!beat.line)continue
    sequence.index=index
-   sequence.time=beat.duration/2
-   const image=save(name+index,c=>render(c,sequence,2,false,state))
-   add({room:name,id:beat.id,speaker:titles[beat.id]??beat.id,lines:[beat.line],choices:[]},
-    {route:name+' beat '+index,frames:[image],before,pack:state.bag})
+   sequence.time=Number.isFinite(beat.duration)?beat.duration/2:0
+   const times=beat.reviewTimes??[2]
+   for(const time of times){
+    const frame=save(name+'|'+index+'|'+time,c=>render(c,sequence,time,false,state))
+    timeline.push({shot:beat.shot+(times.length>1?' '+time+'s':''),frame})
+   }
+   const image=timeline.at(-1).frame
+   const page=lines.find(line=>line.index===index)
+   if(!page)continue
+   const {id,speaker,line}=page
+   add({room:name,id,speaker,lines:[line],choices:beat.advance?[beat.advance]:[],film:true,beat:index+1},
+    {route:(route??name)+' → beat '+(index+1),frames:[image],previous:[...previous],
+     timeline:[...timeline],context})
+   previous.push(speaker+'  '+line)
   }
  }
  function finish(gaps,missed){
   const fresh=start()
   collect(fresh,encodePassword(fresh),opening,'Play',[])
-  film('wedding',new Wedding('CAKE'),drawWedding,checkpoint('wedding'))
-  film('exposure',new Exposure(),drawExposure,checkpoint('station'))
-  for(const dest of ['loop','ship','rocks']){
-   const g=new TownSession(undefined,event=>{
-    const action=event.result
-    if(action?.sequence==='departure'&&action.route!=='home')
-     film('departure-'+action.route,new Departure(action),drawDeparture,g.state)
-   })
-   const inputs=checkpointRoute(dest)
-   if(dest==='loop')inputs.push(['tap','porter'],['accept'])
-   for(const input of inputs){
-    const command=bindInventory(g.state,input)
-    if(!command||!drive(g,command))throw Error('Departure replay failed '+dest+' '+input)
-   }
-  }
   for(const gap of gaps){
    const [key,line]=gap.split(' — ')
    add({room:'unobserved',id:key.split('.')[1],lines:[line],source:key},{route:key,frames:[]})
@@ -93,5 +83,10 @@ export function capture(){
   writeFileSync(dir+'/queue.json',JSON.stringify({queue,missed:[...missed]}))
   console.error(queue.length+' review cards, '+shots.size+' frames')
  }
- return {collect,finish}
+ let veniceRevision
+ function venice(card,example){
+  veniceRevision??=contextRevision()
+  add(card,{veniceRevision,...example})
+ }
+ return {collect,film,venice,finish}
 }

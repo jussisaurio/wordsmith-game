@@ -1,7 +1,7 @@
 import {center} from './town-geometry.js'
 import {draw} from './town-view.js'
 import {darkroom,sitting} from './darkroom-art.js'
-import {paint} from './room-art.js'
+import {paintPlayer} from './room-art.js'
 import {ease,tunnel} from './film-tunnel.js'
 import {expressPoster} from './landmark-art.js'
 
@@ -25,7 +25,7 @@ export function drawExposure(c,film,t,reduce,state){
    expressPoster(c,0,0)
    c.restore();return
   }
-  c.save();c.translate(240,160);c.scale(3.55,3.55);c.translate(film.subject==='miller'?-176:-304,-92)
+  c.save();c.translate(240,160);c.scale(4,4);c.translate(film.subject==='miller'?-176:-304,-92)
   darkroom(c,t,!!state.ending);c.restore();return
  }
  const entering=shot==='tunnel'
@@ -36,17 +36,14 @@ export function drawExposure(c,film,t,reduce,state){
  // Hold both people in view before the camera passes the observer.
  const inspect=reduce||shot!=='inspect'?1:ease(p)
  const close=reduce?(shot==='inspect'?0:1):entering?1:shot==='moving'?ease((p-.64)/.36):0
- const zoom=1+3.3*inspect+5.2*close+travel*2.5
+ const zoom=1+3*inspect+5*close+travel*3
  const cx=x+(240-x)*inspect,cy=y+(141-y)*inspect
  c.save()
  c.imageSmoothingEnabled=false
  c.translate(240,160);c.scale(zoom,zoom);c.translate(-240,-160+39*inspect+18*close)
  darkroom(c,reduce?.4:t,true)
  c.drawImage(sitting(reduce?.4:t),216,87,48,32)
- c.save()
- c.translate(cx-19,cy-23);c.scale(1.1875,1.1875)
- paint(c,'swordsmith',reduce?0:t,'up',inspect<1&&y!==141)
- c.restore()
+ paintPlayer(c,cx,cy,'swordsmith',reduce?0:t,'up',inspect<1&&y!==141)
  if(entering&&reduce){
   c.restore()
   c.save();c.globalAlpha=ease(p*1.8);platform(c,0);c.restore();return

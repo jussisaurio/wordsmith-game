@@ -11,24 +11,24 @@ export const slot=(room,n,name)=>square(room,n)+':'+name
 // A compound owns its seams, never live references to the original items.
 // Snapshot imports and newly composed items cross the same boundary.
 const nonempty=value=>typeof value==='string'&&value.trim().length>0
-function craftNode(input,depth=0){
+function craftNode(input,combine,depth=0){
  const {word,subject,parts}=input??{}
  if(!nonempty(word)||subject!=null&&!nonempty(subject))return
  const node={word}
  if(subject)node.subject=subject
  if(parts!=null){
   if(depth>=32||!Array.isArray(parts)||parts.length!==2)return
-  if(join(parts[0]?.word,parts[1]?.word)!==word)return
-  const left=craftNode(parts[0],depth+1),right=craftNode(parts[1],depth+1)
+  if(combine(parts[0]?.word,parts[1]?.word)!==word)return
+  const left=craftNode(parts[0],combine,depth+1),right=craftNode(parts[1],combine,depth+1)
   if(!left||!right)return
   node.parts=Object.freeze([left,right])
  }
  return Object.freeze(node)
 }
 
-function itemAt(id,at,input){
+function itemAt(id,at,input,combine){
  if(!nonempty(at))return
- const node=craftNode(input)
+ const node=craftNode(input,combine)
  return node&&Object.freeze({id,at,...node})
 }
 
@@ -45,7 +45,7 @@ function moveItem(draft,item,at,subject){
 function validLocation({at,word},draft,catalog){
  if(at===pack)return catalog.props(word).portable
  if(at===towing)return catalog.has(word,'cart')
- if(!at.startsWith('inside:'))return /^tile:[\w-]+:(0|[1-9]\d*)(:[\w-]+)?$/.test(at)
+ if(!at.startsWith('inside:'))return (catalog.isObject?.(word)??true)&&/^tile:[\w-]+:(0|[1-9]\d*)(:[\w-]+)?$/.test(at)
  const owner=draft.get(Number(at.slice(7)))
  if(!owner||inside(owner)!==at||owner.at.startsWith('inside:'))return false
  if(owner.at===pack&&!catalog.props(word).portable)return false
@@ -99,6 +99,7 @@ export class World {
  #collected=new Set()
  constructor(catalog,stock={},bindings){
   this.catalog=catalog
+  this.combine=catalog.join??join
   const initial=[]
   for(const [room,items] of Object.entries(stock)){
    for(const [n,word] of Object.entries(items))initial.push([word,square(room,n),null,bindings?.get(square(room,n))?.f.initialSubject])
@@ -120,7 +121,7 @@ export class World {
   for(const source of items){
    const {id,at}=source
    if(!Number.isSafeInteger(id)||id<1||id>=next||draft.has(id))throw Error('Invalid item')
-   const item=itemAt(id,at,source)
+   const item=itemAt(id,at,source,this.combine)
    if(!item)throw Error('Invalid item')
    draft.set(id,item)
   }
@@ -164,7 +165,7 @@ export class World {
   const draft=new Map(this.#byId),touched=new Set()
   for(const [ref,at,parts,subject] of edits){
    if(typeof ref==='string'){
-    const item=itemAt(next++,at,{word:ref,parts,subject})
+    const item=itemAt(next++,at,{word:ref,parts,subject},this.combine)
     if(!item)return false
     draft.set(item.id,item)
     touched.add(item.id)

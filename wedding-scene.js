@@ -8,8 +8,8 @@ import {officiant,photographer,bouquet} from './wedding-art.js'
 import {drawPhoto} from './wedding-photo.js'
 
 export function drawWedding(c,film,t,reduce){
- const {shot,id,duration}=film.beat
- const p=Math.min(1,film.time/duration)
+ const {shot,id}=film.beat
+ const p=film.shotProgress
  if(shot==='startled'){
   c.save()
   c.translate(240,160);c.scale(9,9);c.translate(-16,-16)
@@ -38,7 +38,7 @@ export function drawWedding(c,film,t,reduce){
   }else{
    c.save();c.translate(-288,-107);valley(c,'island',t,false);c.restore()
   }
-  person(c,'mate',t,shot==='ears',shot==='close')
+  person(c,'mate',t,shot==='ears'&&id==='mate',shot==='close')
   c.restore();return
  }
  if(shot==='deck'){
@@ -47,7 +47,7 @@ export function drawWedding(c,film,t,reduce){
   c.save();c.translate(-64,0);water(c,t);c.restore()
   ferry(c,t,0)
   for(const [role,y] of [['skipper',108],['mate',204]]){
-   c.save();c.translate(28,y-24);c.scale(1.25,1.25)
+   c.save();c.translate(32,y-17)
    person(c,role,t,role===id&&film.time<1.6,true)
    c.restore()
   }

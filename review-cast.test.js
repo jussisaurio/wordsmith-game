@@ -5,6 +5,8 @@ import {ceremony,exposure} from './wedding.js'
 
 test('character briefs include films, exhibit commentators and the player',()=>{
  for(const {id,line} of [...ceremony,...exposure])if(line)assert.ok(profileFor({id}).voice)
+ assert.equal(profileFor({id:'nell',room:'venice'}),profileFor({id:'nell',room:'station'}))
+ assert.notEqual(profileFor({id:'mate',room:'venice-chapter'}),profileFor({id:'mate',room:'station'}))
  assert.equal(profileFor({id:'player'}).character,'Pip’s sibling')
  for(const [id,speaker] of Object.entries({gull:'groom',cutaway:'graves',portrait:'graves',nedPhoto:'ned',nellPhoto:'nell'}))
   assert.equal(profileFor({id,source:'passengers.'+id}),profileFor({id:speaker,room:'station'}))

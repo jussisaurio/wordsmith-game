@@ -1,11 +1,16 @@
+import {watchPixelDensity} from './pixel-display.js'
+import {movementKeys} from './movement-keys.js'
+import {drawRack,drawChoices,showJournal} from './inventory-view.js'
+import {decodeVenice} from './venice-password.js'
+import {veniceScore} from './venice-sound.js'
+import {openVenice} from './venice.js'
 import {inRailway} from './rail-story.js'
 import {Departure,drawDeparture} from './departure.js'
-import {announce,stopAnnouncement} from './gramophone-voice.js'
 import {checkpoint} from './town-checkpoints.js'
 import {encodePassword,decodePassword} from './password.js'
 import {passwordPanel,passwordFromLink} from './password-panel.js'
 import {drawExposure} from './exposure-scene.js'
-import {storyGoal,playerIdentity,substituted} from './wedding-cast.js'
+import {storyGoal,playerIdentity,substituted,replacement} from './wedding-cast.js'
 import {drawTitle} from './title-art.js'
 import {Title,Wedding,Exposure} from './wedding.js'
 import {drawWedding} from './wedding-scene.js'
@@ -20,11 +25,19 @@ import {draw,drawPortrait,active,identify,hit,anchor} from './town-view.js'
 import {drawItem} from './item-art.js'
 import {opening,inspectionAside,titles,itemLabel} from './town-lines.js'
 import {speak,hush} from './npc-voice.js'
-import {gestures} from './town-gestures.js'
+import {recoil} from './rejection.js'
+import {gestures,worldGestures} from './town-gestures.js'
+let lagoon
 const $=q=>document.querySelector(q),canvas=$('#world'),ctx=canvas.getContext('2d')
+watchPixelDensity(globalThis,document.documentElement,canvas,$('#film'))
 ctx.imageSmoothingEnabled=false
 function restore(code){
  const name=code.toLowerCase()
+ if(code.startsWith('V1.')){
+  const saved=decodeVenice(code)
+  return saved?{venice:true,saved}:null
+ }
+ if(name==='venice')return {venice:true}
  if(/^[a-z]+$/.test(name)){
   const state=checkpoint(name)
   return state?{state,name}:null
@@ -37,7 +50,7 @@ const initial=requested?restore(requested):null
 const preview=initial?.state
 let book=journal(initial?.name?null:undefined)
 let session=new TownSession(preview??undefined,renderEvent),s=session.state
-const held=[]
+const held=movementKeys()
 let t=0,until=0,film,previous=0,room,ending=s.ending
 let v={reduceMotion:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,mode:'',word:null,from:s.pos,face:'up',last:-1,hover:-1,talk:null,focus:null}
 const chat=$('#conversation')
@@ -49,7 +62,6 @@ effects.onclick=()=>{
  effects.setAttribute('aria-pressed',String(audible))
  effects.title=(audible?'Mute':'Enable')+' sound effects and voices'
  foley.mute(!audible)
- if(!audible)stopAnnouncement()
  if(audible)foley.play('select')
  else hush()
 }
@@ -67,7 +79,10 @@ function showLine(){
  $('#outcome').textContent=caption??''
  $('#outcome').hidden=!caption
  const line=speech.lines[page]
- $('#speaker').textContent=speech.speaker
+ const actor=speech.actors?.[page]??speech
+ if(!lagoon)v.speaking=sites[s.room][actor.id]??-1
+ $('#speaker').textContent=lagoon?actor.speaker:actor.id==='hero'?playerIdentity(s).title:
+  replacement(actor.id,substituted(s))??actor.speaker
  $('#line').textContent=line
  $('#line').setAttribute('data-quoted',String(/^“.*”$/s.test(line)))
  const last=page+1===speech.lines.length
@@ -76,12 +91,12 @@ function showLine(){
  $('#accept').hidden=!offer
  $('#accept').textContent=offer?.label??''
  $('#skip').hidden=speech.lines.length===1
- if(audible&&!speech.silent)speak(speech.id,line)
+ if(audible&&!speech.silent)speak(actor.id,line)
 }
 function endChat(accept=false){
  if(accept!==true)session.declineOffer()
  const skipped=revealExchange()
- hush();speech=null;v.talk=null;chat.close()
+ hush();speech=null;v.talk=null;v.speaking=null;chat.close()
  if(skipped)say(skipped)
 }
 $('#next').onclick=()=>++page<speech.lines.length?showLine():endChat()
@@ -97,6 +112,10 @@ chat.onclick=e=>{if(e.target.closest('.chat'))$('#next').click()}
 function say(text){
  frozen=false
  glance=null
+ if(text?.lines?.length===0){
+  if(text.offer)text={...text,lines:['…'],silent:true}
+  else text=text.exchange?.received??text.outcome?.text??''
+ }
  const conversation=text?.lines
  $('#speech').textContent=conversation?'':text||''
  until=!conversation&&text?t+6:0
@@ -104,16 +123,16 @@ function say(text){
   releaseControls();session.stop()
   v.pendingExchange=text.exchange
   if(text.exchange)v.motion=null
-  speech=text;page=0;v.talk=sites[s.room][text.id]
+  speech=text;page=0;v.talk=lagoon?null:sites[s.room][text.id]
   if(!chat.open)chat.showModal()
   showLine()
  }
 }
-function renderEvent(event){
+function playAudio(event){
  if(event.effect)foley.play(event.effect)
- if(event.heard){
-  if(audible)announce(event.heard)
- }
+}
+function renderEvent(event){
+ playAudio(event)
  if(event.type==='clippings'){
   if(!v.reduceMotion)for(const n of event.tiles)v.clippings.push({n,start:t})
   return
@@ -146,7 +165,7 @@ function renderEvent(event){
   }
   if(event.result===false){
    if(event.n!=null)v.rebuff={n:event.n,time:t}
-   else recoil()
+   else recoil($('#rack'),v.reduceMotion)
   }
   say(event.result?.record||event.result===true?'':event.reason??event.result)
  }
@@ -159,62 +178,12 @@ function hud(){
  $('#getCode').hidden=session.canSwing
  v.overSprite=null
  const rack=$('#rack')
- const focus=document.activeElement?.key
- rack.replaceChildren()
  const items=session.inventory
- rack.className=items.length>6?'compact':''
  $('#size').textContent=items.length+(items.length===1?' word':' words')
  $('#size').hidden=!items.length
- for(const {word,id,selected,load,parts,subject} of items){
-  const b=document.createElement('button'),icon=document.createElement('canvas')
-  b.type='button';b.setAttribute('aria-pressed',selected)
-  icon.width=icon.height=32;drawItem(icon.getContext('2d'),s,word,0,load,null,subject)
-  b.append(icon)
-  if(parts){
-   const text=document.createElement('strong')
-   for(const segment of [word.slice(0,parts[0].length),word.slice(parts[0].length)]){
-    const piece=document.createElement('i')
-    piece.textContent=segment;text.append(piece)
-   }
-   b.setAttribute('aria-label',word)
-   b.append(text)
-  }else b.append(itemLabel({word,subject}))
-  b.label=itemLabel({word,subject})
-  if(load?.amount){
-   const label=document.createElement('span')
-   label.textContent='holds '+load.material
-   b.setAttribute('aria-label',word+' holds '+load.material)
-   b.append(label)
-  }
-  b.word=word;b.key=id
-  b.onclick=()=>session.select(id)
-  b.oncontextmenu=e=>{e.preventDefault();session.separate(id)}
-  rack.append(b)
-  if(focus===id)b.focus()
- }
- const choices=$('#choices')
- choices.replaceChildren()
- for(const {key,word,load,label} of session.outcomes){
-  const b=document.createElement('button')
-  b.type='button'
-  if(word){
-   const icon=document.createElement('canvas')
-   icon.width=icon.height=32
-   drawItem(icon.getContext('2d'),s,word,0,load)
-   b.append(icon)
-   b.setAttribute('aria-label',label)
-   const name=document.createElement('strong')
-   name.textContent=word
-   if(load){
-    const detail=document.createElement('small')
-    detail.textContent='holds '+load.material
-    name.append(detail)
-   }
-   b.append(name)
-  }else b.textContent=key
-  b.onclick=()=>session.resolve(key)
-  choices.append(b)
- }
+ const paint=(c,word,load,subject)=>drawItem(c,s,word,0,load,null,subject)
+ drawRack(rack,items,{paint,title:itemLabel,select:id=>session.select(id),separate:id=>session.separate(id)})
+ drawChoices($('#choices'),session.outcomes,paint,key=>session.resolve(key))
  v.itemId=session.selected
  v.word=session.selectedWord
  updatePointer()
@@ -227,7 +196,6 @@ function updateTitle(state=s){
 function navigate(){
  v.clippings=[]
  v.voyage=null
- stopAnnouncement()
  const wasDark=room==='darkroom',wasRail=inRailway(room)
  room=s.room
  book.observe(s)
@@ -295,21 +263,16 @@ canvas.oncontextmenu=e=>{
  e.preventDefault()
  const b=rackAt(e)
  if(b)session.separate(b.key)
- else session.target(cell(e),'take')
+ else session.target(cell(e),'hold')
 }
-function recoil(){
- $('#rack').animate([{transform:'translateX(3px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:110,iterations:2})
-}
-const cancelDrag=gestures({canvas,cell,rackAt,
- aim:(...args)=>session.target(...args),carry:(a,b)=>session.carry(a,b),
- collectInto:(n,key)=>session.collectInto(n,key),
- combine:(a,b)=>session.combine(a,b),separate:key=>session.separate(key),
- stopWalk:()=>session.pause(),pickup:n=>session.pickup(n),
+const cancelDrag=gestures({enabled:()=>!$('dialog[open]'),canvas,cell,rackAt,
+ ...worldGestures(session),
  preview:(word,n,id)=>{v.itemId=id??session.selected;v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
 })
 function releaseControls(){
+ if(lagoon)return lagoon.releaseControls()
  cancelDrag()
- held.length=0
+ held.clear()
  session.move(null)
 }
 $('#goal').onclick=()=>{
@@ -327,27 +290,7 @@ $('#goal').onclick=()=>{
 $('#words').onclick=()=>{
  if(session.canSwing)return
  releaseControls()
- $('#chapter').textContent=book.title
- const {words,total,remaining}=book.read()
- $('#found').textContent=words.length+' of '+total+' found'
- $('#remaining').textContent=remaining?remaining+' left':'Complete'
- $('#progress').max=total
- $('#progress').value=words.length
- $('#emptyBook').hidden=!!words.length
- const list=$('#discoveries')
- list.hidden=!words.length
- list.replaceChildren()
- for(const word of words){
-  const row=document.createElement('li'),icon=document.createElement('canvas')
-  icon.width=icon.height=32
-  drawItem(icon.getContext('2d'),s,word,0)
-  const name=document.createElement('strong')
-  name.textContent=word
-  row.append(icon,name)
-  list.append(row)
- }
- $('#journal').showModal()
- list.scrollTop=0
+ showJournal(book.title,book.read(),(c,word)=>drawItem(c,s,word,0))
 }
 $('#reset').onclick=()=>{releaseControls();$('#confirm').returnValue='';$('#confirm').showModal()}
 $('#confirm').onclose=()=>{
@@ -379,7 +322,7 @@ function showBeat(paint=true){
   film=null;wedding.close();updateTitle()
   if(title)return say(substituted(s)?'':opening)
   if(departing){
-   if(s.departed){session.returnToPlatform();weddingSound('station');say('Back before departure.')}
+   if(s.departed)enterVenice()
    return
   }
   if(captured){if(room==='station')weddingSound('station');return}
@@ -393,6 +336,7 @@ function showBeat(paint=true){
  $('#titlePassword').hidden=shot!=='title'||session.canSwing
  if(beat.revealIdentity)updateTitle()
  if(cue)weddingSound(cue)
+ if(film instanceof Departure)veniceScore(shot,film)
  if(audible&&line)speak(id,line)
  $('#cast').textContent=titles[id]??id??''
  $('#vows').textContent=card||line||(shot==='ready'?'For Better or Batter':'')
@@ -403,7 +347,6 @@ $('#advance').onclick=()=>{if(film){film.next();showBeat()}}
 $('#cut').onclick=()=>{if(film){film.skip();showBeat()}}
 wedding.oncancel=e=>{e.preventDefault();if(!$('#cut').hidden)$('#cut').click()}
 wedding.onclick=e=>{if($('#cut').hidden||e.target===wedding||e.target.closest?.('button'))return;$('#advance').click()}
-const keys={a:'W',d:'E',w:'N',s:'S',arrowleft:'W',arrowright:'E',arrowup:'N',arrowdown:'S'}
 function swing(){
  if(!film&&!v.mode&&!$('dialog[open]'))session.swing()
 }
@@ -417,16 +360,7 @@ onkeydown=e=>{
  input='keyboard'
  if($('dialog[open]')||e.repeat&&v.voyage)return
  const k=e.key.toLowerCase()
- if(keys[k]){
-  e.preventDefault()
-  // The session walks continuously until release or travel. OS repeats
-  // must not restart movement after an exit has stopped it.
-  if(e.repeat)return
-  if(!session.direction)held.length=0
-  held.push(k)
-  session.move(keys[k])
-  return
- }
+ if(held.press(e,session))return
  if(session.canSwing&&(k===' '||k==='x')){
   e.preventDefault()
   if(!e.repeat)swing()
@@ -438,16 +372,10 @@ onkeydown=e=>{
  if(k==='c'||k==='m')$('#words').click()
  if(k==='e'){
   const n=session.nearby()
-  if(n!==undefined)session.target(n,e.shiftKey?'take':undefined)
+  if(n!==undefined)session.target(n,e.shiftKey?'hold':undefined)
  }
 }
-onkeyup=e=>{
- const i=held.indexOf(e.key.toLowerCase())
- if(i<0)return
- held.splice(i,1)
- // A click or exit may already have stopped keyboard movement.
- if(i===held.length&&session.direction)session.move(keys[held.at(-1)]??null)
-}
+onkeyup=e=>held.release(e,session)
 onblur=()=>{freezeCaption();pressing=false;releaseControls();session.pause()}
 // Asides borrow an idle strip. Never queue a timer that could replace a
 // result, outlive its item, or fire after the player changes rooms.
@@ -467,7 +395,7 @@ for(const name of ['pointermove','pointerdown','pointerup','pointercancel']){
  },true)
 }
 function inspected(){
- if(pressing||v.mode||session.pending||session.path||held.length||v.voyage||film||document.hidden||document.hasFocus?.()===false)return
+ if(pressing||v.mode||session.pending||session.path||held.active||v.voyage||film||document.hidden||document.hasFocus?.()===false)return
  if(session.selected)return s.world.carried(session.selected)
  if(input==='touch')return
  const button=input==='keyboard'?document.activeElement:$('#rack button:hover')||v.overSprite
@@ -493,6 +421,7 @@ function updateAside(modal){
 }
 function frame(ms,paint=true){
  const dt=previous?Math.min(.1,(ms-previous)/1000):0;previous=ms; t=ms/1000
+ if(lagoon){lagoon.frame(t,dt,paint,speech?.actors?.[page]?.id??speech?.id,page);requestAnimationFrame(frame);return}
  if(v.voyage&&t-v.voyage.time>=2.1)v.voyage=null
  const modal=$('dialog[open]')
  if(!modal){
@@ -506,7 +435,7 @@ function frame(ms,paint=true){
  updateAside(modal||speech)
  if(speech)session.updateProcesses(dt)
  if(paint&&speech&&$('#portrait')){
-  drawPortrait($('#portrait').getContext('2d'),s,speech.id,t,v.pendingExchange)
+  drawPortrait($('#portrait').getContext('2d'),s,speech.actors?.[page]?.id??speech.id,t,v.pendingExchange)
  }
  if(film){
   if(!document.hidden&&film.tick(dt))showBeat(paint)
@@ -519,7 +448,13 @@ function frame(ms,paint=true){
  requestAnimationFrame(frame)
 }
 for(const type of ['pointerdown','keydown'])document.addEventListener?.(type,e=>{if(!e.repeat)v.voyage=null},true)
+function enterVenice(saved){
+ releaseControls()
+ hush()
+ lagoon=openVenice(saved,playAudio,say,cancelDrag)
+}
 function launch(run){
+ if(run?.venice)return enterVenice(run.saved)
  updateTitle(run?.name==='wedding'?{}:s)
  navigate()
  if(!run)showTitle()
@@ -545,12 +480,18 @@ function replaceRun(run){
 const passwords=passwordPanel({
  save(){
   releaseControls()
+  if(lagoon)return lagoon.password()
   session.stop()
   return encodePassword(s)
  },
  load(code){
   const run=restore(code)
   if(!run)return false
+  if(lagoon){
+   history.replaceState(null,'',location.pathname+'#password='+encodeURIComponent(code))
+   location.reload()
+   return true
+  }
   replaceRun(run)
   return true
  }
