@@ -97,9 +97,11 @@ export function checkVenice(s){
  const code=encodeVenice(s),loaded=decodeVenice(code)
  if(!loaded)throw Error('Rejected password')
  if(!isDeepStrictEqual(loaded.save(),s.save()))throw Error('Password changed state')
+ return loaded
 }
 function run(code,state,generate,steps,stats){
  const s=new Venice(state),play=runner(s),actions=[]
+ let resumed=decodeVenice(code)
  for(let i=0;i<steps;i++){
   const action=generate(s,i)
   actions.push(action)
@@ -112,7 +114,16 @@ function run(code,state,generate,steps,stats){
    const events=play(action)
    if(events.some(e=>e.end)&&!(s.flags.repaired&&s.flags.landed&&s.flags.abdicated))
     throw Error('Finished without crew or repairs')
-   checkVenice(s)
+   // A valid snapshot can still lose information that changes the next
+   // action. Replay it on the previous reload, including rejected attempts.
+   // An open choice and the undo stack intentionally belong to the session.
+   if(action[0]!=='undo'&&action[0]!=='resolve'){
+    const observed=runner(resumed)(action)
+    if(!isDeepStrictEqual(observed,events))throw Error('Resuming changed feedback')
+    if(!isDeepStrictEqual(resumed.save(),s.save()))throw Error('Resuming changed the next state')
+    if(stats)stats.resumed++
+   }
+   resumed=checkVenice(s)
    if(stats&&events[0]?.ok)stats.accepted++
    if(events.some(e=>e.end))break
   }catch(error){
@@ -127,7 +138,7 @@ export function repeat({code,actions}){
 }
 function fuzzVenice({seed=942,runs=100,steps=50}={}){
  const rand=random(seed),states=starts()
- const stats={seed,runs,steps,starts:states.length,actions:0,accepted:0,rooms:new Set(),inputs:{}}
+ const stats={seed,runs,steps,starts:states.length,actions:0,accepted:0,resumed:0,rooms:new Set(),inputs:{}}
  const failures=new Map()
  for(let n=0;n<runs;n++){
   const [code,start]=states[rand(states.length)]

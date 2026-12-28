@@ -54,7 +54,9 @@ The [vocabulary](lexicon/README.md) includes data from Princeton WordNet 3.0. It
 
 ## Sharing a playtest
 
-Use the key in Wordsmith to copy a password or a link. On the Wordsmith title screen choose **Password** and paste either. For a fresh staged run enter `WEDDING`, `STATION`, `HOTEL` (Ned) or `BAR` (Nell). Password controls are unavailable as the Swordsmith and in Venice. Venice keeps its own discoveries in this browser.
+Use the key in Wordsmith to copy a password or a link. On the Wordsmith title screen choose **Password** and paste either. For a fresh staged run enter `WEDDING`, `STATION`, `HOTEL` (Ned) or `BAR` (Nell). Password controls are unavailable as the Swordsmith.
+
+For Venice, send the link and open it directly. It includes `?venice=1`. A bare Venice password works only in a preview session. Venice tracks discoveries separately in this browser.
 
 Passwords snapshot the world, pack, conversation history and word discoveries. Finish a conversation before sharing. They don't resume the current speech page, gesture or animation. Named checkpoints use a temporary journal. Loading a password or link merges the current chapter’s discoveries into your browser’s journal, even when the saved run began at a checkpoint.
 
@@ -67,7 +69,7 @@ W3 saves each machine’s progress separately and keeps photographic subjects in
 - `npm run audit:crossings -- --save before` records Venice interactions from 24 routes. Run `npm run audit:crossings -- --compare before` after a refactor to find changes and get replay passwords. Use a fresh name for each baseline. An unchanged outcome can still be bad design.
 - `npm run audit:roles` attempts to skip individual rooms and interactions across three Village/Junction paths and the 24 Venice crossings. In Venice the report distinguishes player actions, scripted appearances and residents encountered on the four optional walks. A successful bypass is a reason to assess the story or clue value. A failed bypass only applies to the tested paths.
 
-To probe Venice saves, try `node tools/venice-fuzz.js --seed 73186 --runs 200 --steps 60 > .local-audit/run.json` after creating `.local-audit`. Each detour starts from a real route state and mixes interactions with travel, floor drops, word edits and undo. Every step checks a password round trip. Replay reported failures with `npm run fuzz:venice -- --replay .local-audit/run.json`.
+To probe Venice saves, try `node tools/venice-fuzz.js --seed 73186 --runs 200 --steps 60 > .local-audit/run.json` after creating `.local-audit`. Each detour starts from a real route state and mixes interactions with travel, floor drops, word edits and undo. Every step checks a password round trip. The `resumed` count covers inputs also repeated after reloading to check the resulting state and dialogue. Undo history and open choices belong to the live session, so only their resulting saves are checked. Replay reported failures with `npm run fuzz:venice -- --replay .local-audit/run.json`.
 
 ## Reviewing the art
 

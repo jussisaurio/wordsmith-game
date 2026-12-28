@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {anchor,sites} from './town-geometry.js'
 import {playtestDOM} from './playtest-dom.js'
+import {Venice} from './venice-engine.js'
+import {encodeVenice} from './venice-password.js'
 
 // Include the document listeners to exercise overlapping browser inputs.
 async function controls(t,room,reduced=false){
@@ -9,7 +11,8 @@ async function controls(t,room,reduced=false){
  document.body=document.createElement('body')
  document.addEventListener=(name,fn)=>(events[name]??=[]).push(fn)
  let frame,ms=0
- const globals={matchMedia:()=>({matches:reduced}),document,OffscreenCanvas,window:{addEventListener(){}},location:{search:'?state='+encodeURIComponent(room)},
+ const location=room instanceof URL?room:new URL('?state='+encodeURIComponent(room),'https://example.org/game/')
+ const globals={matchMedia:()=>({matches:reduced}),document,OffscreenCanvas,window:{addEventListener(){}},location,
   requestAnimationFrame:fn=>frame=fn,onkeydown:null,onkeyup:null,onblur:null}
  for(const [key,value] of Object.entries(globals)){
   const previous=Object.getOwnPropertyDescriptor(globalThis,key)
@@ -22,6 +25,31 @@ async function controls(t,room,reduced=false){
  return {$,world,tick,body:document.body,down:(key,repeat=false)=>onkeydown({key,repeat,preventDefault(){}}),
   up:key=>onkeyup({key}),press:target=>events.pointerdown.forEach(fn=>fn({target,isPrimary:true,button:0,pointerId:1}))}
 }
+
+test('a Venice password link carries the preview opt-in and resumes the same game',async t=>{
+ const code=encodeVenice(new Venice())
+ const {$}=await controls(t,new URL('https://example.org/game/?venice=1#password='+code))
+ assert.equal(document.title,'Wordsmith · Venice')
+ assert.equal($('#getCode').hidden,false)
+ $('#getCode').click()
+ assert.equal($('#code').value,code)
+ // Capture the link without writing to the system clipboard.
+ let copied
+ const original=Object.getOwnPropertyDescriptor(navigator,'clipboard')
+ Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{copied=text}},configurable:true})
+ t.after(()=>original?Object.defineProperty(navigator,'clipboard',original):delete navigator.clipboard)
+ await $('#copyLink').onclick()
+ assert.equal(copied,location.href)
+})
+
+test('a fragment alone cannot enable Venice through a public game link',async t=>{
+ const code=encodeVenice(new Venice())
+ const {$}=await controls(t,new URL('https://example.org/game/#password='+code))
+ assert.notEqual(document.title,'Wordsmith · Venice')
+ assert.equal($('#passwordPanel').open,true)
+ assert.ok($('#codeStatus').textContent)
+ assert.equal($('#code').readOnly,false)
+})
 
 function takeWineglass({world,$,tick}){
  const [clientX,clientY]=anchor('veniceEast',sites.veniceEast.drinks)
