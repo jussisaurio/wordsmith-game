@@ -1,6 +1,7 @@
 import {neighbours,districts,surfaces} from './venice-streets.js'
 import {attached,height,scale} from './venice-physics.js'
 import {at} from './town-map.js'
+import {square} from './town-world.js'
 import {chapterGrid,edges,entries} from './chapter-grid.js'
 export {edges,entries}
 export const rooms={
@@ -25,6 +26,35 @@ for(const [id,[room,x,y,name]] of Object.entries(neighbours)){
  rooms[room].sites[id]=at(x,y)
  labels[id]=name
 }
+
+// Site IDs name positions, while actors retain their identities when moving.
+// Word-bound characters such as Captain Bill are resolved from the actual item.
+const residents=new Map(['saurus','pilot','master','postmistress','keeper','gilder',
+ ...Object.keys(neighbours)].map(id=>[id,()=>id]))
+function assign(actor,locations){
+ for(const [id,present] of Object.entries(locations))
+  residents.set(id,flags=>present(flags)?actor:undefined)
+}
+assign('captain',{captain:f=>!f.landed,skipper:f=>f.landed})
+assign('groom',{groom:f=>!f.landed})
+assign('king',{mate:f=>!f.abdicated})
+assign('mate',{mateHome:f=>f.abdicated&&!f.landed})
+assign('lina',{lina:f=>!f.linaAboard&&!f.linaHome,linaLight:f=>!f.linaAboard&&f.linaHome})
+assign('vera',{vera:f=>!f.clearBell,veraHall:f=>f.clearBell})
+assign('porter',{porter:f=>!f.clearBell,attendant:f=>f.clearBell})
+assign('dot',{dot:f=>f.awakeBill})
+
+export function residentAt(id,flags){
+ return residents.get(id)?.(flags)
+}
+const permanent=new Set(['shaft','cutter','gauge','bell','flag','rope'])
+export function fixturePresent(id,flags){
+ if(id==='haul')return flags.clearBridge&&!flags.clearBell
+ if(id==='dock')return !flags.landed
+ return permanent.has(id)
+}
+export const place=(room,id)=>square(room,rooms[room].sites[id])
+
 const counters={}
 for(const [room,pieces] of Object.entries(districts)){
  const blocked=rooms[room].obstacles=[],sites=rooms[room].sites

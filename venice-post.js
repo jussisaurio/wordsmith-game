@@ -1,14 +1,14 @@
-import {pack,square,slot} from './town-world.js'
+import {pack,slot} from './town-world.js'
 import {at} from './town-map.js'
 import {no,ok} from './chapter-craft.js'
-import {rooms,stock} from './venice-map.js'
+import {place,rooms,stock} from './venice-map.js'
 import {parse,has} from './venice-words.js'
 import {pastry,vessel,gilding,postalGauge} from './venice-rules.js'
 import {scale,transport} from './venice-physics.js'
 import {scenes} from './venice-lines.js'
 
 const cargo=slot('post',rooms.post.sites.gauge,'cargo')
-const counter=square('glassworks',rooms.glassworks.sites.pie)
+const counter=place('glassworks','pie')
 const food=i=>[pastry.whole,pastry.pie].includes(parse(i?.word).base)
 const bottle=i=>parse(i?.word).base===vessel.base
 const say=dialogue=>ok('',null,{dialogue})
@@ -134,7 +134,7 @@ export function land(s,ship,glass){
  const [size,hull]=s.partsOf(ship)
  const pie=s.world.at(cargo)
  const result=s.commit([[glass,pack],[ship,null],[size.word,pack],
-  [hull.word,square('light',rooms.light.sites.landing),hull.parts],...leftovers(pie)],'travel')
+  [hull.word,place('light','landing'),hull.parts],...leftovers(pie)],'travel')
  if(!result.ok)return result
  s.travel('light',at(7,7))
  s.stage({boarded:false,loaded:false,landed:true,scouted:true,linaHome:true,linaAboard:false,

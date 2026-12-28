@@ -1,12 +1,11 @@
 import {no,ok} from './chapter-craft.js'
-import {pack,square} from './town-world.js'
-import {rooms} from './venice-map.js'
+import {pack} from './town-world.js'
+import {place} from './venice-map.js'
 import {scenes,lastBeatStart} from './venice-lines.js'
 import {lapTimes,divingBell,gilding,prize} from './venice-rules.js'
 import {parse,has} from './venice-words.js'
 import {speed,canLift} from './venice-physics.js'
 
-const place=(room,id)=>square(room,rooms[room].sites[id])
 const well=place('bridge','bell'),landing=place('bridge','secured')
 // The animation reads the same lap times as the judge.
 export function heat(s){

@@ -7,20 +7,17 @@ import {ChapterCraft,no,ok} from './chapter-craft.js'
 import {World,pack,square} from './town-world.js'
 import {createCatalog} from './town-catalog.js'
 import {at,nearbyTarget} from './town-map.js'
-import {rooms,stock,labels,entries,edge,spot,route,floorTile,looseFloor} from './venice-map.js'
+import {place,residentAt,fixturePresent,rooms,stock,labels,entries,edge,spot,route,floorTile,looseFloor} from './venice-map.js'
 import {wordActors,lex,parse,has,isObject} from './venice-words.js'
 import {shrinking,enlarging,clearsArch,manifest,transport,attached,scale} from './venice-physics.js'
-import {neighbours,surfaces} from './venice-streets.js'
+import {surfaces} from './venice-streets.js'
 import {turns} from './dialogue-turns.js'
 import {lines,scenes} from './venice-lines.js'
 
 const catalog={...createCatalog(),join:lex.join,isObject}
 export const title=item=>item.word
-const place=(room,id)=>square(room,rooms[room].sites[id])
 const initial=Object.fromEntries(Object.entries(rooms).map(([room,{sites}])=>[room,
  Object.fromEntries(Object.entries(sites).filter(([id])=>stock[id]).map(([id,n])=>[n,stock[id]]))]))
-const people=new Set(['saurus','captain','pilot','groom','master','postmistress','keeper','gilder'])
-
 const speak=dialogue=>ok('',null,{dialogue})
 const movie=film=>ok('',null,{film})
 const bare=item=>parse(item?.word).base
@@ -74,25 +71,16 @@ export class Venice extends ChapterCraft {
   return {id,speaker:prefix?prefix+' '+labels[id]:labels[id],word:prefix?item.word:undefined}
  }
  actor(id){
-  const v=this.flags
-  if(id==='skipper')return v.landed?'captain':undefined
-  if(v.landed&&['captain','groom','mateHome'].includes(id))return
-  if(id==='lina'||id==='linaLight')return !v.linaAboard&&id===(v.linaHome?'linaLight':'lina')?'lina':undefined
-  if(id==='vera'||id==='veraHall')return id===(v.clearBell?'veraHall':'vera')?'vera':undefined
-  if(people.has(id)||Object.hasOwn(neighbours,id))return id
-  if(id==='mate'&&!this.flags.abdicated)return 'king'
-  if(id==='mateHome'&&this.flags.abdicated)return 'mate'
-  if(id==='dot'&&this.flags.awakeBill)return 'dot'
-  if(id===(this.flags.clearBell?'attendant':'porter'))return 'porter'
+  const resident=residentAt(id,this.flags)
+  if(resident)return resident
   const item=this.world.at(place(this.room,id))
   const royal=kings[bare(item)]
   if(royal&&!modified(item,gilding))return royal.actor
  }
  active(id){
   if(!id)return false
-  if(this.actor(id)||this.world.at(place(this.room,id)))return true
-  if(id==='haul')return this.flags.clearBridge&&!this.flags.clearBell
-  return id==='dock'?!this.flags.landed:['shaft','cutter','gauge','bell','flag','rope'].includes(id)
+  if(residentAt(id,this.flags)||this.world.at(place(this.room,id)))return true
+  return fixturePresent(id,this.flags)
  }
  site(n){
   const id=spot(this.room,n)
@@ -122,7 +110,8 @@ export class Venice extends ChapterCraft {
   if(d)return rooms[this.room==='deck'&&this.flags.landed?'light':rooms[this.room][d]].name
   if(id==='bell'&&!this.flags.clearBridge)return 'Museum hull'
   if(item&&this.detachable(n))return title(item)
-  if(this.actor(id))return labels[this.actor(id)]
+  const actor=this.actor(id)
+  if(actor)return labels[actor]
   if(item)return title(item)
   return labels[id]??''
  }

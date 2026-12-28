@@ -1,7 +1,7 @@
 import {equivalent} from './venice-synonyms.js'
 import {crc,passwordCodec} from './password-codec.js'
 import {Venice} from './venice-engine.js'
-import {rooms,stock,spot,looseFloor} from './venice-map.js'
+import {place,rooms,stock,spot,looseFloor} from './venice-map.js'
 import {distance} from './town-map.js'
 import {pack,square,slot} from './town-world.js'
 import {lex,parse,has,isObject} from './venice-words.js'
@@ -204,23 +204,23 @@ function migrate(s){
  delete flags.loaded
  delete flags.confirmed
  // A player could have dropped another object under a new fixture.
- const occupied=new Set([square('baths',rooms.baths.sites.flag),
-  ...['dot','attendant','rope'].map(site=>square('hall',rooms.hall.sites[site]))])
+ const occupied=new Set([place('baths','flag'),
+  ...['dot','attendant','rope'].map(site=>place('hall',site))])
  for(const item of world.items){
   if(occupied.has(item.at))item.at=pack
   const {base}=parse(item.word)
-  if(item.at===square('baths',81)&&base==='SUITCASE')item.at=square('deck',rooms.deck.sites.case)
+  if(item.at===square('baths',81)&&base==='SUITCASE')item.at=place('deck','case')
   if(base==='PELICAN'&&(item.at===square('bridge',100)||item.at===square('quay',64)))
-   item.at=square('hall',rooms.hall.sites.pelican)
-  if(base==='WALRUS'&&item.at===square('bridge',102))item.at=square('hall',rooms.hall.sites.walrus)
+   item.at=place('hall','pelican')
+  if(base==='WALRUS'&&item.at===square('bridge',102))item.at=place('hall','walrus')
  }
 }
 function upgrade(saved,original){
  const {world}=unpack(saved)
  if(original)migrate(saved)
  // The model used to be handed to the player. It now rests at the basin.
- const basin=square('hall',rooms.hall.sites.launch)
- const pie=square('glassworks',rooms.glassworks.sites.pie)
+ const basin=place('hall','launch')
+ const pie=place('glassworks','pie')
  // A new counter or actor may now stand on an old drop.
  for(const item of world.items){
   if(parse(item.word).base===launch.base)item.at=basin
@@ -253,13 +253,13 @@ function rebuild({world},additions){
  }
  for(const id of additions){
   const room=places.find(r=>Object.hasOwn(rooms[r].sites,id))
-  world.items.push({id:world.next++,word:stock[id],at:square(room,rooms[room].sites[id])})
+  world.items.push({id:world.next++,word:stock[id],at:place(room,id)})
  }
 }
 // The former ending removed the bottle's size word. Restore it so the next
 // tap can make the crossing again, this time to a playable landing.
 function resumeVoyage({flags,world}){
- const glass=world.items.find(i=>i.at===square('quay',rooms.quay.sites.dock))
+ const glass=world.items.find(i=>i.at===place('quay','dock'))
  const size=world.items.find(i=>i.at===pack&&enlarging(i))
  check(flags.loaded&&glass&&size)
  glass.word=lex.join(size.word,glass.word)

@@ -3,54 +3,34 @@ import assert from 'node:assert/strict'
 import {encodeVenice,decodeVenice} from './venice-password.js'
 import {Venice} from './venice-engine.js'
 import {rooms,edges,hitPort} from './venice-map.js'
-import {ChapterSession} from './chapter-session.js'
+import {crossings,crossing,player,replay} from './tools/venice-play.js'
 import {scenes} from './venice-lines.js'
 
+function checkSave(s){
+ assert.deepEqual(decodeVenice(encodeVenice(s))?.save(),s.save())
+}
 function run(){
- const s=new Venice(),events=[]
- const session=new ChapterSession(s,event=>events.push(event))
+ const {state:s,play}=player(),events=[]
  const held=w=>{const i=s.world.held(w);assert.ok(i,'Missing '+w+' in '+s.hand.map(i=>i.word));return i}
- function checkSave(){
-  assert.deepEqual(decodeVenice(encodeVenice(s))?.save(),s.save())
+ function act(...action){
+  const pages=play(action)
+  assert.ok(pages[0]?.ok,[s.room,...action,pages[0]?.text].join(' '))
+  events.push(...pages)
+  checkSave(s)
+  return pages[0]
  }
- function tap(site,word){
-  const n=edges[site]??rooms[s.room].sites[site]
-  assert.notEqual(n,undefined,site)
-  const length=events.length
-  session.target(n,'',word?held(word).id:null)
-  session.tick(3)
-  assert.ok(events.length>length,s.room+' unreachable '+site)
-  const result=events.at(-1)
-  assert.ok(result.ok,s.room+' '+site+' '+word+' '+result.text)
-  for(let page;(page=s.nextScene());)events.push(page)
-  checkSave()
-  return result
- }
+ const tap=(site,word)=>word?act('use',word,site):act('tap',site)
+ const join=(a,b)=>act('join',a,b)
+ const split=w=>act('split',w)
  function feed(word){
   tap('W');tap('N');tap('W')
   const result=tap('saurus',word)
   tap('E');tap('S');tap('E')
   return result
  }
- function split(w){
-  session.separate(held(w).id)
-  assert.ok(events.at(-1).ok,'Cannot split '+w)
-  for(let page;(page=s.nextScene());)events.push(page)
-  checkSave()
- }
- function join(a,b){
-  session.combine(held(a).id,held(b).id)
-  assert.ok(events.at(-1).ok,'Cannot join '+a+' and '+b)
-  checkSave()
- }
- function winPrize(precombine=false,quick='QUICK'){
-  if(precombine){
-   join('SUPER',quick)
-   tap('alba','SUPER '+quick)
-  }else{
-   tap('alba','QUICK')
-   tap('alba','SUPER')
-  }
+ function winPrize(){
+  tap('alba','QUICK')
+  tap('alba','SUPER')
   assert.equal(tap('flag').outcome,'sisters')
   split('GIANT PLASTIC TROPHY')
   held('PLASTIC TROPHY')
@@ -61,80 +41,40 @@ function run(){
   tap('N');tap('W');feed('MERCURY');split('QUICKSILVER');tap('steamer');tap('glue');split('SUPERGLUE');tap('S');tap('W')
   winPrize()
  }
- return {s,tap,feed,split,join,events,held,winPrize,raceFromQuay}
+ return {s,tap,feed,split,join,events,held,raceFromQuay}
 }
 
 test('two clearances × two lifts × three dives × two palace visit patterns',()=>{
  let runs=0
- for(const roof of [true,false])for(const lift of ['pump','grow'])for(const access of ['bell','air','glass'])for(const direct of [true,false]){
-  const {s,tap,feed,split,join,events,winPrize}=run()
-  tap('S')
-  if(direct){tap('gilder');tap('vera');assert.ok(s.v.crowned)}
-  if(!roof){tap('heels');split('HIGH HEELS')}
-  tap('E');tap('bottle');tap('amalgam');split('MERCURY THERMOMETER');tap('N');tap('W');feed('MERCURY');split('QUICKSILVER')
-  const alt=direct&&roof&&access==='air'
-  if(alt)feed('QUICK')
-  tap('steamer');tap('glue');split('SUPERGLUE')
-  if(access==='air'){tap('horn');split('AIR HORN')}
-  tap('S');tap('W')
-  winPrize(direct,alt?'FAST':'QUICK')
-  if(access==='bell'||lift==='pump'){tap('board');tap('E');feed('SPRINGBOARD');split('DIVING BOARD');tap('W')}
-  tap('N')
-  if(access==='air'){tap('tank');tap('E');tap('S');feed('AQUARIUM');split('FISH TANK');tap('N');tap('W');join('TANK','AIR')}
-  tap('E');tap('bridge')
-  assert.equal(!!s.v.clearBridge,false)
-  if(roof)tap('deckhouse','LOW')
-  else tap('bridge','HIGH')
-  assert.ok(s.v.clearBridge)
-  assert.ok(!s.v.clearBell)
-  if(lift==='pump')tap('bell','DIVING')
-  if(lift==='grow')tap('porter','GIANT')
-  assert.ok(s.v.clearBell)
-  if(access==='bell'&&lift!=='pump')tap('secured','DIVING')
-  if(access!=='bell'&&lift==='pump')assert.ok(s.splitAt(rooms.bridge.sites.secured).ok)
-  if(access==='glass')join('GIANT','BOTTLE')
-  assert.equal(tap(access==='bell'?'secured':'bell').film,'dive')
-  tap('pelican')
-  assert.equal(s.freeSource(rooms.hall.sites.launch),false)
-  assert.equal(s.tile(rooms.hall.sites.launch).word,'MINIATURE LIFEBOAT')
-  tap('launch')
-  assert.ok(s.v.crowned)
-  assert.equal(tap(direct?'rope':'S').film,'ascend')
-  tap('S')
-  const size=alt?'HUGE':'GIANT',shrink=alt?'MODEL':'MINIATURE'
-  if(alt){feed('GIANT');feed('MINIATURE')}
-  if(access!=='glass')join(size,'BOTTLE')
-  tap('S');tap('N')
-  assert.ok(s.v.abdicated)
-  if(alt){tap('steamer');tap('wool');split('STEEL WOOL');tap('S');tap('steamer','STEEL')}
-  tap('dock',size+' BOTTLE')
-  tap('captain')
-  assert.ok(s.v.boarded)
-  tap('steamer',shrink)
-  assert.ok(s.v.loaded)
-  assert.equal(s.room,'quay')
-  tap('dock')
-  assert.ok(s.v.landed&&!s.v.repaired)
-  tap('skipper')
-  assert.ok(!events.some(event=>event.end))
-  tap('keeper')
-  tap('meal');split('MEATBALLS')
-  if(alt){
-   const copy=decodeVenice(encodeVenice(s))
-   for(const game of [copy,s]){
-    assert.ok(game.splitAt(rooms.light.sites.landing).ok)
-    assert.ok(game.world.held('STEEL'))
+ for(const route of crossings()){
+  const {size,shrink,actions}=crossing(route),events=[]
+  const s=replay(actions,({action,state:s,events:pages})=>{
+   const [verb,a,b]=action
+   events.push(...pages)
+   checkSave(s)
+   if(verb==='tap'&&a==='vera')assert.ok(s.v.crowned)
+   if(verb==='tap'&&a==='flag')assert.equal(pages[0].outcome,'sisters')
+   if(verb==='split'&&a==='GIANT PLASTIC TROPHY'){
+    assert.ok(s.world.held('PLASTIC TROPHY'))
+    assert.ok(s.world.held('GIANT'))
    }
-  }
-  tap('landing')
-  if(!alt){tap('wool');split('STEEL WOOL')}
-  join('STEEL','BALLS')
-  tap('shaft');tap('S');tap('keeper','DRAWING')
-  tap('landing');tap('shaft','RING');tap('shaft','STEEL BALLS')
-  assert.ok(!s.v.repaired)
-  tap('S');tap('linaLight','STEEL BALLS')
-  assert.ok(s.v.repaired)
-  tap('skipper')
+   if(verb==='tap'&&a==='bridge')assert.ok(!s.v.clearBridge)
+   if(verb==='use'&&['bridge','deckhouse'].includes(b))assert.ok(s.v.clearBridge&&!s.v.clearBell)
+   if(verb==='use'&&['bell','porter'].includes(b))assert.ok(s.v.clearBell)
+   if(verb==='tap'&&['secured','bell'].includes(a))assert.equal(pages[0].film,'dive')
+   if(verb==='tap'&&a==='pelican'){
+    assert.equal(s.freeSource(rooms.hall.sites.launch),false)
+    assert.equal(s.tile(rooms.hall.sites.launch).word,'MINIATURE LIFEBOAT')
+   }
+   if(verb==='tap'&&a==='launch')assert.ok(s.v.crowned)
+   if(verb==='use'&&b==='dock')assert.ok(s.v.abdicated)
+   if(verb==='tap'&&a==='captain')assert.ok(s.v.boarded)
+   if(verb==='use'&&a===shrink)assert.ok(s.v.loaded&&s.room==='quay')
+   if(verb==='tap'&&a==='dock')assert.ok(s.v.landed&&!s.v.repaired)
+   if(!s.v.repaired)assert.ok(!events.some(event=>event.end))
+   if(verb==='hold'&&a==='landing')assert.ok(s.world.held('STEEL'))
+   if(verb==='use'&&a==='STEEL BALLS')assert.equal(!!s.v.repaired,b==='linaLight')
+  })
   assert.equal(events.at(-1).end,true)
   assert.deepEqual(events.filter(e=>e.film).map(e=>e.film),['dive','ride','ascend','board','load','sail','reunion','cutRing','installRing','fitRing','ending'])
   for(const copy of [s,decodeVenice(encodeVenice(s))]){
