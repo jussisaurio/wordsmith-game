@@ -1,3 +1,4 @@
+import {printVeniceRoles} from './venice-roles.js'
 // A successful skip is evidence. A failed skip only describes these routes,
 // never a proof of necessity. Try each exclusion independently.
 import {checkpointRoute} from '../town-checkpoints.js'
@@ -77,3 +78,5 @@ for(const [id,rooms] of actors){
  console.log(role.padEnd(13),id,rooms.join(', '),roles.join(', '))
 }
 console.log('REVIEW means the runs finish without their input. Check story, clues and visual roles before cutting. UNVISITED includes alternate destinations.')
+
+printVeniceRoles()

@@ -15,6 +15,7 @@
     "review:placements": "node tools/review-placements.js",
     "audit:crossings": "node tools/audit-crossings.js",
     "audit:roles": "node tools/role-audit.js",
+    "fuzz:venice": "node tools/venice-fuzz.js",
     "fuzz:town": "node tools/town-fuzz.js",
     "fuzz:words": "node tools/word-fuzz.js",
     "fuzz": "npm run fuzz:words && npm run fuzz:town",
