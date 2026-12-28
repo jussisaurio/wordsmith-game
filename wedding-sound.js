@@ -1,6 +1,6 @@
 import {scoreContext,setScore} from './town-music.js'
 
-const rate=24000
+import {hz,synthBuffer,sampleRate} from './synth.js'
 let context,waltz,loop,began,offset=0
 const effects=new Set()
 function unlock(){
@@ -9,28 +9,7 @@ function unlock(){
 }
 
 function synth(seconds,compose){
- const buffer=context.createBuffer(1,Math.ceil(seconds*rate),rate)
- const data=buffer.getChannelData(0)
- function layer(start,length,sample){
-  const at=Math.round(rate*start),n=Math.round(rate*length)
-  for(let i=0;i<n;i++)data[(at+i)%data.length]+=sample(i/rate,i/n)
- }
- function strike(start,hz,length,level,partial=2.01){
-  layer(start,length,(t,u)=>{
-   const a=t*hz*Math.PI*2
-   return level*Math.min(1,t*180)*(1-u)**3*(Math.sin(a)+.32*(1-u)**2*Math.sin(a*partial))
-  })
- }
- function snap(start,level,length){
-  let low=0
-  layer(start,length,(_,u)=>{
-   const x=Math.random()*2-1
-   low+=.35*(x-low)
-   return level*(x-low)*(1-u)**4
-  })
- }
- compose(strike,snap,layer)
- return buffer
+ return synthBuffer(context,seconds,compose,{loop:true})
 }
 
 // A little hand-cranked waltz. Delayed notes ring over the loop boundary.
@@ -42,9 +21,9 @@ function composeWaltz(){
   [40,55,59,67,71,74],[45,55,61,73,76,81]
  ]
  const beat=.49
- return synth(bars.length*3*beat,note=>{
+ return synth(bars.length*3*beat,({strike:note})=>{
   for(const [i,[bass,a,b,...melody]] of bars.entries()){
-   const start=i*3*beat,hz=n=>440*2**((n-69)/12)
+   const start=i*3*beat
    note(start,hz(bass),1.4,.046)
    for(let j=0;j<3;j++){
     const t=start+beat*j
@@ -98,7 +77,7 @@ function stationScore(){
   if(!play){source?.stop();source=null;return}
   if(!unlock()||source)return
   source=context.createBufferSource()
-  source.buffer=synth(16,(note,snap,layer)=>{
+  source.buffer=synth(16,({strike:note,layer})=>{
    for(const [i,hz] of [370,440,554,392,440,554].entries()){
     const at=i*.98
     note(at,hz/2,4.6,.035);note(at+.28,hz/2,3.8,.013)
@@ -112,7 +91,7 @@ function stationScore(){
  }
 }
 const cues={
- rush:()=>synth(4,(note,snap,layer)=>{
+ rush:()=>synth(4,({strike:note,snap,layer})=>{
   // Acceleration of the sprockets dissolves into a distant train whistle.
   let low=0
   layer(0,3.98,(t,u)=>{
@@ -127,14 +106,14 @@ const cues={
    layer(2.4,1.56,(t,u)=>.029*Math.sin(Math.PI*u)**2*Math.sin(6.283*(hz*t-4*t*t)))
   }
  }),
- wind:()=>synth(1.7,(note,snap)=>{
+ wind:()=>synth(1.7,({strike:note,snap})=>{
   for(let i=0;i<18;i++){
    const t=.1+.026*i+.0017*i*i
    snap(t,.23,.03);note(t,990-21*i,.045,.086)
   }
   snap(1.18,.34,.06);note(1.19,184,.24,.14)
  }),
- applause:()=>synth(2.1,(note,snap)=>{
+ applause:()=>synth(2.1,({strike:note,snap})=>{
   for(let i=0;i<80;i++){
    const t=Math.random()*1.94,v=(.08+.11*Math.random())*Math.min(1,(2-t)*1.6)
    snap(t,v,.082)
@@ -142,7 +121,7 @@ const cues={
    note(t,710+Math.random()*580,.039,v*.64)
   }
  }),
- flash:()=>synth(.32,(note,snap)=>{
+ flash:()=>synth(.32,({strike:note,snap})=>{
   for(const t of [0,.084]){
    snap(t,.42,.074)
    note(t,850-t*4600,.095,.17)
@@ -169,8 +148,8 @@ export function weddingSound(cue){
   setScore(()=>{})
   if(rewind){
    const data=waltz.getChannelData(0)
-   sound(synth(.58,(_,__,layer)=>layer(0,.58,(t,u)=>
-    data[(data.length+Math.floor(rate*(offset-t*(1+u))))%data.length]*(1-u*u)*1.8)))
+   sound(synth(.58,({layer})=>layer(0,.58,(t,u)=>
+    data[(data.length+Math.floor(sampleRate*(offset-t*(1+u))))%data.length]*(1-u*u)*1.8)))
   }
  }
  if(cue==='applause')setScore(music)
