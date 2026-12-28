@@ -16,8 +16,10 @@ export function dependencies(file,source){
   imports.set(path,used)
  }
  const refs=new Set()
+ let cli=false
  function walk(node){
   if(!node||typeof node!=='object'||node.type==='ImportDeclaration')return
+  if(node.type==='MemberExpression'&&node.object.name==='process'&&node.property.name==='argv')cli=true
   if(node.type==='Identifier')refs.add(node.name)
   if(node.type==='ImportExpression'){
    const arg=node.source
@@ -33,7 +35,7 @@ export function dependencies(file,source){
   }
   for(const child of Object.values(node))if(typeof child==='object')walk(child)
  }
- if(module.staticImports.length||module.dynamicImports.length||source.includes('Worker'))walk(program)
+ if(module.staticImports.length||module.dynamicImports.length||source.includes('Worker')||source.includes('argv'))walk(program)
  const unusedImports=[]
  const symbol=s=>s.kind==='Default'?'default':s.name
  for(const {moduleRequest,entries} of module.staticImports){
@@ -45,7 +47,7 @@ export function dependencies(file,source){
   if(name)exports.add(name)
   if(e.moduleRequest)add(e.moduleRequest.value,[symbol(e.importName)])
  }
- return {imports,exports,unusedImports}
+ return {imports,exports,unusedImports,cli}
 }
 
 export function inspect(graph,roots){
@@ -89,8 +91,8 @@ function run(){
  const simulation=inspect(graph,['town-engine.js','venice-engine.js','chapter-session.js','town-interactions.js'])
  const forbidden=simulation.files.filter(f=>/(?:-art|-view|-ui|-sound|-music|-foley|^town|^venice|^pixel-.*)\.js$/.test(f))
  const boundaries=forbidden.map(file=>simulation.paths.get(file))
- const all=inspect(graph,['town.js','editor/editor.js','studio/studio.js','playtest.js','explore.js','vite.config.js',
-  ...[...graph.keys()].filter(file=>file.startsWith('tools/')||file.startsWith('design/')||file.endsWith('.test.js'))])
+ const all=inspect(graph,['town.js','editor/editor.js','studio/studio.js','playtest.js','vite.config.js',
+  ...[...graph.keys()].filter(file=>graph.get(file).cli||file.startsWith('tools/')||file.startsWith('design/')||file.endsWith('.test.js'))])
  const unreferenced=[...graph].flatMap(([file,g])=>g.unusedImports.map(name=>file+' '+name))
  const orphan=[...graph.keys()].filter(file=>!all.files.includes(file))
  console.log(graph.size,'modules scanned,',game.files.length,'files on game paths')

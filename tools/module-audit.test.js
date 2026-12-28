@@ -33,3 +33,8 @@ test('module audit reports the importer trail for missing files and cycles',()=>
  assert.deepEqual(result.cycles,[['a.js','b.js','a.js']])
  assert.throws(()=>dependencies('bad.js','await import(location.href)'),/resolve dynamic/)
 })
+
+test('optional command-line entry points are recognized from code, without requiring local scripts',()=>{
+ assert.equal(dependencies('inspect.js','const args=process.argv.slice(2)').cli,true)
+ assert.equal(dependencies('data.js','export const hint="process.argv"').cli,false)
+})
