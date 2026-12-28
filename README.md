@@ -21,6 +21,21 @@ The public playtest ends after Silver Junction. Add `?venice=1` to play through 
 
 Open [the town](http://127.0.0.1:4187/). The local server disables caching. Start at [Silver Junction](http://127.0.0.1:4187/?state=station), take [the ship to Venice](http://127.0.0.1:4187/?state=ship) or go straight to [Venice](http://127.0.0.1:4187/?state=venice). Other checkpoints include `darkroom`, `cinema`, `colour` and `lighthouse`. See [the story treatment](STORY.md) for spoilers and open design questions.
 
+## Music room
+
+Open [the local studio](http://127.0.0.1:4187/studio/) after `npm start`. Switch between the synth and the original MP3 during playback. Pick a track and click a note to change it. Click an empty time slot to insert a note, or the bar ruler to seek. Save JSON downloads the editable score. Export WAV renders the audible tracks. The editor and its three arrangements stay out of the Pages build.
+
+To make another draft from a steady-tempo recording, install FFmpeg and Python with NumPy. Rendering an existing score only needs Node. These examples write new files to the ignored local workspace.
+
+```sh
+mkdir -p .local-audit
+node tools/score.js convert music/peaceful-village.mp3 .local-audit/village.json --bpm 86.53846153846 --meter 3 --division 2
+node tools/score.js render .local-audit/village.json .local-audit/village.wav
+python3 tools/transcribe_test.py
+```
+
+The transcription estimates bass, accompaniment, lead and plucked attacks. Check jumps and overtones by ear. Each track holds one note at a time. Notes are arrays of start step, MIDI pitch, length in steps and velocity. Division counts steps per quarter note. Meter counts quarters per bar.
+
 ## Testing and design
 
 - `npm test` runs the engine, controller, rendering and route tests.

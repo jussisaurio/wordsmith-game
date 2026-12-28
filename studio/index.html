@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music room · Wordsmith</title>
+<link rel="stylesheet" href="style.css">
+<header>
+ <svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true" fill="#ffc76c"><path d="M5 3h4V2h5v10h-1v1h-3v-1H9v-2h1V9h3V5h-3v1H6v7H5v1H2v-1H1v-2h1v-1h3z"/></svg>
+ <strong>Wordsmith</strong><span>Music room</span>
+ <div class="grow"></div>
+ <button id="open">Open JSON</button><input id="file" hidden type="file" accept=".json">
+ <button id="save">Save JSON</button><button id="wav" class="accent" disabled>Export WAV</button>
+</header>
+<main>
+ <section class="top">
+  <div><small>Arrangement</small><select id="song" aria-label="Arrangement">
+   <option value="village">Peaceful Village</option>
+   <option value="canal">Eight Arms, Two Oars</option>
+   <option value="station">One Minute to Midnight</option>
+  </select></div>
+  <div class="grow"></div>
+  <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
+  <label><input id="tempo" type="number" step="any" min="30" max="300"> BPM</label>
+  <span id="meter"></span>
+ </section>
+ <section class="transport">
+  <button id="start" aria-label="Rewind">|◀</button><button id="play" class="accent" disabled>Play</button>
+  <output id="time">0:00</output>
+  <input id="seek" aria-label="Playback position" class="grow" type="range" min="0" max="1" step="any" value="0">
+  <span id="length"></span>
+  <div class="switch"><button id="mix" aria-pressed="true">Synth</button><button id="source" aria-pressed="false">Original</button></div>
+ </section>
+ <div class="desk">
+  <aside><small>Tracks</small><div id="tracks"></div>
+   <div class="legend">M mutes a track. S plays it solo.<br>Exports use the current mix.</div>
+  </aside>
+  <section class="sheet">
+   <div class="bar"><button id="prev" aria-label="Previous bars">←</button><b id="bars"></b><button id="next" aria-label="Next bars">→</button>
+    <div class="grow"></div><label><input id="follow" type="checkbox" checked> Follow</label><button id="up" aria-label="Higher pitches">↑</button><button id="down" aria-label="Lower pitches">↓</button>
+   </div>
+   <div class="paper"><canvas id="roll" tabindex="0" aria-label="Piano roll"></canvas><div id="cursor" hidden></div></div>
+   <div class="bar" id="edit">
+    <strong id="pitch">—</strong><button id="flat" aria-label="Down a semitone">−</button><button id="sharp" aria-label="Up a semitone">+</button>
+    <label>Steps <input id="duration" type="number" min="1"></label>
+    <label>Velocity <input id="velocity" type="number" min="1" max="127"></label>
+    <button id="delete">Delete</button>
+   </div>
+  </section>
+ </div>
+ <footer><output id="status" role="status">Loading score…</output>
+ <span>Click to add or select a note. Arrow keys move it. Space plays or pauses.</span></footer>
+</main>
+<script type="module" src="studio.js"></script>
+</html>
