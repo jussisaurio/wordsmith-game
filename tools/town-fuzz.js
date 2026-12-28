@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
+import {checkpointRoute} from '../town-checkpoints.js'
 import {TownSession} from '../town-interactions.js'
 import {homophone} from '../gramophone.js'
 import {sources,sites,exits,floor,canPlace} from '../town-map.js'
@@ -36,6 +37,13 @@ export function checkTown(s){
  if(s.ending||cake?.word==='CAKE'){
   if(!s.ending||s.ending!=='CAKE'||cake?.word!=='CAKE'||!s.baked||!s.awake)
    fail('delivery','Invalid handoff of '+(s.ending||cake?.word))
+ }
+ const destination=s.departed?'ship':s.room==='coast'?'lighthouse':s.room==='rocks'?'rocks':null
+ if(destination){
+  const slide=s.world.at(square('cinema',sites.cinema.projector))
+  if(slide?.word!=='SLIDE'||slide.subject!==destination)fail('wrong-train',s.room+' via '+slide?.subject)
+  if(!s.ending||!s.tints)fail('departure','Travelled without a wedding or a colour source')
+  if(!s.departed&&!s.returnStop)fail('one-way','No return from '+s.room)
  }
  const all=s.world.all()
  const balance=[]
@@ -98,7 +106,10 @@ function randomAction(g,rng){
  const free=[]
  for(let n=0;n<150;n++)if(canPlace(s.room,n))free.push(n)
  const target=()=>choose([...points,...loose,choose(free)])
- const pool=[['go',choose(exits(s.room)).d],['tap',target()],['wait',choose([.1,1,7])]]
+ const gates=exits(s.room)
+ const pool=[['tap',target()],['wait',choose([.1,1,7])]]
+ if(gates.length)pool.push(['go',choose(gates).d])
+ if(g.offer&&rng()<.65)return ['accept']
  if(tiles.length){
   const n=choose(tiles)
   pool.push(['detach',n],['tap',n],['drag',n,target()])
@@ -129,6 +140,7 @@ function runner(strict){
  })
  const s=g.state
  function step(input){
+  if(s.departed)return false
   const action=bindInventory(s,input)
   if(!action)return false
   last=null
@@ -158,7 +170,7 @@ function runner(strict){
   if(!ending&&s.ending&&room!=='island')fail('remote-win','Delivered from '+room)
   if(ending&&s.ending!==ending)fail('ending','Lost completed delivery')
   if(last?.result===false&&last.effect!=='reject')fail('feedback','Refusal without rejection feedback')
-  for(const k of ['milled','awake','baked','ending','tints'])if(s[k])progress.add(k)
+  for(const k of ['milled','awake','baked','ending','tints','trips','departed'])if(s[k])progress.add(k)
   return true
  }
  return {g,step,trace,effects,rooms,progress}
@@ -193,10 +205,20 @@ function shrink(trace,code){
 export function fuzzTown({seed=12345,runs=120,steps=24}={}){
  const stats={seed,runs,steps,actions:0,rooms:[],effects:[],milestones:{},baselines:0,mutationWins:0,findings:[]}
  const rooms=new Set(),effects=new Set(),failures=new Map()
+ const weddingSteps=routeFor(1,{collectExtras:false}).length
+ const tails=[
+  {path:cinemaRoute(),arrived:s=>s.room==='cinema'},
+  ...Object.entries({
+   loop:s=>s.trips>0&&s.room==='works'&&!s.departed,
+   lighthouse:s=>s.room==='coast',
+   rocks:s=>s.room==='rocks',
+   ship:s=>s.departed
+  }).map(([name,arrived])=>({path:checkpointRoute(name).slice(weddingSteps),arrived}))
+ ]
  for(let i=0;i<30+runs;i++){
   const rng=random(Math.imul(seed+i,0x9e3779b1)),path=routeFor(i)
-  const base=i<30,visitCinema=i%5===0
-  if(visitCinema)path.push(...cinemaRoute())
+  const base=i<30,tail=tails[i%tails.length],visitCinema=tail===tails[0]
+  path.push(...tail.path)
   const r=execute(r=>{
    if(base){
     for(const action of path)if(!r.step(action))fail('baseline','Unavailable action '+JSON.stringify(action))
@@ -204,6 +226,9 @@ export function fuzzTown({seed=12345,runs=120,steps=24}={}){
     if(visitCinema&&!r.g.state.world.held('CLOCK'))fail('baseline','The hotel exchange never produced a clock')
     if(visitCinema&&r.g.state.world.at(square('cinema',sites.cinema.projector))?.subject!=='lighthouse')
      fail('baseline','The projected slide was never tinted')
+    const s=r.g.state
+    if(!tail.arrived(s))
+     fail('baseline','Unexpected railway destination '+s.room)
    }else{
     // Random walks, mutated walkthroughs and deep suffixes. Every prefix
     // starts from the actual spawn, never an edited checkpoint.
@@ -218,7 +243,7 @@ export function fuzzTown({seed=12345,runs=120,steps=24}={}){
       case 3:r.step(randomAction(r.g,rng));break
      }
      for(const action of suffix)r.step(action)
-    }else for(let n=0;n<steps;n++){
+    }else for(let n=0;n<steps&&!r.g.state.departed;n++){
      if(suffix.length&&i%4!==0&&rng()<.4){
       if(rng()<.15)suffix.shift()
       if(suffix.length)r.step(suffix.shift())

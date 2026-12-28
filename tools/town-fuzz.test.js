@@ -33,6 +33,8 @@ test('every intended route completes and seeded mutations replay deterministical
  const report=fuzzTown(options)
  assert.equal(report.baselines,30)
  assert.ok(report.milestones.tints>=6)
+ assert.ok(report.milestones.departed>=6)
+ assert.ok(report.rooms.includes('rocks')&&report.rooms.includes('coast'))
  assert.deepEqual(report.findings,[])
  assert.deepEqual(fuzzTown(options),report)
  assert.ok(report.actions>Array.from({length:30},(_,i)=>routeFor(i).length).reduce((a,b)=>a+b))
@@ -168,4 +170,14 @@ test('authored routes stop at missing inputs and unavailable choices without sub
   assert.deepEqual(mutation.trace.at(-1),['go','W'])
   for(const word of words)assert.ok(mutation.g.state.world.held(word))
  }
+})
+
+test('railway audit rejects arrivals without a way back or with a different projected location',()=>{
+ const s=checkpoint('lighthouse')
+ checkTown(s)
+ delete s.returnStop
+ assert.throws(()=>checkTown(s),{code:'one-way'})
+ const other=checkpoint('rocks')
+ other.room='coast'
+ assert.throws(()=>checkTown(other),{code:'wrong-train'})
 })
