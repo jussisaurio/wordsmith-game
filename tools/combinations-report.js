@@ -1,3 +1,4 @@
+import {pixelGrid} from '../pixel-grid.js'
 import {createCanvas} from '@napi-rs/canvas'
 import {writeFileSync} from 'node:fs'
 import {auditCombinations,markdown} from './town-combinations.js'
@@ -24,10 +25,9 @@ for(const {left,right} of supply.pairs.values()){
 }
 function sprite(word,load){
  const image=createCanvas(32,32)
- const ctx=image.getContext('2d')
- ctx.imageSmoothingEnabled=false
+ const ctx=pixelGrid(image)
  drawWord(ctx,word,.3,load?{material:load,amount:1}:null)
- return '<img width="44" height="44" alt="" src="'+image.toDataURL('image/png')+'">'
+ return '<img width="64" height="64" alt="" src="'+image.toDataURL('image/png')+'">'
 }
 function object(word,load){
  return '<div class="word">'+sprite(word,load)+'<b>'+esc(word)+(load?'<small>holds '+esc(load)+'</small>':'')+'</b></div>'

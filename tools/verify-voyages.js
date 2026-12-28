@@ -5,7 +5,8 @@ import {sailingRoutes,voyage} from './voyage.js'
 import {contextRevision,readRoute} from './review-context.js'
 import {veniceScripts} from './venice-dialogue.js'
 
-const selected=process.argv.slice(2)
+const compare=process.argv.includes('--paint')
+const selected=process.argv.slice(2).filter(arg=>arg!=='--paint')
 const routes=selected.length?selected:sailingRoutes
 const root='.local-audit/voyages'
 const revision=contextRevision()
@@ -16,8 +17,20 @@ for(const name of routes){
  const plan=voyage(name)
  const dir=mkdtempSync(join(root,name+'-'))
  try{
-  execFileSync(process.execPath,['tools/capture-context.js',name,dir],{stdio:['ignore','ignore','inherit']})
-  const find=readRoute(plan,revision,path=>readFileSync(join(dir,path.split('/').at(-1))))
+  function capture(path,paint){
+   execFileSync(process.execPath,['tools/capture-context.js',name,path],{
+    stdio:['ignore','ignore','inherit'],env:{...process.env,WORDSMITH_PAINT_ALL:paint}})
+   const find=readRoute(plan,revision,file=>readFileSync(join(path,file.split('/').at(-1))))
+   return {find,frames:JSON.parse(readFileSync(join(path,'manifest.json'))).frames}
+  }
+  const {find,frames}=capture(dir,compare?'0':process.env.WORDSMITH_PAINT_ALL??'0')
+  if(compare){
+   const full=capture(join(dir,'full'),'1').frames
+   const diff=frames.findIndex((f,i)=>f.hash!==full[i]?.hash||f.ms!==full[i]?.ms)
+   if(diff!==-1||full.length!==frames.length)
+    throw Error('Rendering intermediate frames changed playback at '+(frames[diff]?.file??'the end'))
+   console.log(name,frames.length,'identical PNGs with and without intermediate paints')
+  }
   const scripts=new Set(cards.filter(find).map(c=>c.script))
   for(const page of plan.pages){
    if(!scripts.has(page.script))throw Error('No matching card for '+page.script)

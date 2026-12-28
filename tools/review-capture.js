@@ -1,3 +1,4 @@
+import {pixelGrid} from '../pixel-grid.js'
 import {createCanvas} from '@napi-rs/canvas'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {contextRevision} from './review-context.js'
@@ -16,8 +17,7 @@ export function capture(){
  const cards=new Map(),shots=new Map()
  function save(key,render){
   if(!shots.has(key)){
-   const canvas=createCanvas(480,320),c=canvas.getContext('2d')
-   c.imageSmoothingEnabled=false
+   const canvas=createCanvas(480,320),c=pixelGrid(canvas)
    render(c)
    const png=canvas.toBuffer('image/png'),id=createHash('sha256').update(png).digest('hex').slice(0,20)
    writeFileSync(dir+'/frames/'+id+'.png',png)

@@ -1,3 +1,4 @@
+import {pixelGrid} from '../pixel-grid.js'
 import {guideMarkdown,solutionGuide} from './solution-guide.js'
 // Markdown audit of the shipped town. Spellings, supply, transfers and roles
 // are live probes. Visual descriptions and design observations are editorial.
@@ -50,7 +51,7 @@ const why={
  'PANCAKE BATTER':'PANCAKE already uses CAKE, which consumed the only BATTER.'
 }
 function render(word){
- const c=createCanvas(32,32).getContext('2d')
+ const c=pixelGrid(createCanvas(32,32))
  const ok=drawWord(c,word,.3)
  return !!ok&&c.getImageData(0,0,32,32).data.some((v,i)=>i%4===3&&v)
 }

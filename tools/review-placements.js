@@ -1,3 +1,4 @@
+import {pixelGrid} from '../pixel-grid.js'
 import {takeQuick,takeDiving} from './venice-route.js'
 import {rooms,stock,hitPort} from '../venice-map.js'
 import {createCanvas} from '@napi-rs/canvas'
@@ -5,7 +6,7 @@ import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {drawVenice} from '../venice-view.js'
 import {veniceWord} from '../venice-items.js'
 import {draw,anchor,center} from '../town-view.js'
-import {drawWord} from '../town-art.js'
+import {drawItem} from '../item-art.js'
 import {Venice} from '../venice-engine.js'
 import {placements,fixtures,gaps} from './placements.js'
 import {playtestDOM} from '../playtest-dom.js'
@@ -22,17 +23,20 @@ if(landing)for(const row of pickup)if(row.venice&&row.room==='hall')row.s=landin
 const problems=gaps([...pickup,...fixed],notes)
 const html=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;')
 function render({s,venice,room},motion={}){
- const scene=createCanvas(480,320),c=scene.getContext('2d')
+ const scene=createCanvas(480,320),c=pixelGrid(scene)
  const v={x:240,y:272,from:127,last:0,face:'down',hover:-1,...motion}
  s.room=room;s.pos=v.from
  if(venice)drawVenice(c,s,1,v)
  else draw(c,s,1,v)
  return scene
 }
-function icons({word,parts,venice,key},file){
- const words=[word,...parts],strip=createCanvas(32*words.length,32),a=strip.getContext('2d')
+function icons({word,parts,venice,key,s},file){
+ const words=[word,...parts],strip=createCanvas(32*words.length,32),a=pixelGrid(strip)
  const sprites=words.map((name,j)=>{
-  a.save();a.translate(j*32,0);(venice?veniceWord:drawWord)(a,name,1);a.restore()
+  const icon=pixelGrid(createCanvas(32,32))
+  if(venice)veniceWord(icon,name,0,s.v)
+  else drawItem(icon,s,name)
+  a.drawImage(icon.canvas,j*32,0)
   return Buffer.from(a.getImageData(j*32,0,32,32).data)
  })
  for(const [j,buf] of sprites.entries()){
@@ -40,7 +44,7 @@ function icons({word,parts,venice,key},file){
   if(j&&buf.equals(sprites[0]))problems.push(key+' looks identical to '+words[j])
  }
  writeFileSync(dir+'/'+file+'-words.png',strip.toBuffer('image/png'))
- return `<img width="${words.length*84}" src="${file}-words.png">`
+ return `<img width="${words.length*96}" src="${file}-words.png">`
 }
 function installed(row,file,empty){
  return row.accepted.map((word,j)=>{

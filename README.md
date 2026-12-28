@@ -61,7 +61,7 @@ W3 saves each machine’s progress separately and keeps photographic subjects in
 ## Reviewing the adventure
 
 - `npm run audit:dialogue -- nell` prints playable exchange transcripts. See [the review prompt](DIALOGUE_REVIEW.md). Use `-- --check` for structural checks.
-- `npm run audit:voyages` drives all 24 Venice crossings through the UI and checks the captured frames. This takes several minutes. Limit it to one route with `npm run audit:voyages -- voyage3`. Failed runs keep their screenshots in `.local-audit/voyages`.
+- `npm run audit:voyages` drives all 24 Venice crossings through the UI and checks the captured frames. This takes several minutes. Limit it to one route with `npm run audit:voyages -- voyage3`. Add `--paint` after the separator to compare every captured PNG against a second run with intermediate paints enabled. Failed runs keep their screenshots in `.local-audit/voyages`.
 - `npm run audit:crossings -- --save before` records Venice interactions from 24 routes. Run `npm run audit:crossings -- --compare before` after a refactor to find changes and get replay passwords. Use a fresh name for each baseline. An unchanged outcome can still be bad design.
 - `npm run audit:roles` attempts to complete three routes while skipping each room or character independently. A successful bypass is a reason to assess the story or clue value. A failed bypass only applies to the tested paths.
 

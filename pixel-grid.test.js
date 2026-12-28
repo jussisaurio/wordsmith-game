@@ -66,3 +66,21 @@ test('small icons preserve source colours without blending across outlines',()=>
  thumbnail(source,thumb)
  assert.deepEqual([...thumb.getImageData(0,0,3,1).data],[0,0,34,255,255,255,0,255,0,0,0,0])
 })
+
+test('compact icons require two visible samples and break equal votes in reading order',()=>{
+ const input=new Uint8ClampedArray(32*32*4)
+ const red=[255,0,0,80],blue=[0,0,255,80],white=[255,255,255,255]
+ input.set(red,0)
+ input.set([0,0,0,79],4)
+ input.set(red,8)
+ input.set(blue,12)
+ input.set(blue,16)
+ input.set(white,20)
+ input.set(white,4*(32+4))
+ let result
+ thumbnail({getImageData:()=>({data:input})},{
+  createImageData:()=>({data:new Uint8ClampedArray(16*16*4)}),
+  putImageData:({data})=>result=data
+ })
+ assert.deepEqual([...result.slice(0,12)],[0,0,0,0,...red,...white])
+})
