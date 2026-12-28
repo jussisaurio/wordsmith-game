@@ -1,4 +1,5 @@
-import {renderScore} from '../score.js'
+import {mixer} from '../score.js'
+const renderScore=mixer()
 
 self.onmessage=({data:{score,id}})=>{
  try{

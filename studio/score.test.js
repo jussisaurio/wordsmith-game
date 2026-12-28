@@ -70,3 +70,23 @@ test('WAV export matches PCM timing and clips out-of-range values without wrappi
  assert.equal(view.getUint32(40,true),8)
  assert.deepEqual([44,46,48,50].map(i=>view.getInt16(i,true)),[-32767,0,16384,32767])
 })
+
+test('warm mixes match a clean render after changes and after transferring the preview buffer',async()=>{
+ const {mixer}=await import('../score.js')
+ for(const budget of [0,150000,10000000]){
+  const render=mixer(budget)
+  const score=demo()
+  score.tracks.push(demo('lute').tracks[0])
+  for(const edit of [
+   ()=>{},()=>score.tracks[0].gain=0,()=>score.tracks[1].gain=.82,
+   ()=>score.tracks[1].notes[1][1]++,()=>score.tracks[1].voice='bell',
+   ()=>score.tracks[0].gain=1,()=>score.tracks.reverse(),()=>score.bpm=121
+  ]){
+   edit()
+   const pcm=render(score)
+   assert.deepEqual(pcm,renderScore(score))
+   structuredClone(pcm,{transfer:[pcm.buffer]})
+   assert.equal(pcm.byteLength,0)
+  }
+ }
+})

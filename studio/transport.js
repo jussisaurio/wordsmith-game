@@ -2,8 +2,9 @@ import {sampleRate} from '../synth.js'
 import {scoreSeconds} from '../score.js'
 
 export function transport(update,report){
- let context,source,buffer,original,reference=false,playing=false,offset=0,began=0
+ let noteCount,context,source,buffer,original,reference=false,playing=false,offset=0,began=0
  let duration=0,worker,pcm,revision=0,resumePending=false
+ let rendering=false,queued
  const position=()=>playing?(offset+context.currentTime-began)%duration:offset
  function pause(){
   resumePending=false
@@ -54,6 +55,7 @@ export function transport(update,report){
   update()
  }
  function render(score,reset=false){
+  noteCount=score.tracks.reduce((n,t)=>n+t.notes.length,0)
   const id=++revision
   const resume=(playing||resumePending)&&!reset
   pause()
@@ -66,22 +68,42 @@ export function transport(update,report){
   pcm=null
   update()
   report('Rendering…')
-  worker?.terminate()
-  worker=new Worker(new URL('./render.js',import.meta.url),{type:'module'})
-  worker.onerror=event=>report(event.message,true)
-  worker.onmessage=({data})=>{
-   if(id!==data.id||revision!==id)return
-   worker.terminate()
-   if(data.error)return report(data.error,true)
-   context??=new AudioContext()
-   pcm=data.pcm
-   buffer=context.createBuffer(1,pcm.length,sampleRate)
-   buffer.copyToChannel(pcm,0)
-   report(score.tracks.reduce((n,t)=>n+t.notes.length,0)+' notes · 24 kHz')
-   if(resumePending){resumePending=false;play()}
-   else update()
+  // Keep at most one outstanding render and the newest pending edit.
+  if(rendering){queued={id,score};return}
+  if(!worker){
+   worker=new Worker(new URL('./render.js',import.meta.url),{type:'module'})
+   worker.onerror=event=>{
+    worker.terminate()
+    worker=queued=undefined
+    rendering=resumePending=false
+    report(event.message,true)
+   }
+   worker.onmessage=({data})=>{
+    if(queued){
+     worker.postMessage(queued)
+     queued=undefined
+     return
+    }
+    rendering=false
+    if(revision!==data.id)return
+    if(data.error){
+     resumePending=false
+     return report(data.error,true)
+    }
+    ready(data.pcm)
+   }
   }
+  rendering=true
   worker.postMessage({id,score})
+ }
+ function ready(data){
+  context??=new AudioContext()
+  pcm=data
+  buffer=context.createBuffer(1,pcm.length,sampleRate)
+  buffer.copyToChannel(pcm,0)
+  report(noteCount+' notes · 24 kHz')
+  if(resumePending){resumePending=false;play()}
+  else update()
  }
  return {play,pause,seek,render,switchTo,loadReference,position,
   get pcm(){return pcm},

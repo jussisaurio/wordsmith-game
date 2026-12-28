@@ -74,8 +74,7 @@ export const stepSeconds=score=>60/score.bpm/score.division
 export const scoreSeconds=score=>score.bars*score.meter*60/score.bpm
 
 // Render individual tracks for cheap mixing and solo previews in the studio.
-export function renderTrack(score,index){
- validateScore(score)
+function renderTrack(score,index){
  const data=new Float32Array(Math.round(scoreSeconds(score)*sampleRate))
  const track=score.tracks[index],step=stepSeconds(score)
  renderInto(data,rack=>{
@@ -85,13 +84,42 @@ export function renderTrack(score,index){
  return data
 }
 
-export function renderScore(score){
+export function renderScore(score,sound=renderTrack){
  validateScore(score)
  const mix=new Float32Array(Math.round(scoreSeconds(score)*sampleRate))
  for(const [index,{gain}] of score.tracks.entries()){
   if(!gain)continue
-  const samples=renderTrack(score,index)
+  const samples=sound(score,index)
   for(let i=0;i<samples.length;i++)mix[i]+=samples[i]*gain
  }
  return mix
+}
+
+// The editor changes a note or mixer control at a time. A gain change
+// doesn't alter the oscillator output. Reuse tracks, never the final mix
+// (the worker transfers ownership of that buffer to the audio context).
+export function mixer(limit=64*1024*1024){
+ const cache=new Map()
+ let bytes=0
+ function samples(score,index){
+  const {voice,notes}=score.tracks[index]
+  const key=JSON.stringify([score.bpm,score.division,score.meter,score.bars,voice,notes])
+  if(cache.has(key)){
+   const hit=cache.get(key)
+   cache.delete(key)
+   cache.set(key,hit)
+   return hit
+  }
+  const track=renderTrack(score,index)
+  if(track.byteLength>limit)return track
+  while(bytes+track.byteLength>limit){
+   const first=cache.keys().next().value
+   bytes-=cache.get(first).byteLength
+   cache.delete(first)
+  }
+  cache.set(key,track)
+  bytes+=track.byteLength
+  return track
+ }
+ return score=>renderScore(score,samples)
 }
