@@ -43,9 +43,9 @@ test('offline PNG shows conversation, world feedback and film below the clickabl
 test('painting at command boundaries preserves tow hit testing, film frames and pack reports',t=>{
  const dir=mkdtempSync(join(tmpdir(),'cold-paint-'))
  t.after(()=>rmSync(dir,{recursive:true,force:true}))
- function capture(name,actions,paint){
-  const env={...process.env,TMPDIR:dir,TMP:dir,TEMP:dir,WORDSMITH_PAINT_ALL:paint}
-  const run=(...inputs)=>execFileSync(process.execPath,['playtest.js',name+paint,...inputs],{encoding:'utf8',env})
+ function capture(name,actions,paint,fps=10){
+  const env={...process.env,TMPDIR:dir,TMP:dir,TEMP:dir,WORDSMITH_PAINT_ALL:paint,WORDSMITH_FPS:String(fps)}
+  const run=(...inputs)=>execFileSync(process.execPath,['playtest.js',name+paint+'-'+fps,...inputs],{encoding:'utf8',env})
   const [path,...lines]=run(...actions).split('\n')
   return {text:lines.join('\n'),png:readFileSync(path),report:JSON.parse(run('--report'))}
  }
@@ -59,5 +59,12 @@ test('painting at command boundaries preserves tow hit testing, film frames and 
   assert.ok(fast.png.equals(full.png),name+' PNG differed')
   assert.deepEqual(fast.report,full.report)
   assert.ok(!('fullRefusals' in fast.report))
+  // Pose timestamps may move by a frame. Commands should reach the same
+  // dialogue, hand, transport, world and control state.
+  for(const fps of [30,60,144]){
+   const high=capture(name,actions,'0',fps)
+   assert.equal(high.text,fast.text,name+' at '+fps+' FPS')
+   assert.deepEqual(high.report,fast.report)
+  }
  }
 })

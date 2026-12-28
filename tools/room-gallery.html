@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room negatives · Wordsmith</title>
+<style>
+*{box-sizing:border-box}
+body{background:#101820;color:#f8eed8;margin:0 auto;padding:24px;max-width:1240px;font:16px/1.45 system-ui,sans-serif}
+header,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:600 1.65rem Georgia;margin:0 auto 0 0}
+header{margin-bottom:20px}
+main{display:grid;grid-template-columns:190px 1fr;gap:24px}
+aside{overflow:auto;max-height:80vh}
+button,select{font:inherit;color:inherit;background:#20313c;border:1px solid #45606a;border-radius:4px;padding:6px 12px;cursor:pointer}
+aside button{text-align:left;display:block;width:100%;margin-bottom:4px}
+button[aria-pressed=true]{background:#f8cf82;color:#101820}
+picture{display:block;position:relative;margin:12px 0;background:#080f16}
+img{image-rendering:pixelated;width:100%;display:block}
+#prior{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+[hidden]{display:none}
+#marker{position:absolute;top:0;bottom:0;width:1px;background:#ffe69d;left:50%;pointer-events:none}
+input{flex:1;accent-color:#ffc974}
+small,output{color:#a7d6cf;font-variant-numeric:tabular-nums}
+#frame{min-width:50px}
+@media(max-width:740px){body{padding:10px}main{display:flex;flex-direction:column-reverse}aside{width:100%;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:4px}article{width:100%}}
+</style>
+<header><h1>Room negatives</h1><small id="summary"></small><label id="filter"><input type="checkbox" id="changes"> Changed only</label></header>
+<main>
+<aside aria-label="Rooms"></aside>
+<article>
+<nav><strong id="room"></strong><small id="message"></small></nav>
+<picture><img id="now" alt="Current room"><img id="prior" alt="Original room"><span id="marker"></span></picture>
+<section id="compare"><label for="mix">Original</label><input id="mix" aria-label="Comparison divider" type="range" min="0" max="100" value="50"><label for="mix">Current</label></section>
+<section id="timeline"><button id="back" aria-label="Previous frame">−</button><input id="frame" aria-label="Frame" type="range" min="0" step="1"><button id="next" aria-label="Next frame">+</button><output></output></section>
+</article>
+</main>
+<script>
+const {name:baseline,current,before,changed}=/* DATA */
+const $=q=>document.querySelector(q)
+const slider=$('#frame'),mix=$('#mix'),filter=$('#changes')
+const {count,rate,rooms}=current
+const differences=new Map(changed.map(({room,first})=>[room,first]))
+const ids=[...new Set([...Object.keys(rooms),...Object.keys(before?.rooms??{})])]
+let selected
+$('#summary').textContent=baseline+' · '+ids.length+' rooms · '+rate+' Hz'+(before?' · '+changed.length+' changed':'')
+$('#filter').hidden=!changed.length
+filter.checked=!!changed.length
+slider.max=count-1
+$('#timeline').hidden=count===1
+function divider(){
+ const split=+mix.value
+ $('#prior').style.clipPath='inset(0 '+(100-split)+'% 0 0)'
+ $('#marker').style.left=split+'%'
+}
+function show(){
+ const index=+slider.value
+ const key=rooms[selected]?.[index],original=before?.rooms[selected]?.[index]
+ const both=!!(original&&key&&original!==key)
+ $('#now').src=(key??original)+'.png'
+ if(both)$('#prior').src=original+'.png'
+ for(const el of ['#compare','#prior','#marker'])$(el).hidden=!both
+ $('#message').textContent=!before?'':!key?'Removed':!original?'Added':both?'Pixels changed':'Identical'
+ $('output').textContent=(index+1)+' / '+count+' · '+(index/rate).toFixed(3)+' s'
+}
+function select(id){
+ selected=id
+ $('#room').textContent=id
+ for(const button of $('aside').children)button.setAttribute('aria-pressed',String(button.value===id))
+ slider.value=differences.get(id)??0
+ show()
+}
+function list(){
+ const visible=ids.filter(id=>!filter.checked||differences.has(id))
+ $('aside').replaceChildren(...visible.map(id=>{
+  const button=document.createElement('button')
+  button.value=id
+  button.textContent=id+(differences.has(id)?' •':'')
+  button.onclick=()=>select(id)
+  return button
+ }))
+ select(visible.includes(selected)?selected:visible[0])
+}
+mix.oninput=divider
+filter.onchange=list
+slider.oninput=show
+$('#back').onclick=()=>{slider.value=(+slider.value+count-1)%count;show()}
+$('#next').onclick=()=>{slider.value=(+slider.value+1)%count;show()}
+divider()
+list()
+</script>
+</html>

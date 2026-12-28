@@ -1,12 +1,16 @@
 import {execFileSync} from 'node:child_process'
 import {mkdirSync,readFileSync,mkdtempSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
+import {parseArgs} from 'node:util'
 import {sailingRoutes,voyage} from './voyage.js'
 import {contextRevision,readRoute} from './review-context.js'
 import {veniceScripts} from './venice-dialogue.js'
 
-const compare=process.argv.includes('--paint')
-const selected=process.argv.slice(2).filter(arg=>arg!=='--paint')
+const {values:{paint:compare,fps},positionals:selected}=parseArgs({
+ allowPositionals:true,options:{paint:{type:'boolean'},fps:{type:'string',default:'10'}}
+})
+if(!Number.isInteger(+fps)||fps<10||fps>240)throw Error('Use an integer --fps between 10 and 240')
+console.log('Simulating at',fps,'frames per second')
 const routes=selected.length?selected:sailingRoutes
 const root='.local-audit/voyages'
 const revision=contextRevision()
@@ -19,7 +23,7 @@ for(const name of routes){
  try{
   function capture(path,paint){
    execFileSync(process.execPath,['tools/capture-context.js',name,path],{
-    stdio:['ignore','ignore','inherit'],env:{...process.env,WORDSMITH_PAINT_ALL:paint}})
+    stdio:['ignore','ignore','inherit'],env:{...process.env,WORDSMITH_FPS:fps,WORDSMITH_PAINT_ALL:paint}})
    const find=readRoute(plan,revision,file=>readFileSync(join(path,file.split('/').at(-1))))
    return {find,frames:JSON.parse(readFileSync(join(path,'manifest.json'))).frames}
   }
