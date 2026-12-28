@@ -1,7 +1,8 @@
-"""Estimate an editable three-voice arrangement from a steady-tempo recording."""
+"""Estimate an editable four-voice arrangement from a steady-tempo recording."""
 import argparse
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -17,10 +18,43 @@ def decode(path):
     return np.frombuffer(subprocess.check_output(command), dtype='<f4')
 
 
+def loop_tempos(samples, meter):
+    """Rank whole-bar tempos by periodic attacks in a trimmed audio loop."""
+    seconds = len(samples) / RATE
+    if not 3 <= seconds <= 600 or not np.isfinite(samples).all():
+        raise ValueError('Tempo detection needs a complete loop of 3 seconds to 10 minutes')
+    # Spectral flux finds a bright attack even while lower voices sustain.
+    # Work in small batches to avoid a full-recording spectrogram in memory.
+    size, hop = 720, 60
+    padded = np.pad(samples, (size // 2, size // 2), mode='wrap')
+    frames = np.lib.stride_tricks.sliding_window_view(padded, size)[::hop]
+    window = np.hanning(size)
+    flux = []
+    for pos in range(0, len(frames) - 1, 256):
+        block = frames[pos:pos + 257] * window
+        bins = np.abs(np.fft.rfft(block))[:, :150]
+        attacks = np.maximum(0, np.diff(np.log1p(4 * bins), axis=0))
+        flux.extend(attacks.sum(axis=1))
+    strength = np.abs(np.fft.rfft(flux - np.mean(flux)))
+    candidates = []
+    for bars in range(1, 513):
+        beats = bars * meter
+        bpm = beats * 60 / seconds
+        if not 60 <= bpm <= 160:
+            continue
+        # The strongest repeating sound can be an eighth note. Include it
+        # without assuming that every such attack marks a quarter note.
+        energy = strength[beats] + .65 * strength[beats * 2] + .25 * strength[beats * 4]
+        candidates.append((float(energy), bpm))
+    if not candidates or max(candidates)[0] < 1e-4:
+        raise ValueError('No steady tempo found. Supply --bpm for this recording')
+    return [bpm for _, bpm in sorted(candidates, reverse=True)]
+
+
 def spectrum(samples, step, count):
     # Two frames per step. A wide window resolves the low notes. A narrower
     # one follows quick attacks on top. Work in batches even on long songs.
-    centres = ((np.arange(count * 2) + .5) * step * RATE / 2).astype(int)
+    centres = np.rint((np.arange(count * 2) + .5) * step * RATE / 2).astype(int)
     levels = np.empty((len(centres), len(PITCH)))
     for lower, upper, size in [(0, 20, 4800), (20, len(PITCH), 2400)]:
         padded = np.pad(samples, (size // 2, size // 2 + round(step * RATE)))
@@ -98,7 +132,7 @@ def arrange(samples, bpm, meter, division):
     if not 1 <= seconds <= 600 or not np.isfinite(samples).all():
         raise ValueError('Expected 1 second to 10 minutes of finite audio')
     step = 60 / bpm / division
-    steps = round(seconds / step)
+    steps = max(1, round(seconds / step))
     bars = int(np.ceil(steps / (division * meter)))
     if bars > 512 or bars * meter * 60 / bpm > 600:
         raise ValueError('Too many bars for the synth')
@@ -141,12 +175,21 @@ def arrange(samples, bpm, meter, division):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
-    parser.add_argument('--bpm', type=float, required=True)
+    parser.add_argument('--bpm', type=float, help='Omit for a trimmed loop of whole bars')
     parser.add_argument('--meter', type=int, default=3, choices=range(1, 13))
     parser.add_argument('--division', type=int, default=2, choices=range(1, 9))
     args = parser.parse_args()
-    if not 30 <= args.bpm <= 300:
+    if args.bpm is not None and not 30 <= args.bpm <= 300:
         parser.error('Tempo must be between 30 and 300 BPM')
-    result = arrange(decode(args.source), args.bpm, args.meter, args.division)
+    try:
+        samples = decode(args.source)
+        if args.bpm is None:
+            guesses = loop_tempos(samples, args.meter)
+            args.bpm = guesses[0]
+            print('Estimated %.3f BPM for a complete loop. Other candidates' % args.bpm,
+                  ', '.join('%.3f' % bpm for bpm in guesses[1:4]) or 'none', file=sys.stderr)
+        result = arrange(samples, args.bpm, args.meter, args.division)
+    except ValueError as error:
+        parser.error(str(error))
     result['title'] = args.source.stem.replace('-', ' ').title()[:100]
     print(json.dumps(result, separators=(',', ':'), allow_nan=False))

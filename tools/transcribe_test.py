@@ -1,10 +1,27 @@
 """Optional audio conversion tests. Run with python3 tools/transcribe_test.py."""
 import unittest
 import numpy as np
-from transcribe import RATE, arrange
+from transcribe import RATE, arrange, loop_tempos
 
 
 class ArrangementTest(unittest.TestCase):
+    def test_loop_tempos(self):
+        for bpm, meter in [(80, 3), (96, 4), (120, 4), (144, 3)]:
+            beat = round(60 * RATE / bpm)
+            audio = np.zeros(beat * meter * 4)
+            t = np.arange(600) / RATE
+            for i in range(0, len(audio), beat):
+                audio[i:i+600] = np.sin(2 * np.pi * 440 * t) * np.exp(-100 * t)
+            self.assertAlmostEqual(loop_tempos(audio, meter)[0], bpm, places=2)
+
+    def test_no_pulse(self):
+        with self.assertRaises(ValueError):
+            loop_tempos(np.zeros(4 * RATE), 4)
+
+    def test_short_clip(self):
+        audio = np.sin(2 * np.pi * 440 * np.arange(RATE) / RATE)
+        self.assertEqual(arrange(audio, 30, 1, 1)['bars'], 1)
+
     def test_silence(self):
         with self.assertRaises(ValueError):
             arrange(np.zeros(RATE * 2), 120, 4, 2)

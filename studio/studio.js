@@ -1,3 +1,4 @@
+import {midi} from './midi.js'
 import {voices,validateScore} from '../score.js'
 import {history,noteAt,changeNote,pitchName} from './notes.js'
 import {pianoRoll,ink} from './roll.js'
@@ -20,6 +21,7 @@ const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 function update(){
  $('play').disabled=!player.pcm
  $('play').textContent=player.playing?'Pause':'Play'
+ $('midi').disabled=!session
  $('wav').disabled=!player.pcm
  $('length').textContent=time(player.duration)
  $('source').disabled=file!=='village'||!player.hasOriginal||!player.pcm
@@ -39,9 +41,12 @@ function animate(){
  requestAnimationFrame(animate)
 }
 animate()
-function render(reset=false){
+function currentMix(){
  const tracks=score().tracks.map((t,i)=>({...t,gain:(solo>=0?i!==solo:muted.has(i))?0:t.gain}))
- player.render({...score(),tracks},reset)
+ return {...score(),tracks}
+}
+function render(reset=false){
+ player.render(currentMix(),reset)
 }
 function selection(focus=false,reset=false){
  roll.show(score(),index,note,focus,reset)
@@ -182,6 +187,7 @@ $('save').onclick=()=>{
  saved=JSON.stringify(validateScore(score()))
  download(score().title+'.json',saved+'\n','application/json')
 }
+$('midi').onclick=()=>download(score().title+'.mid',midi(currentMix()),'audio/midi')
 $('wav').onclick=()=>download(score().title+'.wav',wave(player.pcm),'audio/wav')
 $('mix').onclick=()=>player.switchTo(false)
 $('source').onclick=()=>player.switchTo(true)
