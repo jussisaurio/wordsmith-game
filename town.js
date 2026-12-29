@@ -1,4 +1,5 @@
 import {pixelGrid} from './pixel-grid.js'
+import {rackScroll} from './rack-scroll.js'
 import {watchPixelDensity} from './pixel-display.js'
 import {movementKeys} from './movement-keys.js'
 import {drawRack,drawChoices,showJournal} from './inventory-view.js'
@@ -30,6 +31,7 @@ import {gestures,worldGestures} from './town-gestures.js'
 let lagoon
 const $=q=>document.querySelector(q),canvas=$('#world'),ctx=pixelGrid(canvas)
 watchPixelDensity(globalThis,document.documentElement,canvas,$('#film'))
+if(document.documentElement)rackScroll($('#rack'),$('#rackPager'))
 ctx.imageSmoothingEnabled=false
 const query=new URLSearchParams(globalThis.location?.search)
 const veniceEnabled=venicePreview(query)

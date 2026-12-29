@@ -1,3 +1,4 @@
+import {dragPager} from './rack-scroll.js'
 // One pointer owns a gesture. A tap remains a native click until the pointer
 // crosses the drag threshold or a deliberate long press completes.
 export function worldGestures(session){
@@ -19,7 +20,7 @@ export function gestures(bindings){
   bindings=next
  }
  if(!document.addEventListener)return cancel
- const pack=document.querySelector('.inventory')
+ const pack=document.querySelector('.inventory'),pager=dragPager()
  function dropTarget(hit,fromRack){
   return hit?.closest('#rack button')||(!fromRack&&pack.contains(hit)?pack:null)
  }
@@ -37,6 +38,7 @@ export function gestures(bindings){
  function clear(){
   if(!drag)return
   stopHold()
+  pager.stop()
   if(drag.moved)bindings.preview(null,-1)
   over?.classList.remove('over');over=null
   ghost.hidden=true
@@ -82,7 +84,7 @@ export function gestures(bindings){
   ghost.style.top=e.clientY-(e.pointerType==='mouse'?16:48)+'px'
   const hit=document.elementFromPoint(e.clientX,e.clientY)
   over?.classList.remove('over')
-  over=dropTarget(hit,drag.b)
+  over=pager.over(hit)?null:dropTarget(hit,drag.b)
   over?.classList.add('over')
   preview(drag.word,hit===canvas?cell(e):-1,drag.b?.key??drag.sceneId)
  })
@@ -96,6 +98,7 @@ export function gestures(bindings){
   if(!moved)return
   swallow=true
   const hit=document.elementFromPoint(e.clientX,e.clientY)
+  if(hit?.closest?.('#rackPager button'))return
   const other=dropTarget(hit,b)
   const to=other?.key??other?.word
   const target=hit===canvas?cell(e):null

@@ -2,18 +2,19 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--cream:#fff0c8;--gold:#ffce81;--edge:#906545;--mint:#84efc9}
 body{margin:0;min-height:100dvh;background:#101426;color:var(--cream);font:15px system-ui;display:grid;place-items:center}
-main{--available:min(97vw,calc((100dvh - 180px)*1.5),1440px);width:clamp(min(97vw,480px),round(down,var(--available),var(--raster)),97vw)}
+/* Allocate the viewport once. The board depends on screen dimensions
+   and raster pitch only. The remaining track belongs to the controls. */
+main{
+ --slot:min(97vw,1440px,max(1px,calc((100dvh - 244px)*1.5)));
+ --board:min(var(--slot),max(var(--raster),round(down,var(--slot),var(--raster))));
+ width:min(97vw,max(680px,var(--board)));
+ height:min(100dvh,calc(var(--board)*2/3 + 350px));
+ display:grid;grid-template:46px auto minmax(0,1fr)/minmax(0,1fr);
+}
 /* Measure against the available slot, including landscape's grid column.
    When even one native frame won't fit, keep the full room on screen. */
 #scene,#filmFrame{position:relative;aspect-ratio:3/2;width:min(100%,max(var(--raster),round(down,calc(100% + .1px),var(--raster))));margin-inline:auto}
-@media(min-width:990px) and (min-height:768px) and (max-height:820px){
- main{--available:min(97vw,calc((100dvh - 128px)*1.5))}
- main header{height:36px}
- main #speech{min-height:26px;padding:2px}
- main .inventory{min-height:44px;padding:2px 6px}
- main #guide{margin:2px auto 0}
- main section{padding:0;height:92px}
-}
+#scene{width:var(--board)}
 header,.brand,.tools,.inventory,#rack,#actions{display:flex;align-items:center;justify-content:center;gap:7px}
 header{height:46px;justify-content:space-between;position:relative}
 .brand{font:24px Marigold,monospace;color:#ffe099;text-shadow:0 2px #994545}
@@ -31,9 +32,8 @@ canvas{image-rendering:pixelated;display:block}
 #world{touch-action:manipulation}
 .world-label{position:absolute;padding:4px 9px;border-radius:0;border:1px solid #e6b867a6;background:#131422e8;color:var(--cream);font:600 clamp(11px,1.8vw,14px) Georgia;box-shadow:0 2px 6px #100e1a66}
 .world-label{pointer-events:none;transform:translate(-50%,-100%);font:600 12px system-ui;color:var(--mint);visibility:hidden}
-/* Reserve the same vertical budget used by --available. Extra rows
-   extend below the board without recentering it after each pickup. */
-section{position:relative;text-align:center;padding:0 0 5px;height:134px;container-type:inline-size}
+section{position:relative;text-align:center;padding:0 0 5px;container-type:inline-size;
+ display:flex;flex-direction:column;min-width:0;min-height:0}
 #speech{min-height:45px;padding:5px 0;display:grid;place-items:center;font:16px/1.35 Marigold,monospace;color:#fff4d8;text-wrap:balance}
 /* Hover captions share a slot with transient feedback. Size it from the
    actual text column, including the narrow rail beside a landscape board. */
@@ -49,11 +49,19 @@ section{position:relative;text-align:center;padding:0 0 5px;height:134px;contain
 @container (width < 216px){
  #speech{min-height:calc(5lh + 8px)}
 }
-.inventory{min-height:47px;margin:0 auto 4px}
-#rack,#actions{flex-wrap:wrap}
-/* Earlier words keep their tap targets when later words wrap. */
-#rack{flex:1 1 0;min-width:0;justify-content:flex-start;align-items:flex-start;gap:5px}
-.inventory{align-items:flex-start;align-content:flex-start}
+.inventory{display:flex;align-items:flex-start;position:relative;width:100%;margin:0 auto 4px;min-height:0;
+ padding:2px 38px 2px 5px;border:2px solid #536385;box-shadow:inset 0 0 0 2px #0d1426,0 2px #080e1a;background:#192641}
+#rack{display:flex;flex:1 1 0;align-self:stretch;min-width:0;min-height:0;flex-wrap:wrap;
+ align-content:flex-start;justify-content:flex-start;align-items:flex-start;gap:6px;padding:5px 4px 7px;
+ overflow:auto;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin;scrollbar-gutter:stable}
+#rack:empty{min-height:40px}
+#rack button{max-width:100%;min-width:0;flex-wrap:wrap;justify-content:center;overflow-wrap:anywhere}
+#rack button strong,#rack button i{max-width:100%;white-space:pre-wrap}
+#rackPager{position:absolute;right:3px;top:3px;bottom:3px;display:grid;grid-template-rows:1fr 1fr;width:32px;gap:3px}
+#rackPager[hidden]{display:none}
+#rackPager button{padding:0;min-height:0;font:14px system-ui;color:var(--gold);touch-action:manipulation}
+#rackPager button:disabled{opacity:.42}
+#guide{flex:none}
 #size{width:9ch;font:12px/36px monospace;color:#a6babb;white-space:nowrap}
 #rack button{display:inline-flex;align-items:center;gap:4px;background:#ffdf9c;box-shadow:inset 0 2px #fff3bd,inset 0 -2px #e4a95c,0 3px #914638;color:#36213a;font:16px Marigold,monospace;padding:3px 6px;min-height:36px;border-color:#ffe8b6}
 #rack canvas{width:var(--icon-width,32px);height:auto;flex:none;display:var(--tile,block)}
@@ -94,7 +102,6 @@ dialog p{font:18px/1.35 Georgia;text-wrap:balance}
 .tools svg{display:block}
 .tools button[aria-pressed=true]{color:#102a37}
 #music[aria-pressed=false]{color:#a6aec4}
-.inventory{min-height:56px;padding:5px 8px;border:2px solid #536385;box-shadow:inset 0 0 0 2px #0d1426,0 2px #080e1a;background:#192641;flex-wrap:wrap}
 #rack button,#world{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:none}
 #rack button{cursor:grab}
 #rack .over,.inventory.over{outline:2px solid var(--mint);outline-offset:3px}
@@ -119,31 +126,55 @@ dialog p{font:18px/1.35 Georgia;text-wrap:balance}
 @media(max-width:680px){
  #portrait{--ideal:54px}
  #line{font-size:16px}
- .inventory{min-height:64px}
  #size{display:none}
  #conversation{padding:12px}
  .chat{gap:10px}
 }
-@media(max-height:500px) and (orientation:landscape), (min-width:1260px) and (min-height:690px) and (max-height:767px){
- main{
-  /* Use spare gutters for long words without losing a canvas scale. */
-  --slot:min(76vw,calc(150dvh - 66px));
-  --board:max(var(--raster),round(down,var(--slot),var(--raster)));
-  display:grid;width:98vw;align-items:center;gap:8px;
-  grid-template-columns:min(var(--slot),max(var(--board),98vw - 246px)) minmax(0,1fr);
-  grid-template-rows:30px calc(100dvh - 46px)
+/* Keep a 2x board on a 1024 by 768 display. At its tightest the
+   controls have room for one complete row plus the paging controls. */
+@media(min-width:990px) and (min-height:768px) and (max-height:883px){
+ main{--slot:min(97vw,960px);grid-template-rows:36px auto minmax(0,1fr)}
+ header{height:36px}
+ section{padding:0}
+ #guide{margin:0;font-size:11px}
+ .inventory{margin:0}
+}
+@media(min-width:990px) and (min-height:768px) and (max-height:811px){
+ @container (width >= 900px){
+  #speech{min-height:26px;padding:2px 0}
+  #rack{padding-block:3px 4px}
+  .inventory{padding-right:84px}
+  #rackPager{width:78px;grid-template:1fr/1fr 1fr}
+  #choices:not(:empty){margin:0 auto;gap:6px}
+  #choices button{min-height:36px;padding:1px 5px}
+  #choices canvas{width:32px}
+  #choices:not(:empty)~#guide{display:none}
  }
- header{height:30px;grid-column:1/-1}
- #scene{grid-column:1}section{grid-column:2;display:flex;flex-direction:column;height:100%;min-width:0}
- section .inventory{width:100%;min-height:0}
- #rack{flex-basis:100%}
- #rack,#rack button{max-width:100%;min-width:0}
- #rack button{flex-wrap:wrap;justify-content:center;overflow-wrap:anywhere}
- #rack button strong,#rack button i{white-space:pre-wrap;max-width:100%}
- .inventory{padding:2px;max-height:62dvh;overflow:auto}
- #size{display:none}
+}
+/* A wide, short window can spare a column instead of a board scale. */
+@media (orientation:landscape) and (max-height:540px),
+ (min-aspect-ratio:3/2) and (min-width:1000px) and (max-height:883px){
+ main{
+  --slot:min(max(65vw,97vw - 280px),calc(150dvh - 78px),1440px);
+  width:min(97vw,calc(var(--board) + 390px));height:min(100dvh,calc(var(--board)*2/3 + 108px));
+  align-items:center;column-gap:12px;
+  grid-template:40px minmax(0,1fr) / var(--board) minmax(0,1fr)
+ }
+ header{height:40px;grid-column:1/-1}
+ #scene{grid-column:1}
+ section{grid-column:2;height:100%}
  #guide{font-size:11px}
- #speech{font-size:14px}
+}
+@container (width < 560px){
+ #size{display:none}
+ .inventory{padding-left:1px;gap:1px}
+ #undo span{display:none}
+}
+@container (width < 290px){
+ #undo:not([hidden]){position:absolute;right:3px;top:2px;width:32px}
+ .inventory:has(#undo:not([hidden])) #rackPager{top:42px}
+ #rack{scrollbar-width:none}
+ #rack button{font-size:14px;padding-inline:3px}
 }
 
 section:has(#choices:not(:empty)) #speech{display:none}
@@ -158,7 +189,7 @@ section:has(#choices:not(:empty)) #speech{display:none}
 /* The glyphs move within the tile, keeping the hit area and rack width stable. */
 #rack button{transition:translate .13s steps(3,end),box-shadow .13s ease-out}
 #rack button:active{cursor:grabbing}
-#rack strong,#rack i{font:inherit;white-space:pre}
+#rack strong,#rack i{font:inherit}
 #rack i{display:inline-block;--drift:-4px;--tilt:-6deg}
 #rack i+i{--drift:4px;--tilt:6deg}
 @media (hover:hover){
@@ -188,21 +219,6 @@ section:has(#choices:not(:empty)) #speech{display:none}
  .tools #effects,.tools #music{padding:5px}
 }
 
-/* Center a stable play area. Extra rows grow down the page, so a pickup
-   never moves the world under the next tap. Keep the rack free of nested
-   scrolling because every word is also a drag handle. */
-@media (orientation:portrait) and (max-width:680px){
- body{min-height:100svh}
- main{
-  --board-width:97vw;
-  width:var(--board-width);
-  height:min(100svh,calc(var(--board-width) * 2/3 + 360px));
- }
- section{height:auto}
- .inventory{min-height:158px;align-content:flex-start}
- #rack{flex-basis:100%}
- #guide{min-height:2lh}
-}
 #wedding{padding:0;width:min(98vw,calc(150dvh - 163px),1020px);max-width:98vw;max-height:99dvh;border:1px solid #aa8252;background:#101724;touch-action:manipulation;user-select:none}
 #wedding::backdrop{background:#070e18fa}
 #film{cursor:pointer}
@@ -220,7 +236,7 @@ section:has(#choices:not(:empty)) #speech{display:none}
 #swing:not([hidden]){display:inline-flex;align-items:center;gap:6px;min-height:44px;background:#643443;border-color:#ffc878;color:#ffe4a8;box-shadow:0 2px #351f29}
 #swing:active{transform:translateY(2px);box-shadow:none}
 
-.inventory:has(#swing:not([hidden])){min-height:0;border:none;background:none;justify-content:center;align-content:center}
+.inventory:has(#swing:not([hidden])){min-height:0;border:none;background:none;justify-content:center;align-content:center;padding-inline:0}
 #swing:not([hidden])~#rack{display:none}
 
 #wedding[data-card=true] #film{cursor:default}
@@ -255,7 +271,7 @@ section:has(#choices:not(:empty)) #speech{display:none}
 
 #undo:not([hidden]){font-size:16px;padding:7px;min-height:36px}
 @media(max-width:680px){
- #undo:not([hidden])~#rack button{min-height:40px}
+ #undo:not([hidden])~#rack button{min-height:44px}
  #wedding:not([data-title=true]) #subtitles{height:auto;min-height:112px}
  #wedding:not([data-title=true]) #vows{font-size:16px}
 }

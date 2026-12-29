@@ -87,7 +87,7 @@ Run `npm run lab` and open the [playtest desk](http://127.0.0.1:4197/lab/). Port
 
 Run `npm run review:routes` for the [route atlas](http://127.0.0.1:4197/lab/routes.html). Search by item and select a step to see the pack, changed items and a link into that position when it can be saved. Lines trace individual items between actions. **Can omit** means the same script still finished with that single step removed. A failed replay only tells you where the remaining inputs stopped working. The atlas contains puzzle spoilers.
 
-After generating routes, open [Screen checks](http://127.0.0.1:4197/lab/layout.html). Run the comparison and select any screen size to try the corresponding save. The checks look for horizontal overflow, board movement, blocked tile centers, incorrect inventory counts and fractional enlargement. The pickup column counts simulated additions of the saved word buttons to a copy of the layout. Each step checks the earlier words for movement. The frames use the browser’s actual pixel density and pointer type. A phone-sized frame on a laptop still uses the laptop’s input device.
+After generating routes, open [Screen checks](http://127.0.0.1:4197/lab/layout.html). Run the comparison and select any screen size to try the corresponding save. The checks look for page overflow in either direction, unreachable inventory rows, board movement, blocked tile centers, incorrect inventory counts and fractional enlargement. The pickup column counts simulated additions of the saved word buttons to a copy of the layout. Each step checks the earlier words for movement. The frames use the browser’s actual pixel density and pointer type. A phone-sized frame on a laptop still uses the laptop’s input device.
 
 ## Reviewing the adventure
 

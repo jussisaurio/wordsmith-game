@@ -12,7 +12,9 @@
 <section>
 <div id="speech" role="status"></div>
 <div id="choices"></div>
-<div class="inventory"><button id="undo" hidden>↶ Undo</button><button id="swing" hidden title="Swing (X or Space)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff5ce" d="M7 14L17 3 22 2 21 7 10 17Z"/><path stroke="#e5aa50" stroke-width="3" d="M3 21L9 15M4 12L12 20"/></svg>Swing</button><span id="size"></span><div id="rack"></div></div>
+<div class="inventory"><button id="undo" aria-label="Undo" title="Undo" hidden>↶<span> Undo</span></button><button id="swing" hidden title="Swing (X or Space)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff5ce" d="M7 14L17 3 22 2 21 7 10 17Z"/><path stroke="#e5aa50" stroke-width="3" d="M3 21L9 15M4 12L12 20"/></svg>Swing</button><span id="size"></span><div id="rack"></div>
+<div id="rackPager" hidden><button aria-controls="rack" aria-label="Scroll words up">▲</button><button aria-controls="rack" aria-label="Scroll words down">▼</button></div>
+</div>
 <p id="guide"></p>
 </section>
 </main>

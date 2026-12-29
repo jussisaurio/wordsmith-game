@@ -1,8 +1,10 @@
-export function inspectLayout({width,height,dpr,pageWidth,board,expected,words,misses,spill,growth,captions},baseline){
+export function inspectLayout({width,height,dpr,pageWidth,pageHeight,unreachable,board,expected,words,misses,spill,growth,captions},baseline){
  const issues=[]
  if(captions?.moved)issues.push('Captions shift pack '+captions.moved+' times ('+captions.first+')')
  if(captions?.clipped)issues.push('Overflowing captions '+captions.clipped+' ('+captions.first+')')
  if(growth?.moved)issues.push('Items shift on pickup '+growth.first+' ('+growth.moved+' shifts)')
+ if(pageHeight>height)issues.push('Page too tall by '+(pageHeight-height)+'px')
+ if(unreachable)issues.push('Unreachable words '+unreachable)
  if(pageWidth>width+1)issues.push('Page too wide by '+(pageWidth-width)+'px')
  if(expected!==words)issues.push('Expected '+expected+' words')
  if(board.left<-.51||board.top<-.51||board.left+board.width>width+.51||board.top+board.height>height+.51)
@@ -67,4 +69,33 @@ export function captionGrowth(doc,lines){
   }
   return {steps:lines.length,moved,clipped,first}
  }finally{main.remove()}
+}
+
+// Page in both directions using the player's controls. Setting scrollTop
+// directly could conceal a broken pager or skip over a tall word.
+export function reachWords(doc){
+ const rack=doc.getElementById('rack')
+ const at=rack.scrollTop,words=[...rack.children]
+ const [up,down]=doc.getElementById('rackPager').children
+ const missed=new Set()
+ try{
+  for(const button of [down,up]){
+   const seen=new Set()
+   for(let i=0;i<=words.length+1;i++){
+    const box=rack.getBoundingClientRect()
+    for(const node of words){
+     const r=node.getBoundingClientRect()
+     if(r.top<box.top-1||r.bottom>box.bottom+1)continue
+     const target=doc.elementFromPoint(r.left+r.width/2,r.top+r.height/2)
+     if(node.contains(target))seen.add(node)
+    }
+    const before=rack.scrollTop
+    if(!button.clientHeight||button.disabled)break
+    button.click()
+    if(before===rack.scrollTop)break
+   }
+   for(const node of words)if(!seen.has(node))missed.add(node)
+  }
+  return missed.size
+ }finally{rack.scrollTop=at}
 }

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {inspectLayout} from './measure.js'
 
 const board={top:100,left:40,width:240,height:160}
-const ok={width:320,height:568,dpr:2,pageWidth:320,pageHeight:800,board,expected:14,words:14,misses:[],spill:0}
-test('a long pack can grow vertically without moving the board',()=>{
+const ok={width:320,height:568,dpr:2,pageWidth:320,pageHeight:568,board,expected:14,words:14,misses:[],spill:0}
+test('a long pack stays within the viewport without moving the board',()=>{
  assert.deepEqual(inspectLayout(ok,board),[])
  assert.deepEqual(inspectLayout({...ok,board:{...board,top:88}},board),['Board moved between saves'])
 })
@@ -24,4 +24,9 @@ test('inspection captions cannot shift the pack or lose their bottom line',()=>{
  const captions={moved:2,clipped:3,first:'FLOWER'}
  assert.deepEqual(inspectLayout({...ok,captions},board),[
   'Captions shift pack 2 times (FLOWER)','Overflowing captions 3 (FLOWER)'])
+})
+
+test('vertical overflow and clipped words are independent failures',()=>{
+ assert.deepEqual(inspectLayout({...ok,pageHeight:569}),['Page too tall by 1px'])
+ assert.deepEqual(inspectLayout({...ok,unreachable:2}),['Unreachable words 2'])
 })

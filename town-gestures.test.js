@@ -16,7 +16,7 @@ function setup(t, pointerType='mouse',bindings={}){
  function node(word){
   return {
    word,style:{},classList:{add(){},remove(){}},setPointerCapture(){},
-   closest(selector){return word&&selector.startsWith('#rack')?this:null}
+   closest(selector){return word&&['#rack','#rack button'].includes(selector)?this:null}
   }
  }
  const canvas=node(),button=node('TEACUP'),other=node('PAN'),pack=node()
@@ -35,7 +35,7 @@ function setup(t, pointerType='mouse',bindings={}){
   Object.defineProperty(globalThis,key,{configurable:true,value})
   t.after(()=>previous?Object.defineProperty(globalThis,key,previous):delete globalThis[key])
  }
- t.mock.timers.enable({apis:['setTimeout']})
+ t.mock.timers.enable({apis:['setTimeout','setInterval']})
  const record=type=>(...args)=>calls.push([type,...args])
  const cancel=gestures({canvas,cell:e=>e.clientX>=32?11:7,pickup:()=>({word:button.word,id:sceneId}),aim:record('aim'),
   carry:record('carry'),collectInto:record('collectInto'),combine:record('combine'),separate:record('split'),preview(){},stopWalk(){},...bindings})
@@ -51,6 +51,23 @@ function setup(t, pointerType='mouse',bindings={}){
 }
 
 for(const device of ['mouse','touch']){
+ test(device+' can drag a word through the pager to a distant ingredient',t=>{
+  const {fire,calls,tick,hover,other}=setup(t,device)
+  let pages=0
+  const down={isConnected:true,click(){pages++},closest:q=>q==='#rackPager button'?down:null}
+  fire('pointerdown')
+  hover(down)
+  fire('pointermove',{clientX:32})
+  tick(370)
+  assert.equal(pages,1)
+  assert.deepEqual(calls,[])
+  hover(other)
+  fire('pointermove',{clientX:80})
+  tick(700)
+  fire('pointerup',{clientX:80})
+  assert.equal(pages,1)
+  assert.deepEqual(calls,[['combine','TEACUP','PAN']])
+ })
  test(device+' dropping a world item on a word sends the exact inventory ID and cancels hold',t=>{
   const {fire,calls,tick,canvas,other,hover}=setup(t,device)
   other.key=17

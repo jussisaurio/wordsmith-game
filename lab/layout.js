@@ -1,11 +1,11 @@
-import {inspectLayout,packGrowth,captionGrowth} from './measure.js'
+import {inspectLayout,packGrowth,captionGrowth,reachWords} from './measure.js'
 
 const {asides}=await fetch('../dialogue.json').then(r=>r.json())
 const lines=Object.values(asides).flatMap(group=>Object.entries(group).map(([k,line])=>
  [k,line.replace('{item}','this mercury thermometer')]))
 
 const el=selector=>document.querySelector(selector)
-const screens=[[320,568],[360,640],[390,844],[430,932],[568,320],[667,375],[844,390],[932,430],[768,1024],[1280,720],[1366,768],[1440,900]]
+const screens=[[320,568],[360,640],[390,844],[430,932],[568,320],[667,375],[844,390],[932,430],[768,1024],[1024,768],[1180,800],[1280,720],[1366,768],[1440,900],[1512,982],[1920,1080],[1280,822],[1024,650],[834,550]]
 const frame=el('iframe'),run=el('#run'),status=el('#summary'),download=el('#export')
 const rows=[]
 const rect=node=>{
@@ -41,6 +41,13 @@ async function preview({step,lagoon},[w,h]){
   frame.src='../'+(lagoon?'?venice=1':'')+'#password='+encodeURIComponent(step.code)
  })
  frame.onload=null
+ // Module loading may outlive iframe.onload. Measure the live game, not
+ // its empty HTML shell, and wait for the pixel grid to be installed.
+ const until=performance.now()+15000
+ while(!frame.contentDocument.querySelector('#world').style.transform){
+  if(performance.now()>until)throw Error('Game did not initialize')
+  await new Promise(resolve=>requestAnimationFrame(resolve))
+ }
  await frame.contentDocument.fonts.ready
  for(let i=0;i<3;i++)await new Promise(resolve=>requestAnimationFrame(resolve))
 }
@@ -55,7 +62,8 @@ function measure(expected){
  }
  return {width:root.clientWidth,height:root.clientHeight,dpr:frame.contentWindow.devicePixelRatio,
   pageHeight:root.scrollHeight,pageWidth:root.scrollWidth,words:doc.querySelectorAll('#rack button').length,
-  expected,board,misses,spill:pack.scrollWidth-pack.clientWidth,growth:packGrowth(doc),captions:captionGrowth(doc,lines)}
+  expected,board,misses,unreachable:reachWords(doc),spill:Math.max(pack.scrollWidth-pack.clientWidth,
+   doc.getElementById('rack').scrollWidth-doc.getElementById('rack').clientWidth),growth:packGrowth(doc),captions:captionGrowth(doc,lines)}
 }
 function display(save,screen,row){
  const tr=el('tbody').insertRow(),button=document.createElement('button')
