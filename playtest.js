@@ -1,3 +1,4 @@
+import {frameClock} from './tools/frame-clock.js'
 import {playtestDOM} from './playtest-dom.js'
 import {rooms,edges} from './venice-map.js'
 import {exits,names} from './town-map.js'
@@ -15,7 +16,7 @@ if(args[2]==='--context'&&(!context||args.length!==4||args[1]!=='--state='+(awai
 const report=args.includes('--report')
 const paintAll=process.env.WORDSMITH_PAINT_ALL==='1'
 const fps=Number(process.env.WORDSMITH_FPS??10)
-if(!Number.isInteger(fps)||fps<10||fps>240)throw Error('Use an integer WORDSMITH_FPS between 10 and 240')
+const deadlines=frameClock(fps,process.env.WORDSMITH_UNEVEN==='1')
 const [id='player',...actions]=args.filter(a=>a!=='--report')
 if(!/^[a-z0-9_-]+$/i.test(id))throw Error('Use a short alphanumeric session name')
 const prefix=join(tmpdir(),'wordsmith-'+id),log=prefix+'.json'
@@ -53,12 +54,11 @@ function tick(seconds,paintLast=true){
  const start=ms,duration=Math.round(seconds*1000)
  // Derive deadlines from the start to avoid drifting by a fractional frame.
  // Always land exactly on the command boundary, including short key taps.
- const count=Math.ceil(duration*fps/1000)
- for(let i=1;i<=count;i++){
-  ms=start+(i===count?duration:i*1000/fps)
+ for(const elapsed of deadlines(duration)){
+  ms=start+elapsed
   // A walk can open a film between motion samples. The capture loop
   // reads its canvas immediately on return, even on a skipped walk frame.
-  frame(ms,paintAll||i===count&&(paintLast||$('#wedding').open))
+  frame(ms,paintAll||elapsed===duration&&(paintLast||$('#wedding').open))
  }
 }
 tick(.1)
