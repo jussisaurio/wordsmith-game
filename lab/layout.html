@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screen checks · Wordsmith</title>
+<link rel="stylesheet" href="desk.css">
+<style>
+header{height:auto;min-height:60px}
+main{width:min(95vw,1180px);margin:24px auto}
+#summary{margin:12px 0;color:var(--mint)}
+#scroll{overflow:auto;max-height:55vh;border:1px solid var(--edge);background:#080b13}
+iframe{display:block;border:none;margin:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:7px;text-align:left;border-bottom:1px solid var(--edge)}
+td:last-child{color:var(--gold)}
+td button{font:inherit;padding:5px}
+</style>
+<header><h1>Screen checks</h1><span id="state"></span><a href="./">Playtest desk</a></header>
+<main>
+ <p>Measure real saves at common screen sizes. Each preview uses this browser’s pixel density and input type. Extra vertical scrolling in a long pack is expected.</p>
+ <div class="bar"><button id="run" class="primary">Check screens</button><button id="export" disabled>Export JSON</button></div>
+ <div role="status" id="summary">Generate routes with npm run review:routes before testing.</div>
+ <div id="scroll" hidden><iframe title="Game preview" allow="autoplay 'none'"></iframe></div>
+ <div style="overflow:auto"><table><thead><tr><th>Preview</th><th>Save</th><th>Words</th><th>Board</th><th>Page height</th><th>Findings</th></tr></thead><tbody></tbody></table></div>
+</main>
+<script type="module" src="layout.js"></script>

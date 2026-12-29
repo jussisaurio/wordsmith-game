@@ -12,7 +12,7 @@ main{--available:min(97vw,calc((100dvh - 180px)*1.5),1440px);width:clamp(min(97v
  main #speech{min-height:26px;padding:2px}
  main .inventory{min-height:44px;padding:2px 6px}
  main #guide{margin:2px auto 0}
- main section{padding:0}
+ main section{padding:0;height:92px}
 }
 header,.brand,.tools,.inventory,#rack,#actions{display:flex;align-items:center;justify-content:center;gap:7px}
 header{height:46px;justify-content:space-between;position:relative}
@@ -31,7 +31,9 @@ canvas{image-rendering:pixelated;display:block}
 #world{touch-action:manipulation}
 .world-label{position:absolute;padding:4px 9px;border-radius:0;border:1px solid #e6b867a6;background:#131422e8;color:var(--cream);font:600 clamp(11px,1.8vw,14px) Georgia;box-shadow:0 2px 6px #100e1a66}
 .world-label{pointer-events:none;transform:translate(-50%,-100%);font:600 12px system-ui;color:var(--mint);visibility:hidden}
-section{position:relative;text-align:center;padding:0 0 5px}
+/* Reserve the same vertical budget used by --available. Extra rows
+   extend below the board without recentering it after each pickup. */
+section{position:relative;text-align:center;padding:0 0 5px;height:134px}
 #speech{min-height:45px;padding:5px 0;display:grid;place-items:center;font:16px/1.35 Marigold,monospace;color:#fff4d8;text-wrap:balance}
 .inventory{min-height:47px;margin:0 auto 4px}
 #rack,#actions{flex-wrap:wrap}
@@ -106,9 +108,20 @@ dialog p{font:18px/1.35 Georgia;text-wrap:balance}
  .chat{gap:10px}
 }
 @media(max-height:500px) and (orientation:landscape), (min-width:1260px) and (min-height:690px) and (max-height:767px){
- main{display:grid;grid-template-columns:min(76vw,calc(150dvh - 66px)) 1fr;width:98vw;align-items:center;gap:8px}
+ main{
+  /* Use spare gutters for long words without losing a canvas scale. */
+  --slot:min(76vw,calc(150dvh - 66px));
+  --board:max(var(--raster),round(down,var(--slot),var(--raster)));
+  display:grid;width:98vw;align-items:center;gap:8px;
+  grid-template-columns:min(var(--slot),max(var(--board),98vw - 246px)) minmax(0,1fr);
+  grid-template-rows:30px calc(100dvh - 46px)
+ }
  header{height:30px;grid-column:1/-1}
- #scene{grid-column:1}section{grid-column:2}
+ #scene{grid-column:1}section{grid-column:2;display:flex;flex-direction:column;height:auto;max-height:100%;min-width:0}
+ section .inventory{width:100%;min-height:0}
+ #rack,#rack button{max-width:100%;min-width:0}
+ #rack button{flex-wrap:wrap;justify-content:center;overflow-wrap:anywhere}
+ #rack button strong,#rack button i{white-space:pre-wrap;max-width:100%}
  .inventory{padding:2px;max-height:62dvh;overflow:auto}
  #size{display:none}
  #guide{font-size:11px}
@@ -170,6 +183,7 @@ section:has(#choices:not(:empty)) #speech{display:none}
   width:var(--board-width);
   height:min(100svh,calc(var(--board-width) * 2/3 + 360px));
  }
+ section{height:auto}
  .inventory{min-height:158px;align-content:flex-start}
  #rack{width:100%;justify-content:flex-start}
  #guide{min-height:2lh}
