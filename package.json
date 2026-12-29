@@ -5,6 +5,7 @@
   "scripts": {
     "start": "python3 serve.py",
     "test": "node --test",
+    "verify": "npm test && npm run audit && npm run audit:modules && npm run audit:interactions && npm run audit:saves && npm run audit:rooms && npm run build && node tools/check-pages.js",
     "audit": "node tools/outcome-audit.js && node design/venice-repairs.mjs",
     "audit:modules": "node tools/module-audit.js",
     "audit:interactions": "node tools/interaction-audit.js",

@@ -39,6 +39,8 @@ Without a tempo the converter assumes a whole number of bars and estimates 60–
 
 ## Testing and design
 
+`npm run verify` runs the pull request checks locally, including unit tests, puzzle and interaction checks, module boundaries, save replay, a short room render comparison and the production build. It never deploys. The longer audits below are separate.
+
 - `npm test` runs the engine, controller, rendering and route tests.
 - `npm run audit` checks advertised interaction outcomes.
 - `npm run audit:saves` restores each saveable step on all 59 routes, compares progress, inventory, discoveries and machinery, then plays the remaining moves to the ending. Pass route names for a subset, for example `npm run audit:saves -- village0 ship hand`.
