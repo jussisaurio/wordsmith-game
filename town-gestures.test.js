@@ -7,7 +7,8 @@ import {TownSession} from './town-interactions.js'
 import {checkpoint} from './town-checkpoints.js'
 import {projection} from './railway-photo.js'
 import {pack as inventory} from './town-world.js'
-import {gestures} from './town-gestures.js'
+import {touchPad} from './touch-pad.js'
+import {gestures,worldGestures} from './town-gestures.js'
 
 // Run the actual pointer listeners with a deterministic clock. Keep native
 // clicks separate because browsers dispatch them after pointerup.
@@ -15,7 +16,7 @@ function setup(t, pointerType='mouse',bindings={}){
  const listeners={}, calls=[]
  function node(word){
   return {
-   word,style:{},classList:{add(){},remove(){}},setPointerCapture(){},
+   word,style:{setProperty(){}},dataset:{},append(){},setAttribute(){},classList:{add(){},remove(){}},setPointerCapture(){},
    closest(selector){return word&&['#rack','#rack button'].includes(selector)?this:null}
   }
  }
@@ -292,4 +293,106 @@ test('every portable Venice source taps into the pack intact',()=>{
   assert.equal(s.world.held(original.id)?.word,original.word,site)
   assert.ok(!s.tile(n))
  }
+})
+
+test('a selected word can slide to aim on touch without a second drop or a walk',t=>{
+ const {fire,calls,canvas,hover}=setup(t,'touch',{
+  pickup:()=>null,selection:()=>({word:'STONE',id:64})
+ })
+ hover(canvas)
+ fire('pointerdown',{target:canvas})
+ fire('pointermove',{clientX:40})
+ fire('pointerup',{clientX:40})
+ assert.ok(fire('click').prevented)
+ assert.deepEqual(calls,[['aim',11,'',64]])
+})
+test('the magnifier keeps the finger clear and stays on screen',async()=>{
+ const {lensPosition}=await import('./touch-lens.js')
+ for(const [w,h] of [[320,568],[568,320],[390,844],[844,390]]){
+  for(let x=0;x<=w;x+=9)for(let y=0;y<=h;y+=7){
+   const {left,top}=lensPosition(x,y,w,h)
+   assert.ok(left>=0&&top>=0&&left+104<=w&&top+104<=h)
+   assert.ok(top>=y+40||top+104<=y-40)
+  }
+ }
+})
+
+test('a swipe on deck cannot trigger a disembark or a release tap',t=>{
+ const s=new Venice(),session=new ChapterSession(s,()=>{})
+ s.flags.boarded=true
+ const {fire,canvas}=setup(t,'touch',{...worldGestures(session),cell:()=>rooms.quay.sites.steamer})
+ fire('pointerdown',{target:canvas})
+ fire('pointermove',{clientX:21})
+ fire('pointerup')
+ assert.ok(fire('click').prevented)
+ assert.equal(s.flags.boarded,true)
+ fire('pointerdown',{target:canvas})
+ fire('pointerup')
+ assert.ok(!fire('click').prevented)
+})
+
+for(const [chapter,make] of [
+ ['town',()=>new TownSession()],
+ ['Venice',()=>new ChapterSession(new Venice(),()=>{})]
+]){
+ test(chapter+' pad taps commit one step, buffer a quick turn and stop at room transitions',t=>{
+  const session=make(),s=session.state
+  const pad={},button={dataset:{step:'E'},closest:()=>button,setPointerCapture(){},classList:{add(){},remove(){}}}
+  const document={querySelector:()=>pad}
+  for(const [key,value] of Object.entries({document,location:{search:'?pad=1'}})){
+   const old=Object.getOwnPropertyDescriptor(globalThis,key)
+   Object.defineProperty(globalThis,key,{configurable:true,value})
+   t.after(()=>old?Object.defineProperty(globalThis,key,old):delete globalThis[key])
+  }
+  t.mock.timers.enable({apis:['setTimeout']})
+  const controls=touchPad(()=>session)
+  const event={pointerId:6,target:button,detail:1,button:0}
+  const tap=()=>{
+   pad.onpointerdown(event)
+   pad.onpointerup(event)
+   pad.onclick(event)
+  }
+  tap()
+  assert.equal(s.pos,98)
+  button.dataset.step='W'
+  tap()
+  for(let i=0;i<10;i++)session.tick(.05)
+  assert.equal(s.pos,97)
+  assert.equal(session.direction,null)
+  let over=null
+  document.elementFromPoint=()=>over
+  pad.onpointerdown(event)
+  t.mock.timers.tick(280)
+  assert.equal(session.direction,'W')
+  pad.onpointermove(event)
+  assert.equal(session.direction,null)
+  session.tick(.2)
+  over=button
+  button.dataset.step='E'
+  pad.onpointermove(event)
+  pad.onpointerup(event)
+  session.tick(.2)
+  assert.equal(s.pos,97)
+  const room=s.room
+  button.dataset.step='S'
+  pad.onpointerdown(event)
+  for(let i=0;i<32;i++){t.mock.timers.tick(50);session.tick(.05)}
+  assert.notEqual(s.room,room)
+  const at=s.pos
+  controls.stop()
+  for(let i=0;i<32;i++)session.tick(.05)
+  assert.equal(s.pos,at)
+ })
+}
+
+test('nearby action picks the faced object before a different adjacent one and never wraps rows',()=>{
+ const session=new TownSession()
+ session.canApproach=n=>[82,98,105].includes(n)
+ session.turn(1)
+ assert.equal(session.nearby(),98)
+ session.turn(15)
+ assert.equal(session.nearby(),82)
+ session.state.pos=104
+ session.turn(1)
+ assert.equal(session.nearby(),undefined)
 })

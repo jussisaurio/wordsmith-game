@@ -30,6 +30,7 @@ export class ChapterSession extends PlaySession {
  action(key){this.stop();this.notify(this.state.action(key))}
  pickup(n){return this.state.freeSource(n)?this.state.tile(n):undefined}
  canApproach(n){return this.state.site(n)||this.state.tile(n)}
+ get canSteer(){return super.canSteer&&!this.state.pending&&!this.state.flags.boarded}
  keyboardStep(next){
   const s=this.state
   if(s.flags?.boarded){this.stop();this.notify(s.visit(-1,null));return}

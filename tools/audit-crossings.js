@@ -49,7 +49,7 @@ for(const variant of crossings()){
   seen.set(key,step)
   const s=new Venice(before)
   const sites=Object.entries(rooms[s.room].sites).map(([id,n])=>[id,s.label(n),s.active(id),s.actor(id),s.walkable(n)])
-  record(step+' · layout',[s.goal,s.inventory,sites],before)
+  record(step+' · layout',[s.reminder,s.inventory,sites],before)
   for(const candidate of probe(s)){
    const runner=player(new Venice(before))
    const result=runner.play(candidate)

@@ -117,3 +117,32 @@ test('releasing a second direction resumes the first until travel',async t=>{
  assert.equal(world['aria-label'],'Engine Shed')
  up('a')
 })
+
+test('after entering a password holds act on the restored inventory',async t=>{
+ const ui=await controls(t,'hotel')
+ const {$,press}=ui
+ $('#getCode').click()
+ const code=$('#code').value
+ $('#enterCode').click()
+ $('#code').value=code
+ $('#codeForm').onsubmit({preventDefault(){}})
+ assert.equal($('#passwordPanel').open,false)
+ const rack=takeWineglass(ui)
+ t.mock.timers.enable({apis:['setTimeout']})
+ const tile=rack.children[0]
+ tile.closest=()=>tile
+ press(tile)
+ t.mock.timers.tick(500)
+ assert.deepEqual(rack.children.map(b=>b.word),['WINE','GLASS'])
+})
+
+test('restarting Venice retains forced touch controls without the old checkpoint',async t=>{
+ const url=new URL('https://example.org/game/?state=venice&pad=1#password='+encodeVenice(new Venice()))
+ const {$}=await controls(t,url)
+ globalThis.location={pathname:url.pathname,search:url.search,set href(path){url.href=new URL(path,url).href}}
+ $('#confirm').returnValue='restart'
+ $('#confirm').onclose()
+ assert.equal(url.searchParams.get('pad'),'1')
+ assert.equal(url.searchParams.get('state'),'venice')
+ assert.equal(url.hash,'')
+})

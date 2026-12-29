@@ -67,6 +67,18 @@ export function drawChoices(choices,outcomes,paint,resolve){
  }
 }
 
+export function showReminder({goal,notes}){
+ const dialog=document.querySelector('#reminder'),list=document.querySelector('#leads')
+ document.querySelector('#promise').textContent=goal
+ list.replaceChildren(...notes.map(note=>{
+  const li=document.createElement('li')
+  li.textContent=note
+  return li
+ }))
+ list.hidden=!notes.length
+ dialog.showModal()
+ dialog.scrollTop=0
+}
 export function showJournal(title,{words,total,remaining},paint){
  const $=q=>document.querySelector(q)
  $('#chapter').textContent=title

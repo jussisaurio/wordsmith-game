@@ -77,3 +77,31 @@ test('offering an item counts as meeting Tess without hearing the diagnosis',()=
  assert.match(replies.join(' '),/switch needs a little oil/)
  assert.match(goalReminder(resume).notes.join(' '),/needs oil/)
 })
+
+test('reminders render separate entries across chapters and clear them on boarding',async t=>{
+ const {playtestDOM}=await import('./playtest-dom.js')
+ const {showReminder}=await import('./inventory-view.js')
+ const {Venice}=await import('./venice-engine.js')
+ const {document,$}=playtestDOM(),previous=globalThis.document
+ globalThis.document=document
+ t.after(()=>{if(previous)globalThis.document=previous;else delete globalThis.document})
+ const s=new Venice()
+ s.flags.briefed=true
+ showReminder(s.reminder)
+ assert.equal($('#promise').textContent,'Get everyone back to the surface.')
+ assert.deepEqual($('#leads').children.map(li=>li.textContent),[
+  'Find the bear at the palace south of the quay.',
+  'Captain Bill came down in a whirlpool too. Find him in the Hall of Gold under Chapel Bridge, north of the quay.',
+  'The steamer’s paddle shaft is jammed.'
+ ])
+ $('#reminder').close()
+ s.flags.boarded=true
+ showReminder(s.reminder)
+ assert.ok($('#leads').hidden)
+ assert.equal($('#leads').children.length,0)
+ $('#reminder').close()
+ const reminder=goalReminder(checkpoint('station'))
+ showReminder(reminder)
+ assert.equal($('#promise').textContent,reminder.goal)
+ assert.deepEqual($('#leads').children.map(li=>li.textContent),reminder.notes)
+})

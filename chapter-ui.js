@@ -1,12 +1,13 @@
+import {runPath} from './touch-pad.js'
 import {pixelGrid} from './pixel-grid.js'
 import {sourcePage} from './venice-lines.js'
 import {meal} from './feeding.js'
 import {rooms,hitPort} from './venice-map.js'
 import {discoveries} from './town-journal.js'
 import {movementKeys} from './movement-keys.js'
-import {worldGestures} from './town-gestures.js'
+import {worldGestures,travelGuide} from './town-gestures.js'
 import {ChapterSession} from './chapter-session.js'
-import {drawRack,drawChoices,showJournal} from './inventory-view.js'
+import {drawRack,drawChoices,showJournal,showReminder} from './inventory-view.js'
 import {center} from './town-geometry.js'
 import {recoil} from './rejection.js'
 const $=q=>document.querySelector(q)
@@ -28,7 +29,7 @@ export function openChapter(chapter,saved,playAudio,say,cancel){
  $('#swing').hidden=$('#size').hidden=true
  $('#undo').hidden=false
  $('#undo').onclick=()=>{if(!busy())session.action('undo')}
- $('#confirm').onclose=()=>{if($('#confirm').returnValue==='restart')location.href=location.pathname+'?state=venice'}
+ $('#confirm').onclose=()=>{if($('#confirm').returnValue==='restart')location.href=runPath(location,{state:'venice'})}
  $('#words').onclick=()=>{
   if(busy())return
   releaseControls()
@@ -37,9 +38,7 @@ export function openChapter(chapter,saved,playAudio,say,cancel){
  $('#goal').onclick=()=>{
   if(busy())return
   releaseControls()
-  $('#promise').textContent=s.goal
-  $('#leads').hidden=true
-  $('#reminder').showModal()
+  showReminder(s.reminder)
  }
  if(saved)chapter.score?.('lagoon')
  function sequence(scene,backdrop,gear,cast){
@@ -141,7 +140,7 @@ export function openChapter(chapter,saved,playAudio,say,cancel){
    (s.flags.loaded?'Tap outside to reverse out':'Tap the pier to step off'):
    input&&!s.canPlace(input)?'Combine with another word':drag?'Release on another word or in the world':
    s.chosen?'Tap a target to use or place · Tap the word again to cancel':
-   s.hand.length?'Drag to combine or place · Hold a compound to split it':'Tap to walk, take or interact'
+   travelGuide(s.hand.length)??(s.hand.length?'Drag to combine or place · Hold a compound to split it':'Tap to walk, take or interact')
  }
  function cell(e){
   const r=canvas.getBoundingClientRect()

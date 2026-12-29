@@ -17,6 +17,15 @@
 </div>
 <p id="guide"></p>
 </section>
+<div id="pad" hidden>
+ <div class="directions" role="group" aria-label="Walk">
+  <button data-step="N" aria-label="Walk up"></button>
+  <button data-step="W" aria-label="Walk left"></button>
+  <button data-step="E" aria-label="Walk right"></button>
+  <button data-step="S" aria-label="Walk down"></button>
+ </div>
+ <button id="interact" aria-label="Interact nearby">A</button>
+</div>
 </main>
 <dialog id="conversation" aria-labelledby="speaker" aria-describedby="line outcome">
 <div class="chat"><canvas id="portrait" width="32" height="32"></canvas><div><h2 id="speaker"></h2><p id="line" aria-live="polite"></p></div></div>

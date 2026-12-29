@@ -1,8 +1,9 @@
+import {runPath as devicePath} from './touch-pad.js'
 import {pixelGrid} from './pixel-grid.js'
 import {rackScroll} from './rack-scroll.js'
 import {watchPixelDensity} from './pixel-display.js'
 import {movementKeys} from './movement-keys.js'
-import {drawRack,drawChoices,showJournal} from './inventory-view.js'
+import {drawRack,drawChoices,showJournal,showReminder} from './inventory-view.js'
 import {decodeVenice} from './venice-password.js'
 import {veniceScore} from './venice-sound.js'
 import {openVenice} from './venice.js'
@@ -27,7 +28,7 @@ import {drawItem} from './item-art.js'
 import {opening,inspectionAside,titles,itemLabel} from './town-lines.js'
 import {speak,hush} from './npc-voice.js'
 import {recoil} from './rejection.js'
-import {gestures,worldGestures} from './town-gestures.js'
+import {gestures,worldGestures,travelGuide} from './town-gestures.js'
 let lagoon
 const $=q=>document.querySelector(q),canvas=$('#world'),ctx=pixelGrid(canvas)
 watchPixelDensity(globalThis,document.documentElement,canvas,$('#film'))
@@ -35,7 +36,7 @@ if(document.documentElement)rackScroll($('#rack'),$('#rackPager'))
 ctx.imageSmoothingEnabled=false
 const query=new URLSearchParams(globalThis.location?.search)
 const veniceEnabled=venicePreview(query)
-const runPath=()=>location.pathname+(veniceEnabled?'?venice=1':'')
+const runPath=()=>devicePath(location,veniceEnabled?{venice:1}:{})
 const departure=options=>new Departure({...options,venice:veniceEnabled})
 function restore(code){
  const name=code.toLowerCase()
@@ -215,8 +216,8 @@ function navigate(){
 }
 const guides={
  sword:'Swing your sword with X or Space',
- explore:'Tap to walk, take or interact',
- carrying:'Drag a word or select it and tap a target · Hold a compound to split it',
+ explore:travelGuide(false)??'Tap to walk, take or interact',
+ carrying:travelGuide(true)??'Drag a word or select it and tap a target · Hold a compound to split it',
  selected:'Tap a target to use or place · Tap the selected word to cancel',
  split:'Tap a target to use or place · Hold the selected word to split it',
  unpack:'Tap a target to use or place · Hold the selected word to empty it',
@@ -272,10 +273,11 @@ canvas.oncontextmenu=e=>{
  if(b)session.separate(b.key)
  else session.target(cell(e),'hold')
 }
-const cancelDrag=gestures({enabled:()=>!$('dialog[open]'),canvas,cell,rackAt,
+const townBindings=()=>({enabled:()=>!$('dialog[open]'),canvas,cell,rackAt,
  ...worldGestures(session),
  preview:(word,n,id)=>{v.itemId=id??session.selected;v.overSprite=null;v.mode=word?'place':'';v.word=word||session.selectedWord;v.hover=n;updatePointer()}
 })
+const cancelDrag=gestures(townBindings())
 function releaseControls(){
  if(lagoon)return lagoon.releaseControls()
  cancelDrag()
@@ -284,15 +286,7 @@ function releaseControls(){
 }
 $('#goal').onclick=()=>{
  releaseControls()
- const {goal,notes}=goalReminder(s)
- $('#promise').textContent=goal
- $('#leads').replaceChildren(...notes.map(note=>{
-  const li=document.createElement('li')
-  li.textContent=note
-  return li
- }))
- $('#leads').hidden=!notes.length
- $('#reminder').showModal()
+ showReminder(goalReminder(s))
 }
 $('#words').onclick=()=>{
  if(session.canSwing)return
@@ -492,6 +486,7 @@ function replaceRun(run){
  say('')
  session=new TownSession(run?.state,renderEvent)
  s=session.state
+ cancelDrag.rebind(townBindings())
  book=journal(run?.name?null:undefined)
  ending=s.ending
  room=undefined

@@ -8,6 +8,8 @@ import {center} from './town-geometry.js'
 const offsets={N:-15,S:15,E:1,W:-1}
 const facing={1:'right','-1':'left',15:'down','-15':'up'}
 
+const forwardStep=Object.fromEntries(Object.entries(facing).map(([step,face])=>[face,Number(step)]))
+
 export class PlaySession {
  constructor(state,notify=()=>{},{duration,immediate}){
   this.state=state
@@ -24,9 +26,12 @@ export class PlaySession {
   const last=center(this.from)
   return center(this.state.pos).map((v,i)=>Math.round(v+(last[i]-v)*this.delay/this.duration))
  }
- pause(){this.direction=null;this.path=null}
+ pause(){this.single=false;this.direction=null;this.path=null}
  stop(){this.pause()}
- nearby(){return nearbyTarget(this.state.pos,n=>this.canApproach(n))}
+ nearby(){
+  const pos=this.state.pos
+  return nearbyTarget(pos,n=>this.canApproach(n),pos+forwardStep[this.face])
+ }
  collectInto(from,key,confirm=false){this.take(from,{combineWith:key,confirm})}
  carry(from,to,confirm=false){this.take(from,{destination:to,confirm})}
  take(n,options={}){
@@ -62,6 +67,21 @@ export class PlaySession {
   this.path={steps,target:then?n:null,then}
   if(this.immediate)this.step()
  }
+ get canSteer(){return !this.pending&&!this.offer}
+ interactNearby(){
+  if(!this.canSteer)return
+  const n=this.nearby()
+  if(n!==undefined)this.target(n)
+  else if(this.canSwing)this.swing()
+ }
+ nudge(direction){
+  if(!this.canSteer)return
+  this.stop()
+  this.single=true
+  this.direction=direction
+  this.turn(offsets[direction])
+  if(!this.motionBlocked)this.step()
+ }
  move(direction){
   if(!direction){this.direction=null;return}
   this.stop()
@@ -75,6 +95,7 @@ export class PlaySession {
   const s=this.state
   const delta=offsets[this.direction]
   const next=this.direction?this.keyboardStep(s.pos+delta):this.path?.steps.shift()
+  if(this.single){this.direction=null;this.single=false}
   if(next!==undefined){
    this.from=s.pos
    s.pos=next

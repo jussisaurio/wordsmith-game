@@ -12,7 +12,7 @@ function view(doc){
  const pack=Array.from(byId('rack').children,b=>(b.getAttribute('aria-pressed')==='true'?'* ':'')+(b.getAttribute('aria-label')||b.textContent))
  const scene=film?byId('wedding').getAttribute('aria-label'):canvas.getAttribute('aria-label')
  const speaker=film?read('cast'):chat?read('speaker'):''
- const line=film?read('vows'):chat?read('line'):modal==='reminder'?read('promise')+' '+read('leads'):modal==='journal'?read('found'):''
+ const line=film?read('vows'):chat?read('line'):modal==='reminder'?[read('promise'),...Array.from(byId('leads').children,li=>li.textContent)].join('\n'):modal==='journal'?read('found'):''
  const status=modal?modal:read('speech')
  return {canvas,film,fields:{scene:scene||'Wordsmith',speaker,line,pack,status,device:doc.documentElement.clientWidth+' × '+doc.documentElement.clientHeight}}
 }

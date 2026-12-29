@@ -83,6 +83,8 @@ export function canPlace(room,n){
  return supportsPlacement(room,n)&&!exits(room).some(e=>e.approach===n)
 }
 
-export function nearbyTarget(pos,eligible){
- return [pos,pos-15,pos+1,pos+15,pos-1].find(n=>distance(pos,n)<=1&&eligible(n))
+export function nearbyTarget(pos,eligible,preferred){
+ const nearby=[pos,pos-15,pos+1,pos+15,pos-1]
+ if(nearby.includes(preferred))nearby.unshift(...nearby.splice(nearby.indexOf(preferred),1))
+ return nearby.find(n=>n>=0&&n<150&&distance(pos,n)<=1&&eligible(n))
 }

@@ -37,19 +37,19 @@ export class Venice extends ChapterCraft {
  }
  cancel(){this.selected=null;this.pending=null}
  save(){return {room:this.room,pos:this.pos,world:this.world.snapshot(),flags:{...this.flags}}}
- get goal(){
+ get reminder(){
   const v=this.flags
-  const mission='Get everyone back to the surface.'
-  if(v.landed)return v.repaired?'Sail home with the captain at the lighthouse.':'Get the paddles turning so everyone can leave the lighthouse.'
-  if(v.boarded)return mission
-  const leads=[]
-  if(!v.honoured)leads.push('Find the bear at the palace south of the quay.')
-  else if(this.witness&&!v.abdicated)leads.push('Tell the bear what happened to the last king.')
-  if(!v.awakeBill)leads.push('Captain Bill came down in a whirlpool too. Find him in the Hall of Gold under Chapel Bridge, north of the quay.')
-  else if(!v.dotRide)leads.push('Bill offered you his lifeboat.')
-  else leads.push('Get all thirty people out of Venice on the steamer.')
-  if(!v.repaired&&(v.briefed||v.traced||v.askedRepair))leads.push('The steamer’s paddle shaft is jammed.')
-  return [mission,...leads].join(' ')
+  const goal='Get everyone back to the surface.'
+  if(v.landed)return {goal:v.repaired?'Sail home with the captain at the lighthouse.':'Get the paddles turning so everyone can leave the lighthouse.',notes:[]}
+  if(v.boarded)return {goal,notes:[]}
+  const notes=[]
+  if(!v.honoured)notes.push('Find the bear at the palace south of the quay.')
+  else if(this.witness&&!v.abdicated)notes.push('Tell the bear what happened to the last king.')
+  if(!v.awakeBill)notes.push('Captain Bill came down in a whirlpool too. Find him in the Hall of Gold under Chapel Bridge, north of the quay.')
+  else if(!v.dotRide)notes.push('Bill offered you his lifeboat.')
+  else notes.push('Get all thirty people out of Venice on the steamer.')
+  if(!v.repaired&&(v.briefed||v.traced||v.askedRepair))notes.push('The steamer’s paddle shaft is jammed.')
+  return {goal,notes}
  }
  keepExploring(){this.cancel()}
  canPlace(word){return isObject(word)&&!attached(word)}

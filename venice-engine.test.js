@@ -125,7 +125,7 @@ test('finding a witness first cannot make a missing bear abdicate from another r
  tap('N');tap('E');tap('bridge');tap('deckhouse','LOW')
  tap('bell','DIVING');tap('secured');tap('walrus');tap('S');tap('S')
  assert.ok(!s.flags.abdicated&&!s.flags.honoured)
- assert.match(s.goal,/Find the bear/)
+ assert.ok(s.reminder.notes.some(note=>note.includes('Find the bear')))
  tap('S')
  assert.deepEqual(events.filter(e=>e.dialogue).map(e=>e.dialogue),[scenes.wakeWalrus,scenes.early])
  tap('N');tap('S')
