@@ -37,8 +37,11 @@ section{position:relative;text-align:center;padding:0 0 5px;height:134px}
 #speech{min-height:45px;padding:5px 0;display:grid;place-items:center;font:16px/1.35 Marigold,monospace;color:#fff4d8;text-wrap:balance}
 .inventory{min-height:47px;margin:0 auto 4px}
 #rack,#actions{flex-wrap:wrap}
-#size{font:12px monospace;color:#a6babb;white-space:nowrap}
-#rack button{display:inline-flex;align-items:center;gap:4px;background:#ffdf9c;box-shadow:inset 0 2px #fff3bd,inset 0 -2px #e4a95c,0 3px #914638;color:#36213a;font:16px Marigold,monospace;padding:3px 8px;min-height:36px;border-color:#ffe8b6}
+/* Earlier words keep their tap targets when later words wrap. */
+#rack{flex:1 1 0;min-width:0;justify-content:flex-start;align-items:flex-start;gap:5px}
+.inventory{align-items:flex-start;align-content:flex-start}
+#size{width:9ch;font:12px/36px monospace;color:#a6babb;white-space:nowrap}
+#rack button{display:inline-flex;align-items:center;gap:4px;background:#ffdf9c;box-shadow:inset 0 2px #fff3bd,inset 0 -2px #e4a95c,0 3px #914638;color:#36213a;font:16px Marigold,monospace;padding:3px 6px;min-height:36px;border-color:#ffe8b6}
 #rack canvas{width:var(--icon-width,32px);height:auto;flex:none;display:var(--tile,block)}
 #rack canvas+canvas{display:var(--mini,none)}
 button[aria-pressed=true],#rack button[aria-pressed=true]{background:var(--mint);color:#152832;border-color:#cbffdc;box-shadow:0 2px #3e967d}
@@ -117,8 +120,9 @@ dialog p{font:18px/1.35 Georgia;text-wrap:balance}
   grid-template-rows:30px calc(100dvh - 46px)
  }
  header{height:30px;grid-column:1/-1}
- #scene{grid-column:1}section{grid-column:2;display:flex;flex-direction:column;height:auto;max-height:100%;min-width:0}
+ #scene{grid-column:1}section{grid-column:2;display:flex;flex-direction:column;height:100%;min-width:0}
  section .inventory{width:100%;min-height:0}
+ #rack{flex-basis:100%}
  #rack,#rack button{max-width:100%;min-width:0}
  #rack button{flex-wrap:wrap;justify-content:center;overflow-wrap:anywhere}
  #rack button strong,#rack button i{white-space:pre-wrap;max-width:100%}
@@ -159,10 +163,7 @@ section:has(#choices:not(:empty)) #speech{display:none}
 }
 
 .world-label{white-space:nowrap;max-width:95%}
-#rack.compact{gap:5px}
-#rack.compact button{padding:3px 6px;font-size:16px}
 @media (max-width:680px){
- #rack.compact button{padding:3px 5px}
  #rack span{max-width:none}
  .world-label{font-size:11px}
 }
@@ -185,7 +186,7 @@ section:has(#choices:not(:empty)) #speech{display:none}
  }
  section{height:auto}
  .inventory{min-height:158px;align-content:flex-start}
- #rack{width:100%;justify-content:flex-start}
+ #rack{flex-basis:100%}
  #guide{min-height:2lh}
 }
 #wedding{padding:0;width:min(98vw,calc(150dvh - 163px),1020px);max-width:98vw;max-height:99dvh;border:1px solid #aa8252;background:#101724;touch-action:manipulation;user-select:none}

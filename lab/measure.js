@@ -1,5 +1,6 @@
-export function inspectLayout({width,height,dpr,pageWidth,board,expected,words,misses,spill},baseline){
+export function inspectLayout({width,height,dpr,pageWidth,board,expected,words,misses,spill,growth},baseline){
  const issues=[]
+ if(growth?.moved)issues.push('Items shift on pickup '+growth.first+' ('+growth.moved+' shifts)')
  if(pageWidth>width+1)issues.push('Page too wide by '+(pageWidth-width)+'px')
  if(expected!==words)issues.push('Expected '+expected+' words')
  if(board.left<-.51||board.top<-.51||board.left+board.width>width+.51||board.top+board.height>height+.51)
@@ -12,4 +13,33 @@ export function inspectLayout({width,height,dpr,pageWidth,board,expected,words,m
  if(misses.length)issues.push('Blocked tiles '+misses.join(', '))
  if(spill>1)issues.push('Inventory too wide by '+spill+'px')
  return issues
+}
+
+// Work on a detached copy of the visible controls. Add one real word at
+// a time and force layout, without replaying inputs or editing game state.
+export function packGrowth(doc){
+ const main=doc.querySelector('main').cloneNode(true)
+ const rack=main.querySelector('#rack'),count=main.querySelector('#size')
+ const items=[...rack.children]
+ if(items.length<2)return {steps:0,moved:0,first:null}
+ const issues=[]
+ main.style.cssText='position:absolute;left:0;top:0;visibility:hidden;pointer-events:none'
+ rack.replaceChildren()
+ doc.body.append(main)
+ try{
+  let previous=[]
+  for(const [i,button] of items.entries()){
+   rack.append(button)
+   count.textContent=(i+1)+(i?' words':' word')
+   const current=items.slice(0,i+1).map(node=>{
+    const {left,top}=node.getBoundingClientRect()
+    return {left,top}
+   })
+   const shift=previous.findIndex(({left,top},j)=>
+    Math.abs(left-current[j].left)>.51||Math.abs(top-current[j].top)>.51)
+   if(shift>=0)issues.push({at:i+1,index:shift})
+   previous=current
+  }
+  return {steps:items.length-1,moved:issues.length,first:issues[0]?.at??null}
+ }finally{main.remove()}
 }

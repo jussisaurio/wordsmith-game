@@ -3,7 +3,6 @@ import {pixelGrid} from './pixel-grid.js'
 export function drawRack(rack,items,{paint,title,select,separate,hover}){
  const focus=document.activeElement?.key
  rack.replaceChildren()
- rack.className=items.length>6?'compact':''
  for(const item of items){
   const {word,id,selected,load,parts,subject}=item
   const b=document.createElement('button'),icon=document.createElement('canvas')
@@ -39,7 +38,7 @@ export function drawRack(rack,items,{paint,title,select,separate,hover}){
    b.onpointerleave=()=>hover(null)
   }
   rack.append(b)
-  if(focus===id)b.focus?.()
+  if(focus===id)b.focus?.({preventScroll:true})
  }
 }
 

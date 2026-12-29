@@ -16,3 +16,6 @@ test('only allow shrinking when native pixels cannot fit',()=>{
  assert.deepEqual(inspectLayout({...ok,dpr:1}),[])
  assert.deepEqual(inspectLayout({...ok,dpr:3}),['Fractional pixel pitch'])
 })
+test('a steady board can still hide jumps within the inventory',()=>{
+ assert.deepEqual(inspectLayout({...ok,growth:{first:7,moved:2}},board),['Items shift on pickup 7 (2 shifts)'])
+})

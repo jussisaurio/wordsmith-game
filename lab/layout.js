@@ -1,4 +1,4 @@
-import {inspectLayout} from './measure.js'
+import {inspectLayout,packGrowth} from './measure.js'
 
 const el=selector=>document.querySelector(selector)
 const screens=[[320,568],[360,640],[390,844],[430,932],[568,320],[667,375],[844,390],[932,430],[768,1024],[1280,720],[1366,768],[1440,900]]
@@ -51,7 +51,7 @@ function measure(expected){
  }
  return {width:root.clientWidth,height:root.clientHeight,dpr:frame.contentWindow.devicePixelRatio,
   pageHeight:root.scrollHeight,pageWidth:root.scrollWidth,words:doc.querySelectorAll('#rack button').length,
-  expected,board,misses,spill:pack.scrollWidth-pack.clientWidth}
+  expected,board,misses,spill:pack.scrollWidth-pack.clientWidth,growth:packGrowth(doc)}
 }
 function display(save,screen,row){
  const tr=el('tbody').insertRow(),button=document.createElement('button')
@@ -67,7 +67,7 @@ function display(save,screen,row){
   finally{run.disabled=false}
  }
  tr.insertCell().append(button)
- for(const value of [save.label,row.words,Math.round(row.board.width)+' × '+Math.round(row.board.height),row.pageHeight,row.issues.join(' · ')||'—'])
+ for(const value of [save.label,row.words,Math.round(row.board.width)+' × '+Math.round(row.board.height),row.pageHeight,row.growth.steps,row.issues.join(' · ')||'—'])
   tr.insertCell().textContent=value
 }
 run.onclick=async()=>{
