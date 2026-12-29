@@ -21,7 +21,7 @@ Compare full and compact icons at the same scale. Matching silhouettes alone don
 <header>
 <input id="search" type="search" placeholder="Search words" aria-label="Search words">
 <select id="chapter" aria-label="Chapter"><option value="">All chapters</option><option>Marigold</option><option>Junction</option><option>Venice</option></select>
-<select id="filter" aria-label="Filter"><option value="bases">Base words</option><option value="all">All samples</option><option value="inspect">Matches outside synonyms</option><option value="small">Compact matches only</option><option value="matches">All matches</option></select>
+<select id="filter" aria-label="Filter"><option value="bases">Base words</option><option value="all">All samples</option><option value="inspect">Matches outside synonyms</option><option value="crop">Paint outside tile</option><option value="small">Compact matches only</option><option value="matches">All matches</option></select>
 <select id="bg" aria-label="Background"><option value="#27394b">Slate</option><option value="#f5ebcd">Parchment</option><option value="#090d18">Ink</option></select>
 <output></output>
 </header>
@@ -47,6 +47,7 @@ function show(){
   switch(filter.value){
    case 'bases':return e.word===e.base
    case 'inspect':return e.inspect
+   case 'crop':return e.crop
    case 'small':return e.same16?.some(w=>!e.same32?.includes(w))
    case 'matches':return e.same16||e.same32
    default:return true
@@ -65,6 +66,7 @@ function show(){
   label('small',e.chapter)
   label('strong',e.word)
   label('div','').append(sprite(e.id,32,3),sprite(e.id,16,3),sprite(e.id,16,1))
+  if(e.crop)label('p',e.crop.lost+' pixels outside · '+e.crop.sides.join(', '))
   for(const size of [32,16]){
    const group=e['same'+size]
    if(!group)continue

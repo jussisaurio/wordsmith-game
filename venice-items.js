@@ -635,8 +635,10 @@ function paintBase(c,name,t,height,cast,cargo,talking){
 
 function streaks(c,t,x,y){
  const {r}=tools(c)
+ // Three stripes, five pixels apart, each three pixels tall.
+ y=Math.max(5,Math.min(24,y))
  for(let i=0;i<3;i++){
-  const u=x-15+(Math.floor(t*8)+i*2)%4,v=y+(i-1)*5,w=i===1?10:7
+  const u=x-15+(Math.floor(t*8)+i*2)%4,v=y+(i-1)*5,w=i===1?13:10
   r(u,v,w,3,ink);r(u,v+1,w-1,1,foam)
  }
 }
@@ -710,8 +712,12 @@ function renderWord(c,word,t,cargo,native,talking){
  // Full-size portraits share the world sprite. Mark enlarged inventory items at the corners.
  const size=small?16:32,raised=!shaped&&!hazy&&h>0,low=!shaped&&h<0
  const w=low?Math.min(32,size+4):size
- const sy=low?Math.round(size*.55):raised?Math.round(size*.72):size
- const x=Math.floor((32-w)/2),y=raised?0:Math.max(0,29-sy)
+ // Reserve space for the chassis before placing the body. Decorations
+ // and motion marks stay in the same tile even with stacked modifiers.
+ const travelling=traits.includes('TRAVELLING')
+ const floor=travelling?26:29
+ const sy=Math.min(travelling?26:32,low?Math.round(size*.55):raised?Math.round(size*.72):size)
+ const x=Math.floor((32-w)/2),y=raised?0:Math.max(0,floor-sy)
  c.save()
  c.imageSmoothingEnabled=false
  if(raised){
@@ -719,14 +725,12 @@ function renderWord(c,word,t,cargo,native,talking){
   for(const u of [16-span,16+span])box(u-1,sy-2,3,32-sy,oak,amber)
   box(13-span,sy-2,span*2+7,4,nut,gold)
  }
- if(traits.includes('TRAVELLING')){
+ if(travelling){
   const {ball,box}=brush(c)
   box(4,24,24,5,nut,amber)
-  for(const x of [7,24]){ball(x,28,4,4,slate,ice);ball(x+Math.round(Math.sin(t*7)),28,2,2,ink,white)}
-  c.translate(0,-4)
+  for(const x of [7,24]){ball(x,27,4,4,slate,ice);ball(x+Math.round(Math.sin(t*7)),27,2,2,ink,white)}
  }
- const shift=quick&&!cast&&!native?2:0
- c.drawImage(sprite,x+shift,y,w,sy)
+ c.drawImage(sprite,x,y,w,sy)
  if(traits.includes('STONED')&&!hazy){
   const {ball}=brush(c)
   for(const [x,y,a] of [[6,26,4],[12,28,3],[24,27,5]])ball(x,y,a,a-1,slate,ice)

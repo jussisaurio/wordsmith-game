@@ -43,19 +43,18 @@ export function tide(c,t,room){
  const {r,oval,line}=tools(c)
  // Through the open roof of the air pocket.
  if(['quay','bridge','market'].includes(room)){
-  const start=room==='market'?286:0
-  c.save();c.beginPath();c.rect(start,0,480-start,27);c.clip()
   for(let y=0;y<27;y++){
-   r(start,y,480-start,1,['#0d385a','#104968','#145773','#186780','#20798b','#379594','#49ae9d'][y>>2])
+   r(0,y,480,1,['#0d385a','#104968','#145773','#186780','#20798b','#379594','#49ae9d'][y>>2])
   }
   for(let i=0;i<80;i++){
    const x=(i*67+t*5)%500-10,y=i*11%27
    r(x,y,4+i%9,1,i%3?'#7bfff52d':'#04355940')
   }
-  const x=480-(t*19+112)%580
+  // Wrap only once the entire ray and tail are beyond the viewport.
+  const x=500-(t*19+132)%580
   line(x,14,x+49,10+Math.sin(t)*4,1,'#072d4b')
   for(let i=-14;i<=14;i++){
-   const wing=Math.round((1-Math.abs(i)/15)**2*(10+Math.sin(t*2)*4))
+   const wing=Math.round((1-Math.abs(i)/15)**2*(8+Math.sin(t*2)*3))
    r(x+i,11-wing,1,6+2*wing,'#072d4b')
   }
   oval(x-10,14,8,4,'#072d4b');r(x-15,12,2,1,'#bcffeb')
@@ -63,9 +62,12 @@ export function tide(c,t,room){
    const u=(t*25+j*17+233)%530-12,v=5+j*7%16
    oval(u,v,4,2,'#0a3854');line(u-4,v,u-7,v-2,1,'#0a3854');line(u-4,v,u-7,v+2,1,'#0a3854')
   }
-  c.restore()
-  for(let i=start;i<480;i+=2)r(i,26+Math.sin(t*2+i/9),2,2,'#9bfff1bf')
+  for(let i=0;i<480;i+=2)r(i,26+Math.sin(t*2+i/9),2,2,'#9bfff1bf')
  }
+ if(room!=='market')bubbles(c,t)
+}
+export function bubbles(c,t){
+ const {r,oval}=tools(c)
  for(const x of [13,466]){
   for(let j=0;j<7;j++){
    const y=275-(t*12+j*11+x)%74,u=x+4*Math.sin(y*.2+x)

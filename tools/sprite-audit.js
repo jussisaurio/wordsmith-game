@@ -1,3 +1,4 @@
+import {overscan} from './overscan.js'
 import {createCanvas} from '@napi-rs/canvas'
 import {createHash} from 'node:crypto'
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
@@ -38,7 +39,8 @@ const digest=data=>createHash('sha256').update(data).digest('hex')
 const entries=[],alerts=[],blank=[]
 let count=0
 const rootHash=createHash('sha256')
-let source,compact,sheet
+let source,compact,sheet,probe
+const cropped=[]
 const perPage=16*32
 function saveSheet(n){
  writeFileSync(dir+'/page-'+Math.floor(n/perPage)+'.png',sheet.toBuffer('image/png'))
@@ -63,6 +65,7 @@ function include(entry){
 function record(chapter,row,paint){
  const {word,base}=row
  if(count++%500===0){
+  probe=overscan(32,32)
   source=pixelGrid(createCanvas(32,32))
   compact=createCanvas(16,16).getContext('2d')
  }
@@ -76,7 +79,12 @@ function record(chapter,row,paint){
   return hash
  })
  const entry={chapter,base,word}
- if(!row.depth||row.depth===1)include(entry)
+ const crop=probe(c=>paint(c,word,0))
+ if(crop.lost){
+  entry.crop=crop
+  cropped.push({chapter,word,...crop})
+ }
+ if(!row.depth||row.depth===1||crop.lost)include(entry)
  return {hashes,entry}
 }
 for(const [chapter,rows,paint] of chapters){
@@ -114,11 +122,12 @@ for(const [chapter,rows,paint] of chapters){
 }
 if(entries.length%perPage)saveSheet(entries.length-1)
 const hash=rootHash.digest('hex')
-const report={count,hash,blank,alerts}
+const report={count,hash,blank,alerts,cropped}
+console.log(cropped.length,'sprites paint outside the inventory tile')
 console.log(alerts.filter(a=>!a.known).length,'groups outside the synonym dictionary')
 writeFileSync(dir+'/report.json',JSON.stringify(report,null,2))
 const page=readFileSync('tools/sprite-gallery.html','utf8')
 writeFileSync(dir+'/index.html',page.replace('/*DATA*/',()=>JSON.stringify(entries).replaceAll('<','\\u003c')))
 console.log(entries.length,'gallery entries ·',blank.length,'blank images ·',alerts.length,'distinct-noun groups to inspect')
 console.log(hash,dir+'/index.html')
-if(blank.length)process.exitCode=1
+if(blank.length||cropped.length)process.exitCode=1

@@ -1,7 +1,7 @@
 import {scenery} from './scenery.js'
 import {tools} from './works-art.js'
 import {venicePerson} from './venice-people.js'
-import {tide} from './venice-reef.js'
+import {tide,bubbles} from './venice-reef.js'
 
 const ink='#201934',night='#143057',blue='#215475',lagoon='#269497',mint='#84e7cf',
  cream='#fff3c0',gold='#ffd46d',orange='#e68b40',rust='#a64937',wine='#712941',
@@ -29,7 +29,7 @@ function paint(c){
   colors.forEach((col,i)=>r(x,y+i,w,1,col))
  }
  // Lit windows and domes seen through the gap between the stalls.
- r(0,0,480,100,night)
+ r(0,27,480,73,night)
  glow(245,80,190,'#47e3c9')
  for(const [x,y,a] of [[48,42,19],[186,19,14],[217,34,11],[264,36,19],[296,40,9],[454,52,19]]){
   r(x-1,y-a-8,3,11,blue);oval(x,y-a-8,2,2,gold)
@@ -217,9 +217,10 @@ function vendor(c,p,x,y,id,col,t,cook=false){
 }
 
 export function marketArt(c,t=0){
+ tide(c,t,'market')
  c.drawImage(backdrop(),0,0)
  const p=tools(c),{r,oval}=p
- tide(c,t,'market')
+ bubbles(c,t)
  for(let j=0;j<58;j++){
   const x=(j*67+Math.round(4*Math.sin(j+t*2)))%480,y=270+j*13%49
   if(x<192||x>285)r(x,y,2+j%10,1,'#97ffea78')

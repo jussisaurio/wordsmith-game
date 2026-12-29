@@ -17,9 +17,10 @@ export function cityLife(c,room,t){
   c.restore()
  }
  function canal(left,right,y,phase,foreground=false){
-  c.save()
-  c.beginPath();c.rect(left,y-32,right-left,40);c.clip()
-  const x=Math.round(left-42+((t*18+phase)%(right-left+84)))
+  // Row between the piles. Allow room for the full sweep of the oars
+  // and wake on both legs, including the instant the gondola turns.
+  const half=(right-left)/2,range=half-47
+  const x=Math.round(left+half+range*Math.sin((18*t+phase)/range))
   y+=Math.round(wave(phase))
   for(let i=0;i<5;i++)r(x-46+i*15,y+2+i%3,11,1,wake)
   if(foreground){
@@ -35,7 +36,6 @@ export function cityLife(c,room,t){
   }
   r(x+33,y-22,2,8,gold);r(x+32,y-23,5,3,cream)
   if(!foreground)gondolier(x-7,y,phase,true)
-  c.restore()
  }
  function gondolier(u,y,phase,oars){
   // One striped gondolier, an entire rowing eight.
@@ -71,7 +71,7 @@ export function cityLife(c,room,t){
  if(room==='quay'||room==='bridge'){
   if(room==='quay')canal(29,208,120,125)
   else canal(294,451,118,161)
-  canal(29,200,315,181,true);canal(277,450,316,92,true)
+  canal(29,200,313,181,true);canal(277,450,313,92,true)
  }
  if(room==='baths')canal(298,463,114,97)
  if(room==='glassworks'){

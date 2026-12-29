@@ -167,7 +167,7 @@ export function token(c,word,t=0,motion,subject){
  }else if(word==='SPRING ONION'||word==='ONION'||word==='GLASS ONION'){
   const {oval,r}=brush(c,0,0)
   if(word==='SPRING ONION'){
-   for(const slope of [.27,.63,1.08]){
+   for(const slope of [.27,.63,1.04]){
     for(const outline of [true,false])for(let i=0;i<21;i++){
      const x=8+i*slope,y=22-i*(1.02-slope*.29)
      if(outline){r(x-2,y-1,5,5,ink);continue}
