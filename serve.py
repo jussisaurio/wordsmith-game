@@ -1,4 +1,5 @@
 """Loopback-only playtest server. Every request reads the current build."""
+from argparse import ArgumentParser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -19,6 +20,9 @@ class PlaytestHandler(SimpleHTTPRequestHandler):
 
 
 if __name__ == '__main__':
+    parser = ArgumentParser()
+    parser.add_argument("--lab", action="store_true", help="Use a separate origin for playtest recordings")
+    port = 4197 if parser.parse_args().lab else 4187
     handler = partial(PlaytestHandler, directory=str(Path(__file__).resolve().parent))
-    with ThreadingHTTPServer(('127.0.0.1', 4187), handler) as server:
+    with ThreadingHTTPServer(('127.0.0.1', port), handler) as server:
         server.serve_forever()

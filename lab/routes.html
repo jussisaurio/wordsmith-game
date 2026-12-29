@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route atlas · Wordsmith</title>
+<link rel="stylesheet" href="desk.css">
+<link rel="stylesheet" href="routes.css">
+<header><h1>Route atlas</h1><small id="summary"></small><a href="./">Playtest desk</a></header>
+<main id="atlas">
+<nav>
+ <label for="word">Find routes by item</label>
+ <input id="word" type="search" placeholder="e.g. CLOCK SPRING">
+ <small id="count"></small><div id="routes"></div>
+</nav>
+<section id="flow">
+ <div class="bar"><strong id="name"></strong><select id="mode" aria-label="Show steps"><option value="all">All steps</option><option value="edits">Item changes</option><option value="omit">Can omit</option><option value="trail">Item trail</option></select></div>
+ <small id="legend">Lines follow the same item between moves. Select a step to inspect it.</small>
+ <div id="scroll"><div id="steps"></div></div>
+</section>
+<article id="detail">
+ <small id="where"></small><h2 id="title"></h2>
+ <a id="open" target="_blank" rel="noopener">Play from here ↗</a>
+ <h3>Skip this step</h3><div id="omit"></div>
+ <p class="note">This repeats the remaining inputs in order. Other solutions may exist.</p>
+ <h3>Item trail</h3><div id="links"></div>
+ <h3>Changes</h3><div id="changes"></div>
+ <h3>Pack before this step</h3><div id="pack"></div>
+</article>
+</main>
+<script type="module" src="routes.js"></script>
+</html>

@@ -64,7 +64,8 @@ export function captureContext({$,world,play,tick,now,route,dir,revision}){
  function save(kind,speaker,line,controls){
   const file='frame-'+name(frames.length+1),sheet=name(sheets.length+1)
   const scene=(kind==='film'?film:world)['aria-label']
-  const frame={ms:now(),scene,file,sheet,kind,speaker,line,controls}
+  const pack=$('#rack').children.map(b=>(b['aria-pressed']?'* ':'')+(b['aria-label']||b.label||b.word))
+  const frame={ms:now(),scene,file,sheet,kind,speaker,line,controls,pack}
   frames.push(frame)
   const tile=captionedFrame({$,world},frame,frames.length)
   tiles.push(tile)

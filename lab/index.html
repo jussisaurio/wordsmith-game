@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playtest desk · Wordsmith</title>
+<link rel="stylesheet" href="desk.css">
+<header><h1>Playtest desk</h1><span id="state">Wordsmith</span><button id="new" hidden>New session</button><button id="export" hidden>Export JSON</button></header>
+<main id="setup">
+ <div class="paper">
+ <small>WORDSMITH / LOCAL TOOLS</small>
+ <h2>Record a playtest</h2>
+ <p>Save what happened before and after each move. Bookmark a moment while you play, then scrub through the recording or share the file.</p>
+ <label>Start at <select id="start"></select></label>
+ <div class="bar"><button id="run" class="primary">Start recording</button><button id="import">Open recording</button><button id="example" hidden>Watch ship arrival</button><input id="file" type="file" accept=".json" hidden></div>
+ <p class="note">Records game frames, dialogue, pack contents and gameplay controls in memory. No microphone or desktop capture. Password fields are excluded. Export before closing this tab.</p>
+ <a href="routes.html">Explore recorded routes ↗</a>
+ <div id="issue" role="alert"></div>
+ </div>
+</main>
+<main id="live" hidden>
+ <div class="bar"><strong id="counter">Starting…</strong><button id="mark">Bookmark</button><button id="stop" class="primary">Stop &amp; review</button></div>
+ <iframe title="Playtest" id="game"></iframe>
+</main>
+<main id="review" hidden>
+ <aside>
+  <div class="bar"><input id="search" type="search" placeholder="Find a word, room or line" aria-label="Search recording"><label><input id="marks" type="checkbox"> Bookmarks</label></div>
+  <small id="results"></small>
+  <div id="list"></div>
+ </aside>
+ <article>
+  <div class="bar"><strong id="scene"></strong><small id="device"></small></div>
+  <div class="image"><img id="shot" alt="Recorded game scene"><svg id="markers" viewBox="0 0 480 320" aria-hidden="true"></svg></div>
+  <div class="bar"><button id="prev" aria-label="Previous frame">‹</button><button id="play">Play</button><button id="next" aria-label="Next frame">›</button><input type="range" min="0" id="seek" aria-label="Timeline"><output id="stamp"></output></div>
+  <div class="bar"><strong id="action"></strong><small id="status"></small></div>
+  <p id="quote"></p>
+  <div id="pack"></div>
+ </article>
+</main>
+<script type="module" src="desk.js"></script>
+</html>

@@ -63,6 +63,16 @@ Passwords snapshot the world, pack, conversation history and word discoveries. F
 
 W3 saves each machine’s progress separately and keeps photographic subjects inside crafted words. Published W1 and W2 passwords still load. If scenery or a new pickup displaces a floor drop, the game looks for nearby free space. Removing a room in use, changing puzzle rules or leaving no space for displaced items can still make a save incompatible. The link carries the password after the # and needs no server storage.
 
+## Local playtest tools
+
+Run `npm run lab` and open the [playtest desk](http://127.0.0.1:4197/lab/). Port 4197 keeps the lab's game storage separate from the usual port 4187. Stick to that link when recording. These tools stay out of Pages.
+
+- **Start recording** opens a game in the desk. **Bookmark** flags a moment. **Stop & review** opens a searchable timeline of game frames, dialogue, pack changes and gameplay inputs. Use **Export JSON** before closing the tab, then **Open recording** to review it later.
+- Recordings are local, in memory, up to 5,000 frames or roughly 96 MiB. The recorder samples the native canvas around actions and during films. It excludes audio, desktop content and password fields. A reload ends the run. Review plays the captured pictures with long pauses shortened. It never executes imported inputs.
+- `npm run review:dialogue -- build` then `npm run review:recordings` creates samples in `.local-audit/recordings/`. **Watch ship arrival** opens one directly.
+
+Run `npm run review:routes` for the [route atlas](http://127.0.0.1:4197/lab/routes.html). Search by item and select a step to see the pack, changed items and a link into that position when it can be saved. Lines trace individual items between actions. **Can omit** means the same script still finished with that single step removed. A failed replay only tells you where the remaining inputs stopped working. The atlas contains puzzle spoilers.
+
 ## Reviewing the adventure
 
 - `npm run audit:dialogue -- nell` prints playable exchange transcripts. See [the review prompt](DIALOGUE_REVIEW.md). Use `-- --check` for structural checks.

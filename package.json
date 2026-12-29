@@ -27,7 +27,10 @@
     "preview": "vite preview",
     "editor": "node tools/dialogue-editor.js",
     "prebuild": "node dialogue.js",
-    "audit:recovery": "node tools/audit-recovery.js"
+    "audit:recovery": "node tools/audit-recovery.js",
+    "lab": "python3 serve.py --lab",
+    "review:recordings": "node tools/record-route.js",
+    "review:routes": "node tools/route-atlas.js"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",

@@ -6,6 +6,7 @@ import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {createCanvas,loadImage} from '@napi-rs/canvas'
+import {makeRecording} from './record-route.js'
 import {scenes} from '../venice-lines.js'
 import {durations} from '../venice-film.js'
 import {labels,rooms} from '../venice-map.js'
@@ -23,6 +24,10 @@ test('fresh ship replay watches the entire wreck and advances every page before 
  const {frames,sheets,revision}=JSON.parse(readFileSync(join(dir,'manifest.json')))
  assert.equal(revision,contextRevision())
  const route=shipRoute(),find=readRoute(route,revision,path=>readFileSync(join(dir,path.split('/').at(-1))))
+ const replay=await makeRecording(route,revision,path=>readFileSync(join(dir,path.split('/').at(-1))))
+ assert.equal(replay.frames.length,frames.length)
+ assert.deepEqual(replay.frames.map(f=>f.line),frames.map(f=>f.line))
+ assert.equal((await loadImage(replay.images[0])).height,320)
  const covered=veniceScripts().filter(({card})=>find(card))
  assert.deepEqual(covered.map(({card})=>card.script),route.pages.map(page=>page.script))
  assert.equal(find(covered.at(-1).card).timeline.length,frames.length-1)

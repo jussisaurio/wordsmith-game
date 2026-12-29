@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process'
 import {mkdirSync,readFileSync,mkdtempSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
-import {parseArgs} from 'node:util'
+import {isDeepStrictEqual,parseArgs} from 'node:util'
 import {voyage} from './voyage.js'
 import {allRoutes} from './venice-play.js'
 import {contextRevision,readRoute} from './review-context.js'
@@ -31,7 +31,7 @@ for(const name of routes){
   const {find,frames}=capture(dir,compare?'0':process.env.WORDSMITH_PAINT_ALL??'0')
   if(compare){
    const full=capture(join(dir,'full'),'1').frames
-   const diff=frames.findIndex((f,i)=>f.hash!==full[i]?.hash||f.ms!==full[i]?.ms)
+   const diff=frames.findIndex((f,i)=>!isDeepStrictEqual(f,full[i]))
    if(diff!==-1||full.length!==frames.length)
     throw Error('Rendering intermediate frames changed playback at '+(frames[diff]?.file??'the end'))
    console.log(name,frames.length,'identical PNGs with and without intermediate paints')
