@@ -1,4 +1,4 @@
-import {join} from './engine.js'
+import {join} from './spelling.js'
 
 // Preserve the actual seam and the identity of photographed subjects.
 export function components(item,split){

@@ -1,6 +1,6 @@
 # Wordsmith vocabulary
 
-The checked-in ES module works offline. The browser does not download anything from a dictionary service. Run `node --test engine.test.js` to check the engine, including a round trip over every supported boundary.
+The checked-in ES module works offline. Production bundles carry the complete spelling index from `words.js`, including additions and exclusions in `extra.js`. Definitions and semantic properties remain available through `engine.js` for authoring. Import `spelling.js` for word operations alone. The Pages check imports the generated dictionary chunk and verifies every spelling. The browser does not download anything from a dictionary service. Run `node --test engine.test.js` to check the engine, including a round trip over every supported boundary.
 
 ## How it works
 

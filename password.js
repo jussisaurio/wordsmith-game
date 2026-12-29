@@ -1,6 +1,6 @@
 import {crc,passwordCodec} from './password-codec.js'
 import {start} from './town-engine.js'
-import {contains,join} from './engine.js'
+import {contains,join} from './spelling.js'
 import {shapeAt,sites} from './town-geometry.js'
 import {floor,walkable,distance,passageAt,canPlace} from './town-map.js'
 import {commute} from './town-rules.js'

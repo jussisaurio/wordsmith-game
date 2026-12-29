@@ -68,7 +68,10 @@ test('semantic traits apply to results, not substrings',()=>{
 
 test('the complete vocabulary round-trips every supported spelling and boundary',()=>{
   let count=0
-  for(const word of Object.keys({...senses,...extra})){
+  const dictionary={...senses,...extra},full=createEngine(dictionary)
+  for(const word of Object.keys(dictionary)){
+    assert.equal(contains(word),full.contains(word),word)
+    assert.deepEqual(splits(word),full.splits(word),word)
     for(const [a,b] of splits(word)){
       assert.equal(join(a,b),word)
       count++

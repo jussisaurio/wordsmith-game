@@ -1,6 +1,6 @@
 // Object identity and ownership. An address is a tile, a fixture slot,
 // the pack, or the inside of a particular instance (never a spelling).
-import {join} from './engine.js'
+import {join} from './spelling.js'
 
 export const pack='pack'
 export const towing='towing'
