@@ -101,14 +101,20 @@ export class Venice extends ChapterCraft {
   const item=this.tile(n)
   return !this.flags.boarded&&!!item&&!attached(item.word)
  }
- label(n){
-  const d=edge(this.room,n),id=this.site(n),item=this.tile(n)
+ coverLabel(n){
+  const id=this.site(n)
   if(this.flags.boarded){
    if(this.flags.loaded&&id!=='dock')return 'Back out'
    if(!this.flags.loaded&&id!=='steamer')return 'Step ashore'
   }
-  if(d)return rooms[this.room==='deck'&&this.flags.landed?'light':rooms[this.room][d]].name
   if(id==='bell'&&!this.flags.clearBridge)return 'Museum hull'
+ }
+ inspectable(n){return this.coverLabel(n)?undefined:this.tile(n)}
+ label(n){
+  const cover=this.coverLabel(n)
+  if(cover)return cover
+  const d=edge(this.room,n),id=this.site(n),item=this.tile(n)
+  if(d)return rooms[this.room==='deck'&&this.flags.landed?'light':rooms[this.room][d]].name
   if(item&&this.detachable(n))return title(item)
   const actor=this.actor(id)
   if(actor)return labels[actor]

@@ -39,6 +39,8 @@ test('dialogue validation guards both file boundaries, atomic saves and stale ed
   b=>b.village.kitchen.missing='{ingredients}{ingredients}',
   b=>b.village.replies.baker=null,
   b=>b.asides.items.extra='extra',
+  b=>b.asides.modifiers.QUICK='No noun',
+  b=>b.asides.modifiers.HIGH='{item}{item}',
   b=>b.village.opening[0]=' ',
   b=>b.village.opening[0]='a\nb'
  ]){

@@ -19,3 +19,9 @@ test('only allow shrinking when native pixels cannot fit',()=>{
 test('a steady board can still hide jumps within the inventory',()=>{
  assert.deepEqual(inspectLayout({...ok,growth:{first:7,moved:2}},board),['Items shift on pickup 7 (2 shifts)'])
 })
+
+test('inspection captions cannot shift the pack or lose their bottom line',()=>{
+ const captions={moved:2,clipped:3,first:'FLOWER'}
+ assert.deepEqual(inspectLayout({...ok,captions},board),[
+  'Captions shift pack 2 times (FLOWER)','Overflowing captions 3 (FLOWER)'])
+})

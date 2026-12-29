@@ -17,9 +17,9 @@ export function openChapter(chapter,saved,playAudio,say,cancel){
  const held=movementKeys()
  const session=new ChapterSession(s,show)
  const canvas=$('#world'),ctx=pixelGrid(canvas),modal=$('#wedding'),screen=pixelGrid($('#film'))
- const tip=$('#pointer'),guide=$('#guide'),speech=$('#speech'),rack=$('#rack')
+ const tip=$('#pointer'),guide=$('#guide'),rack=$('#rack')
  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
- let t=0,rebuff,film,hover=-1,motion,until=0,drag
+ let t=0,rebuff,film,hover=-1,motion,drag
  const book=discoveries('wordsmith.venice.v1')
  $('#gameTitle').textContent='Wordsmith'
  document.title='Wordsmith · Venice'
@@ -91,13 +91,14 @@ export function openChapter(chapter,saved,playAudio,say,cancel){
    releaseControls()
    hover=-1
    motion={start:t,duration:meal.end,exchange:result.exchange}
-   speech.textContent=''
+   say('')
    hud()
    return
   }
   if(!reduced&&(result.strain||result.lifter||result.refit||result.drift))
    motion={...result,start:t,duration:result.lifter||result.drift ? .95 : .65}
-  speech.textContent=result.text??'';until=t+(speech.textContent.length>16?3:1.1)
+  if(!result.speech&&!result.dialogue?.length&&!result.film&&!result.scene&&!result.end)
+   say(result.text??'',result.text?.length>16?3:1.1)
   if(revealAt==null)hud()
   if(result.speech)say(result.speech)
   if(result.dialogue?.length){
@@ -162,8 +163,7 @@ export function openChapter(chapter,saved,playAudio,say,cancel){
  canvas.onpointerleave=()=>{hover=-1;pointer()}
  canvas.onclick=e=>aim(cell(e))
  canvas.oncontextmenu=e=>{e.preventDefault();aim(cell(e),'hold')}
- onkeydown=e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey||e.key==='Shift')return
+ function keydown(e){
   if(busy()||e.repeat)return
   const k=e.key.toLowerCase()
   if(held.press(e,session))return
@@ -176,9 +176,8 @@ export function openChapter(chapter,saved,playAudio,say,cancel){
   else if(k==='escape'){cancel();session.action('done')}
   else if(k==='c'||k==='m')$('#words').click()
  }
- onkeyup=e=>held.release(e,session)
+ const keyup=e=>held.release(e,session)
  function releaseControls(){held.clear();session.stop();cancel()}
- onblur=releaseControls
  function frame(now,dt,paint,speaker,page){
   t=now
   if(film){
@@ -230,10 +229,13 @@ export function openChapter(chapter,saved,playAudio,say,cancel){
   draw(ctx,s,reduced?0:t,{inspection:speaker?inspection:null,dialogue:speaker?encounterDialogue:null,page:sourcePage(encounterDialogue,page),hover,x,y,speaker,face:session.face,moving:session.moving,
    race:motion?.after?fraction:null,upcoming:motion?.after,refit:motion?.refit,
    exchange:motion?.exchange,drift:motion?.drift,strain:motion?.strain,lifter:motion?.lifter,reduced,fraction,rebuff,now:t})
-  if(t>until)speech.textContent=''
  }
  hud()
  if(!saved)show(s.intro())
  else if(s.flags?.confirmed)sequence('end','ending')
- return {frame,releaseControls,password:()=>chapter.encode(s)}
+ function inspect(key,world){
+  if(busy()||film||drag||held.active||session.pending||session.path||s.flags.boarded)return
+  return s.chosen??(key!=null?s.world.held(key):world&&hover>=0?s.inspectable(hover):undefined)
+ }
+ return {frame,keydown,keyup,releaseControls,inspect,aside:chapter.aside,password:()=>chapter.encode(s)}
 }

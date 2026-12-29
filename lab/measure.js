@@ -1,5 +1,7 @@
-export function inspectLayout({width,height,dpr,pageWidth,board,expected,words,misses,spill,growth},baseline){
+export function inspectLayout({width,height,dpr,pageWidth,board,expected,words,misses,spill,growth,captions},baseline){
  const issues=[]
+ if(captions?.moved)issues.push('Captions shift pack '+captions.moved+' times ('+captions.first+')')
+ if(captions?.clipped)issues.push('Overflowing captions '+captions.clipped+' ('+captions.first+')')
  if(growth?.moved)issues.push('Items shift on pickup '+growth.first+' ('+growth.moved+' shifts)')
  if(pageWidth>width+1)issues.push('Page too wide by '+(pageWidth-width)+'px')
  if(expected!==words)issues.push('Expected '+expected+' words')
@@ -41,5 +43,28 @@ export function packGrowth(doc){
    previous=current
   }
   return {steps:items.length-1,moved:issues.length,first:issues[0]?.at??null}
+ }finally{main.remove()}
+}
+
+// Exercise the real font and word wrapping. No inspection should move the
+// target out from under the pointer and thereby cancel itself.
+export function captionGrowth(doc,lines){
+ const main=doc.querySelector('main').cloneNode(true)
+ main.style.cssText='position:absolute;left:0;top:0;visibility:hidden;pointer-events:none'
+ const caption=main.querySelector('#speech'),rack=main.querySelector('.inventory')
+ caption.textContent=''
+ doc.body.append(main)
+ try{
+  const {top}=rack.getBoundingClientRect()
+  let moved=0,clipped=0,first
+  for(const [key,line] of lines){
+   caption.textContent=line
+   const shift=Math.abs(rack.getBoundingClientRect().top-top)
+   const spill=caption.scrollHeight-caption.clientHeight
+   if(shift>.51)moved++
+   if(spill>1)clipped++
+   if((shift>.51||spill>1)&&!first)first=key
+  }
+  return {steps:lines.length,moved,clipped,first}
  }finally{main.remove()}
 }

@@ -20,9 +20,8 @@ import {journal} from './town-journal.js'
 import {createFoley} from './town-foley.js'
 import {TownSession} from './town-interactions.js'
 import {goalReminder} from './town-goals.js'
-import {tileItem} from './town-engine.js'
 import {exits,names,sites,passageAt,siteAt} from './town-map.js'
-import {draw,drawPortrait,active,identify,hit,anchor} from './town-view.js'
+import {draw,drawPortrait,active,identify,inspectable,hit,anchor} from './town-view.js'
 import {drawItem} from './item-art.js'
 import {opening,inspectionAside,titles,itemLabel} from './town-lines.js'
 import {speak,hush} from './npc-voice.js'
@@ -115,7 +114,7 @@ $('#accept').onclick=()=>{
 }
 chat.oncancel=e=>{e.preventDefault();endChat()}
 chat.onclick=e=>{if(e.target.closest('.chat'))$('#next').click()}
-function say(text){
+function say(text,duration=6){
  frozen=false
  glance=null
  if(text?.lines?.length===0){
@@ -124,7 +123,7 @@ function say(text){
  }
  const conversation=text?.lines
  $('#speech').textContent=conversation?'':text||''
- until=!conversation&&text?t+6:0
+ until=!conversation&&text?t+duration:0
  if(conversation){
   releaseControls();session.stop()
   v.pendingExchange=text.exchange
@@ -370,6 +369,7 @@ onkeydown=e=>{
  if(shortcut(e)){freezeCaption();return}
  frozen=false
  input='keyboard'
+ if(lagoon)return lagoon.keydown(e)
  if($('dialog[open]')||e.repeat&&v.voyage)return
  const k=e.key.toLowerCase()
  if(held.press(e,session))return
@@ -387,8 +387,8 @@ onkeydown=e=>{
   if(n!==undefined)session.target(n,e.shiftKey?'hold':undefined)
  }
 }
-onkeyup=e=>held.release(e,session)
-onblur=()=>{freezeCaption();pressing=false;releaseControls();session.pause()}
+onkeyup=e=>lagoon?lagoon.keyup(e):held.release(e,session)
+onblur=()=>{freezeCaption();pressing=false;releaseControls();if(!lagoon)session.pause()}
 // Asides borrow an idle strip. Never queue a timer that could replace a
 // result, outlive its item, or fire after the player changes rooms.
 let glance=null,input='mouse',pressing=false,frozen=false
@@ -407,13 +407,15 @@ for(const name of ['pointermove','pointerdown','pointerup','pointercancel']){
  },true)
 }
 function inspected(){
- if(pressing||v.mode||session.pending||session.path||held.active||v.voyage||film||document.hidden||document.hasFocus?.()===false)return
+ if(pressing||document.hidden||document.hasFocus?.()===false)return
+ const world=input!=='touch'&&input!=='keyboard'
+ const button=input==='keyboard'?document.activeElement:world&&($('#rack button:hover')||(!lagoon&&v.overSprite))
+ if(lagoon)return lagoon.inspect(button?.key,world)
+ if(v.mode||session.pending||session.path||held.active||v.voyage||film)return
  if(session.selected)return s.world.carried(session.selected)
- if(input==='touch')return
- const button=input==='keyboard'?document.activeElement:$('#rack button:hover')||v.overSprite
  if(button?.key!=null)return s.world.carried(button.key)
- if(input!=='keyboard'&&v.hover>=0){
-  const item=tileItem(s,v.hover)
+ if(world&&v.hover>=0){
+  const item=inspectable(s,v.hover)
   if(item)return item
   const fixture=siteAt(s.room,v.hover)
   if(fixture&&active(s,v.hover))return {id:s.room+':'+fixture,fixture}
@@ -422,18 +424,24 @@ function inspected(){
 function updateAside(modal){
  if(frozen&&!modal)return
  const item=!modal&&!until&&inspected()
- if(!item||item.id!==glance?.id){
+ if(!item||item.id!==glance?.id||item.word!==glance?.word){
   if(glance?.shown)$('#speech').textContent=''
-  glance=item?{id:item.id,at:t+.85}:null
+  glance=item?{id:item.id,word:item.word,at:t+.85}:null
  }else if(!glance.shown&&t>=glance.at){
-  const line=inspectionAside(item)
+  const line=(lagoon?.aside??inspectionAside)(item)
   if(line)$('#speech').textContent=line
   glance.shown=true
  }
 }
 function frame(ms,paint=true){
  const dt=previous?Math.min(.1,(ms-previous)/1000):0;previous=ms; t=ms/1000
- if(lagoon){lagoon.frame(t,dt,paint,speech?.actors?.[page]?.id??speech?.id,page);requestAnimationFrame(frame);return}
+ if(lagoon){
+  lagoon.frame(t,dt,paint,speech?.actors?.[page]?.id??speech?.id,page)
+  if(!frozen&&until&&t>until)say('')
+  updateAside($('dialog[open]')||speech)
+  requestAnimationFrame(frame)
+  return
+ }
  if(v.voyage&&t-v.voyage.time>=2.1)v.voyage=null
  const modal=$('dialog[open]')
  if(!modal){
@@ -463,6 +471,7 @@ for(const type of ['pointerdown','keydown'])document.addEventListener?.(type,e=>
 function enterVenice(saved){
  releaseControls()
  hush()
+ say('')
  lagoon=openVenice(saved,playAudio,say,cancelDrag)
 }
 function launch(run){

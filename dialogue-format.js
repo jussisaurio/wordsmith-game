@@ -24,8 +24,9 @@ export function validateDialogue(data){
   }
   if(typeof spec!=='object'){
    if(typeof value!=='string'||!value.trim()||value.length>500||/[\p{Cc}]/u.test(value))fail('Expected one nonempty line of up to 500 characters')
-   if(spec!==1&&spec!=='line'&&spec!=='ingredients'&&value!==spec)fail('Expected speaker '+spec)
-   if(/[{}]/.test(spec==='ingredients'?value.replace('{ingredients}',''):value)||spec==='ingredients'&&!value.includes('{ingredients}'))fail('Invalid placeholders')
+   const token=['ingredients','item'].includes(spec)?'{'+spec+'}':''
+   if(spec!==1&&spec!=='line'&&!token&&value!==spec)fail('Expected speaker '+spec)
+   if(/[{}]/.test(value.replace(token,''))||!value.includes(token))fail('Invalid placeholders')
    return
   }
   if(!value||typeof value!=='object'||Array.isArray(value)!==Array.isArray(spec))fail('Unexpected format')

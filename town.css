@@ -33,8 +33,22 @@ canvas{image-rendering:pixelated;display:block}
 .world-label{pointer-events:none;transform:translate(-50%,-100%);font:600 12px system-ui;color:var(--mint);visibility:hidden}
 /* Reserve the same vertical budget used by --available. Extra rows
    extend below the board without recentering it after each pickup. */
-section{position:relative;text-align:center;padding:0 0 5px;height:134px}
+section{position:relative;text-align:center;padding:0 0 5px;height:134px;container-type:inline-size}
 #speech{min-height:45px;padding:5px 0;display:grid;place-items:center;font:16px/1.35 Marigold,monospace;color:#fff4d8;text-wrap:balance}
+/* Hover captions share a slot with transient feedback. Size it from the
+   actual text column, including the narrow rail beside a landscape board. */
+@container (width < 900px){
+ #speech{min-height:calc(2lh + 8px);padding:4px 0}
+}
+@container (width < 540px){
+ #speech{font:14px/1.26 Marigold,monospace;min-height:calc(3lh + 8px)}
+}
+@container (width < 315px){
+ #speech{min-height:calc(4lh + 8px)}
+}
+@container (width < 216px){
+ #speech{min-height:calc(5lh + 8px)}
+}
 .inventory{min-height:47px;margin:0 auto 4px}
 #rack,#actions{flex-wrap:wrap}
 /* Earlier words keep their tap targets when later words wrap. */

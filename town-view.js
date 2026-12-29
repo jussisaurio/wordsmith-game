@@ -46,16 +46,23 @@ const labels={
  crank:'Lighthouse crank',shutter:'Camera',back:'Plate holder',setting:'Counter',supper:'Dining table',points:'Track switch',model:'Model railway',cutaway:'Camera',posters:'Cinema posters',crate:'Crate',drinks:'Drinks trolley',cocktail:'Table',barTop:'Bar',valet:'Table',board:'Cutting board',bedside:'Nightstand',regulator:'Signal clock',cab:'Cab',projector:'Projector',coatHook:'Coat rack',gramophone:'Fauxnograph',millerPrint:'Photograph',gardenerPrint:'Photograph',axle:'Mill shaft',oven:'Oven',chute:'Flour chute',spring:'Fountain',hive:'Hive',bed:'Guest bed',table:'Cake stand',boat:'Ferry',freight:'Cargo deck',keeper:'Innkeeper',mate:'First mate'}
 function rect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),Math.round(y),w,h)}
 export {active}
+function coverLabel(s,id){
+ const prop=replacement(id,substituted(s))
+ if(prop)return prop
+ if(id==='ned')return titles[id]
+ if(id==='bed'&&!s.awake)return 'Sleeping bear'
+}
+export function inspectable(s,n){
+ if(active(s,n)&&!coverLabel(s,siteAt(s.room,n)))return tileItem(s,n)
+}
 export function identify(s,n,mode){
  const id=siteAt(s.room,n)
  if(!active(s,n))return ''
  const door=exits(s.room).find(e=>e.interior&&e.n===n)
  if(door&&!labels[id])return names[door.to]
  const item=tileItem(s,n),word=item?.word
- const prop=replacement(id,substituted(s))
- if(prop)return prop
- if(id==='ned')return titles[id]
- if(id==='bed'&&!s.awake)return 'Sleeping bear'
+ const cover=coverLabel(s,id)
+ if(cover)return cover
  const part=pickupWord(s,n)
  if(part&&part!==word)return (labels[id]||id)+' · '+part
  if(loaded(s,item))return word+' holds '+measure(contents(s,item))

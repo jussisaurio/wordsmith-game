@@ -8,6 +8,9 @@ import {start,pickup,worldOutcomes,interact,travel,pairOutcomes,pair} from '../t
 import {pack} from '../town-world.js'
 import {sites} from '../town-map.js'
 import {stationWords} from '../gramophone.js'
+import {veniceAside} from '../venice-asides.js'
+import {inspectionAside} from '../town-lines.js'
+import {results} from '../town-results.js'
 import {props} from '../town-catalog.js'
 
 export function auditOutcomes(words=[...new Set([...runWordFuzz({dict:[]}).words,...stationWords])]){
@@ -67,6 +70,14 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  console.log('Checked',fixtures,'fixture actions and',inventory,'inventory actions,',pickups,'pickups and',ambiguous,'ambiguous choices.',failures.length,'failures.')
  const venice=auditVeniceWords()
  console.log('Venice vocabulary —',venice.forms.size,'distinct forms,',venice.words.size,'spellings,',venice.joins,'joins,',venice.failures.length,'failures.')
+ const town=new Set([...results,...stationWords,...runWordFuzz({dict:[]}).words])
  const issues=[...failures,...venice.failures]
+ for(const [words,describe] of [[town,inspectionAside],[venice.words,veniceAside]]){
+  for(const word of words){
+   const line=describe({word})
+   if(!line?.trim()||/[{}]|undefined/.test(line))issues.push({word,reason:'Missing or broken item aside'})
+  }
+ }
+ console.log('Checked item asides for',town.size,'town and station words and',venice.words.size,'Venice spellings.')
  if(issues.length){console.error(issues.slice(0,20));process.exitCode=1}
 }

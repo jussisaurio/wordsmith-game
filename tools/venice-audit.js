@@ -3,11 +3,12 @@
 // itself be a compound, so keep expanding it until no new spelling appears.
 import {pairs,synonym} from '../venice-synonyms.js'
 import {stock} from '../venice-map.js'
-import {launch,prize} from '../venice-rules.js'
+import {kings,prize,repairSteps} from '../venice-rules.js'
 import {lex,modifiers,modifierFamily,combinations,parse} from '../venice-words.js'
 
 export function auditVeniceWords({join,split}=lex){
- const words=new Set([...Object.values(stock),launch.model,prize,...modifiers,...pairs.flat()]),failures=[]
+ const rewards=[...Object.values(kings).map(k=>k.gift),...repairSteps.map(s=>s.output),prize].filter(Boolean)
+ const words=new Set([...Object.values(stock),...rewards,...modifiers,...pairs.flat()]),failures=[]
  for(const word of words){
   if(synonym(word)&&synonym(synonym(word))!==word)failures.push({word,reason:'irreversible synonym'})
   const parts=split(word)

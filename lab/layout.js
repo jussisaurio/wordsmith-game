@@ -1,4 +1,8 @@
-import {inspectLayout,packGrowth} from './measure.js'
+import {inspectLayout,packGrowth,captionGrowth} from './measure.js'
+
+const {asides}=await fetch('../dialogue.json').then(r=>r.json())
+const lines=Object.values(asides).flatMap(group=>Object.entries(group).map(([k,line])=>
+ [k,line.replace('{item}','this mercury thermometer')]))
 
 const el=selector=>document.querySelector(selector)
 const screens=[[320,568],[360,640],[390,844],[430,932],[568,320],[667,375],[844,390],[932,430],[768,1024],[1280,720],[1366,768],[1440,900]]
@@ -51,7 +55,7 @@ function measure(expected){
  }
  return {width:root.clientWidth,height:root.clientHeight,dpr:frame.contentWindow.devicePixelRatio,
   pageHeight:root.scrollHeight,pageWidth:root.scrollWidth,words:doc.querySelectorAll('#rack button').length,
-  expected,board,misses,spill:pack.scrollWidth-pack.clientWidth,growth:packGrowth(doc)}
+  expected,board,misses,spill:pack.scrollWidth-pack.clientWidth,growth:packGrowth(doc),captions:captionGrowth(doc,lines)}
 }
 function display(save,screen,row){
  const tr=el('tbody').insertRow(),button=document.createElement('button')
