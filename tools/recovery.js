@@ -10,7 +10,7 @@ import {rooms,edges} from '../venice-map.js'
 import {possibleJoins} from '../word-joins.js'
 import {bindInventory,drive} from './town-replay.js'
 import {routeFor} from './town-paths.js'
-import {arrival,player,routeActions} from './venice-play.js'
+import {arrival,player,routeActions,allRoutes} from './venice-play.js'
 
 function town(s,goal){
  const g=new TownSession(s)
@@ -87,6 +87,8 @@ function lagoon(s){
   }
  }
 }
+
+export const recoveryRoutes=[...Array.from({length:30},(_,i)=>'village'+i),'ship',...allRoutes]
 
 export function plan(name){
  const village=/^village([0-9]|[12][0-9])$/.test(name)

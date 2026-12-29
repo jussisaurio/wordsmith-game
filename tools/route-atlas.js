@@ -2,7 +2,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {names} from '../town-map.js'
 import {rooms,edges} from '../venice-map.js'
-import {plan} from './recovery.js'
+import {plan,recoveryRoutes} from './recovery.js'
 import {allRoutes} from './venice-play.js'
 
 const carried=game=>game.pack().map(item=>item.word+(item.load?.amount?' ['+item.load.material+']':''))
@@ -62,9 +62,8 @@ export function traceRoute(name){
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const dir='.local-audit/routes'
  mkdirSync(dir,{recursive:true})
- const ids=[...Array.from({length:30},(_,i)=>'village'+i),'ship',...allRoutes]
  const index=[]
- for(const name of ids){
+ for(const name of recoveryRoutes){
   const route=traceRoute(name)
   const words=[...new Set(route.steps.flatMap(step=>step.edits.map(edit=>edit.word)))].sort()
   const skipped=route.steps.filter(step=>step.omit.finish).length

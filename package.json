@@ -27,6 +27,7 @@
     "preview": "vite preview",
     "editor": "node tools/dialogue-editor.js",
     "prebuild": "node dialogue.js",
+    "audit:saves": "node tools/save-audit.js",
     "audit:recovery": "node tools/audit-recovery.js",
     "lab": "python3 serve.py --lab",
     "review:recordings": "node tools/record-route.js",

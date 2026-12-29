@@ -41,6 +41,8 @@ Without a tempo the converter assumes a whole number of bars and estimates 60–
 
 - `npm test` runs the engine, controller, rendering and route tests.
 - `npm run audit` checks advertised interaction outcomes.
+- `npm run audit:saves` restores each saveable step on all 59 routes, compares progress, inventory, discoveries and machinery, then plays the remaining moves to the ending. Pass route names for a subset, for example `npm run audit:saves -- village0 ship hand`.
+- Before changing save data, run `npm run audit:saves -- --save .local-audit/before.json` in a checkout with a local audit directory. After the change use `npm run audit:saves -- --compare .local-audit/before.json` to test the original passwords and inputs. Use a fresh filename. Intentional migrations can change recorded facts and need individual review. These checks cover scripted positions, excluding pending choices and transient Undo history.
 - `npm run audit:recovery` tests whether a player can finish after crafting, dropping or detaching items and reloading. See [recovery checks](FUZZING.md#recovery-after-a-detour) for all 59 routes, replay and coverage limits.
 - `npm run audit:modules` reports missing modules, cycles, unused imports, orphan files and unnecessary exports. It rejects view or audio imports reachable from gameplay logic. The name checks are advisory. Namespace imports and dynamic imports can hide unused exports.
 - `npm run audit:interactions` checks boundaries between the game and UI.

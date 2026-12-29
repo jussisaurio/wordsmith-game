@@ -1,7 +1,6 @@
 import {parseArgs} from 'node:util'
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
-import {audit,reproduce} from './recovery.js'
-import {allRoutes} from './venice-play.js'
+import {audit,reproduce,recoveryRoutes} from './recovery.js'
 
 const {values,positionals}=parseArgs({allowPositionals:true,options:{
  all:{type:'boolean'},replay:{type:'string'},depth:{type:'string',default:'2'},
@@ -19,7 +18,7 @@ if(values.replay){
  console.log(examples.length,'verified solutions,',unresolved.length,'retried,',blocked,'still unresolved')
  if(blocked)process.exitCode=1
 }else{
- const names=values.all?[...Array.from({length:30},(_,i)=>'village'+i),'ship',...allRoutes]:
+ const names=values.all?recoveryRoutes:
   positionals.length?positionals:['village0','ship','voyage']
  const report={depth,chain:!values.single,routes:[],examples:[],unresolved:[]}
  const dir='.local-audit/recovery'
