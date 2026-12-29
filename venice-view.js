@@ -1,3 +1,4 @@
+import {threshold} from './threshold-art.js'
 import {meal,feedingPose} from './feeding.js'
 import {lairArt} from './venice-lair-art.js'
 import {lightArt} from './venice-light-art.js'
@@ -23,7 +24,7 @@ import {center} from './town-geometry.js'
 import {paint} from './room-art.js'
 import {tools} from './works-art.js'
 import {drawRebuff} from './rejection.js'
-import {isBoard,rooms,edge} from './venice-map.js'
+import {isBoard,rooms,edge,edges,boarding} from './venice-map.js'
 
 const setpieces=new Set(['steamer','landing','dock','deckhouse','bridge','bell','secured','museum','haul','gauge'])
 function sprite(c,x,y,draw){
@@ -44,6 +45,8 @@ function sideBridges(c,room){
   }
   for(const y of [159,195]){
    r(0,y-3,33,5,'#211731');r(0,y-2,33,2,'#ffc677')
+  }
+  for(const y of [159,212]){
    r(17,y-18,11,21,'#211731');r(19,y-17,7,19,'#fff6ca')
    for(let j=0;j<7;j++)for(const k of [0,8])r(19+j,y-13+k-(j>>1),1,4,'#c7364e')
    oval(22,y-18,6,4,'#211731');oval(22,y-18,4,3,'#ec9046');r(20,y-20,4,2,'#fff6ca')
@@ -101,6 +104,8 @@ export function drawVenice(c,s,t,v){
  const {r,oval}=tools(c)
  cityLife(c,room,t)
  if(room==='baths')baths(c,s,t,v)
+ for(const [d,n] of Object.entries(edges))if(edge(room,n))threshold(c,n,d)
+ for(const [id,d] of Object.entries(boarding))if(sites[id]!=null&&s.isPassage(sites[id]))threshold(c,sites[id],d)
  const drawables=[]
  const drawn=galleryActors(c,s,t,v,drawables)
  const audience=[scenes.honour,scenes.early,scenes.abdicate].includes(v.dialogue)

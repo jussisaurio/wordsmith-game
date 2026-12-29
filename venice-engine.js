@@ -7,7 +7,7 @@ import {ChapterCraft,no,ok} from './chapter-craft.js'
 import {World,pack,square} from './town-world.js'
 import {createCatalog} from './town-catalog.js'
 import {at,nearbyTarget} from './town-map.js'
-import {place,residentAt,fixturePresent,rooms,stock,labels,entries,edge,spot,route,floorTile,looseFloor} from './venice-map.js'
+import {place,residentAt,fixturePresent,boarding,rooms,stock,labels,entries,edge,spot,route,floorTile,looseFloor} from './venice-map.js'
 import {wordActors,lex,parse,has,isObject} from './venice-words.js'
 import {shrinking,clearsArch,manifest,transport,attached,scale} from './venice-physics.js'
 import {surfaces} from './venice-streets.js'
@@ -91,7 +91,7 @@ export class Venice extends ChapterCraft {
  route(n,radius){return this.flags.boarded?[]:route(this.room,this.pos,n,id=>this.active(id)||!!surfaces[id],radius)}
  isPassage(n){
   const v=this.v
-  return ['steamer','landing'].includes(this.site(n))&&!v.loaded&&scale(v.steamer)>=1&&!has(v.steamer,gilding)
+  return Object.hasOwn(boarding,this.site(n))&&!v.loaded&&scale(v.steamer)>=1&&!has(v.steamer,gilding)
  }
  detachable(n){
   const item=this.tile(n)

@@ -178,7 +178,7 @@ export function platformClock(c,t,state,clear,elapsed=Infinity){
 }
 
 // The locomotive stays on the rails. Only the departure moves it.
-export function works(c,t=0,offset=0,running=false){
+export function works(c,t=0,offset=0,running=false,boarding=false){
  const brush=tools(c)
  const {r,oval,line,glow,bolts}=brush
  c.save()
@@ -260,6 +260,36 @@ export function works(c,t=0,offset=0,running=false){
  stationBoard(c,363,69,true)
  signal(c,brush,running,false)
  locomotive(c,t,offset)
+ if(boarding){
+  // Enamel dining car sign, mounted inside the same door hit area.
+  r(65,35,25,30,ink)
+  r(66,36,23,27,gold)
+  r(67,37,21,25,claret)
+  for(const x of [70,73,76])r(x,40,2,7,light)
+  r(70,47,8,2,light)
+  r(71,49,6,1,light)
+  r(73,50,2,9,light)
+  r(84,40,2,19,light)
+  r(82,42,2,10,light)
+  r(81,46,1,6,light)
+  // The boarding stair bridges the track only when the train is at rest.
+  r(33,88,30,72,ink)
+  for(let y=89;y<160;y+=8){
+   r(36,y,24,6,iron)
+   r(36,y,24,3,steel)
+   r(36,y,24,1,shine)
+  }
+  for(const x of [32,59]){
+   r(x,86,6,74,ink)
+   r(x+1,87,4,71,rust)
+   r(x+2,87,2,70,gold)
+   for(const y of [86,119,154]){
+    r(x-1,y,8,6,ink)
+    r(x,y,6,4,copper)
+    r(x+1,y,4,2,light)
+   }
+  }
+ }
  // Cast iron side walls and thresholds open onto the platform and cinema.
  for(const side of [0,1]){
   c.save()

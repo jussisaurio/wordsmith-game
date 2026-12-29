@@ -1,3 +1,4 @@
+import {threshold} from './threshold-art.js'
 import {printPixels} from './pixel-type.js'
 import {pixelGrid} from './pixel-grid.js'
 import {drawRebuff} from './rejection.js'
@@ -238,7 +239,7 @@ function scene(c,s,t,v,room,background){
   const motion=v.motion?.room===room?v.motion:null
   freight(c,t,{switched:switched(s),lubricated:lubricated(s)},motion?.kind,t-motion?.time,v.reduceMotion)
  }
- else if(room==='works')works(c,t,0,running(s))
+ else if(room==='works')works(c,t,0,running(s),true)
  else if(room==='diner')carriage(c,t,clockRunning(s))
  else if(room==='rocks')rocks(c,t)
  else if(room==='coast'){
@@ -336,6 +337,10 @@ function scene(c,s,t,v,room,background){
   else drawPerson()
  }
  if(sp.gramophone!=null)turntable(c,room,t,!!s.record)
+ if(!background)for(const e of exits(room)){
+  if(!e.fixture)threshold(c,e.n,e.d)
+  else if(e.interior&&active(s,e.n))threshold(c,e.n)
+ }
  if(silver){
   const show=room==='cinema'&&projection(s).reel!=='station'
   monochrome(c,show?cinemaScreen:null)

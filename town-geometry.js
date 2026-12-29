@@ -131,7 +131,7 @@ const layouts={
   ground:[[1,5,13,8]],
   sites:{
    porter:actor(4,5),
-   cab:spot(1,4,{offset:[4,-52],boxes:[[-26,-63,38,36]]})
+   cab:spot(1,4,{offset:[4,-52],boxes:[[-26,-63,38,36],[-20,36,13,68]]})
   }
  },
  diner:{

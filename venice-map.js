@@ -4,6 +4,7 @@ import {at} from './town-map.js'
 import {square} from './town-world.js'
 import {chapterGrid,edges,entries} from './chapter-grid.js'
 export {edges,entries}
+export const boarding={steamer:'N',landing:'E'}
 export const rooms={
  quay:{name:'Venice · Grand Canal',W:'baths',E:'post',N:'bridge',S:'palace',sites:{
   pilot:at(3,4),groom:at(5,6),captain:at(9,5),steamer:at(10,4),dock:at(12,4),mateHome:at(9,7)}},
