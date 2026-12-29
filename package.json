@@ -26,7 +26,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "editor": "node tools/dialogue-editor.js",
-    "prebuild": "node dialogue.js"
+    "prebuild": "node dialogue.js",
+    "audit:recovery": "node tools/audit-recovery.js"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",

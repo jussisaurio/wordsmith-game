@@ -41,6 +41,7 @@ Without a tempo the converter assumes a whole number of bars and estimates 60–
 
 - `npm test` runs the engine, controller, rendering and route tests.
 - `npm run audit` checks advertised interaction outcomes.
+- `npm run audit:recovery` tests whether a player can finish after crafting, dropping or detaching items and reloading. See [recovery checks](FUZZING.md#recovery-after-a-detour) for all 59 routes, replay and coverage limits.
 - `npm run audit:modules` reports missing modules, cycles, unused imports, orphan files and unnecessary exports. It rejects view or audio imports reachable from gameplay logic. The name checks are advisory. Namespace imports and dynamic imports can hide unused exports.
 - `npm run audit:interactions` checks boundaries between the game and UI.
 - `npm run fuzz` explores reachable word combinations and mutates complete playthroughs. See [FUZZING.md](FUZZING.md).
