@@ -11,7 +11,7 @@ test('Venice script verdicts reopen for shared art and voyage changes',()=>{
   return files.get(name)
  })
  const changed=file=>contextRevision(name=>files.get(name)+(file===name?'\n// changed':''))
- for(const name of ['marigold.ttf','tools/venice-visits.js','tools/capture-context.js','playtest-dom.js','venice-accidents.js','venice-birthday.js','venice-people.js','works-art.js','venice-lines.js','steamer-art.js','chapter-ui.js','town-foley.js','venice-briefs.js','venice-sound.js','town.css','music/peaceful-village.mp3'])
+ for(const name of ['marigold.ttf','tools/venice-visits.js','tools/capture-context.js','playtest-dom.js','venice-accidents.js','venice-birthday.js','venice-people.js','works-art.js','venice-lines.js','steamer-art.js','chapter-ui.js','town-foley.js','studio/render.js','studio/ferry.json','instruments.js','venice-briefs.js','venice-sound.js','town.css','music/peaceful-village.mp3'])
   assert.notEqual(changed(name),baseline,name)
  assert.equal(changed('review-capture.test.js'),baseline)
 })

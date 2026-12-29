@@ -1,49 +1,8 @@
-import {hz,renderInto,sampleRate} from './synth.js'
+import {chamber} from './chamber.js'
+import {renderInto,sampleRate} from './synth.js'
+import {patches,playNote} from './instruments.js'
 
-const tau=2*Math.PI
-const instruments={
- bell({strike},t,f,d,v){
-  strike(t,f,d+.7,v,3.98)
-  strike(t+.012,f*.997,d+.48,v*.18,2.01)
- },
- harp({strike},t,f,d,v){
-  strike(t,f,d+.34,v,2.002)
-  strike(t,f*2,.18,v*.14)
- },
- bass({layer},t,f,d,v){
-  layer(t,d+.09,(s,u)=>{
-   const a=s*f*tau
-   return v*Math.min(1,s*75,(1-u)*7)*(.77-.31*u)*
-    (Math.sin(a)+.32*Math.sin(2*a)+.19*(1-u)**3*Math.sin(3*a))
-  })
- },
- lute({layer},t,f,d,v){
-  layer(t,d+.39,(s,u)=>{
-   const a=s*f*tau+.0003*f*Math.sin(s*5*tau)*Math.min(1,s*2)
-   const string=Math.sin(a)+.21*Math.sin(a*2.002)+.14*Math.sin(a*2.996)+.07*Math.sin(a*4.011)
-   return v*Math.min(1,s*280)*(1-u)**1.55*(.9*string+.15*Math.sin(a*.996))
-  })
- },
- flute({layer},t,f,d,v){
-  layer(t,d+.075,(s,u)=>{
-   const a=s*f*tau+.00065*f*Math.sin(s*5.2*tau)*Math.min(1,s*3)
-   const breath=Math.min(1,s*16,(1-u)*5)*(.82+.07*Math.sin(17*s))
-   return breath*v*(Math.sin(a)+.14*Math.sin(2*a)+.055*Math.sin(3*a))
-  })
- },
- reeds({layer},t,f,d,v){
-  layer(t,d+.125,(s,u)=>{
-   const a=s*f*tau
-   return v*Math.min(1,s*12,(1-u)*5)*(.85-.25*u)*
-    (.61*Math.sin(a)+.34*Math.sin(a*1.003)+.21*Math.sin(3*a)+.09*Math.sin(2*a))
-  })
- },
- marimba({tone},t,f,d,v){
-  tone(t,d+.21,f,v,f,.004)
-  tone(t,.09,f*4,.26*v,f*4,.002)
- }
-}
-export const voices=Object.keys(instruments)
+export const voices=Object.keys(patches)
 const integer=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi
 export function validateScore(score){
  if(score?.version!==1||typeof score.title!=='string'||!score.title.trim()||score.title.length>100)
@@ -74,24 +33,30 @@ export const stepSeconds=score=>60/score.bpm/score.division
 export const scoreSeconds=score=>score.bars*score.meter*60/score.bpm
 
 // Render individual tracks for cheap mixing and solo previews in the studio.
-function renderTrack(score,index){
- const data=new Float32Array(Math.round(scoreSeconds(score)*sampleRate))
+function renderTrack(score,index,data=new Float32Array(Math.round(scoreSeconds(score)*sampleRate))){
  const track=score.tracks[index],step=stepSeconds(score)
  renderInto(data,rack=>{
   for(const [start,midi,length,velocity] of track.notes)
-   instruments[track.voice](rack,start*step,hz(midi),length*step,velocity/127*.065)
+   playNote(rack,track.voice,start*step,midi,length*step,velocity)
  },{loop:true})
  return data
 }
 
-export function renderScore(score,sound=renderTrack){
+export function renderScore(score,sound){
  validateScore(score)
- const mix=new Float32Array(Math.round(scoreSeconds(score)*sampleRate))
- for(const [index,{gain}] of score.tracks.entries()){
+ const mix=new Float32Array(2*Math.round(scoreSeconds(score)*sampleRate))
+ const scratch=sound?null:new Float32Array(mix.length/2)
+ for(const [index,{gain,voice}] of score.tracks.entries()){
   if(!gain)continue
-  const samples=sound(score,index)
-  for(let i=0;i<samples.length;i++)mix[i]+=samples[i]*gain
+  const samples=sound?sound(score,index):renderTrack(score,index,scratch.fill(0))
+  const pan=patches[voice].pan
+  const l=Math.sqrt(1-pan)*gain,r=Math.sqrt(1+pan)*gain
+  for(let i=0;i<samples.length;i++){
+   mix[2*i]+=samples[i]*l
+   mix[2*i+1]+=samples[i]*r
+  }
  }
+ chamber(mix)
  return mix
 }
 

@@ -1,7 +1,13 @@
 import {defineConfig} from 'vite'
 
 // Carry Princeton's complete notice through minification.
-export default defineConfig({
+export default defineConfig(({mode})=>({
+ plugins:mode==='score'?[{
+  name:'notation-only',
+  transformIndexHtml:{order:'pre',handler(html){
+   return html.replace('src="music/peaceful-village.mp3"','data-score="ferry"')
+  }}
+ }]:[],
  base:'./',
  publicDir:false,
  build:{
@@ -13,4 +19,4 @@ export default defineConfig({
    }
   }
  }
-})
+}))

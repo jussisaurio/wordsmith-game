@@ -34,7 +34,9 @@
     "audit:recovery": "node tools/audit-recovery.js",
     "lab": "python3 serve.py --lab",
     "review:recordings": "node tools/record-route.js",
-    "review:routes": "node tools/route-atlas.js"
+    "review:routes": "node tools/route-atlas.js",
+    "build:score": "vite build --mode score --outDir .local-audit/score-build && node tools/check-pages.js .local-audit/score-build",
+    "audit:music": "node tools/instrument-audit.js"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",

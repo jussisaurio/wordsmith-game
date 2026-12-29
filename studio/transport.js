@@ -1,4 +1,4 @@
-import {sampleRate} from '../synth.js'
+import {stereoBuffer} from '../chamber.js'
 import {scoreSeconds} from '../score.js'
 
 export function transport(update,report){
@@ -99,9 +99,8 @@ export function transport(update,report){
  function ready(data){
   context??=new AudioContext()
   pcm=data
-  buffer=context.createBuffer(1,pcm.length,sampleRate)
-  buffer.copyToChannel(pcm,0)
-  report(noteCount+' notes · 24 kHz')
+  buffer=stereoBuffer(context,pcm)
+  report(noteCount+' notes · 24 kHz stereo')
   if(resumePending){resumePending=false;play()}
   else update()
  }

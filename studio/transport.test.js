@@ -13,7 +13,7 @@ test('rapid mixer edits skip obsolete work, ignore stale audio and resume only t
   constructor(){workers.push(this)}
   messages=[]
   postMessage(data){this.messages.push(data)}
-  done(id){this.onmessage({data:{id,pcm:new Float32Array([id])}})}
+  done(id){this.onmessage({data:{id,pcm:new Float32Array([id,id])}})}
   terminate(){}
  }
  globalThis.AudioContext=class {

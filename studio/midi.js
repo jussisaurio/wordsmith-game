@@ -1,8 +1,8 @@
+import {patches} from '../instruments.js'
 import {validateScore} from '../score.js'
 
 // General MIDI program numbers are zero-based in the file. The synthesized
 // patches themselves stay in the WAV. MIDI preserves the editable performance.
-const patches={harp:46,bass:32,lute:24,flute:73,bell:10,reeds:71,marimba:12}
 // Divisible by every supported grid division, including 5 and 7.
 const ppq=840
 const u16=n=>[n>>8,n&255]
@@ -34,7 +34,7 @@ export function midi(score){
   if(!gain)continue
   // Channel 10 is reserved for drums.
   const ch=i<9?i:i+1
-  const events=[...name(voice),0,192+ch,patches[voice]]
+  const events=[...name(voice),0,192+ch,patches[voice].program]
   let time=0
   for(const [start,pitch,len,velocity] of notes){
    const attack=Math.max(1,Math.min(127,Math.round(velocity*gain)))

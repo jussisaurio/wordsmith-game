@@ -228,4 +228,4 @@ window.addEventListener('beforeunload',event=>{
  if(dirty()){event.preventDefault();event.returnValue=true}
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)player.pause()})
-openSong('village')
+openSong('ferry')

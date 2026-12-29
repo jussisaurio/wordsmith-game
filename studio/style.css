@@ -34,7 +34,7 @@ aside{padding:20px 15px;border-right:1px solid var(--edge)}
 .row{gap:7px}
 .row+.row{margin-top:8px}
 .tag{width:12px;height:12px;background:var(--ink);border-radius:3px}
-.row select{padding:4px;width:86px;text-transform:capitalize}
+.row select{padding:4px;width:106px;text-transform:capitalize}
 .row button{padding:4px 8px;font-size:13px}
 .row button[aria-pressed=true]{background:var(--green);color:white}
 .row input{min-width:0;width:100%;margin:0;accent-color:var(--ink)}

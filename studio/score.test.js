@@ -11,11 +11,11 @@ const demo=(voice='harp')=>({
  tracks:[{voice,gain:.5,notes:[[0,60,2,100],[4,64,1,80]]}]
 })
 test('bundled scores are audible with headroom and the village matches the recording length',()=>{
- for(const id of ['village','canal','station']){
+ for(const id of ['village','canal','station','ferry']){
   const score=JSON.parse(readFileSync(new URL(id+'.json',import.meta.url)))
   const data=renderScore(score)
-  if(id==='village')assert.equal(data.length,124.8*sampleRate)
-  assert.ok(Math.abs(scoreSeconds(score)-data.length/sampleRate)<1/sampleRate)
+  if(id==='village')assert.equal(data.length,2*124.8*sampleRate)
+  assert.ok(Math.abs(scoreSeconds(score)-data.length/2/sampleRate)<1/sampleRate)
   let peak=0,sum=0
   for(const sample of data){
    peak=Math.max(peak,Math.abs(sample))
@@ -24,7 +24,7 @@ test('bundled scores are audible with headroom and the village matches the recor
   assert.ok(peak<.5&&Math.sqrt(sum/data.length)>.005,id)
  }
 })
-test('each instrument renders deterministic, finite mono samples and responds to gain',()=>{
+test('each instrument renders deterministic, finite stereo samples and responds to gain',()=>{
  for(const voice of voices){
   const score=demo(voice),data=renderScore(score)
   assert.ok(data.every(Number.isFinite))
@@ -66,7 +66,11 @@ test('WAV export matches PCM timing and clips out-of-range values without wrappi
  const view=new DataView(bytes.buffer)
  assert.equal(new TextDecoder().decode(bytes.subarray(0,4)),'RIFF')
  assert.equal(view.getUint32(4,true),bytes.length-8)
+ assert.equal(view.getUint16(22,true),2)
  assert.equal(view.getUint32(24,true),sampleRate)
+ assert.equal(view.getUint32(28,true),4*sampleRate)
+ assert.equal(view.getUint16(32,true),4)
+ assert.throws(()=>wave([1]),/stereo/)
  assert.equal(view.getUint32(40,true),8)
  assert.deepEqual([44,46,48,50].map(i=>view.getInt16(i,true)),[-32767,0,16384,32767])
 })

@@ -23,7 +23,11 @@ Open [the town](http://127.0.0.1:4187/). The local server disables caching. Star
 
 ## Music room
 
-Open [the local studio](http://127.0.0.1:4187/studio/) after `npm start`. Switch between the synth and the original MP3 during playback. Pick a track and click a note to change it. Click an empty time slot to insert a note, or the bar ruler to seek. Save JSON downloads the editable score. Export WAV renders the audible tracks. Export MIDI keeps separate tracks for editing in a sequencer. It uses approximate General MIDI instruments and scales note velocity by gain. The editor and its three arrangements stay out of the Pages build.
+Open [the local studio](http://127.0.0.1:4187/studio/) after `npm start`. The default piece is Before the Last Ferry. Choose Peaceful Village to compare its rough transcription with the original MP3 during playback. Pick a track and click a note to change it. Click an empty time slot to insert a note, or the bar ruler to seek. Save JSON downloads the editable score. Export WAV renders the audible tracks. Export MIDI keeps separate tracks for editing in a sequencer. It uses approximate General MIDI instruments and scales note velocity by gain. The editor and its three other arrangements stay out of the Pages build.
+
+Try [the synthesized village soundtrack](http://127.0.0.1:4187/?score=1). This opt-in uses the same instruments, stereo mix and editable `studio/ferry.json` as the music room. It renders once in a worker on the first gesture. The village recording stays unloaded in this mode. The normal link still plays the recording. The wedding, station and Venice keep their existing cues.
+
+Run `npm run build:score` for a standalone release in `.local-audit/score-build/` with no recorded music. Run `npm run audit:music` to check pitch, velocity response, loop seams, stereo balance and headroom. It cannot judge the music itself.
 
 To make another draft from a steady-tempo recording, install FFmpeg and Python with NumPy. Rendering an existing score only needs Node. These examples write new files to the ignored local workspace.
 

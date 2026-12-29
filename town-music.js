@@ -1,5 +1,9 @@
 import {soundtrack} from './town-mix.js'
-const track=globalThis.document?.querySelector('#soundtrack')
+import {scoreTrack} from './studio/loop.js'
+import ferry from './studio/ferry.json' with {type:'json'}
+const original=globalThis.document?.querySelector('#soundtrack')
+const synth=original?.dataset?.score==='ferry'||new URLSearchParams(globalThis.location?.search).get('score')==='1'
+const track=original&&synth?scoreTrack(ferry,scoreContext):original
 const toggle=globalThis.document?.querySelector('#music')
 let enabled=true,started=false,score=null,ambience,context
 

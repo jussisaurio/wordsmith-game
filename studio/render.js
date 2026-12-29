@@ -1,9 +1,9 @@
-import {mixer} from '../score.js'
-const renderScore=mixer()
+import {mixer,renderScore} from '../score.js'
+const remix=mixer()
 
-self.onmessage=({data:{score,id}})=>{
+self.onmessage=({data:{score,id,once}})=>{
  try{
-  const pcm=renderScore(score)
+  const pcm=once?renderScore(score):remix(score)
   self.postMessage({id,pcm},[pcm.buffer])
  }catch(error){
   self.postMessage({id,error:error.message})
