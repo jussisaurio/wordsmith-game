@@ -17,7 +17,7 @@ for(const [,url] of index.matchAll(/(?:src|href)="([^"]+)"/g)){
  assert.ok(url.startsWith('./')&&paths.includes(url.slice(2)),url)
 }
 if(process.argv[2]){
- assert.match(index,/data-score="ferry"/)
+ assert.match(index,/data-score="village"/)
  assert.ok(!paths.some(file=>/\.(mp3|wav|ogg)$/i.test(file)))
 }
 const dictionary=paths.find(p=>p.startsWith('assets/wordnet-'))

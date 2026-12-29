@@ -22,7 +22,7 @@ export default defineConfig(({mode})=>({
  plugins:[vocabulary,mode==='score'&&{
   name:'notation-only',
   transformIndexHtml:{order:'pre',handler(html){
-   return html.replace('src="music/peaceful-village.mp3"','data-score="ferry"')
+   return html.replace('src="music/peaceful-village.mp3"','data-score="village"')
   }}
  }],
  base:'./',

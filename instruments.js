@@ -1,11 +1,15 @@
 // The score and MIDI exporter share this palette. Program numbers in MIDI
 // files are zero-based. Audio patches are synthesized here, with no samples.
 import {sampleRate,hz} from './synth.js'
+import {chipPatches,chipTail,chip} from './chip.js'
+import {keyboard,keyTail,keys} from './keys.js'
+import {drum} from './kit.js'
 export const patches={
+ ...keyboard,...chipPatches,kit:{drums:true,pan:0},
  bell:{program:10,pan:.22},harp:{program:46,pan:-.36},bass:{program:32,pan:0},
  lute:{program:24,pan:.28},flute:{program:73,pan:-.12},reeds:{program:71,pan:.15},
  marimba:{program:12,pan:-.27},felt:{program:0,pan:-.19},
- strings:{program:48,pan:.32},concertina:{program:21,pan:-.14}
+ choir:{program:52,pan:-.27},strings:{program:48,pan:.32},concertina:{program:21,pan:-.14}
 }
 const tau=2*Math.PI
 const limit=sampleRate*.44
@@ -78,23 +82,38 @@ function mallet(data,voice,f,v){
   mode(data,f*ratio,amp*(ratio>1.1?v+.28:1),time*(440/f)**.25)
 }
 
+// Two banks of vowel resonances. Frequencies stay put as the choir
+// changes pitch, rather than following the harmonics up the keyboard.
+function vowel(f){
+ const weights=[]
+ for(let n=1;n<=Math.min(26,Math.floor(limit/f));n++){
+  const band=(centre,width)=>Math.exp(-(((n*f-centre)/width)**2))
+  weights.push((n===1?.7:.06)+(1.12*band(660,155)+.8*band(1080,180)+
+   .49*band(2540,285)+.15*band(3350,270))/Math.sqrt(n))
+ }
+ return weights
+}
 const sustained={
+ choir:{attack:.163,motion:14,noise:.051},
  flute:{body:[1,.26,.095,.035,.025],attack:.053,motion:14,noise:.037},
  reeds:{body:[.89,.16,.51,.12,.19,.05,.09,.028,.043],attack:.047,motion:7,noise:.02},
  concertina:{body:[.88,.5,.38,.26,.22,.16,.13,.1,.09,.06,.04],attack:.034,motion:3,noise:.013},
  strings:{body:[.79,.65,.42,.36,.31,.23,.17,.12,.11,.09,.07,.06,.04,.03,.02],attack:.11,motion:12,noise:.024}
 }
-function sustain(data,kind,f,v,random,d){
- const {body,attack,motion,noise}=sustained[kind]
+function sustain(data,kind,f,v,random,d,bend){
+ const {attack,motion,noise}=sustained[kind]
+ const body=kind==='choir'?vowel(f):sustained[kind].body
+ const scoop=cents(bend)-1
+ const slide=Math.min(d*.64,.092)
  const vibrato=(5+random()*.42)*tau
  // A principal voice stays on pitch. A pair of symmetric detuned reeds
  // alone can almost cancel on low notes and lose the centre at the top.
- const players=kind==='strings'?[[0,.54],[-6,.23],[6,.23]]:kind==='concertina'?[[0,.68],[6,.32]]:[[0,1]]
+ const players=kind==='choir'?[[0,.54],[-11,.22],[8,.24],[-4,.15],[16,.12]]:kind==='strings'?[[0,.54],[-6,.23],[6,.23]]:kind==='concertina'?[[0,.68],[6,.32]]:[[0,1]]
  for(const [spread,weight] of players){
   const pitch=f*cents(spread)
   const step=pitch*tau/sampleRate
   const deviation=Math.min(1,740/pitch)
-  const count=Math.min(body.length,Math.floor(limit/pitch))
+  const count=Math.min(body.length,Math.floor(limit/(pitch*Math.max(1,1+scoop))))
   const offset=random()*Math.PI
   let phase=offset*.26,air=0,last=0
   for(let i=0;i<data.length;i++){
@@ -102,7 +121,7 @@ function sustain(data,kind,f,v,random,d){
    const lfo=Math.sin(t*vibrato+offset)
    const wind=clamp(t/Math.min(attack,d*.55))
    const dynamics=wind*(.92+.08*Math.sin(6*t+offset)+lfo*.04)
-   phase+=step*(1+deviation*(.000578*motion*lfo*clamp((t-.05)*4)-.012*(1-wind)**2))
+   phase+=step*(1+(t<slide?scoop*(1-t/slide)**2:0)+deviation*(.000578*motion*lfo*clamp((t-.05)*4)-.012*(1-wind)**2))
    // Generate the harmonic series with a single sine and cosine.
    const cosine=2*Math.cos(phase)
    let prev=0,y=Math.sin(phase),sum=0
@@ -118,16 +137,37 @@ function sustain(data,kind,f,v,random,d){
  }
 }
 
-export function playNote(rack,voice,start,midi,d,velocity){
+export function playNote(rack,voice,start,midi,d,velocity,bend=0){
  const random=noise((start*sampleRate|0)+midi*1013904223)
  const f=hz(midi)*cents(random()*1.8),v=velocity/127
+ if(voice==='kit'){
+  const hit=drum(midi,d,v,random)
+  let i=0
+  rack.layer(start,hit.length/sampleRate,()=>hit[i++]*.083*v)
+  return
+ }
  const wind=sustained[voice]
- const tail=wind?(voice==='strings'?.29:.11):voice==='bass'?.13:voice==='lute'?.28:voice==='marimba'?.14:.74
+ const tail=chipTail(voice)??keyTail(voice)??(wind?(voice==='choir'?.56:voice==='strings'?.29:.11):voice==='bass'?.13:voice==='lute'?.28:voice==='marimba'?.14:.74)
  const length=d+tail
  const data=new Float32Array(Math.round(length*sampleRate))
- if(wind)sustain(data,voice,f,v,random,d)
+ if(chipPatches[voice])chip(data,voice,f,v,d,random,bend)
+ else if(keyboard[voice])keys(data,voice,f,v,d,random,bend)
+ else if(wind)sustain(data,voice,f,v,random,d,bend)
  else if(strings[voice])string(data,voice,f,v,random)
  else mallet(data,voice,f,v)
+ if(voice==='nylon'){
+  mode(data,f*3,.21,.23)
+  mode(data,f*4,.23*v,.098)
+  mode(data,f*5,.13*v,.078)
+  mode(data,f*7,.1*v,.065)
+  mode(data,106,.13*v,.035)
+  mode(data,221,.12*v,.023)
+  let pick=0
+  for(let i=0;i<Math.min(620,data.length);i++){
+   pick+=.63*(random()-pick)
+   data[i]+=pick*.23*v*(1-i/620)**2
+  }
+ }
  const gain=.065*v*(.98+random()*.035)
  const onset=voice==='bass'?.006:voice==='bell'?.003:.0018
  let i=0

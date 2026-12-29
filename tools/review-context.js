@@ -19,7 +19,7 @@ export function contextRevision(read=readFileSync){
    if(path?.startsWith('.'))visit(join(dirname(name),path))
   }
  }
- for(const file of ['index.html','town.css','marigold.ttf','playtest.js','tools/capture-context.js','town.js','town-music.js','studio/render.js','music/peaceful-village.mp3','venice-briefs.js'])visit(file)
+ for(const file of ['index.html','main.js','town.css','marigold.ttf','playtest.js','tools/capture-context.js','town.js','town-music.js','studio/render.js','music/peaceful-village.mp3','venice-briefs.js'])visit(file)
  return hash.digest('hex').slice(0,20)
 }
 

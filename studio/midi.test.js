@@ -33,10 +33,28 @@ test('editable performance carries tempo, seven-way subdivisions, rests and scal
 })
 
 test('muted lanes are omitted and no melodic track uses the drum channel',()=>{
- const lanes=Array.from({length:12},(_,i)=>({...example.tracks[0],voice:voices[i%voices.length],gain:i===4?0:1}))
+ const lanes=Array.from({length:12},(_,i)=>({...example.tracks[0],voice:voices.filter(name=>name!=='kit')[i],gain:i===4?0:1}))
  const [, ...parts]=tracks(midi({...example,tracks:lanes}))
  assert.equal(parts.length,11)
  for(const lane of parts)assert.ok(!lane.includes(0x99))
  assert.ok(parts.at(-1).includes(0x9c))
  assert.throws(()=>midi({...example,division:0}),/division/)
+})
+
+test('kit uses the percussion channel and pitch scoops return to centre before note off',()=>{
+ const [,kit,solo]=tracks(midi({...example,tracks:[
+  {voice:'kit',gain:1,notes:[[0,36,1,107],[7,38,2,91]]},
+  {voice:'square',gain:1,notes:[[0,73,4,95,-600],[7,74,1,101]]}
+ ]}))
+ assert.ok(kit.includes(Buffer.from([153,36,107])))
+ assert.ok(kit.includes(Buffer.from([153,38,91])))
+ assert.ok(!kit.includes(201))
+ assert.ok(solo.includes(Buffer.from([225,0,32,0,145,73,95])))
+ assert.ok(solo.indexOf(Buffer.from([225,0,64]))<solo.indexOf(129))
+ assert.ok(solo.includes(Buffer.from([225,0,64])))
+})
+
+test('tempo map reaches the last bar at the same tick after a slowdown',()=>{
+ const [meta]=tracks(midi({...example,tempo:[[1,60]]}))
+ assert.ok(meta.includes(Buffer.from([120,255,81,3,15,66,64,153,40,255,47,0])))
 })

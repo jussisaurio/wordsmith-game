@@ -1,9 +1,11 @@
 import {soundtrack} from './town-mix.js'
 import {scoreTrack} from './studio/loop.js'
 import ferry from './studio/ferry.json' with {type:'json'}
+import village from './studio/village.json' with {type:'json'}
 const original=globalThis.document?.querySelector('#soundtrack')
-const synth=original?.dataset?.score==='ferry'||new URLSearchParams(globalThis.location?.search).get('score')==='1'
-const track=original&&synth?scoreTrack(ferry,scoreContext):original
+const choice=new URLSearchParams(globalThis.location?.search).get('score')
+const synth=choice==='ferry'?ferry:choice==='1'||original?.dataset?.score==='village'?village:null
+const track=original&&synth?scoreTrack(synth,scoreContext):original
 const toggle=globalThis.document?.querySelector('#music')
 let enabled=true,started=false,score=null,ambience,context
 

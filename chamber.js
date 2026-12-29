@@ -44,3 +44,26 @@ export function stereoBuffer(context,pcm){
  }
  return audio
 }
+
+// A send shared by the soloists. Progressive treble loss leaves room for
+// the next attack. Circular convolution includes notes before the downbeat,
+// even for loops shorter than a single repeat.
+export function bounce(mix,send,frames){
+ const n=send.length
+ const out=new Float32Array(n)
+ let source=send,dest=out
+ for(let tap=1;tap<=5;tap++){
+  const gain=.43**(tap-1)
+  const l=gain*(tap%2?.28:1),r=gain*(tap%2?1:.28)
+  let k=(n-frames%n)%n
+  for(let i=0;i<n;i++){
+   const x=(source[k]*3+source[(k+1)%n]*2+source[(k+n-1)%n]*2+
+    .5*(source[(k+2)%n]+source[(k+n-2)%n]))*.125
+   dest[i]=x
+   mix[2*i]+=x*l
+   mix[2*i+1]+=x*r
+   if(++k===n)k=0
+  }
+  const old=source;source=dest;dest=old
+ }
+}

@@ -1,11 +1,11 @@
-import {pitchName,stepsIn,stepsPerBar} from './notes.js'
-import {stepSeconds} from '../score.js'
+import {keyName,pitchName,stepsIn,stepsPerBar} from './notes.js'
+import {timeAt,stepAt} from '../score.js'
 
-const left=42,top=26
+const top=26
 export const ink=['#136157','#be542f','#6553aa','#126a9c','#9e3861','#89580e']
 export function pianoRoll(canvas,cursor,select,seek){
  const c=canvas.getContext('2d')
- let score,track,selection,bar=0,base=42,width,height,cols,rows,dx,dy,first
+ let left=42,score,track,selection,bar=0,base=42,width,height,cols,rows,dx,dy,first
  const bars=()=>Math.min(score.bars,width<550?2:4)
  function frame(){
   const dpr=window.devicePixelRatio||1
@@ -19,6 +19,8 @@ export function pianoRoll(canvas,cursor,select,seek){
   paint()
  }
  function paint(){
+  const kit=score.tracks[track].voice==='kit'
+  left=kit?84:42
   bar=Math.max(0,Math.min(score.bars-bars(),bar))
   base=Math.max(24,Math.min(93-rows,base))
   const stride=stepsPerBar(score)
@@ -35,7 +37,8 @@ export function pianoRoll(canvas,cursor,select,seek){
    const sharp=pitchName(m).includes('♯')
    rect(sharp?'#eef0eb':'#fffef9',left,y(m),width,dy)
    if(sharp)rect('#637770',0,y(m),left-10,dy-1)
-   if(m%12===0){
+   if(kit)label(sharp?'#fff':'#204b45',4,y(m)+dy-2,keyName('kit',m))
+   else if(m%12===0){
     rect('#d5dbce',left,y(m)+dy-1,width,1)
     label('#204b45',10,y(m)+dy-3,pitchName(m))
    }
@@ -97,7 +100,7 @@ export function pianoRoll(canvas,cursor,select,seek){
  }
  function tick(time,follow){
   if(!score)return
-  const step=Math.min(stepsIn(score)-.00001,time/stepSeconds(score))
+  const step=Math.min(stepsIn(score)-.00001,stepAt(score,time))
   const inside=step>=first&&step<first+cols
   if(!inside&&follow){
    bar=Math.floor(step/cols)*bars()
@@ -109,7 +112,7 @@ export function pianoRoll(canvas,cursor,select,seek){
  canvas.onclick=e=>{
   if(!score||e.offsetX<left)return
   const step=first+Math.floor((e.offsetX-left)/dx)
-  if(e.offsetY<top)return seek(stepSeconds(score)*step)
+  if(e.offsetY<top)return seek(timeAt(score,step))
   select(step,base+rows-1-Math.floor((e.offsetY-top)/dy))
  }
  new ResizeObserver(frame).observe(canvas)

@@ -1,5 +1,7 @@
 import {validateScore} from '../score.js'
 
+import {kitKeys} from '../kit.js'
+export const keyName=(voice,midi)=>voice==='kit'?(kitKeys[midi]??'Tom '+pitchName(midi)):pitchName(midi)
 export const pitchName=midi=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][midi%12]+(Math.floor(midi/12)-1)
 export const stepsPerBar=score=>score.meter*score.division
 export const stepsIn=score=>stepsPerBar(score)*score.bars

@@ -28,7 +28,7 @@ function probe(voice,key,v){
  const name=[voice,key,v].join('/')
  check(Number.isFinite(power)&&power>1e-10,name+' missing or invalid audio')
  check(peak<.5,name+' lacks headroom')
- check(tone>.012*power,name+' weak fundamental')
+ if(!patches[voice].drums)check(tone>.012*power,name+' weak fundamental')
  return {power,peak}
 }
 

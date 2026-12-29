@@ -1,7 +1,7 @@
 """Optional audio conversion tests. Run with python3 tools/transcribe_test.py."""
 import unittest
 import numpy as np
-from transcribe import RATE, arrange, loop_tempos
+from transcribe import RATE, arrange, loop_tempos, snapped
 
 
 class ArrangementTest(unittest.TestCase):
@@ -21,6 +21,19 @@ class ArrangementTest(unittest.TestCase):
     def test_short_clip(self):
         audio = np.sin(2 * np.pi * 440 * np.arange(RATE) / RATE)
         self.assertEqual(arrange(audio, 30, 1, 1)['bars'], 1)
+
+    def test_tempo_change_keeps_simultaneous_notes_aligned(self):
+        t = np.arange(3*RATE)/RATE
+        samples = np.zeros_like(t)
+        for start, freq in [(0, 110), (1, 330), (1, 523.25), (2, 440)]:
+            samples += .25*np.sin(2*np.pi*freq*t)*(t>=start)*(t<start+.45)
+        score = snapped(samples, 4, 2, [[0, 0], [4, 1], [8, 3]])
+        self.assertEqual(score['tempo'], [[4, 60]])
+        starts = {(n[0], n[1]) for lane in score['tracks'] for n in lane['notes']}
+        self.assertTrue({(0, 45), (4, 64), (4, 72), (6, 69)} <= starts, starts)
+        for grid in [[], [[0, 0], [8, 4]], [[0, 0], [4, 0], [8, 3]], [[0, 0], [7, 3]]]:
+            with self.assertRaises(ValueError):
+                snapped(samples, 4, 2, grid)
 
     def test_silence(self):
         with self.assertRaises(ValueError):

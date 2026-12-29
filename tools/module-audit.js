@@ -91,7 +91,7 @@ function run(){
  const simulation=inspect(graph,['town-engine.js','venice-engine.js','chapter-session.js','town-interactions.js'])
  const forbidden=simulation.files.filter(f=>/(?:-art|-view|-ui|-sound|-music|-foley|^town|^venice|^pixel-.*)\.js$/.test(f))
  const boundaries=forbidden.map(file=>simulation.paths.get(file))
- const all=inspect(graph,['town.js','editor/editor.js','studio/studio.js','lab/desk.js','lab/routes.js','lab/layout.js','playtest.js','vite.config.js',
+ const all=inspect(graph,['main.js','editor/editor.js','studio/studio.js','lab/desk.js','lab/routes.js','lab/layout.js','playtest.js','vite.config.js',
   ...[...graph.keys()].filter(file=>graph.get(file).cli||file.startsWith('tools/')||file.startsWith('design/')||file.endsWith('.test.js'))])
  const unreferenced=[...graph].flatMap(([file,g])=>g.unusedImports.map(name=>file+' '+name))
  const orphan=[...graph.keys()].filter(file=>!all.files.includes(file))

@@ -23,23 +23,29 @@ Open [the town](http://127.0.0.1:4187/). The local server disables caching. Star
 
 ## Music room
 
-Open [the local studio](http://127.0.0.1:4187/studio/) after `npm start`. The default piece is Before the Last Ferry. Choose Peaceful Village to compare its rough transcription with the original MP3 during playback. Pick a track and click a note to change it. Click an empty time slot to insert a note, or the bar ruler to seek. Save JSON downloads the editable score. Export WAV renders the audible tracks. Export MIDI keeps separate tracks for editing in a sequencer. It uses approximate General MIDI instruments and scales note velocity by gain. The editor and its three other arrangements stay out of the Pages build.
+Open [the local studio](http://127.0.0.1:4187/studio/) after `npm start`. The default piece is Before the Last Ferry. Choose Peaceful Village to compare its rough transcription with the original MP3 during playback. Pick a track and click a note to change it. Click an empty time slot to insert a note, or the bar ruler to seek. Save JSON downloads the editable score. Export WAV renders the audible tracks. Export MIDI keeps separate tracks for editing in a sequencer. It uses approximate General MIDI instruments and scales note velocity by gain. The editor stays local. The six playable scores are available in the Sound Room.
 
-Try [the synthesized village soundtrack](http://127.0.0.1:4187/?score=1). This opt-in uses the same instruments, stereo mix and editable `studio/ferry.json` as the music room. It renders once in a worker on the first gesture. The village recording stays unloaded in this mode. The normal link still plays the recording. The wedding, station and Venice keep their existing cues.
+Open the [Sound Room](https://jussisaurio.github.io/wordsmith-game/?listen=1) or its [local version](http://127.0.0.1:4187/?listen=1) to listen, solo instruments, play the keyboard and save a WAV or MIDI. Select Peaceful Village and switch between the arrangement and the original while playing. The MP3 loads only on request.
+
+Try [the synthesized village soundtrack](http://127.0.0.1:4187/?score=1) for the edited transcription of Peaceful Village or [Before the Last Ferry](http://127.0.0.1:4187/?score=ferry) for an original waltz. Each uses the same editable score and patches as the music room. It renders once in a worker on the first gesture. The village recording stays unloaded in this mode. The normal link still plays the recording. The wedding, station and Venice keep their existing cues.
 
 Run `npm run build:score` for a standalone release in `.local-audit/score-build/` with no recorded music. Run `npm run audit:music` to check pitch, velocity response, loop seams, stereo balance and headroom. It cannot judge the music itself.
+
+Each score contains up to 12 monophonic lanes. A note is `[start step, MIDI pitch, length in steps, velocity]` with an optional initial pitch offset in cents for a scoop on chip, FM and sustained instruments. Use multiple kit lanes for simultaneous hits. Pan runs from -1 to 1, echo send from 0 to 1. Echo repeats are timed from the initial tempo. Optional `tempo` entries are `[step, new BPM]` and apply to sustained notes as well as attacks. MIDI uses channel 10 for percussion and pitch-wheel messages for scoops. The audio export preserves the synth timbres, effects and stereo mix.
 
 To make another draft from a steady-tempo recording, install FFmpeg and Python with NumPy. Rendering an existing score only needs Node. These examples write new files to the ignored local workspace.
 
 ```sh
 mkdir -p .local-audit
-node tools/score.js convert music/peaceful-village.mp3 .local-audit/village.json --meter 3 --division 2
+node tools/score.js convert music/peaceful-village.mp3 .local-audit/village.json --meter 3 --division 4 --ensemble
 node tools/score.js render .local-audit/village.json .local-audit/village.wav
 node tools/score.js midi .local-audit/village.json .local-audit/village.mid
 python3 tools/transcribe_test.py
 ```
 
-Without a tempo the converter assumes a whole number of bars and estimates 60–160 BPM from repeated attacks. For an untrimmed piece or a half-time result, supply `--bpm` explicitly. The transcription estimates bass, accompaniment, lead and plucked attacks. Check jumps and overtones by ear. Each track holds one note at a time. Notes are arrays of start step, MIDI pitch, length in steps and velocity. Division counts steps per quarter note. Meter counts quarters per bar.
+For tempo changes, use `--grid anchors.json` instead of estimating one BPM. Supply increasing pairs of grid steps and times in seconds, starting at zero and ending at a whole bar. For example, `[[0,0],[16,2],[32,5]]` at division 4 in 4/4 gives a bar at 120 BPM followed by a bar at 80. The converter samples pitches against that grid without resampling the recording. It produces a draft. The bundled Peaceful Village also has manual edits to articulation, instrumentation and melody.
+
+Without a tempo or grid the converter assumes a whole number of bars and estimates 60–160 BPM from repeated attacks. For an untrimmed piece or a half-time result, supply `--bpm` explicitly. The default mode estimates bass, accompaniment, lead and plucked attacks. The ensemble and grid modes allow up to twelve overlapping voices. Check jumps and overtones by ear. Each track holds one note at a time. Notes are arrays of start step, MIDI pitch, length in steps and velocity. Division counts steps per quarter note. Meter counts quarters per bar.
 
 ## Testing and design
 
@@ -57,7 +63,7 @@ Without a tempo the converter assumes a whole number of bars and estimates 60–
 
 ## Publication
 
-Pushes to main run the tests and deploy the Vite build to GitHub Pages. Only the game goes into the Pages artifact. Vite hashes the game, dictionary, styles and soundtrack separately. The entry point is `index.html`. Relative URLs allow hosting under a project path.
+Pushes to main run the tests and deploy the Vite build to GitHub Pages. The Pages artifact includes the game and its Sound Room. Vite hashes the game, dictionary, styles and soundtrack separately. The entry point is `index.html`. Relative URLs allow hosting under a project path.
 
 The [vocabulary](lexicon/README.md) includes data from Princeton WordNet 3.0. Its license and copyright notice are included in [the dictionary](lexicon/wordnet.js) and preserved in the production bundle. The background track is “Peaceful Village”, created with Suno.
 

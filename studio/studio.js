@@ -1,6 +1,6 @@
 import {midi} from './midi.js'
 import {voices,validateScore} from '../score.js'
-import {history,noteAt,changeNote,pitchName} from './notes.js'
+import {history,noteAt,changeNote,keyName} from './notes.js'
 import {pianoRoll,ink} from './roll.js'
 import {transport} from './transport.js'
 import {wave} from './wave.js'
@@ -50,7 +50,7 @@ function render(reset=false){
 }
 function selection(focus=false,reset=false){
  roll.show(score(),index,note,focus,reset)
- $('pitch').textContent=selected()?pitchName(selected()[1]):'—'
+ $('pitch').textContent=selected()?keyName(track().voice,selected()[1]):'—'
  for(const el of $('edit').querySelectorAll('input,button'))el.disabled=!selected()
  $('duration').value=selected()?.[2]??''
  $('velocity').value=selected()?.[3]??''
@@ -207,7 +207,10 @@ $('duration').onchange=e=>adjust(2,Number(e.target.value)-selected()[2])
 $('velocity').onchange=e=>adjust(3,Number(e.target.value)-selected()[3])
 $('tempo').onchange=e=>{
  if(!e.target.checkValidity()||!e.target.value){e.target.value=score().bpm;return}
- commit({...score(),bpm:Number(e.target.value)})
+ const bpm=Number(e.target.value)
+ const next={...score(),bpm}
+ if(next.tempo)next.tempo=next.tempo.map(([s,b])=>[s,b*bpm/score().bpm])
+ commit(next)
 }
 window.addEventListener('keydown',e=>{
  if(!session||e.target.matches('input,select')||e.altKey)return

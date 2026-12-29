@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {renderScore,validateScore,scoreSeconds,voices} from '../score.js'
+import {renderScore,validateScore,scoreSeconds,voices,timeAt,stepAt,mixer} from '../score.js'
 import {wave} from './wave.js'
 import {sampleRate} from '../synth.js'
 import {changeNote,history,noteAt,pitchName} from './notes.js'
@@ -11,7 +11,7 @@ const demo=(voice='harp')=>({
  tracks:[{voice,gain:.5,notes:[[0,60,2,100],[4,64,1,80]]}]
 })
 test('bundled scores are audible with headroom and the village matches the recording length',()=>{
- for(const id of ['village','canal','station','ferry']){
+ for(const id of ['village','canal','station','ferry','breakwater','negative']){
   const score=JSON.parse(readFileSync(new URL(id+'.json',import.meta.url)))
   const data=renderScore(score)
   if(id==='village')assert.equal(data.length,2*124.8*sampleRate)
@@ -76,7 +76,6 @@ test('WAV export matches PCM timing and clips out-of-range values without wrappi
 })
 
 test('warm mixes match a clean render after changes and after transferring the preview buffer',async()=>{
- const {mixer}=await import('../score.js')
  for(const budget of [0,150000,10000000]){
   const render=mixer(budget)
   const score=demo()
@@ -93,4 +92,41 @@ test('warm mixes match a clean render after changes and after transferring the p
    assert.equal(pcm.byteLength,0)
   }
  }
+})
+
+test('pitch scoops, pan and tempo echo change only the requested mix',()=>{
+ const score=demo('square'),render=mixer()
+ const plain=render(score).slice()
+ const lane=score.tracks[0]
+ lane.notes[0].push(-200)
+ const scooped=render(score)
+ assert.notDeepEqual(scooped,plain)
+ assert.deepEqual(scooped,renderScore(score))
+ lane.pan=-.6
+ lane.echo=.42
+ score.echoBeats=.75
+ const echoed=render(score)
+ assert.notDeepEqual(echoed,scooped)
+ assert.deepEqual(echoed,renderScore(score))
+ for(const props of [{pan:2},{echo:NaN},{echo:-.2},{notes:[[0,60,1,120,1201]]}]){
+  assert.throws(()=>validateScore({...score,tracks:[{...lane,...props}]}))
+ }
+ assert.throws(()=>validateScore({...score,echoBeats:0}))
+})
+
+test('a changing grid stays reversible for the renderer, transport and editor',()=>{
+ const score=demo('square'),render=mixer()
+ const initial=render(score).slice()
+ score.tempo=[[1,60],[4,120]]
+ assert.equal(timeAt(score,2),.75)
+ assert.equal(scoreSeconds(score),2.25)
+ for(let s=0;s<=6;s+=.125)assert.equal(stepAt(score,timeAt(score,s)),s)
+ const slower=render(score)
+ assert.equal(slower.length,2*2.25*sampleRate)
+ assert.notDeepEqual(initial,slower)
+ score.tempo=[[2,60],[5,120]]
+ assert.equal(scoreSeconds(score),2.25)
+ assert.deepEqual(render(score),renderScore(score))
+ for(const tempo of [false,[[2,0]],[[1,180],[1,160]],[[6,180]],[[1,NaN]]])
+  assert.throws(()=>validateScore({...score,tempo}))
 })
